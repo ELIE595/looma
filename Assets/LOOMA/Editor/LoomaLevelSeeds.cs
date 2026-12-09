@@ -19,6 +19,7 @@ namespace Looma.EditorTools
             yield return Stony01();
             yield return Stony02();
             yield return Stony03();
+            yield return Stony04();
         }
 
         [MenuItem("LOOMA/Données/Exporter les niveaux manquants en JSON", priority = 60)]
@@ -44,7 +45,7 @@ namespace Looma.EditorTools
         /// <summary>Stony 01 « The Green Entrance » : petit ruisseau, cascade, bassin aux nénuphars.</summary>
         public static LoomaLayout Stony01() => new LoomaLayout
         {
-            id = "stony_01", universe = "stony", universeName = new LoomaText { fr = "STONY", en = "STONY", es = "STONY" },
+            id = "stony_01", scene = "Stony_01_TheGreenEntrance", universe = "stony", universeName = new LoomaText { fr = "STONY", en = "STONY", es = "STONY" },
             title = new LoomaText { fr = "01 — The Green Entrance", en = "01 — The Green Entrance", es = "01 — The Green Entrance" },
             completeText = new LoomaText { fr = "Tu as découvert toutes les espèces de The Green Entrance.", en = "You discovered every species in The Green Entrance.", es = "Descubriste todas las especies de The Green Entrance." },
             mainDiscovery = new LoomaText { fr = "Toucher l'eau fait naître des vagues qui réveillent la vie du bassin.", en = "Touching the water makes waves that wake up the life of the pool.", es = "Tocar el agua crea olas que despiertan la vida del estanque." },
@@ -70,7 +71,7 @@ namespace Looma.EditorTools
         /// </summary>
         public static LoomaLayout Stony02() => new LoomaLayout
         {
-            id = "stony_02", universe = "stony", universeName = new LoomaText { fr = "STONY", en = "STONY", es = "STONY" },
+            id = "stony_02", scene = "Stony_02_LittleRiver", universe = "stony", universeName = new LoomaText { fr = "STONY", en = "STONY", es = "STONY" },
             title = new LoomaText { fr = "02 — Little River", en = "02 — Little River", es = "02 — Little River" },
             completeText = new LoomaText { fr = "Tu as découvert toutes les espèces de Little River.", en = "You discovered every species in Little River.", es = "Descubriste todas las especies de Little River." },
             mainDiscovery = new LoomaText { fr = "Le courant porte les poissons ; le martin-pêcheur plonge quand on touche l'eau près de lui.", en = "The current carries the fish; the kingfisher dives when you touch the water near him.", es = "La corriente lleva a los peces; el martín pescador se zambulle cuando tocas el agua cerca de él." },
@@ -98,11 +99,11 @@ namespace Looma.EditorTools
         /// </summary>
         public static LoomaLayout Stony03() => new LoomaLayout
         {
-            id = "stony_03", universe = "stony", universeName = new LoomaText { fr = "STONY", en = "STONY", es = "STONY" },
+            id = "stony_03", scene = "Stony_03_TheHiddenPond", universe = "stony", universeName = new LoomaText { fr = "STONY", en = "STONY", es = "STONY" },
             title = new LoomaText { fr = "03 — The Hidden Pond", en = "03 — The Hidden Pond", es = "03 — The Hidden Pond" },
             completeText = new LoomaText { fr = "Tu as découvert toutes les espèces de l'étang caché.", en = "You discovered every species of the hidden pond.", es = "Descubriste todas las especies del estanque escondido." },
             mainDiscovery = new LoomaText { fr = "Dans l'eau calme, les ondulations portent loin et révèlent les animaux cachés.", en = "In still water, ripples travel far and reveal hidden animals.", es = "En el agua tranquila, las ondas llegan lejos y revelan a los animales escondidos." },
-            number = 3, levelKey = "level_03", completeKey = "complete_body_03", nextScene = null,
+            number = 3, levelKey = "level_03", completeKey = "complete_body_03", nextScene = "Stony_04_LivingRoots",
             streamPath = new[]
             {
                 new Vector2(-8.2f, 9.2f), new Vector2(-6.4f, 7.6f), new Vector2(-4.6f, 6.4f), new Vector2(-3.0f, 4.6f),
@@ -125,6 +126,31 @@ namespace Looma.EditorTools
                 ambientGround = new Color(0.22f, 0.26f, 0.16f), fogColor = new Color(0.62f, 0.76f, 0.62f),
                 fogStart = 18f, fogEnd = 55f,
             },
+        };
+
+        /// <summary>
+        /// Stony 04 « Living Roots » : un grand bassin peu profond traversé par des murs de racines immergées.
+        /// Le joueur guide les courants entre les racines pour faire sortir les gammares cachés.
+        /// </summary>
+        public static LoomaLayout Stony04() => new LoomaLayout
+        {
+            id = "stony_04", scene = "Stony_04_LivingRoots", universe = "stony",
+            universeName = new LoomaText { fr = "STONY", en = "STONY", es = "STONY" },
+            title = new LoomaText { fr = "04 — Living Roots", en = "04 — Living Roots", es = "04 — Living Roots" },
+            completeText = new LoomaText { fr = "Tu as découvert toutes les espèces des racines vivantes.", en = "You discovered every species of the living roots.", es = "Descubriste todas las especies de las raíces vivas." },
+            mainDiscovery = new LoomaText { fr = "Glisse le doigt pour guider le courant entre les racines : il réveille ceux qui s'y cachent.", en = "Slide your finger to guide the current between the roots: it wakes those hiding there.", es = "Desliza el dedo para guiar la corriente entre las raíces: despierta a quienes se esconden." },
+            number = 4, levelKey = "level_04", completeKey = "complete_body_04", nextScene = null,
+            streamPath = new[] { new Vector2(-9.0f, 9.0f), new Vector2(-7.0f, 7.6f), new Vector2(-5.6f, 5.8f), new Vector2(-4.4f, 4.0f) },
+            widthStart = 0.8f, widthEnd = 1.0f, bedDepth = 0.45f, streamSpeed = 0.45f, fordSegment = 1, fordStones = 3,
+            poolCenter = new Vector2(0.8f, -0.8f), poolRadii = new Vector2(6.2f, 4.6f), poolDepth = 1.0f,
+            waterRect = Rect.MinMaxRect(-11f, -6.8f, 8.6f, 11f), fallHeight = 0.9f,
+            logA = new Vector3(6.2f, 0f, 5.0f), logB = new Vector3(8.6f, 0f, 3.0f),
+            camTarget = new Vector3(0.6f, 0f, -0.8f), camYaw = -14f, camDistance = 13f,
+            panMin = new Vector2(-7.5f, -6f), panMax = new Vector2(7.5f, 7.5f),
+            species = new[] { "Otter", "Squirrel", "Shrimp", "Minnow" },
+            minnows = 8, trout = 0, dragonflies = 2, butterflies = 2, kingfishers = 0, lilyPads = 5, reeds = 26, frog = false,
+            otters = 1, squirrels = 1, shrimpPockets = 3, rootWalls = 5,
+            palette = new LoomaLevelPalette { grassTint = new Color(0.55f, 0.84f, 0.48f), ambientSky = new Color(0.52f, 0.68f, 0.64f) },
         };
     }
 }

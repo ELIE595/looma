@@ -268,6 +268,81 @@ namespace Looma
             return mb.ToMesh("LOOMA_Salamander");
         }
 
+        /// <summary>Loutre (regarde vers +Z, ventre à l'origine) : long corps brun, gorge claire, petite tête ronde, queue épaisse.</summary>
+        public static Mesh BuildOtter(float size)
+        {
+            var mb = new MeshBuilder();
+            Color brown = new Color(0.40f, 0.27f, 0.17f);
+            Color dark = new Color(0.25f, 0.17f, 0.11f);
+            Color cream = new Color(0.86f, 0.76f, 0.60f);
+            System.Func<Vector3, Vector3, Color> fur = (d, n) => A0(d.y < -0.3f ? Color.Lerp(brown, cream, 0.35f) : brown);
+            mb.AddBlob(Matrix4x4.TRS(new Vector3(0f, 0.16f, 0f) * size, Quaternion.identity, new Vector3(0.2f, 0.17f, 0.55f) * size), 2, 0.03f, 3f, 61, false, fur);
+            System.Func<Vector3, Vector3, Color> head = (d, n) => A0(d.y < 0.05f && d.z > -0.2f ? cream : brown);
+            mb.AddBlob(Matrix4x4.TRS(new Vector3(0f, 0.22f, 0.55f) * size, Quaternion.identity, new Vector3(0.15f, 0.13f, 0.17f) * size), 2, 0f, 2f, 62, false, head);
+            mb.AddBlob(Matrix4x4.TRS(new Vector3(0f, 0.2f, 0.7f) * size, Quaternion.identity, new Vector3(0.07f, 0.05f, 0.05f) * size), 1, 0f, 1f, 63, false, (d, n) => A0(d.z > 0.5f ? dark : cream));
+            for (int sd = -1; sd <= 1; sd += 2)
+            {
+                mb.AddBlob(Matrix4x4.TRS(new Vector3(0.08f * sd, 0.29f, 0.62f) * size, Quaternion.identity, Vector3.one * 0.022f * size), 1, 0f, 1f, 64, false, (d, n) => A0(new Color(0.03f, 0.03f, 0.03f)));
+                mb.AddBlob(Matrix4x4.TRS(new Vector3(0.12f * sd, 0.32f, 0.5f) * size, Quaternion.identity, new Vector3(0.035f, 0.035f, 0.02f) * size), 1, 0f, 1f, 65, false, (d, n) => A0(dark));
+                mb.AddBlob(Matrix4x4.TRS(new Vector3(0.15f * sd, 0.05f, 0.32f) * size, Quaternion.identity, new Vector3(0.06f, 0.05f, 0.08f) * size), 1, 0f, 1f, 66, false, (d, n) => A0(dark));
+                mb.AddBlob(Matrix4x4.TRS(new Vector3(0.15f * sd, 0.05f, -0.32f) * size, Quaternion.identity, new Vector3(0.07f, 0.05f, 0.1f) * size), 1, 0f, 1f, 67, false, (d, n) => A0(dark));
+            }
+            mb.AddTube(new Vector3(0f, 0.14f, -0.45f) * size, new Vector3(0f, 0.08f, -1.0f) * size, 0.1f * size, 0.025f * size, 6, A0(brown), A0(dark));
+            return mb.ToMesh("LOOMA_Otter");
+        }
+
+        /// <summary>Écureuil roux assis (regarde vers +Z, pattes à l'origine), grande queue en panache relevée.</summary>
+        public static Mesh BuildSquirrel(float size)
+        {
+            var mb = new MeshBuilder();
+            Color red = new Color(0.80f, 0.40f, 0.16f);
+            Color redDark = new Color(0.60f, 0.27f, 0.10f);
+            Color cream = new Color(0.95f, 0.88f, 0.74f);
+            System.Func<Vector3, Vector3, Color> fur = (d, n) => A0(d.z > 0.35f && d.y < 0.3f ? cream : red);
+            mb.AddBlob(Matrix4x4.TRS(new Vector3(0f, 0.32f, 0f) * size, Quaternion.Euler(-35f, 0f, 0f), new Vector3(0.2f, 0.3f, 0.2f) * size), 2, 0.02f, 3f, 71, false, fur);
+            mb.AddBlob(Matrix4x4.TRS(new Vector3(0f, 0.62f, 0.1f) * size, Quaternion.identity, new Vector3(0.14f, 0.13f, 0.16f) * size), 2, 0f, 2f, 72, false, (d, n) => A0(d.z > 0.5f && d.y < 0f ? cream : red));
+            for (int sd = -1; sd <= 1; sd += 2)
+            {
+                mb.AddTube(new Vector3(0.07f * sd, 0.72f, 0.06f) * size, new Vector3(0.09f * sd, 0.85f, 0.04f) * size, 0.035f * size, 0.01f * size, 4, A0(red), A0(redDark)); // oreilles à pinceau
+                mb.AddBlob(Matrix4x4.TRS(new Vector3(0.07f * sd, 0.66f, 0.22f) * size, Quaternion.identity, Vector3.one * 0.025f * size), 1, 0f, 1f, 73, false, (d, n) => A0(new Color(0.03f, 0.03f, 0.03f)));
+                mb.AddTube(new Vector3(0.08f * sd, 0.36f, 0.14f) * size, new Vector3(0.05f * sd, 0.42f, 0.24f) * size, 0.03f * size, 0.025f * size, 4, A0(red), A0(red)); // pattes avant qui tiennent une noisette
+                mb.AddBlob(Matrix4x4.TRS(new Vector3(0.1f * sd, 0.07f, 0.02f) * size, Quaternion.identity, new Vector3(0.06f, 0.07f, 0.14f) * size), 1, 0f, 1f, 74, false, (d, n) => A0(red));
+            }
+            mb.AddBlob(Matrix4x4.TRS(new Vector3(0f, 0.43f, 0.27f) * size, Quaternion.identity, Vector3.one * 0.04f * size), 1, 0f, 1f, 75, false, (d, n) => A0(new Color(0.55f, 0.36f, 0.18f)));
+            // panache : chapelet de boules qui remonte dans le dos
+            for (int i = 0; i < 6; i++)
+            {
+                float t = i / 5f;
+                Vector3 c = new Vector3(0f, Mathf.Lerp(0.15f, 0.85f, t), Mathf.Lerp(-0.2f, -0.32f, Mathf.Sin(t * Mathf.PI)) + (t > 0.8f ? 0.1f : 0f)) * size;
+                float r = Mathf.Lerp(0.12f, 0.16f, Mathf.Sin(t * Mathf.PI));
+                mb.AddBlob(Matrix4x4.TRS(c, Quaternion.identity, new Vector3(r * 0.9f, r, r) * size), 1, 0.12f, 4f, 76 + i, false, (d, n) => A0(Color.Lerp(redDark, red, d.y * 0.5f + 0.5f)));
+            }
+            return mb.ToMesh("LOOMA_Squirrel");
+        }
+
+        /// <summary>Gammare : petite crevette d'eau douce courbée, translucide rosée (regarde vers +Z).</summary>
+        public static Mesh BuildShrimp(float size)
+        {
+            var mb = new MeshBuilder();
+            Color pink = new Color(0.92f, 0.62f, 0.55f);
+            Color amber = new Color(0.80f, 0.55f, 0.35f);
+            for (int i = 0; i < 6; i++)
+            {
+                float t = i / 5f, ang = Mathf.Lerp(-0.6f, 1.2f, t);
+                Vector3 c = new Vector3(0f, 0.12f + Mathf.Sin(ang) * 0.1f, Mathf.Lerp(0.35f, -0.35f, t)) * size;
+                float r = Mathf.Lerp(0.1f, 0.06f, t);
+                mb.AddBlob(Matrix4x4.TRS(c, Quaternion.Euler(ang * 40f, 0f, 0f), new Vector3(r, r * 0.9f, 0.09f) * size), 1, 0f, 1f, 81 + i, false, (d, n) => A0(Color.Lerp(amber, pink, d.y * 0.5f + 0.5f)));
+            }
+            for (int sd = -1; sd <= 1; sd += 2)
+            {
+                mb.AddTube(new Vector3(0.03f * sd, 0.16f, 0.42f) * size, new Vector3(0.18f * sd, 0.3f, 0.95f) * size, 0.012f * size, 0.004f * size, 3, A0(amber), A0(pink));
+                mb.AddBlob(Matrix4x4.TRS(new Vector3(0.05f * sd, 0.17f, 0.4f) * size, Quaternion.identity, Vector3.one * 0.022f * size), 1, 0f, 1f, 88, false, (d, n) => A0(new Color(0.08f, 0.05f, 0.05f)));
+                for (int k = 0; k < 3; k++)
+                    mb.AddTube(new Vector3(0.04f * sd, 0.07f, 0.2f - k * 0.15f) * size, new Vector3(0.1f * sd, 0f, 0.22f - k * 0.15f) * size, 0.01f * size, 0.005f * size, 3, A0(pink), A0(pink));
+            }
+            return mb.ToMesh("LOOMA_Shrimp");
+        }
+
         public static Mesh BuildDragonflyBody(float size)
         {
             var mb = new MeshBuilder();

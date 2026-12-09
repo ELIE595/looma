@@ -83,24 +83,73 @@ namespace Looma.EditorTools
                 EditorSceneManager.OpenScene(Scene02Path, OpenSceneMode.Single);
         }
 
-        /// <summary>Scènes du jeu dans l'ordre (01 puis 02) : nécessaire pour le bouton « Niveau suivant ».</summary>
+        /// <summary>Toutes les définitions de niveaux (JSON), dans l'ordre des univers puis des numéros.</summary>
+        public static System.Collections.Generic.List<LoomaLayout> AllLevels()
+        {
+            var list = new System.Collections.Generic.List<LoomaLayout>();
+            if (!Directory.Exists(LoomaLevelSeeds.Folder)) return list;
+            foreach (var f in Directory.GetFiles(LoomaLevelSeeds.Folder, "*.json"))
+            {
+                var l = LoomaLayout.FromJson(File.ReadAllText(f));
+                if (l != null && !string.IsNullOrEmpty(l.scene)) list.Add(l);
+            }
+            list.Sort((a, b) =>
+            {
+                int ua = System.Array.IndexOf(LoomaLayout.UniverseOrder, a.universe), ub = System.Array.IndexOf(LoomaLayout.UniverseOrder, b.universe);
+                return ua != ub ? ua.CompareTo(ub) : a.number.CompareTo(b.number);
+            });
+            return list;
+        }
+
+        /// <summary>Chemin de la scène d'un niveau (Stony à la racine de Scenes, les autres univers dans un sous-dossier).</summary>
+        public static string ScenePathFor(LoomaLayout l) =>
+            l.universe == "stony" ? $"Assets/LOOMA/Scenes/{l.scene}.unity" : $"Assets/LOOMA/Scenes/{l.universe}/{l.scene}.unity";
+
+        /// <summary>Scènes du jeu dans l'ordre des niveaux : nécessaire pour le bouton « Niveau suivant ».</summary>
         public static void UpdateBuildScenes()
         {
             var list = new System.Collections.Generic.List<EditorBuildSettingsScene>();
-            foreach (var path in new[] { ScenePath, Scene02Path, Scene03Path })
+            foreach (var path in ExtraScenesBefore) if (File.Exists(path)) list.Add(new EditorBuildSettingsScene(path, true));
+            foreach (var l in AllLevels())
+            {
+                string path = ScenePathFor(l);
                 if (File.Exists(path)) list.Add(new EditorBuildSettingsScene(path, true));
+            }
             EditorBuildSettings.scenes = list.ToArray();
         }
 
-        static void CreateLevelScene(string path, int number)
+        /// <summary>Scènes hors niveaux placées en tête (écran d'ouverture, menu, carte du monde) quand elles existent.</summary>
+        public static readonly string[] ExtraScenesBefore = { "Assets/LOOMA/Scenes/App/LOOMA_App.unity" };
+
+        /// <summary>Crée la scène d'un niveau d'après sa définition JSON.</summary>
+        public static void CreateLevelScene(LoomaLayout l) => CreateLevelScene(ScenePathFor(l), l.number, l.universe);
+
+        /// <summary>Ligne de commande : crée les scènes manquantes (ou celles de -loomaLevels id1,id2 même si elles existent).</summary>
+        public static void BatchCreateScenes()
+        {
+            var args = System.Environment.GetCommandLineArgs();
+            string only = null;
+            for (int i = 0; i < args.Length - 1; i++) if (args[i] == "-loomaLevels") only = args[i + 1];
+            var ids = only != null ? new System.Collections.Generic.HashSet<string>(only.Split(',')) : null;
+            foreach (var l in AllLevels())
+            {
+                bool want = ids != null ? ids.Contains(l.id) : !File.Exists(ScenePathFor(l));
+                if (want) CreateLevelScene(l);
+            }
+            UpdateBuildScenes();
+        }
+
+        static void CreateLevelScene(string path, int number, string universe = "stony")
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             var go = new GameObject("LOOMA_Level");
             var level = go.AddComponent<LoomaLevel>();
+            level.universe = universe;
             level.levelNumber = number;
-            level.seed = number == 1 ? 7 : number == 2 ? 23 : 41;
+            int u = Mathf.Max(0, System.Array.IndexOf(LoomaLayout.UniverseOrder, universe));
+            level.seed = universe == "stony" && number <= 3 ? (number == 1 ? 7 : number == 2 ? 23 : 41) : 7 + u * 100 + number * 17;
             level.litShader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderDir + "LoomaStylizedLit.shader");
             level.waterShader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderDir + "LoomaWater.shader");
             level.unlitShader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderDir + "LoomaUnlitTransparent.shader");

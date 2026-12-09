@@ -21,10 +21,11 @@
         "en": "In still water, ripples travel far and reveal hidden animals.",
         "es": "En el agua tranquila, las ondas llegan lejos y revelan a los animales escondidos."
     },
+    "scene": "Stony_03_TheHiddenPond",
     "number": 3,
     "levelKey": "level_03",
     "completeKey": "complete_body_03",
-    "nextScene": "",
+    "nextScene": "Stony_04_LivingRoots",
     "streamPath": [
         {
             "x": -8.199999809265137,

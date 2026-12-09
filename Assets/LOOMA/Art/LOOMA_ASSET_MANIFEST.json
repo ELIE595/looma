@@ -1,8 +1,8 @@
 {
   "projet": "LOOMA",
   "univers": "Stony",
-  "niveau": "Stony 01 à 03",
-  "version": "niveau-03-hidden-pond",
+  "niveau": "Stony 01 à 04",
+  "version": "niveau-04-living-roots",
   "note": "Assets provisoires : aucun n'est approuvé. Licence CC0 (Poly Haven), attribution non obligatoire mais conservée.",
   "assets": [
     {
@@ -1156,6 +1156,49 @@
       "phase": 6,
       "fichier": "Scenes/Stony_03_TheHiddenPond.unity + Scripts/Core/LoomaLayout.cs (Stony03)",
       "description": "Étang caché profond et calme (eau presque immobile), filet d'eau d'alimentation, sous-bois dense, lumière filtrée et rayons doux, rochers à tortue ; réutilise les assets nature existants",
+      "source": "LOOMA (code)",
+      "licence": "LOOMA",
+      "statut": "provisoire — non approuvé"
+    },
+    {
+      "nom": "Loutre (placeholder)",
+      "categorie": "animal",
+      "phase": 7,
+      "niveau": "Stony 04 Living Roots",
+      "fichier": "Scripts/Creatures/LoomaCreatureMeshes.cs (BuildOtter + Scripts/Creatures/LoomaOtter.cs)",
+      "description": "Forme procédurale provisoire en attendant le modèle de l'artiste 3D. Nage dans les chenaux entre les racines, portée par les courants, flotte sur le dos, plonge si on touche près d'elle",
+      "source": "LOOMA (code)",
+      "licence": "LOOMA",
+      "statut": "provisoire — non approuvé"
+    },
+    {
+      "nom": "Écureuil roux (placeholder)",
+      "categorie": "animal",
+      "phase": 7,
+      "niveau": "Stony 04 Living Roots",
+      "fichier": "Scripts/Creatures/LoomaCreatureMeshes.cs (BuildSquirrel + Scripts/Creatures/LoomaSquirrel.cs)",
+      "description": "Forme procédurale provisoire en attendant le modèle de l'artiste 3D. Trotte sur la rive, grignote, grimpe à l'arbre le plus proche si on le dérange",
+      "source": "LOOMA (code)",
+      "licence": "LOOMA",
+      "statut": "provisoire — non approuvé"
+    },
+    {
+      "nom": "Gammare (placeholder)",
+      "categorie": "animal",
+      "phase": 7,
+      "niveau": "Stony 04 Living Roots",
+      "fichier": "Scripts/Creatures/LoomaCreatureMeshes.cs (BuildShrimp + Scripts/Creatures/LoomaShrimp.cs)",
+      "description": "Forme procédurale provisoire en attendant le modèle de l'artiste 3D. Caché dans un creux des racines, sort quand on y guide un courant",
+      "source": "LOOMA (code)",
+      "licence": "LOOMA",
+      "statut": "provisoire — non approuvé"
+    },
+    {
+      "nom": "Scène Stony_04_LivingRoots + murs de racines immergées",
+      "categorie": "niveau",
+      "phase": 7,
+      "fichier": "Scenes/Stony_04_LivingRoots.unity + Resources/LoomaLevels/stony_04.json + LoomaEnvironmentBuilder.BuildRootMaze",
+      "description": "Grand bassin peu profond, 5 murs de racines procéduraux qui bloquent et guident les courants (obstacles de LoomaFlow)",
       "source": "LOOMA (code)",
       "licence": "LOOMA",
       "statut": "provisoire — non approuvé"

@@ -440,6 +440,39 @@ namespace Looma
                 }
             }
 
+            // Living Roots : loutre dans les chenaux, écureuil sur la rive, gammares cachés dans les racines
+            if (LoomaLayout.Current.otters > 0)
+            {
+                var om = LoomaCreatureMeshes.BuildOtter(0.62f);
+                for (int i = 0; i < LoomaLayout.Current.otters; i++)
+                {
+                    var go = new GameObject("Otter");
+                    go.transform.SetParent(root, false);
+                    go.AddComponent<LoomaOtter>().Setup(om, _mats.Creatures);
+                }
+            }
+            if (LoomaLayout.Current.squirrels > 0)
+            {
+                var sq = LoomaCreatureMeshes.BuildSquirrel(0.42f);
+                for (int i = 0; i < LoomaLayout.Current.squirrels; i++)
+                {
+                    var go = new GameObject("Squirrel");
+                    go.transform.SetParent(root, false);
+                    go.AddComponent<LoomaSquirrel>().Setup(sq, _mats.Creatures, env.TreeBases);
+                }
+            }
+            if (env.ShrimpPockets.Count > 0)
+            {
+                var sh = LoomaCreatureMeshes.BuildShrimp(0.12f);
+                foreach (var pocket in env.ShrimpPockets)
+                    for (int k = 0; k < 2; k++)
+                    {
+                        var go = new GameObject("Shrimp");
+                        go.transform.SetParent(root, false);
+                        go.AddComponent<LoomaShrimp>().Setup(sh, _mats.Creatures, pocket + new Vector3(k * 0.15f, 0f, k * 0.1f));
+                    }
+            }
+
             // Libellules
             var dfBody = LoomaCreatureMeshes.BuildDragonflyBody(0.34f);
             var dfWing = LoomaCreatureMeshes.BuildWing(0.26f, 0.05f, new Color(0.85f, 0.97f, 1f, 1f), false);

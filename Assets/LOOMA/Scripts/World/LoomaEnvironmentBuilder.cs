@@ -20,6 +20,8 @@ namespace Looma
         public readonly List<Vector3> KingfisherPerches = new List<Vector3>(); // bout de branches au-dessus de l'eau
         public readonly List<Vector3> BaskRocks = new List<Vector3>();          // dessus des rochers à tortue, dans l'étang
         public readonly List<Vector3> SalamanderHomes = new List<Vector3>();    // tas de feuilles au bord de l'eau
+        public readonly List<Vector3> ShrimpPockets = new List<Vector3>();      // creux entre les racines immergées
+        public readonly List<Vector3> TreeBases = new List<Vector3>();          // pied des arbres (l'écureuil y grimpe)
         public readonly List<Vector3> ReedPoints = new List<Vector3>();
         public Vector3 LogStart, LogEnd;
         public float LogRadius;
@@ -106,6 +108,7 @@ namespace Looma
             BuildKingfisherPerches(LoomaLayout.Current.kingfishers > 0 ? 3 : 0);
             BuildBaskingRocks(LoomaLayout.Current.baskingRocks);
             FindSalamanderHomes(LoomaLayout.Current.salamanders);
+            BuildRootMaze(LoomaLayout.Current.rootWalls);
             BuildRocks(46);
             BuildStreamStones(26);
             BuildSteppingStones();
@@ -471,6 +474,7 @@ namespace Looma
                 float clear = LoomaLayout.Current.shadedGlade ? 0.4f : LoomaLayout.Current.number >= 2 ? 1.2f : 3.8f;
                 if (p.z < CamT.z + clear && Mathf.Abs(p.x - CamT.x - 0.4f) < 6.5f) continue;
                 if (!PlaceRealTree(p)) AddTree(p, R(3.4f, 6.2f), placed);
+                _res.TreeBases.Add(p);
                 placed++;
             }
         }
@@ -914,6 +918,86 @@ namespace Looma
                     top = 0.1f;
                 }
                 _res.BaskRocks.Add(new Vector3(x, top, z));
+            }
+        }
+
+        /// <summary>
+        /// Labyrinthe de racines immergées : des murs de racines partent alternativement des deux rives du bassin.
+        /// Les courants les contournent (obstacles de LoomaFlow) ; des crevettes se cachent dans les creux.
+        /// </summary>
+        void BuildRootMaze(int walls)
+        {
+            LoomaFlow.Obstacles.Clear();
+            if (walls <= 0) return;
+            Color bark = LoomaPalette.Bark; bark.a = 0f;
+            Color barkL = LoomaPalette.BarkLight; barkL.a = 0f;
+            Color mossy = Color.Lerp(LoomaPalette.Bark, LoomaPalette.Moss, 0.45f); mossy.a = 0f;
+            Vector2 c = LoomaTerrainShape.PoolCenter, r = LoomaTerrainShape.PoolRadii;
+            for (int w = 0; w < walls; w++)
+            {
+                // murs répartis d'ouest en est, partant tantôt de la rive nord, tantôt de la rive sud
+                float fx = Mathf.Lerp(-0.72f, 0.72f, walls == 1 ? 0.5f : w / (float)(walls - 1));
+                float north = w % 2 == 0 ? 1f : -1f;
+                float bankZ = c.y + north * r.y * Mathf.Sqrt(Mathf.Max(0.05f, 1f - fx * fx)) * 1.02f;
+                Vector2 start = new Vector2(c.x + fx * r.x + R(-0.3f, 0.3f), bankZ);
+                Vector2 end = new Vector2(start.x + R(-0.9f, 0.9f), c.y - north * r.y * R(0.05f, 0.3f));
+                // le mur avance par arcs de racines qui se chevauchent
+                Vector2 dir = (end - start).normalized;
+                Vector2 side = new Vector2(-dir.y, dir.x);
+                float len = Vector2.Distance(start, end);
+                int arcs = Mathf.Max(2, Mathf.RoundToInt(len / 0.85f));
+                Vector2 prev = start;
+                for (int k = 1; k <= arcs; k++)
+                {
+                    Vector2 q = Vector2.Lerp(start, end, k / (float)arcs) + side * R(-0.25f, 0.25f);
+                    // chaque arc sort de l'eau puis replonge : les racines restent bien visibles
+                    float ya = Mathf.Clamp(LoomaTerrainShape.Height(prev.x, prev.y) - 0.05f, -0.35f, 0.1f);
+                    float yb = Mathf.Clamp(LoomaTerrainShape.Height(q.x, q.y) - 0.05f, -0.35f, 0.1f);
+                    Vector3 a = new Vector3(prev.x, ya, prev.y);
+                    Vector3 b = new Vector3(q.x, yb, q.y);
+                    Vector3 mid = (a + b) * 0.5f + new Vector3(side.x, 0f, side.y) * R(-0.15f, 0.15f);
+                    // point de contrôle de la courbe : le sommet de l'arc dépasse l'eau de 15 à 28 cm
+                    mid.y = 2f * R(0.15f, 0.28f) - (a.y + b.y) * 0.5f;
+                    float rad = R(0.1f, 0.16f);
+                    // arc en 4 tronçons courbes, nœuds aux jointures : silhouette de racine plutôt que de piquet
+                    Vector3 prevP = a;
+                    for (int seg = 1; seg <= 4; seg++)
+                    {
+                        float tt = seg / 4f;
+                        Vector3 pp = Vector3.Lerp(Vector3.Lerp(a, mid, tt), Vector3.Lerp(mid, b, tt), tt);
+                        float r0 = rad * Mathf.Lerp(1f, 0.75f, (seg - 1) / 4f), r1 = rad * Mathf.Lerp(1f, 0.75f, tt);
+                        _props.AddTube(prevP, pp, r0, r1, 7, seg % 2 == 0 ? mossy : bark, seg % 2 == 0 ? bark : mossy);
+                        _props.AddBlob(Matrix4x4.TRS(pp, Quaternion.identity, Vector3.one * r1 * 1.08f), 1, 0.1f, 2f, 1900 + seg, false, (d3, n3) => mossy);
+                        prevP = pp;
+                    }
+                    // radicelles qui plongent
+                    for (int s = 0; s < 2; s++)
+                    {
+                        Vector3 from = Vector3.Lerp(a, b, R(0.25f, 0.75f)) + Vector3.up * 0.1f;
+                        Vector3 to = from + new Vector3(R(-0.4f, 0.4f), -0.45f, R(-0.4f, 0.4f));
+                        _props.AddTube(from, to, rad * 0.45f, rad * 0.12f, 5, barkL, bark);
+                    }
+                    LoomaFlow.Obstacles.Add(new Vector4(prev.x, prev.y, q.x, q.y));
+                    prev = q;
+                }
+                // départ du mur : un faisceau de grosses racines qui sort de la rive
+                Vector3 s0 = new Vector3(start.x, LoomaTerrainShape.Height(start.x, start.y), start.y);
+                for (int f = 0; f < 4; f++)
+                {
+                    Vector3 tip = s0 + new Vector3(dir.x, 0f, dir.y) * R(0.6f, 1.1f) + new Vector3(side.x, 0f, side.y) * R(-0.6f, 0.6f);
+                    tip.y = Mathf.Clamp(LoomaTerrainShape.Height(tip.x, tip.z), -0.3f, 0.2f);
+                    Vector3 up = s0 + Vector3.up * R(0.25f, 0.5f) - new Vector3(dir.x, 0f, dir.y) * 0.3f;
+                    _props.AddTube(up, (up + tip) * 0.5f + Vector3.up * 0.15f, 0.16f, 0.12f, 7, bark, mossy);
+                    _props.AddTube((up + tip) * 0.5f + Vector3.up * 0.15f, tip, 0.12f, 0.06f, 7, mossy, bark);
+                }
+                Occupy(new Vector3(start.x, 0f, start.y));
+                // creux pour les crevettes : contre le mur, près de la rive (il faut y guider le courant)
+                if (_res.ShrimpPockets.Count < LoomaLayout.Current.shrimpPockets)
+                {
+                    Vector2 pk = Vector2.Lerp(start, end, R(0.25f, 0.45f)) + side * (R() < 0.5f ? -0.55f : 0.55f);
+                    float h = LoomaTerrainShape.Height(pk.x, pk.y);
+                    if (h < -0.25f) _res.ShrimpPockets.Add(new Vector3(pk.x, h + 0.04f, pk.y));
+                }
             }
         }
 

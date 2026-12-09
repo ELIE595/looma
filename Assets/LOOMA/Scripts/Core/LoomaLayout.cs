@@ -51,6 +51,7 @@ namespace Looma
         public LoomaText completeText = new LoomaText();
         public LoomaText mainDiscovery = new LoomaText(); // ce que le niveau fait découvrir (fiche de mission)
         public int number;
+        public string scene;             // nom de la scène Unity du niveau
         public string levelKey;          // titre du niveau (LoomaLoc)
         public string completeKey;       // texte de l'écran de fin
         public string nextScene;         // scène du niveau suivant (null = dernier niveau prêt)
@@ -82,6 +83,8 @@ namespace Looma
         public int minnows, trout, dragonflies, butterflies, kingfishers, lilyPads, reeds;
         public bool frog;
         public int turtles, herons, salamanders, baskingRocks;
+        public int otters, squirrels, shrimpPockets;
+        public int rootWalls;            // racines immergées : murs de racines qui guident les courants
 
         // Ambiance
         public float waterDamping = 0.986f; // plus proche de 1 = les ondulations portent plus loin (eau calme)
@@ -114,6 +117,13 @@ namespace Looma
         }
 
         public static string IdFor(string universe, int number) => $"{universe}_{number:00}";
+
+        /// <summary>Ordre des univers dans le jeu (aussi l'ordre de déblocage sur la carte du monde).</summary>
+        public static readonly string[] UniverseOrder =
+        {
+            "stony", "dimerss", "wild_jungle", "coral_kingdom", "frozen_highlands", "mangrove_world",
+            "amberfen", "moonlit_lake", "deep_blue", "forgotten_waters", "skyfall_springs",
+        };
 
         /// <summary>Dossier où l'espace admin dépose les définitions mises à jour à distance.</summary>
         public static string OverrideFolder => Path.Combine(Application.persistentDataPath, "LoomaContent", "levels");

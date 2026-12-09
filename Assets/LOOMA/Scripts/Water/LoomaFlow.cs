@@ -17,6 +17,25 @@ namespace Looma
         public float decaySeconds = 2.2f;   // durée de vie des courants créés par le joueur
         public float maxSpeed = 3.5f;
 
+        /// <summary>Obstacles posés par le décor (racines immergées) : les courants les contournent.</summary>
+        public static readonly System.Collections.Generic.List<Vector4> Obstacles = new System.Collections.Generic.List<Vector4>(); // (ax, az, bx, bz)
+        public static float ObstacleRadius = 0.3f;
+
+        public static bool IsBlocked(float wx, float wz)
+        {
+            var p = new Vector2(wx, wz);
+            foreach (var o in Obstacles)
+            {
+                Vector2 a = new Vector2(o.x, o.y), b = new Vector2(o.z, o.w), ab = b - a;
+                float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-5f));
+                if ((a + ab * t - p).sqrMagnitude < ObstacleRadius * ObstacleRadius) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Vitesse du courant (m/s) en un point, 0 hors de l'eau.</summary>
+        public float Speed(Vector3 p) => Sample(p.x, p.z).magnitude;
+
         int _nx, _nz;
         Vector2[] _base, _dyn, _tmp;
         bool[] _water;
@@ -42,7 +61,7 @@ namespace Looma
             {
                 int i = z * _nx + x;
                 float wx = _rect.xMin + x * cellSize, wz = _rect.yMin + z * cellSize;
-                _water[i] = LoomaTerrainShape.IsWater(wx, wz, 0.02f);
+                _water[i] = LoomaTerrainShape.IsWater(wx, wz, 0.02f) && (Obstacles.Count == 0 || !IsBlocked(wx, wz));
                 if (!_water[i]) continue;
 
                 float d = LoomaTerrainShape.DistanceToStream(wx, wz, out float t, out Vector2 tangent);

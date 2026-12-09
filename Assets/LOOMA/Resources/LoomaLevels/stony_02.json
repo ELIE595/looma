@@ -21,6 +21,7 @@
         "en": "The current carries the fish; the kingfisher dives when you touch the water near him.",
         "es": "La corriente lleva a los peces; el martín pescador se zambulle cuando tocas el agua cerca de él."
     },
+    "scene": "Stony_02_LittleRiver",
     "number": 2,
     "levelKey": "level_02",
     "completeKey": "complete_body_02",

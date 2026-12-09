@@ -134,3 +134,22 @@
   `docs/LOOMA_LEVEL_DATA.md`.
 - **Aucun changement visuel :** 01, 02 et 03 donnent exactement les mêmes objets et triangles qu'avant (vérifié).
 - **Statut :** provisoire — non approuvé.
+
+## 2026-12-10 — Niveau Stony 04 « Living Roots » (branche `niveau-04-living-roots`)
+
+- **Géographie :** un grand bassin peu profond (1 m) alimenté par un ruisseau, traversé par 5 murs de racines
+  immergées qui partent tour à tour des deux rives. Chaque mur est une suite d'arcs de racines moussues qui sortent de
+  l'eau et replongent, avec des radicelles ; un faisceau de grosses racines sort de la rive à son départ.
+- **Mécanique signature : les courants guidés.** Les racines sont des obstacles pour les courants : quand on glisse
+  le doigt, le courant suit les chenaux et contourne les murs. Les gammares cachés dans les creux entre les racines
+  sortent quand on leur amène un courant (ou si on touche juste au-dessus) ; un petit frémissement trahit leur cachette.
+- **Espèces à découvrir (4) :** loutre (nage dans les chenaux, se laisse porter par les courants, flotte sur le dos,
+  plonge si on touche près d'elle), écureuil roux (trotte sur la rive, grignote, grimpe à un arbre si on le dérange),
+  gammare (crevette d'eau douce), vairon. Formes provisoires en attendant l'artiste 3D.
+- **Outils :** fenêtre « LOOMA > Niveaux… » pour ouvrir ou créer n'importe quel niveau à partir de ses données ;
+  les Build Settings se remplissent automatiquement d'après les fichiers de niveaux.
+- **Progression :** « Niveau suivant » du 03 vers le 04 (FR/EN/ES).
+- **Budget :** 281 objets nature, ≈ 410 000 triangles dans le pire cas. Mesure indicative (réglages « Mobile », PC
+  d'Elie occupé) : 21,6 ms par image (≈ 46 img/s).
+- **Sons :** `otter_squeak`, `squirrel_chatter` ajoutés à la liste des sons à fournir.
+- **Statut :** **provisoire — non approuvé.** Captures : `docs/captures/niveau04_jeu.png`, `niveau04_ensemble.png`.

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Looma
 {
-    public enum SpeciesId { Frog, Minnow, Trout, Dragonfly, Butterfly, Snail, Kingfisher, Turtle, Salamander, Heron }
+    public enum SpeciesId { Frog, Minnow, Trout, Dragonfly, Butterfly, Snail, Kingfisher, Turtle, Salamander, Heron, Otter, Squirrel, Shrimp }
 
     /// <summary>Fiche courte d'une espèce pour le prototype (la fiche complète vit dans LOOMA_WORLD_DATABASE.json).</summary>
     public struct SpeciesInfo
@@ -32,6 +32,9 @@ namespace Looma
             new SpeciesInfo { id = SpeciesId.Turtle, key = "sp_turtle", latin = "Emys orbicularis", color = new Color(0.40f, 0.42f, 0.24f) },
             new SpeciesInfo { id = SpeciesId.Salamander, key = "sp_salamander", latin = "Salamandra salamandra", color = new Color(0.98f, 0.80f, 0.15f) },
             new SpeciesInfo { id = SpeciesId.Heron, key = "sp_heron", latin = "Ardea cinerea", color = new Color(0.66f, 0.70f, 0.74f) },
+            new SpeciesInfo { id = SpeciesId.Otter, key = "sp_otter", latin = "Lutra lutra", color = new Color(0.45f, 0.32f, 0.22f) },
+            new SpeciesInfo { id = SpeciesId.Squirrel, key = "sp_squirrel", latin = "Sciurus vulgaris", color = new Color(0.82f, 0.42f, 0.18f) },
+            new SpeciesInfo { id = SpeciesId.Shrimp, key = "sp_shrimp", latin = "Gammarus pulex", color = new Color(0.92f, 0.62f, 0.55f) },
         };
 
         /// <summary>Espèces à découvrir dans le niveau en cours.</summary>

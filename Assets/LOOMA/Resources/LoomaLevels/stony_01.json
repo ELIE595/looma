@@ -21,6 +21,7 @@
         "en": "Touching the water makes waves that wake up the life of the pool.",
         "es": "Tocar el agua crea olas que despiertan la vida del estanque."
     },
+    "scene": "Stony_01_TheGreenEntrance",
     "number": 1,
     "levelKey": "level",
     "completeKey": "complete_body",

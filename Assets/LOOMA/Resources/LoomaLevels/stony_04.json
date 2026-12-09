@@ -1,0 +1,180 @@
+{
+    "id": "stony_04",
+    "universe": "stony",
+    "universeName": {
+        "fr": "STONY",
+        "en": "STONY",
+        "es": "STONY"
+    },
+    "title": {
+        "fr": "04 — Living Roots",
+        "en": "04 — Living Roots",
+        "es": "04 — Living Roots"
+    },
+    "completeText": {
+        "fr": "Tu as découvert toutes les espèces des racines vivantes.",
+        "en": "You discovered every species of the living roots.",
+        "es": "Descubriste todas las especies de las raíces vivas."
+    },
+    "mainDiscovery": {
+        "fr": "Glisse le doigt pour guider le courant entre les racines : il réveille ceux qui s'y cachent.",
+        "en": "Slide your finger to guide the current between the roots: it wakes those hiding there.",
+        "es": "Desliza el dedo para guiar la corriente entre las raíces: despierta a quienes se esconden."
+    },
+    "number": 4,
+    "scene": "Stony_04_LivingRoots",
+    "levelKey": "level_04",
+    "completeKey": "complete_body_04",
+    "nextScene": "",
+    "streamPath": [
+        {
+            "x": -9.0,
+            "y": 9.0
+        },
+        {
+            "x": -7.0,
+            "y": 7.599999904632568
+        },
+        {
+            "x": -5.599999904632568,
+            "y": 5.800000190734863
+        },
+        {
+            "x": -4.400000095367432,
+            "y": 4.0
+        }
+    ],
+    "widthStart": 0.800000011920929,
+    "widthEnd": 1.0,
+    "bedDepth": 0.44999998807907107,
+    "streamSpeed": 0.44999998807907107,
+    "rapids": [],
+    "fordSegment": 1,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 0.800000011920929,
+        "y": -0.800000011920929
+    },
+    "poolRadii": {
+        "x": 6.199999809265137,
+        "y": 4.599999904632568
+    },
+    "poolDepth": 1.0,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -11.0,
+        "y": -6.800000190734863,
+        "width": 19.600000381469728,
+        "height": 17.799999237060548
+    },
+    "fallHeight": 0.8999999761581421,
+    "logA": {
+        "x": 6.199999809265137,
+        "y": 0.0,
+        "z": 5.0
+    },
+    "logB": {
+        "x": 8.600000381469727,
+        "y": 0.0,
+        "z": 3.0
+    },
+    "camTarget": {
+        "x": 0.6000000238418579,
+        "y": 0.0,
+        "z": -0.800000011920929
+    },
+    "camYaw": -14.0,
+    "camDistance": 13.0,
+    "panMin": {
+        "x": -7.5,
+        "y": -6.0
+    },
+    "panMax": {
+        "x": 7.5,
+        "y": 7.5
+    },
+    "species": [
+        "Otter",
+        "Squirrel",
+        "Shrimp",
+        "Minnow"
+    ],
+    "minnows": 8,
+    "trout": 0,
+    "dragonflies": 2,
+    "butterflies": 2,
+    "kingfishers": 0,
+    "lilyPads": 5,
+    "reeds": 26,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 0,
+    "otters": 1,
+    "squirrels": 1,
+    "shrimpPockets": 3,
+    "rootWalls": 5,
+    "waterDamping": 0.9860000014305115,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 1.0,
+            "g": 0.9100000262260437,
+            "b": 0.7599999904632568,
+            "a": 1.0
+        },
+        "sunIntensity": 1.2999999523162842,
+        "shadowStrength": 0.75,
+        "ambientSky": {
+            "r": 0.5199999809265137,
+            "g": 0.6800000071525574,
+            "b": 0.6399999856948853,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.4300000071525574,
+            "g": 0.5,
+            "b": 0.46000000834465029,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.30000001192092898,
+            "g": 0.30000001192092898,
+            "b": 0.20000000298023225,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.7400000095367432,
+            "g": 0.8600000143051148,
+            "b": 0.8199999928474426,
+            "a": 1.0
+        },
+        "fogStart": 24.0,
+        "fogEnd": 70.0,
+        "background": {
+            "r": 0.800000011920929,
+            "g": 0.8999999761581421,
+            "b": 0.8600000143051148,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.550000011920929,
+            "g": 0.8399999737739563,
+            "b": 0.47999998927116396,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.4000000059604645,
+            "g": 0.9300000071525574,
+            "b": 0.8600000143051148,
+            "a": 0.30000001192092898
+        },
+        "waterDeep": {
+            "r": 0.03999999910593033,
+            "g": 0.46000000834465029,
+            "b": 0.5,
+            "a": 0.800000011920929
+        }
+    }
+}
