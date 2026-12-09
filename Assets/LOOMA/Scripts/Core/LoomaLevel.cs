@@ -79,6 +79,7 @@ namespace Looma
             systems.AddComponent<LoomaGestures>().Init(cam, rig, water, flow, _mats.Unlit);
             systems.AddComponent<LoomaHud>();
             systems.AddComponent<LoomaWind>();
+            systems.AddComponent<LoomaSplash>();
         }
 
         // ------------------------------------------------------------------ Rendu

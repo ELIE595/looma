@@ -127,6 +127,7 @@ namespace Looma
         {
             if (_cam == null) return;
             GatherPointers();
+            if (LoomaSplash.Active) { _pointers.Clear(); _state = State.None; _scroll = 0f; }
 
             if (_scroll != 0f && _rig != null) _rig.Zoom(_scroll > 0 ? 0.9f : 1.1f);
 
