@@ -16,6 +16,7 @@ namespace Looma.EditorTools
     {
         public const string ScenePath = "Assets/LOOMA/Scenes/Stony_01_TheGreenEntrance.unity";
         public const string Scene02Path = "Assets/LOOMA/Scenes/Stony_02_LittleRiver.unity";
+        public const string Scene03Path = "Assets/LOOMA/Scenes/Stony_03_TheHiddenPond.unity";
         const string ShaderDir = "Assets/LOOMA/Shaders/";
         const string AutoKey = "LOOMA_AutoSetupDone";
 
@@ -53,6 +54,27 @@ namespace Looma.EditorTools
             UpdateBuildScenes();
         }
 
+        [MenuItem("LOOMA/Créer ou recréer le niveau 03 The Hidden Pond", priority = 5)]
+        public static void CreateScene03()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            CreateLevelScene(Scene03Path, 3);
+        }
+
+        public static void BatchCreateScene03()
+        {
+            CreateLevelScene(Scene03Path, 3);
+            UpdateBuildScenes();
+        }
+
+        [MenuItem("LOOMA/Ouvrir le niveau 03 The Hidden Pond", priority = 6)]
+        public static void OpenScene03()
+        {
+            if (!File.Exists(Scene03Path)) { CreateScene03(); return; }
+            if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                EditorSceneManager.OpenScene(Scene03Path, OpenSceneMode.Single);
+        }
+
         [MenuItem("LOOMA/Ouvrir le niveau 02 Little River", priority = 4)]
         public static void OpenScene02()
         {
@@ -65,7 +87,7 @@ namespace Looma.EditorTools
         public static void UpdateBuildScenes()
         {
             var list = new System.Collections.Generic.List<EditorBuildSettingsScene>();
-            foreach (var path in new[] { ScenePath, Scene02Path })
+            foreach (var path in new[] { ScenePath, Scene02Path, Scene03Path })
                 if (File.Exists(path)) list.Add(new EditorBuildSettingsScene(path, true));
             EditorBuildSettings.scenes = list.ToArray();
         }
@@ -78,7 +100,7 @@ namespace Looma.EditorTools
             var go = new GameObject("LOOMA_Level");
             var level = go.AddComponent<LoomaLevel>();
             level.levelNumber = number;
-            level.seed = number == 1 ? 7 : 23;
+            level.seed = number == 1 ? 7 : number == 2 ? 23 : 41;
             level.litShader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderDir + "LoomaStylizedLit.shader");
             level.waterShader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderDir + "LoomaWater.shader");
             level.unlitShader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderDir + "LoomaUnlitTransparent.shader");

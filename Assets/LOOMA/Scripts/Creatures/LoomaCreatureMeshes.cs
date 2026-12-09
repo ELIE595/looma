@@ -163,6 +163,111 @@ namespace Looma
             return mb.ToMesh("LOOMA_Kingfisher");
         }
 
+        /// <summary>Cistude (tortue d'eau douce) : carapace bombée sombre à points jaunes, tête et pattes. Regarde vers +Z.</summary>
+        public static Mesh BuildTurtle(float size)
+        {
+            var mb = new MeshBuilder();
+            Color shell = new Color(0.22f, 0.24f, 0.14f);
+            Color spot = new Color(0.86f, 0.74f, 0.26f);
+            Color skin = new Color(0.20f, 0.22f, 0.16f);
+            Color belly = new Color(0.78f, 0.68f, 0.34f);
+            System.Func<Vector3, Vector3, Color> shellCol = (d, n) =>
+            {
+                if (d.y < -0.15f) return A0(belly);
+                Color c = shell;
+                if (Mathf.PerlinNoise(d.x * 11f + 4f, d.z * 11f + 1f) > 0.72f) c = spot;          // petits points jaunes
+                if (Mathf.Abs(Mathf.Sin(d.x * 6f)) < 0.08f || Mathf.Abs(Mathf.Sin(d.z * 5f)) < 0.08f) c *= 0.7f; // écailles
+                return A0(c);
+            };
+            mb.AddBlob(Matrix4x4.TRS(new Vector3(0f, 0.22f, 0f) * size, Quaternion.identity, new Vector3(0.62f, 0.3f, 0.78f) * size), 2, 0.02f, 3f, 31, false, shellCol);
+            System.Func<Vector3, Vector3, Color> skinCol = (d, n) =>
+                A0(Mathf.PerlinNoise(d.x * 14f, d.z * 14f + 2f) > 0.65f ? spot : skin);
+            // tête et cou
+            mb.AddTube(new Vector3(0f, 0.2f, 0.62f) * size, new Vector3(0f, 0.26f, 0.9f) * size, 0.11f * size, 0.1f * size, 6, A0(skin), A0(skin));
+            mb.AddBlob(Matrix4x4.TRS(new Vector3(0f, 0.27f, 0.98f) * size, Quaternion.identity, new Vector3(0.15f, 0.12f, 0.2f) * size), 1, 0f, 2f, 32, false, skinCol);
+            for (int sd = -1; sd <= 1; sd += 2)
+            {
+                mb.AddBlob(Matrix4x4.TRS(new Vector3(0.09f * sd, 0.32f, 1.04f) * size, Quaternion.identity, Vector3.one * 0.035f * size), 1, 0f, 1f, 33, false, (d, n) => A0(new Color(0.9f, 0.6f, 0.1f)));
+                // pattes avant et arrière (palmées, aplaties)
+                mb.AddBlob(Matrix4x4.TRS(new Vector3(0.55f * sd, 0.1f, 0.45f) * size, Quaternion.Euler(0f, 30f * sd, 0f), new Vector3(0.22f, 0.07f, 0.14f) * size), 1, 0f, 2f, 34, false, skinCol);
+                mb.AddBlob(Matrix4x4.TRS(new Vector3(0.5f * sd, 0.1f, -0.5f) * size, Quaternion.Euler(0f, -30f * sd, 0f), new Vector3(0.2f, 0.07f, 0.13f) * size), 1, 0f, 2f, 35, false, skinCol);
+            }
+            mb.AddTube(new Vector3(0f, 0.18f, -0.72f) * size, new Vector3(0f, 0.14f, -0.95f) * size, 0.06f * size, 0.01f * size, 5, A0(skin), A0(skin));
+            return mb.ToMesh("LOOMA_Turtle");
+        }
+
+        /// <summary>Héron cendré debout (regarde vers +Z, pieds à l'origine) : corps gris, cou blanc en S, bec jaune.</summary>
+        public static Mesh BuildHeronBody(float size)
+        {
+            var mb = new MeshBuilder();
+            Color grey = new Color(0.62f, 0.66f, 0.70f);
+            Color dark = new Color(0.22f, 0.24f, 0.28f);
+            Color white = new Color(0.94f, 0.94f, 0.92f);
+            Color yellow = new Color(0.95f, 0.78f, 0.25f);
+            Color leg = new Color(0.62f, 0.52f, 0.34f);
+            System.Func<Vector3, Vector3, Color> body = (d, n) =>
+            {
+                Color c = d.y > 0.2f ? grey : Color.Lerp(white, grey, 0.4f);
+                if (d.y > 0.1f && Mathf.Abs(d.x) > 0.75f) c = dark; // bord des ailes
+                return A0(c);
+            };
+            // pattes longues
+            for (int sd = -1; sd <= 1; sd += 2)
+                mb.AddTube(new Vector3(0.07f * sd, 0f, 0f) * size, new Vector3(0.07f * sd, 0.95f, -0.05f) * size, 0.022f * size, 0.03f * size, 4, A0(leg), A0(leg));
+            // corps ovale penché
+            mb.AddBlob(Matrix4x4.TRS(new Vector3(0f, 1.15f, -0.1f) * size, Quaternion.Euler(-25f, 0f, 0f), new Vector3(0.24f, 0.28f, 0.55f) * size), 2, 0.03f, 2f, 41, false, body);
+            mb.AddBlob(Matrix4x4.TRS(new Vector3(0f, 1.0f, -0.55f) * size, Quaternion.Euler(-40f, 0f, 0f), new Vector3(0.14f, 0.05f, 0.22f) * size), 1, 0f, 1f, 42, false, (d, n) => A0(dark));
+            return mb.ToMesh("LOOMA_Heron_Body");
+        }
+
+        /// <summary>Cou et tête du héron (origine à la base du cou, regarde vers +Z) : séparés pour le coup de bec.</summary>
+        public static Mesh BuildHeronNeck(float size)
+        {
+            var mb = new MeshBuilder();
+            Color white = new Color(0.94f, 0.94f, 0.92f);
+            Color grey = new Color(0.70f, 0.73f, 0.76f);
+            Color black = new Color(0.08f, 0.08f, 0.1f);
+            Color yellow = new Color(0.95f, 0.78f, 0.25f);
+            Vector3 a = Vector3.zero, b = new Vector3(0f, 0.28f, 0.1f) * size, c = new Vector3(0f, 0.5f, 0.02f) * size;
+            mb.AddTube(a, b, 0.07f * size, 0.05f * size, 6, A0(white), A0(white));
+            mb.AddTube(b, c, 0.05f * size, 0.045f * size, 6, A0(white), A0(white));
+            mb.AddBlob(Matrix4x4.TRS(c + new Vector3(0f, 0.03f, 0.04f) * size, Quaternion.identity, new Vector3(0.07f, 0.075f, 0.1f) * size), 1, 0f, 1f, 43, false,
+                (d, n) => A0(d.y > 0.4f && Mathf.Abs(d.x) < 0.5f ? black : white));      // bandeau noir du dessus
+            mb.AddTube(c + new Vector3(0f, 0.04f, -0.06f) * size, c + new Vector3(0f, 0.08f, -0.22f) * size, 0.012f * size, 0.004f * size, 4, A0(black), A0(black)); // aigrette
+            mb.AddTube(c + new Vector3(0f, 0.02f, 0.12f) * size, c + new Vector3(0f, 0.0f, 0.36f) * size, 0.028f * size, 0.004f * size, 5, A0(yellow), A0(yellow));
+            for (int sd = -1; sd <= 1; sd += 2)
+                mb.AddBlob(Matrix4x4.TRS(c + new Vector3(0.05f * sd, 0.045f, 0.08f) * size, Quaternion.identity, Vector3.one * 0.016f * size), 1, 0f, 1f, 44, false, (d, n) => A0(black));
+            mb.AddBlob(Matrix4x4.TRS(new Vector3(0f, 0.18f, 0.06f) * size, Quaternion.identity, new Vector3(0.05f, 0.12f, 0.05f) * size), 1, 0f, 1f, 45, false, (d, n) => A0(grey));
+            return mb.ToMesh("LOOMA_Heron_Neck");
+        }
+
+        /// <summary>Salamandre tachetée : corps noir luisant à grandes taches jaunes, regarde vers +Z.</summary>
+        public static Mesh BuildSalamander(float size)
+        {
+            var mb = new MeshBuilder();
+            Color black = new Color(0.05f, 0.05f, 0.06f);
+            Color yellow = new Color(0.98f, 0.78f, 0.10f);
+            System.Func<Vector3, Vector3, Color> skin = (d, n) =>
+                A0(d.y > -0.1f && Mathf.PerlinNoise(d.x * 4f + 7f, d.z * 4f + 3f) > 0.58f ? yellow : black);
+            int segs = 6;
+            for (int i = 0; i < segs; i++)
+            {
+                float t = i / (float)(segs - 1);
+                float z = Mathf.Lerp(0.45f, -0.35f, t);
+                float r = Mathf.Lerp(0.11f, 0.075f, t);
+                mb.AddBlob(Matrix4x4.TRS(new Vector3(0f, 0.08f, z) * size, Quaternion.identity, new Vector3(r, r * 0.75f, 0.12f) * size), 1, 0.02f, 3f, 50 + i, false, skin);
+            }
+            mb.AddBlob(Matrix4x4.TRS(new Vector3(0f, 0.09f, 0.6f) * size, Quaternion.identity, new Vector3(0.12f, 0.08f, 0.13f) * size), 1, 0f, 2f, 57, false, skin);
+            mb.AddTube(new Vector3(0f, 0.07f, -0.45f) * size, new Vector3(0f, 0.04f, -0.95f) * size, 0.06f * size, 0.01f * size, 5, A0(black), A0(black));
+            for (int sd = -1; sd <= 1; sd += 2)
+            {
+                mb.AddBlob(Matrix4x4.TRS(new Vector3(0.08f * sd, 0.13f, 0.66f) * size, Quaternion.identity, Vector3.one * 0.035f * size), 1, 0f, 1f, 58, false, (d, n) => A0(black));
+                mb.AddTube(new Vector3(0.08f * sd, 0.06f, 0.32f) * size, new Vector3(0.2f * sd, 0f, 0.42f) * size, 0.03f * size, 0.025f * size, 4, A0(black), A0(yellow));
+                mb.AddTube(new Vector3(0.07f * sd, 0.06f, -0.2f) * size, new Vector3(0.2f * sd, 0f, -0.28f) * size, 0.03f * size, 0.025f * size, 4, A0(black), A0(yellow));
+            }
+            return mb.ToMesh("LOOMA_Salamander");
+        }
+
         public static Mesh BuildDragonflyBody(float size)
         {
             var mb = new MeshBuilder();

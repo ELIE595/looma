@@ -79,6 +79,7 @@ namespace Looma
             var water = new GameObject("Water").AddComponent<LoomaWater>();
             water.transform.SetParent(transform, false);
             water.Init(_mats.Water);
+            water.damping = layout.waterDamping;
             var flow = water.gameObject.AddComponent<LoomaFlow>();
             flow.Init();
 
@@ -86,6 +87,7 @@ namespace Looma
             var pads = SpawnLilyPads(env);
             SpawnLeaves();
             SpawnCreatures(env, pads);
+            if (layout.shadedGlade && particleShader != null) CreateLightShafts();
 
             var systems = new GameObject("Systems");
             systems.transform.SetParent(transform, false);
@@ -172,6 +174,20 @@ namespace Looma
             RenderSettings.fogStartDistance = 24f;
             RenderSettings.fogEndDistance = 70f;
 
+            if (LoomaLayout.Current.shadedGlade)
+            {
+                // Sous-bois : soleil plus doux et plus chaud filtré par les feuillages, ambiance verte et feutrée
+                sun.intensity = 1.05f;
+                sun.color = new Color(1.0f, 0.86f, 0.62f);
+                sun.shadowStrength = 0.85f;
+                RenderSettings.ambientSkyColor = new Color(0.46f, 0.62f, 0.52f);
+                RenderSettings.ambientEquatorColor = new Color(0.36f, 0.48f, 0.34f);
+                RenderSettings.ambientGroundColor = new Color(0.22f, 0.26f, 0.16f);
+                RenderSettings.fogColor = new Color(0.62f, 0.76f, 0.62f);
+                RenderSettings.fogStartDistance = 18f;
+                RenderSettings.fogEndDistance = 55f;
+            }
+
             Shader.SetGlobalColor("_LoomaSkyAmbient", LoomaPalette.SkyAmbient);
             Shader.SetGlobalColor("_LoomaGroundAmbient", LoomaPalette.GroundAmbient);
             Shader.SetGlobalFloat("_LoomaWaterLevel", LoomaTerrainShape.WaterLevel);
@@ -224,6 +240,47 @@ namespace Looma
             vg.intensity.Override(0.22f);
             vg.smoothness.Override(0.5f);
             vol.sharedProfile = profile;
+        }
+
+        /// <summary>Rayons de soleil doux qui traversent la canopée (quads croisés transparents, sans post-traitement).</summary>
+        void CreateLightShafts()
+        {
+            var root = new GameObject("LightShafts").transform;
+            root.SetParent(transform, false);
+            var mat = new Material(particleShader) { name = "LOOMA_LightShaft" };
+            mat.SetColor("_BaseColor", new Color(1f, 0.93f, 0.70f, 0.08f));
+            mat.SetFloat("_Softness", 1.6f);
+            mat.renderQueue = (int)RenderQueue.Transparent + 10;
+            // deux quads croisés ; le shader dessine une ellipse douce d'après les UV
+            var mesh = new Mesh { name = "LOOMA_LightShaft" };
+            mesh.vertices = new[]
+            {
+                new Vector3(-0.5f, 0f, 0f), new Vector3(0.5f, 0f, 0f), new Vector3(0.5f, 1f, 0f), new Vector3(-0.5f, 1f, 0f),
+                new Vector3(0f, 0f, -0.5f), new Vector3(0f, 0f, 0.5f), new Vector3(0f, 1f, 0.5f), new Vector3(0f, 1f, -0.5f),
+            };
+            var uv = new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) };
+            mesh.uv = new[] { uv[0], uv[1], uv[2], uv[3], uv[0], uv[1], uv[2], uv[3] };
+            mesh.colors = new[] { Color.white, Color.white, Color.white, Color.white, Color.white, Color.white, Color.white, Color.white };
+            mesh.triangles = new[] { 0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 4, 6, 5, 4, 7, 6 };
+            mesh.RecalculateBounds();
+            Vector3 lightDir = RenderSettings.sun != null ? RenderSettings.sun.transform.forward : new Vector3(0.5f, -0.75f, 0.4f);
+            Quaternion tilt = Quaternion.FromToRotation(Vector3.up, -lightDir);
+            Vector2 c = LoomaTerrainShape.PoolCenter, r = LoomaTerrainShape.PoolRadii;
+            var rng = new System.Random(seed * 13);
+            for (int i = 0; i < 6; i++)
+            {
+                float a = (float)rng.NextDouble() * Mathf.PI * 2f, k = 0.2f + 0.8f * (float)rng.NextDouble();
+                var go = new GameObject("Shaft");
+                go.transform.SetParent(root, false);
+                go.transform.position = new Vector3(c.x + Mathf.Cos(a) * r.x * k, -0.1f, c.y + Mathf.Sin(a) * r.y * k);
+                go.transform.rotation = tilt * Quaternion.Euler(0f, (float)rng.NextDouble() * 90f, 0f);
+                go.transform.localScale = new Vector3(0.9f + (float)rng.NextDouble() * 1.1f, 8f, 0.9f + (float)rng.NextDouble() * 1.1f);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+            }
         }
 
         // ------------------------------------------------------------------ Objets animés
@@ -350,6 +407,46 @@ namespace Looma
                 var kf = new GameObject("Kingfisher");
                 kf.transform.SetParent(root, false);
                 kf.AddComponent<LoomaKingfisher>().Setup(LoomaCreatureMeshes.BuildKingfisher(0.22f), _mats.Creatures, env.KingfisherPerches, i);
+            }
+
+            // Tortue (Hidden Pond) : se dore sur un rocher de l'étang
+            if (LoomaLayout.Current.turtles > 0)
+            {
+                var rocks = new List<Vector3>(env.BaskRocks);
+                if (rocks.Count == 0) foreach (var bp in env.BankPerches) if (LoomaTerrainShape.PoolDistance01(bp.x, bp.z) < 1.4f) rocks.Add(bp);
+                var turtleMesh = LoomaCreatureMeshes.BuildTurtle(0.36f);
+                for (int i = 0; i < LoomaLayout.Current.turtles; i++)
+                {
+                    var go = new GameObject("Turtle");
+                    go.transform.SetParent(root, false);
+                    go.AddComponent<LoomaTurtle>().Setup(turtleMesh, _mats.Creatures, rocks);
+                }
+            }
+
+            // Héron cendré : marche dans l'eau peu profonde du bord et pêche
+            if (LoomaLayout.Current.herons > 0)
+            {
+                var hb = LoomaCreatureMeshes.BuildHeronBody(0.9f);
+                var hn = LoomaCreatureMeshes.BuildHeronNeck(0.9f);
+                for (int i = 0; i < LoomaLayout.Current.herons; i++)
+                {
+                    var go = new GameObject("Heron");
+                    go.transform.SetParent(root, false);
+                    go.AddComponent<LoomaHeron>().Setup(hb, hn, _mats.Creatures);
+                }
+            }
+
+            // Salamandre : cachée sous un tas de feuilles au bord de l'eau
+            if (env.SalamanderHomes.Count > 0)
+            {
+                var sm = LoomaCreatureMeshes.BuildSalamander(0.28f);
+                var leaf = LoomaCreatureMeshes.BuildLeaf(seed * 5 + 1);
+                foreach (var home in env.SalamanderHomes)
+                {
+                    var go = new GameObject("Salamander");
+                    go.transform.SetParent(root, false);
+                    go.AddComponent<LoomaSalamander>().Setup(sm, _mats.Creatures, leaf, home);
+                }
             }
 
             // Libellules

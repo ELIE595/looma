@@ -95,3 +95,33 @@
 - **Son :** `kingfisher_call` ajouté dans `Resources/LoomaAudio/LISEZMOI.txt` (fourni par l'équipe).
 - **Statut :** **provisoire — non approuvé.**
 - **Captures :** `docs/captures/niveau02_jeu.png`, `niveau02_ensemble.png`, `niveau02_cascade.png`.
+
+## 2026-12-10 — Niveau Stony 03 « The Hidden Pond » (branche `niveau-03-hidden-pond`)
+
+- **Demande d'Elie :** continuer la suite du jeu dans l'ordre.
+- **Géographie :** un grand étang caché, profond (1,6 m) et calme, au centre du diorama, alimenté par un mince filet
+  d'eau qui tombe d'un petit rebord (0,7 m). Courant presque nul (0,25 m/s) et eau qui amortit moins les vagues :
+  les ondulations portent loin sur toute la surface. 18 nénuphars (certains en fleurs), 36 roseaux, souches et
+  rochers moussus, tronc mort. Mêmes assets nature, même style verrouillé : aucun asset remplacé.
+- **Ambiance « sous-bois » :** canopée plus dense autour de l'étang (30 arbres + 16 en lisière au lieu de 20 + 10),
+  plus de buissons et de fougères, soleil plus doux et plus chaud, lumière ambiante verte et feutrée, brume plus
+  proche, et 6 rayons de soleil doux qui traversent les feuillages jusqu'à l'eau.
+- **Espèces à découvrir (5) :**
+  - **cistude** (nouvelle) : elle se dore sur un rocher de l'étang ; si on touche l'eau près d'elle ou qu'une vague
+    arrive, elle glisse dans l'eau, nage, montre la tête pour respirer puis regrimpe ;
+  - **héron cendré** (nouveau) : il marche lentement dans l'eau peu profonde du bord, guette et pêche d'un coup de
+    bec ; si on touche trop près, il s'envole un peu plus loin ;
+  - **salamandre tachetée** (nouvelle) : cachée sous un tas de feuilles au bord de l'eau (les feuilles frémissent de
+    temps en temps) ; elle sort quand on touche ou qu'on écarte la végétation près du tas, puis retourne se cacher ;
+  - grenouille sur les nénuphars, papillons citron.
+  Vairons et libellules sont présents pour l'ambiance. Les trois nouveaux animaux sont des formes provisoires en
+  attendant les modèles de l'artiste 3D.
+- **Progression :** l'écran de fin du 02 propose maintenant « Niveau suivant » vers le 03 (FR/EN/ES). Les trois
+  scènes sont dans les Build Settings. Menu « LOOMA > Ouvrir le niveau 03 The Hidden Pond ».
+- **Non-régression :** les niveaux 01 et 02 donnent exactement les mêmes objets et triangles qu'avant (vérifié).
+- **Budget :** 325 objets nature, ≈ 463 000 triangles dans le pire cas. Mesure indicative sur le PC d'Elie
+  (réglages « Mobile », rendu seul) : 23,1 ms par image (≈ 43 img/s), PC occupé par d'autres programmes. Un peu
+  sous l'objectif de 45 : si le téléphone le confirme, on réduira les fougères et buissons du sous-bois.
+- **Sons :** `heron_call` et `leaves_rustle` ajoutés à `Resources/LoomaAudio/LISEZMOI.txt` (fournis par l'équipe).
+- **Statut :** **provisoire — non approuvé.**
+- **Captures :** `docs/captures/niveau03_jeu.png`, `niveau03_ensemble.png`.

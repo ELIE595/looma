@@ -1,8 +1,8 @@
 {
   "projet": "LOOMA",
   "univers": "Stony",
-  "niveau": "01 The Green Entrance + 02 Little River",
-  "version": "niveau-02-little-river",
+  "niveau": "Stony 01 à 03",
+  "version": "niveau-03-hidden-pond",
   "note": "Assets provisoires : aucun n'est approuvé. Licence CC0 (Poly Haven), attribution non obligatoire mais conservée.",
   "assets": [
     {
@@ -1113,6 +1113,49 @@
       "phase": 5,
       "fichier": "Scenes/Stony_02_LittleRiver.unity + Scripts/Core/LoomaLayout.cs",
       "description": "Rivière en méandres, 2 petits rapides, gué de 4 pierres, cascade de 1 m, bassin d'arrivée ; réutilise les assets nature existants",
+      "source": "LOOMA (code)",
+      "licence": "LOOMA",
+      "statut": "provisoire — non approuvé"
+    },
+    {
+      "nom": "Cistude (placeholder)",
+      "categorie": "animal",
+      "phase": 6,
+      "niveau": "Stony 03 The Hidden Pond",
+      "fichier": "Scripts/Creatures/LoomaCreatureMeshes.cs (BuildTurtle + Scripts/Creatures/LoomaTurtle.cs)",
+      "description": "Forme procédurale provisoire en attendant le modèle de l'artiste 3D. Se dore sur un rocher de l'étang, plonge si on touche près d'elle, remonte respirer puis regrimpe",
+      "source": "LOOMA (code)",
+      "licence": "LOOMA",
+      "statut": "provisoire — non approuvé"
+    },
+    {
+      "nom": "Héron cendré (placeholder)",
+      "categorie": "animal",
+      "phase": 6,
+      "niveau": "Stony 03 The Hidden Pond",
+      "fichier": "Scripts/Creatures/LoomaCreatureMeshes.cs (BuildHeronBody/BuildHeronNeck + Scripts/Creatures/LoomaHeron.cs)",
+      "description": "Forme procédurale provisoire en attendant le modèle de l'artiste 3D. Marche dans l'eau peu profonde, pêche d'un coup de bec, s'envole si on touche trop près",
+      "source": "LOOMA (code)",
+      "licence": "LOOMA",
+      "statut": "provisoire — non approuvé"
+    },
+    {
+      "nom": "Salamandre tachetée (placeholder)",
+      "categorie": "animal",
+      "phase": 6,
+      "niveau": "Stony 03 The Hidden Pond",
+      "fichier": "Scripts/Creatures/LoomaCreatureMeshes.cs (BuildSalamander + Scripts/Creatures/LoomaSalamander.cs)",
+      "description": "Forme procédurale provisoire en attendant le modèle de l'artiste 3D. Cachée sous un tas de feuilles au bord de l'eau, sort quand on touche ou écarte la végétation",
+      "source": "LOOMA (code)",
+      "licence": "LOOMA",
+      "statut": "provisoire — non approuvé"
+    },
+    {
+      "nom": "Scène Stony_03_TheHiddenPond",
+      "categorie": "niveau",
+      "phase": 6,
+      "fichier": "Scenes/Stony_03_TheHiddenPond.unity + Scripts/Core/LoomaLayout.cs (Stony03)",
+      "description": "Étang caché profond et calme (eau presque immobile), filet d'eau d'alimentation, sous-bois dense, lumière filtrée et rayons doux, rochers à tortue ; réutilise les assets nature existants",
       "source": "LOOMA (code)",
       "licence": "LOOMA",
       "statut": "provisoire — non approuvé"

@@ -39,10 +39,15 @@ namespace Looma
         public SpeciesId[] species;
         public int minnows, trout, dragonflies, butterflies, kingfishers, lilyPads, reeds;
         public bool frog;
+        public int turtles, herons, salamanders, baskingRocks;
+
+        // Ambiance
+        public float waterDamping = 0.986f; // plus proche de 1 = les ondulations portent plus loin (eau calme)
+        public bool shadedGlade;            // sous-bois : lumière filtrée, rayons doux, canopée dense
 
         public static LoomaLayout Current = Stony01();
 
-        public static LoomaLayout ForLevel(int n) => n == 2 ? Stony02() : Stony01();
+        public static LoomaLayout ForLevel(int n) => n == 3 ? Stony03() : n == 2 ? Stony02() : Stony01();
 
         /// <summary>Stony 01 « The Green Entrance » : petit ruisseau, cascade, bassin aux nénuphars.</summary>
         public static LoomaLayout Stony01() => new LoomaLayout
@@ -69,7 +74,7 @@ namespace Looma
         /// </summary>
         public static LoomaLayout Stony02() => new LoomaLayout
         {
-            number = 2, levelKey = "level_02", completeKey = "complete_body_02", nextScene = null,
+            number = 2, levelKey = "level_02", completeKey = "complete_body_02", nextScene = "Stony_03_TheHiddenPond",
             streamPath = new[]
             {
                 new Vector2(-9.8f, 9.6f), new Vector2(-7.2f, 8.2f), new Vector2(-4.4f, 9.0f), new Vector2(-1.6f, 8.0f),
@@ -85,6 +90,30 @@ namespace Looma
             panMin = new Vector2(-8f, -6f), panMax = new Vector2(8f, 8f),
             species = new[] { SpeciesId.Trout, SpeciesId.Minnow, SpeciesId.Kingfisher, SpeciesId.Dragonfly, SpeciesId.Snail },
             minnows = 8, trout = 3, dragonflies = 3, butterflies = 2, kingfishers = 1, lilyPads = 0, reeds = 30, frog = false,
+        };
+
+        /// <summary>
+        /// Stony 03 « The Hidden Pond » : un étang caché, calme et profond, au milieu d'un sous-bois dense.
+        /// Un mince filet d'eau l'alimente ; l'eau est presque immobile, les ondulations y portent loin.
+        /// </summary>
+        public static LoomaLayout Stony03() => new LoomaLayout
+        {
+            number = 3, levelKey = "level_03", completeKey = "complete_body_03", nextScene = null,
+            streamPath = new[]
+            {
+                new Vector2(-8.2f, 9.2f), new Vector2(-6.4f, 7.6f), new Vector2(-4.6f, 6.4f), new Vector2(-3.0f, 4.6f),
+                new Vector2(-1.8f, 3.0f),
+            },
+            widthStart = 0.6f, widthEnd = 0.9f, bedDepth = 0.35f, streamSpeed = 0.25f, fordSegment = 1, fordStones = 3,
+            poolCenter = new Vector2(0.6f, -0.4f), poolRadii = new Vector2(5.4f, 4.3f), poolDepth = 1.6f,
+            waterRect = Rect.MinMaxRect(-11f, -6.6f, 7.8f, 11f), fallHeight = 0.7f,
+            logA = new Vector3(4.6f, 0f, 4.6f), logB = new Vector3(7.2f, 0f, 2.8f),
+            camTarget = new Vector3(0.4f, 0f, -0.6f), camYaw = -14f, camDistance = 12.5f,
+            panMin = new Vector2(-7f, -6f), panMax = new Vector2(7f, 7.5f),
+            species = new[] { SpeciesId.Turtle, SpeciesId.Frog, SpeciesId.Salamander, SpeciesId.Heron, SpeciesId.Butterfly },
+            minnows = 6, trout = 0, dragonflies = 2, butterflies = 4, kingfishers = 0, lilyPads = 18, reeds = 36, frog = true,
+            turtles = 1, herons = 1, salamanders = 1, baskingRocks = 2,
+            waterDamping = 0.994f, shadedGlade = true,
         };
     }
 }

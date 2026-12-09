@@ -18,6 +18,8 @@ namespace Looma
         public readonly List<Vector3> LilyAnchors = new List<Vector3>();
         public readonly List<Vector3> BankPerches = new List<Vector3>();
         public readonly List<Vector3> KingfisherPerches = new List<Vector3>(); // bout de branches au-dessus de l'eau
+        public readonly List<Vector3> BaskRocks = new List<Vector3>();          // dessus des rochers à tortue, dans l'étang
+        public readonly List<Vector3> SalamanderHomes = new List<Vector3>();    // tas de feuilles au bord de l'eau
         public readonly List<Vector3> ReedPoints = new List<Vector3>();
         public Vector3 LogStart, LogEnd;
         public float LogRadius;
@@ -102,15 +104,18 @@ namespace Looma
             BuildSpringRocks();
             BuildLog();
             BuildKingfisherPerches(LoomaLayout.Current.kingfishers > 0 ? 3 : 0);
+            BuildBaskingRocks(LoomaLayout.Current.baskingRocks);
+            FindSalamanderHomes(LoomaLayout.Current.salamanders);
             BuildRocks(46);
             BuildStreamStones(26);
             BuildSteppingStones();
             BuildBankWood();
             BuildSecondTrunk();
-            BuildTrees(20);
-            BuildEdgeTrees(10);
-            BuildBushes(36);
-            BuildFerns(70);
+            bool glade = LoomaLayout.Current.shadedGlade; // sous-bois : canopée dense autour de l'étang
+            BuildTrees(glade ? 30 : 20);
+            BuildEdgeTrees(glade ? 16 : 10);
+            BuildBushes(glade ? 42 : 36);
+            BuildFerns(glade ? 85 : 70);
             BuildTreeUndergrowth(2);
             BuildUndergrowth(90);
             BuildGroundBranches(12);
@@ -463,7 +468,7 @@ namespace Looma
                 if (InFrontView(p.x, p.z) || FallView(p.x, p.z)) continue;
                 // pas trop au milieu de la vue : surtout au fond et sur les côtés
                 // (Little River : la rivière occupe déjà le centre, on garde des arbres sur ses berges)
-                float clear = LoomaLayout.Current.number >= 2 ? 1.2f : 3.8f;
+                float clear = LoomaLayout.Current.shadedGlade ? 0.4f : LoomaLayout.Current.number >= 2 ? 1.2f : 3.8f;
                 if (p.z < CamT.z + clear && Mathf.Abs(p.x - CamT.x - 0.4f) < 6.5f) continue;
                 if (!PlaceRealTree(p)) AddTree(p, R(3.4f, 6.2f), placed);
                 placed++;
@@ -881,6 +886,55 @@ namespace Looma
                 placed++;
             }
         }
+
+        /// <summary>Rochers moussus dans l'étang dont le dessus sort de l'eau : la tortue s'y dore au soleil.</summary>
+        void BuildBaskingRocks(int count)
+        {
+            Vector2 c = LoomaTerrainShape.PoolCenter, r = LoomaTerrainShape.PoolRadii;
+            for (int i = 0; i < 400 && _res.BaskRocks.Count < count; i++)
+            {
+                float a = R(0f, Mathf.PI * 2f), k = R(0.86f, 1.08f);
+                float x = c.x + Mathf.Cos(a) * r.x * k, z = c.y + Mathf.Sin(a) * r.y * k;
+                float depth = LoomaTerrainShape.WaterDepth(x, z);
+                if (depth < 0.25f || depth > 0.8f || !Free(x, z, 2.0f)) continue;
+                float size = Mathf.Clamp((depth + 0.25f) / 0.9f, 0.55f, 1.05f);
+                Vector3 p = new Vector3(x, -depth, z);
+                AddRock(p, size, 0.75f, 1700 + i);
+                float top = -depth + _lastRockTop;
+                if (top < 0.06f)
+                {
+                    // le scan est trop bas : une pierre plate posée dessus fait affleurer le perchoir
+                    var m = Matrix4x4.TRS(new Vector3(x, 0.02f, z), Quaternion.Euler(0f, R(0f, 360f), 0f), new Vector3(0.5f, 0.16f, 0.42f));
+                    _props.AddBlob(m, 1, 0.15f, 1.4f, 1750 + i, true, (d3, nrm) =>
+                    {
+                        Color col = Color.Lerp(LoomaPalette.Stone, LoomaPalette.MossLight, Mathf.Clamp01(nrm.y - 0.5f) * 0.7f);
+                        col.a = 0f;
+                        return col;
+                    });
+                    top = 0.1f;
+                }
+                _res.BaskRocks.Add(new Vector3(x, top, z));
+            }
+        }
+
+        /// <summary>Endroits au bord de l'étang, côté joueur, où la salamandre se cache sous les feuilles.</summary>
+        void FindSalamanderHomes(int count)
+        {
+            Vector2 c = LoomaTerrainShape.PoolCenter;
+            for (int i = 0; i < 600 && _res.SalamanderHomes.Count < count; i++)
+            {
+                Vector2 o = Random2();
+                float x = c.x + o.x, z = c.y + o.y;
+                float pd = LoomaTerrainShape.PoolDistance01(x, z);
+                float h = LoomaTerrainShape.Height(x, z);
+                if (pd < 1.22f || pd > 1.5f || h < 0.06f || h > 0.5f || z > c.y || !Free(x, z, 0.7f)) continue;
+                var home = new Vector3(x, h, z);
+                _res.SalamanderHomes.Add(home);
+                Occupy(home);
+            }
+        }
+
+        Vector2 Random2() => new Vector2(R(-8f, 8f), R(-7f, 7f));
 
         /// <summary>Second tronc mort couché dans le sous-bois (habitat, champignons).</summary>
         void BuildSecondTrunk()
