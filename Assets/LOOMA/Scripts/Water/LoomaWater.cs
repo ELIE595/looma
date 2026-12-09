@@ -20,6 +20,7 @@ namespace Looma
 
         [Header("Vie ambiante")]
         public float springBubbleInterval = 0.22f;
+        public bool springBubbles = true; // désactivé quand la cascade alimente la source
         public float randomDropInterval = 3.5f;
 
         int _nx, _nz;
@@ -126,7 +127,7 @@ namespace Looma
         {
             // La source bouillonne doucement
             _bubbleTimer -= dt;
-            if (_bubbleTimer <= 0f)
+            if (springBubbles && _bubbleTimer <= 0f)
             {
                 _bubbleTimer = springBubbleInterval * Random.Range(0.6f, 1.4f);
                 Vector2 s = LoomaTerrainShape.SpringPos + Random.insideUnitCircle * 0.35f;

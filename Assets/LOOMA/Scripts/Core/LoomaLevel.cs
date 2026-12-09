@@ -17,6 +17,8 @@ namespace Looma
         public Shader waterShader;
         public Shader unlitShader;
         public Shader terrainShader;
+        public Shader waterfallShader;
+        public Shader particleShader;
 
         [Header("Sol texturé (herbe, terre, mousse, galets, vase) — rempli par le menu LOOMA")]
         public Texture2D[] groundLayers = new Texture2D[5];
@@ -48,6 +50,8 @@ namespace Looma
             if (waterShader == null) waterShader = Shader.Find("LOOMA/Water");
             if (unlitShader == null) unlitShader = Shader.Find("LOOMA/UnlitTransparent");
             if (terrainShader == null) terrainShader = Shader.Find("LOOMA/Terrain");
+            if (waterfallShader == null) waterfallShader = Shader.Find("LOOMA/Waterfall");
+            if (particleShader == null) particleShader = Shader.Find("LOOMA/SoftParticle");
             if (litShader == null || waterShader == null || unlitShader == null)
             {
                 Debug.LogError("[LOOMA] Shaders introuvables. Utilisez le menu LOOMA > Créer la scène du prototype.");
@@ -85,6 +89,14 @@ namespace Looma
             systems.AddComponent<LoomaHud>();
             systems.AddComponent<LoomaWind>();
             systems.AddComponent<LoomaSplash>();
+
+            // Petite cascade à la source du ruisseau (après LoomaAudio pour sa boucle sonore)
+            if (waterfallShader != null)
+            {
+                var fall = new GameObject("Waterfall").AddComponent<LoomaWaterfall>();
+                fall.transform.SetParent(transform, false);
+                fall.Init(waterfallShader, particleShader, water, flow);
+            }
         }
 
         // ------------------------------------------------------------------ Rendu

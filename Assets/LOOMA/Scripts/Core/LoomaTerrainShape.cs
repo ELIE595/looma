@@ -29,6 +29,12 @@ namespace Looma
         public static readonly Vector2 PoolRadii = new Vector2(4.4f, 3.4f);
         public static Vector2 SpringPos => StreamPath[0];
 
+        // Petite cascade à la source : un rebord rocheux derrière la source, l'eau tombe dans le début du ruisseau.
+        public static Vector2 FallBackDir => (StreamPath[0] - StreamPath[1]).normalized; // de la source vers le rebord
+        public const float FallHeight = 1.3f;
+        public static Vector3 FallLip { get { var b = SpringPos + FallBackDir * 0.85f; return new Vector3(b.x, FallHeight, b.y); } }
+        public static Vector3 FallFoot { get { var b = SpringPos + FallBackDir * 0.2f; return new Vector3(b.x, WaterLevel, b.y); } }
+
         // Rectangle couvert par la simulation d'eau (doit englober ruisseau + bassin).
         public static readonly Rect WaterRect = Rect.MinMaxRect(-10.8f, -6.6f, 7.4f, 11.2f);
 
@@ -124,6 +130,20 @@ namespace Looma
             {
                 float poolBed = -1.45f * (1f - 0.55f * pd * pd) + bedNoise;
                 h = Mathf.Lerp(h, Mathf.Min(h, poolBed), poolMask);
+            }
+
+            // Rebord de la cascade : paroi raide derrière la source, sommet à FallHeight
+            Vector2 fb = FallBackDir;
+            Vector2 rel = new Vector2(x - StreamPath[0].x, z - StreamPath[0].y);
+            float along = Vector2.Dot(rel, fb);
+            float lateral = Mathf.Abs(rel.x * -fb.y + rel.y * fb.x);
+            if (along > 0.3f && along < 3.6f && lateral < 2.6f)
+            {
+                float wall = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.9f, along))
+                           * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2.6f, 3.6f, along)));
+                float sideMask = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.3f, 2.6f, lateral));
+                float top = FallHeight + 0.08f + (Fbm(x * 1.3f, z * 1.3f) - 0.5f) * 0.2f;
+                h = Mathf.Max(h, Mathf.Lerp(h, top, wall * sideMask));
             }
             return h;
         }

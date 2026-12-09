@@ -40,3 +40,34 @@
   `phase3_sol_jeu.png`, `phase3_sol_ensemble.png`.
 - **À revoir :** contraste entre décor réaliste et animaux/nénuphars stylisés ; feuilles de chêne non lobées (feuilles
   scannées génériques) ; mesure des fps sur un vrai téléphone Android et iPhone.
+
+## 2026-12-09 — Petite cascade et décor enrichi, Stony 01 (branche `decor-realiste`)
+
+- **Demande d'Elie :** « il manque la petite chute d'eau, et ajoute du décor ».
+- **Cascade à la source du ruisseau :** paroi raide d'environ 1,3 m derrière la source (terrain), encadrée par
+  13 rochers moussus scannés ; la paroi prend la texture galets/mousse au lieu de l'herbe. Nappe d'eau courbée
+  (profil de chute) avec le nouveau shader `LOOMA/Waterfall` : turquoise transparent, bandes d'écume qui défilent
+  vers le bas. Disque d'écume animé au pied, éclaboussures (40 particules max) et brume légère (16 max) avec le
+  shader `LOOMA/SoftParticle`. Ondulations continues dans l'eau au point d'impact (remplacent le bouillonnement
+  de la source) et courant du ruisseau ~1,9 fois plus fort au pied de la chute. Toucher la cascade : grosse
+  éclaboussure, vague, son « splash ». Son en boucle « waterfall_loop » (fourni par l'équipe, silence s'il manque,
+  nom ajouté dans `Resources/LoomaAudio/LISEZMOI.txt`).
+- **Décor enrichi :** 10 arbres de plus au fond et sur les côtés (30 au total, mêmes 5 essences, tailles et rotations
+  variées) ; sous-bois au pied des arbres (fougères, petits arbustes, mousse) ; sous-bois général 70 → 90 ;
+  12 touffes de fleurs sauvages en lisière ; 9 touffes d'iris d'eau (jaunes et violets) au bord calme du bassin,
+  pas sur le bord avant ; roseaux 16 → 24 ; second tronc mort couché (Poly Haven `dead_tree_trunk_02`, 3 143 tris) ;
+  12 branches mortes au sol (Poly Haven `dry_branches_medium_01`, ~1 450 tris, LOD1 ~300) ; 26 pierres scannées le
+  long des berges du ruisseau ; colonies de champignons au pied des souches et du second tronc. La ligne de vue
+  caméra → cascade et le premier plan devant le bassin restent dégagés.
+- **Budget :** 282 objets nature (176 avant) ; scène ≈ 394 000 triangles dans le pire cas (tout en LOD0), au-dessus
+  de la cible de 300 000 : en jeu, les arbres éloignés et les petits objets sont en LOD1. Mesure de rendu indicative
+  sur le PC d'Elie (réglages « Mobile », 1280 × 720) : 18,3 à 18,9 ms par image au mieux (≈ 53 à 55 img/s, objectif
+  ≥ 45 tenu), soit autant qu'avant ces ajouts. Les mesures variaient beaucoup car d'autres programmes chargeaient
+  le processeur (jusqu'à ≈ 19 img/s dans les pires essais). À confirmer sur un vrai téléphone.
+- **Statut :** **provisoire — non approuvé.**
+- **Fichiers :** `Assets/LOOMA/Shaders/LoomaWaterfall.shader`, `Assets/LOOMA/Shaders/LoomaSoftParticle.shader`,
+  `Assets/LOOMA/Scripts/Water/LoomaWaterfall.cs`, `LoomaWater.cs`, `LoomaFlow.cs`, `Scripts/Audio/LoomaAudio.cs`,
+  `Scripts/Core/LoomaTerrainShape.cs`, `Scripts/Core/LoomaLevel.cs`, `Scripts/World/LoomaEnvironmentBuilder.cs`,
+  `Scripts/World/LoomaNatureAssets.cs`, `Editor/LoomaNatureImporter.cs`, `Editor/LoomaSetup.cs`, `Editor/LoomaCapture.cs`,
+  `Art/Nature/Dead_Trunk_02/*`, `Art/Nature/Branches/*`, `Art/LOOMA_ASSET_MANIFEST.json` (46 assets).
+- **Captures :** `docs/captures/cascade_proche.png`, `cascade_jeu.png`, `cascade_ensemble.png`.

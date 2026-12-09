@@ -45,7 +45,7 @@ namespace Looma.EditorTools
         public static void BatchAll()
         {
             string[] args = System.Environment.GetCommandLineArgs();
-            string level = null, lineup = null, overview = null;
+            string level = null, lineup = null, overview = null, fall = null;
             bool bench = false;
             for (int i = 0; i < args.Length - 1; i++)
             {
@@ -53,11 +53,13 @@ namespace Looma.EditorTools
                 if (args[i] == "-loomaLineup") lineup = args[i + 1];
                 if (args[i] == "-loomaOverview") overview = args[i + 1];
                 if (args[i] == "-loomaBench") bench = true;
+                if (args[i] == "-loomaFall") fall = args[i + 1];
             }
             AssetDatabase.Refresh();
             if (level != null) Capture(level, 1920, 1080, false);
             if (overview != null) Capture(overview, 1920, 1080, false, 2.1f);
             if (lineup != null) Capture(lineup, 1920, 1080, true);
+            if (fall != null) Capture(fall, 1920, 1080, false, 1f, true);
             if (bench)
             {
                 Bench(false);
@@ -141,7 +143,8 @@ namespace Looma.EditorTools
         public static void Capture(string path, int width, int height) => Capture(path, width, height, false);
 
         /// <param name="pullBack">Vue d'ensemble : recule la caméra (1 = vue de jeu).</param>
-        public static void Capture(string path, int width, int height, bool lineup, float pullBack = 1f)
+        /// <param name="fallView">Vue rapprochée de la petite cascade.</param>
+        public static void Capture(string path, int width, int height, bool lineup, float pullBack = 1f, bool fallView = false)
         {
             EditorSceneManager.OpenScene(LoomaSetup.ScenePath, OpenSceneMode.Single);
             var src = Object.FindFirstObjectByType<LoomaLevel>();
@@ -157,6 +160,18 @@ namespace Looma.EditorTools
 
             var cam = Camera.main;
             if (cam == null) { Debug.LogError("[LOOMA] Capture : pas de caméra."); return; }
+            // les particules (éclaboussures, brume) ne tournent pas hors Play : on les avance de 2 s
+            foreach (var ps in Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None)) ps.Simulate(2f, true, true);
+            if (fallView)
+            {
+                Vector3 foot = LoomaTerrainShape.FallFoot;
+                Vector2 b = LoomaTerrainShape.FallBackDir;
+                Vector3 fwd = new Vector3(-b.x, 0f, -b.y);
+                Vector3 side = Vector3.Cross(Vector3.up, fwd);
+                cam.transform.position = foot + fwd * 4.6f + side * 1.4f + Vector3.up * 2.3f;
+                cam.transform.LookAt(foot + Vector3.up * 0.75f);
+                cam.fieldOfView = 46f;
+            }
             if (lineup) Lineup(level, cam);
             else if (pullBack != 1f && cam.transform.forward.y < -0.05f)
             {

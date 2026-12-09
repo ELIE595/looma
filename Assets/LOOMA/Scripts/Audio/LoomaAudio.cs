@@ -61,6 +61,27 @@ namespace Looma
             return src;
         }
 
+        /// <summary>Boucle sonore placée dans le décor (ex. « waterfall_loop »). Renvoie null si le fichier manque (silence).</summary>
+        public AudioSource LoopAt(string id, Vector3 position, float volume)
+        {
+            var clip = Get(id);
+            if (clip == null) return null;
+            var go = new GameObject("Sound_" + id);
+            go.transform.SetParent(transform, false);
+            go.transform.position = position;
+            var src = go.AddComponent<AudioSource>();
+            src.clip = clip;
+            src.loop = true;
+            src.volume = volume * ambienceVolume;
+            src.spatialBlend = 0.6f; // entendu partout, plus fort quand la caméra s'approche
+            src.rolloffMode = AudioRolloffMode.Linear;
+            src.minDistance = 4f;
+            src.maxDistance = 45f;
+            src.playOnAwake = false;
+            src.Play();
+            return src;
+        }
+
         AudioClip Get(string id)
         {
             if (_clips.TryGetValue(id, out var c)) return c;

@@ -6,6 +6,78 @@
   "note": "Assets provisoires : aucun n'est approuvé. Licence CC0 (Poly Haven), attribution non obligatoire mais conservée.",
   "assets": [
     {
+      "nom": "SM_Branches_A",
+      "categorie": "nature",
+      "phase": 1,
+      "fichier": "Nature/Branches/SM_Branches_A.fbx",
+      "triangles_lod0": 1446,
+      "triangles_lod1": 346,
+      "triangles_source": 5933,
+      "dimensions_m": [
+        0.324,
+        1.297,
+        0.34
+      ],
+      "textures": [
+        "T_Branches_BaseMap.jpg",
+        "T_Branches_Normal.jpg"
+      ],
+      "statut": "provisoire — non approuvé",
+      "source": "https://polyhaven.com/a/dry_branches_medium_01",
+      "auteurs": {
+        "Rico Cilliers": "All"
+      },
+      "licence": "CC0"
+    },
+    {
+      "nom": "SM_Branches_B",
+      "categorie": "nature",
+      "phase": 1,
+      "fichier": "Nature/Branches/SM_Branches_B.fbx",
+      "triangles_lod0": 1448,
+      "triangles_lod1": 304,
+      "triangles_source": 5254,
+      "dimensions_m": [
+        0.149,
+        1.039,
+        0.141
+      ],
+      "textures": [
+        "T_Branches_BaseMap.jpg",
+        "T_Branches_Normal.jpg"
+      ],
+      "statut": "provisoire — non approuvé",
+      "source": "https://polyhaven.com/a/dry_branches_medium_01",
+      "auteurs": {
+        "Rico Cilliers": "All"
+      },
+      "licence": "CC0"
+    },
+    {
+      "nom": "SM_Branches_C",
+      "categorie": "nature",
+      "phase": 1,
+      "fichier": "Nature/Branches/SM_Branches_C.fbx",
+      "triangles_lod0": 1430,
+      "triangles_lod1": 313,
+      "triangles_source": 5616,
+      "dimensions_m": [
+        0.129,
+        0.78,
+        0.143
+      ],
+      "textures": [
+        "T_Branches_BaseMap.jpg",
+        "T_Branches_Normal.jpg"
+      ],
+      "statut": "provisoire — non approuvé",
+      "source": "https://polyhaven.com/a/dry_branches_medium_01",
+      "auteurs": {
+        "Rico Cilliers": "All"
+      },
+      "licence": "CC0"
+    },
+    {
       "nom": "SM_Dead_Trunk",
       "categorie": "nature",
       "phase": 1,
@@ -26,6 +98,31 @@
       "source": "https://polyhaven.com/a/dead_tree_trunk",
       "auteurs": {
         "Rob Tuytel": "All"
+      },
+      "licence": "CC0"
+    },
+    {
+      "nom": "SM_Dead_Trunk_02",
+      "categorie": "nature",
+      "phase": 1,
+      "fichier": "Nature/Dead_Trunk_02/SM_Dead_Trunk_02.fbx",
+      "triangles_lod0": 3143,
+      "triangles_lod1": 648,
+      "triangles_source": 83128,
+      "dimensions_m": [
+        4.051,
+        1.047,
+        1.055
+      ],
+      "textures": [
+        "T_Dead_Trunk_02_BaseMap.jpg",
+        "T_Dead_Trunk_02_Normal.jpg"
+      ],
+      "statut": "provisoire — non approuvé",
+      "source": "https://polyhaven.com/a/dead_tree_trunk_02",
+      "auteurs": {
+        "Jenelle van Heerden": "Photography",
+        "Rico Cilliers": "processing"
       },
       "licence": "CC0"
     },
@@ -985,6 +1082,17 @@
       "resolution": "1024 (ASTC 6x6 sur mobile)",
       "source": "https://polyhaven.com/a/brown_mud_02",
       "licence": "CC0",
+      "statut": "provisoire — non approuvé"
+    },
+    {
+      "nom": "Cascade de la source",
+      "categorie": "effet eau",
+      "phase": 4,
+      "fichier": "Shaders/LoomaWaterfall.shader + Shaders/LoomaSoftParticle.shader + Scripts/Water/LoomaWaterfall.cs",
+      "description": "Nappe d'eau courbée, disque d'écume, 40 éclaboussures + 16 particules de brume au maximum",
+      "son": "waterfall_loop (fourni par l'équipe, silence s'il manque)",
+      "source": "LOOMA (code)",
+      "licence": "LOOMA",
       "statut": "provisoire — non approuvé"
     }
   ]

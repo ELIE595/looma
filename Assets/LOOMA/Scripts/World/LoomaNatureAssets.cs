@@ -9,7 +9,8 @@ namespace Looma
     public enum LoomaNatureRole
     {
         Rock, Stump, DeadTrunk, Roots, Fern, ShrubBroad, ShrubSmall, ShrubLow, Moss,
-        TreeOak, TreeWillow, TreeBirch, TreeAlder, TreeYoung
+        TreeOak, TreeWillow, TreeBirch, TreeAlder, TreeYoung,
+        Branches // ajouté en fin de liste : les valeurs déjà enregistrées dans la scène ne changent pas
     }
 
     /// <summary>
@@ -35,6 +36,8 @@ namespace Looma
             for (int i = 0; i < arr.Length; i++) arr[i] = i == leaf ? leafMaterial : material;
             return arr;
         }
+
+        public static bool IsTree(LoomaNatureRole r) => r >= LoomaNatureRole.TreeOak && r <= LoomaNatureRole.TreeYoung;
 
         public static int Tris(Mesh m)
         {
@@ -66,6 +69,14 @@ namespace Looma
         }
 
         public bool Has(LoomaNatureRole role) => _byRole.ContainsKey(role);
+
+        /// <summary>Asset précis d'un rôle (par son id), sinon un au hasard.</summary>
+        public LoomaNatureAsset PickId(LoomaNatureRole role, string id, System.Random rng)
+        {
+            if (_byRole.TryGetValue(role, out var list))
+                foreach (var a in list) if (a.id == id) return a;
+            return Pick(role, rng);
+        }
 
         public LoomaNatureAsset Pick(LoomaNatureRole role, System.Random rng)
         {
@@ -104,7 +115,7 @@ namespace Looma
                 mr1.shadowCastingMode = shadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 var group = go.AddComponent<LODGroup>();
                 // Arbres : version allégée dès qu'ils occupent moins de la moitié de l'écran en hauteur
-                float lod0 = a.role >= LoomaNatureRole.TreeOak ? 0.5f : 0.35f;
+                float lod0 = LoomaNatureAsset.IsTree(a.role) ? 0.5f : 0.35f;
                 group.SetLODs(new[] { new LOD(lod0, new Renderer[] { mr }), new LOD(0.02f, new Renderer[] { mr1 }) });
                 group.RecalculateBounds();
             }

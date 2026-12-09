@@ -68,6 +68,7 @@ namespace Looma.EditorTools
             ("Shrub_Small", LoomaNatureRole.ShrubSmall), ("Shrub_Low", LoomaNatureRole.ShrubLow), ("Moss_Clump", LoomaNatureRole.Moss),
             ("Tree_Oak", LoomaNatureRole.TreeOak), ("Tree_Willow", LoomaNatureRole.TreeWillow), ("Tree_Birch", LoomaNatureRole.TreeBirch),
             ("Tree_Alder", LoomaNatureRole.TreeAlder), ("Tree_Young", LoomaNatureRole.TreeYoung),
+            ("Branches", LoomaNatureRole.Branches),
         };
 
         static bool IsFoliage(LoomaNatureRole r) => r == LoomaNatureRole.Fern || r == LoomaNatureRole.ShrubBroad || r == LoomaNatureRole.ShrubSmall
@@ -96,7 +97,7 @@ namespace Looma.EditorTools
                 string lodPath = folder + "/" + name + "_LOD1.fbx";
                 var lod1 = AssetDatabase.LoadAllAssetsAtPath(lodPath).OfType<Mesh>().FirstOrDefault();
 
-                if (match.role >= LoomaNatureRole.TreeOak)
+                if (LoomaNatureAsset.IsTree(match.role))
                 {
                     list.Add(TreeAsset(shader, id, match.role, meshes[0], lod1));
                     continue;
@@ -154,8 +155,8 @@ namespace Looma.EditorTools
             mat.shader = shader;
             mat.SetTexture("_BaseMap", tex);
             mat.SetColor("_BaseColor", Color.white);
-            bool foliage = leafy ?? (IsFoliage(role) || role >= LoomaNatureRole.TreeOak);
-            mat.SetFloat("_WindStrength", (foliage || role >= LoomaNatureRole.TreeOak) ? 0.1f : 0f);
+            bool foliage = leafy ?? (IsFoliage(role) || LoomaNatureAsset.IsTree(role));
+            mat.SetFloat("_WindStrength", (foliage || LoomaNatureAsset.IsTree(role)) ? 0.1f : 0f);
             mat.SetFloat("_CausticStrength", role == LoomaNatureRole.Rock ? 0.5f : 0.2f);
             mat.SetFloat("_WaterLevel", LoomaTerrainShape.WaterLevel);
             mat.SetFloat("_Smoothness", foliage ? 0.3f : 0.12f);
@@ -174,6 +175,8 @@ namespace Looma.EditorTools
             if (level == null) return 0;
             level.nature = Collect();
             level.terrainShader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/LOOMA/Shaders/LoomaTerrain.shader");
+            level.waterfallShader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/LOOMA/Shaders/LoomaWaterfall.shader");
+            level.particleShader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/LOOMA/Shaders/LoomaSoftParticle.shader");
             string[] layers = { "Grass", "Soil", "Moss", "Pebbles", "Mud" };
             level.groundLayers = new Texture2D[layers.Length];
             for (int i = 0; i < layers.Length; i++)

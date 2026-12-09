@@ -43,6 +43,18 @@ namespace Looma
         // Vue caméra : on garde le premier plan dégagé (pas de grands arbres devant le bassin).
         static bool InFrontView(float x, float z) => z < -2.5f && x > -8.5f && x < 9.5f;
 
+        // Cascade : on garde dégagés ses abords et la ligne de vue depuis la caméra de jeu (pas de grand arbre devant).
+        static readonly Vector2 CamXZ = new Vector2(3.1f, -8.6f);
+        static bool FallView(float x, float z)
+        {
+            Vector2 s = LoomaTerrainShape.SpringPos, p = new Vector2(x, z) - s;
+            if (p.sqrMagnitude < 2.4f * 2.4f) return true;
+            Vector2 d = (CamXZ - s).normalized;
+            float along = Vector2.Dot(p, d);
+            float perp = Mathf.Abs(p.x * -d.y + p.y * d.x);
+            return along > 0f && along < 7f && perp < 1.6f + along * 0.12f;
+        }
+
         public LoomaEnvironmentBuilder(LoomaMaterials materials, int seed, Transform root, IEnumerable<LoomaNatureAsset> natureAssets = null)
         {
             _m = materials;
@@ -79,18 +91,25 @@ namespace Looma
             BuildSpringRocks();
             BuildLog();
             BuildRocks(46);
+            BuildStreamStones(26);
             BuildSteppingStones();
             BuildBankWood();
+            BuildSecondTrunk();
             BuildTrees(20);
+            BuildEdgeTrees(10);
             BuildBushes(36);
             BuildFerns(70);
-            BuildUndergrowth(70);
+            BuildTreeUndergrowth(2);
+            BuildUndergrowth(90);
+            BuildGroundBranches(12);
             BuildFlowers(80);
+            BuildFlowerPatches(12);
+            BuildIris(9);
             BuildMushrooms(12);
             BuildPebbles(110);
             BuildWaterPlants(28);
             BuildGrass(_m.Terrain != null ? 520 : 1100); // le sol texturé porte déjà le détail de l'herbe
-            CollectReedPoints(16);
+            CollectReedPoints(24);
             CollectLilyAnchors(11);
             BuildTerrain(); // en dernier : la terre sous les arbres dépend de leur position
 
@@ -172,6 +191,16 @@ namespace Looma
                     float d = new Vector2(x - t.x, z - t.y).magnitude / t.z;
                     if (d < 1f) { soil = Mathf.Max(soil, (1f - d) * 1.1f); moss = Mathf.Max(moss, Mathf.Clamp01(1.3f - d) * 0.45f); }
                 }
+            }
+            // paroi de la cascade : pierre mouillée et mousse plutôt que de l'herbe
+            Vector2 fb = LoomaTerrainShape.FallBackDir, rel = new Vector2(x, z) - LoomaTerrainShape.SpringPos;
+            float fAlong = Vector2.Dot(rel, fb), fLat = Mathf.Abs(rel.x * -fb.y + rel.y * fb.x);
+            if (fAlong > 0.1f && fAlong < 1.4f && fLat < 2.2f && h > -0.06f)
+            {
+                float wall = Mathf.Clamp01((slope - 0.15f) * 3f) * (1f - Mathf.Clamp01((fLat - 1.4f) / 0.8f));
+                pebble = Mathf.Max(pebble, wall * 0.85f);
+                moss = Mathf.Max(moss, wall * 0.35f * n2);
+                soil *= 1f - wall;
             }
             soil = Mathf.Clamp01(soil); moss = Mathf.Clamp01(moss);
             float sum = soil + moss + pebble + mud;
@@ -341,14 +370,31 @@ namespace Looma
 
         void BuildSpringRocks()
         {
-            Vector2 s = LoomaTerrainShape.SpringPos;
-            for (int i = 0; i < 7; i++)
+            // Rebord de la petite cascade : rochers moussus en arc autour de la nappe d'eau (le terrain fait la paroi)
+            Vector2 s = LoomaTerrainShape.SpringPos, back = LoomaTerrainShape.FallBackDir;
+            Vector2 side = new Vector2(-back.y, back.x);
+            var rocks = new (float along, float lat, float size, float flat)[]
             {
-                float a = i / 7f * Mathf.PI * 2f + R(-0.3f, 0.3f);
-                float r = R(1.2f, 1.9f);
-                float x = s.x + Mathf.Cos(a) * r, z = s.y + Mathf.Sin(a) * r;
-                if (Mathf.Sin(a) < -0.5f && Mathf.Cos(a) > 0.2f) continue; // laisse sortir le ruisseau
-                AddRock(new Vector3(x, LoomaTerrainShape.Height(x, z), z), R(0.7f, 1.3f), R(0.6f, 0.9f), i + 100);
+                (1.55f, 0f, 0.7f, 0.8f),                                 // derrière le rebord : l'eau sort de dessous
+                (1.0f, -1.05f, 0.5f, 0.9f), (1.0f, 1.1f, 0.55f, 0.85f),   // en haut, de chaque côté
+                (0.45f, -0.95f, 0.45f, 0.9f), (0.45f, 1.0f, 0.48f, 0.9f), // sur la paroi, de chaque côté de la chute
+                (0.8f, -0.78f, 0.4f, 1.0f), (0.82f, 0.8f, 0.42f, 1.0f),  // encadrent le rebord
+                (0.6f, -0.72f, 0.34f, 1.1f), (0.62f, 0.74f, 0.36f, 1.1f), // le long de la nappe
+                (1.8f, -1.6f, 0.65f, 0.7f), (1.85f, 1.6f, 0.6f, 0.7f),    // coins arrière
+                (0.3f, -1.6f, 0.4f, 0.7f), (0.3f, 1.65f, 0.38f, 0.7f),   // pied de la paroi
+            };
+            int i = 0;
+            foreach (var r in rocks)
+            {
+                Vector2 q = s + back * r.along + side * r.lat;
+                AddRock(new Vector3(q.x, LoomaTerrainShape.Height(q.x, q.y), q.y), r.size, r.flat, 100 + i++);
+            }
+            // quelques pierres à fleur d'eau au pied de la chute
+            for (int k = 0; k < 3; k++)
+            {
+                float sign = k % 2 == 0 ? -1f : 1f;
+                Vector2 q = s + back * R(-0.1f, 0.25f) + side * (sign * R(0.6f, 0.9f));
+                AddRock(new Vector3(q.x, LoomaTerrainShape.Height(q.x, q.y), q.y), R(0.15f, 0.22f), 0.6f, 120 + k);
             }
         }
 
@@ -357,6 +403,7 @@ namespace Looma
             for (int i = 0; i < count; i++)
             {
                 if (!TryPlaceLand(out var p, -1.6f, 0.6f, 1.0f)) continue;
+                if (FallView(p.x, p.z)) continue;
                 bool nearWater = p.y < 0.35f;
                 if (!nearWater && R() < 0.4f) continue; // plus de rochers près de l'eau
                 float size = nearWater ? R(0.25f, 0.7f) : R(0.35f, 1.1f);
@@ -399,7 +446,7 @@ namespace Looma
             for (int i = 0; i < count * 4 && placed < count; i++)
             {
                 if (!TryPlaceLand(out var p, 0.35f, 0.45f, 2.6f)) continue;
-                if (InFrontView(p.x, p.z)) continue;
+                if (InFrontView(p.x, p.z) || FallView(p.x, p.z)) continue;
                 // pas trop au milieu de la vue : surtout au fond et sur les côtés
                 if (p.z < 3f && Mathf.Abs(p.x - 1f) < 6.5f) continue;
                 if (!PlaceRealTree(p)) AddTree(p, R(3.4f, 6.2f), placed);
@@ -505,6 +552,7 @@ namespace Looma
                 else if (stumps < 3 && _nat.Has(LoomaNatureRole.Stump))
                 {
                     PlaceByHeight(_nat.Pick(LoomaNatureRole.Stump, _rng), p, R(0.45f, 0.65f), true, 0.08f);
+                    _woodSpots.Add(p);
                     stumps++;
                 }
                 else continue;
@@ -542,6 +590,7 @@ namespace Looma
             for (int i = 0; i < count; i++)
             {
                 if (!TryPlaceLand(out var p, 0.12f, 0.5f, 1.0f)) continue;
+                if (FallView(p.x, p.z)) continue;
                 float s = R(0.35f, 0.85f);
                 if (InFrontView(p.x, p.z)) s *= 0.7f;
                 var shrub = _nat.Pick(LoomaNatureRole.ShrubBroad, _rng);
@@ -648,20 +697,7 @@ namespace Looma
                 int stems = 1 + _rng.Next(3);
                 for (int s = 0; s < stems; s++)
                 {
-                    Vector3 basePos = p + new Vector3(R(-0.12f, 0.12f), 0f, R(-0.12f, 0.12f));
-                    float h = R(0.22f, 0.45f);
-                    Vector3 top = basePos + new Vector3(R(-0.06f, 0.06f), h, R(-0.06f, 0.06f));
-                    Color stem = LoomaPalette.Moss; stem.a = 0f;
-                    Color stemTop = LoomaPalette.Moss; stemTop.a = 0.9f;
-                    _foliage.AddTube(basePos, top, 0.012f, 0.009f, 4, stem, stemTop);
-                    var m = Matrix4x4.TRS(top, Quaternion.Euler(0f, R(0f, 360f), 0f), new Vector3(0.07f, 0.035f, 0.07f));
-                    Color pc = LoomaPalette.Vary(petal, 0.06f, _rng);
-                    _foliage.AddBlob(m, 1, 0.35f, 4f, i * 3 + s, true, (dir, nrm) =>
-                    {
-                        Color c = dir.y > 0.6f ? new Color(1f, 0.82f, 0.25f) : pc; // cœur jaune
-                        c.a = 1f;
-                        return c;
-                    });
+                    Vector3 top = AddFlower(p + new Vector3(R(-0.12f, 0.12f), 0f, R(-0.12f, 0.12f)), petal, R(0.22f, 0.45f), i * 3 + s);
                     if (s == 0) _res.FlowerPoints.Add(top + Vector3.up * 0.05f);
                 }
                 Occupy(p);
@@ -671,9 +707,19 @@ namespace Looma
         void BuildMushrooms(int count)
         {
             Vector3 center = (_res.LogStart + _res.LogEnd) * 0.5f;
-            for (int i = 0; i < count; i++)
+            // près du tronc de l'escargot, puis en petites colonies au pied des souches et du second tronc
+            int perSpot = 4;
+            int total = count + _woodSpots.Count * perSpot;
+            for (int i = 0; i < total; i++)
             {
-                Vector3 p = center + new Vector3(R(-2f, 2f), 0f, R(-1.6f, 1.6f));
+                Vector3 p;
+                if (i < count) p = center + new Vector3(R(-2f, 2f), 0f, R(-1.6f, 1.6f));
+                else
+                {
+                    Vector3 w = _woodSpots[(i - count) / perSpot];
+                    float a = R(0f, Mathf.PI * 2f);
+                    p = w + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * R(0.3f, 0.6f);
+                }
                 p.y = LoomaTerrainShape.Height(p.x, p.z);
                 if (p.y < 0.05f) continue;
                 float h = R(0.08f, 0.2f);
@@ -731,6 +777,215 @@ namespace Looma
             _occupied.Add(new Vector2(a.x, a.z));
             _occupied.Add(new Vector2((a.x + b.x) * 0.5f, (a.z + b.z) * 0.5f));
             _occupied.Add(new Vector2(b.x, b.z));
+        }
+
+
+        // ------------------------------------------------------------------ Décor enrichi
+
+        readonly List<Vector3> _woodSpots = new List<Vector3>(); // souches et tronc : champignons autour
+
+        /// <summary>Une fleur sauvage (tige + corolle à cœur jaune) ; renvoie le haut de la tige.</summary>
+        Vector3 AddFlower(Vector3 basePos, Color petal, float h, int seed)
+        {
+            Vector3 top = basePos + new Vector3(R(-0.06f, 0.06f), h, R(-0.06f, 0.06f));
+            Color stem = LoomaPalette.Moss; stem.a = 0f;
+            Color stemTop = LoomaPalette.Moss; stemTop.a = 0.9f;
+            _foliage.AddTube(basePos, top, 0.012f, 0.009f, 4, stem, stemTop);
+            var m = Matrix4x4.TRS(top, Quaternion.Euler(0f, R(0f, 360f), 0f), new Vector3(0.07f, 0.035f, 0.07f));
+            Color pc = LoomaPalette.Vary(petal, 0.06f, _rng);
+            _foliage.AddBlob(m, 1, 0.35f, 4f, seed, true, (dir, nrm) =>
+            {
+                Color c = dir.y > 0.6f ? new Color(1f, 0.82f, 0.25f) : pc; // cœur jaune
+                c.a = 1f;
+                return c;
+            });
+            return top;
+        }
+
+        /// <summary>Point au bord du ruisseau : t (0 = source, 1 = bassin), côté ±1, écart depuis l'axe.</summary>
+        static Vector2 StreamSide(float t, float sideSign, float offset)
+        {
+            var path = LoomaTerrainShape.StreamPath;
+            float f = Mathf.Clamp01(t) * (path.Length - 1);
+            int i = Mathf.Min((int)f, path.Length - 2);
+            Vector2 a = path[i], b = path[i + 1];
+            Vector2 c = Vector2.Lerp(a, b, f - i);
+            Vector2 dir = (b - a).normalized;
+            return c + new Vector2(-dir.y, dir.x) * (sideSign * offset);
+        }
+
+        /// <summary>Galets et pierres scannés le long des berges du ruisseau, à moitié dans l'eau.</summary>
+        void BuildStreamStones(int count)
+        {
+            int placed = 0;
+            for (int i = 0; i < count * 5 && placed < count; i++)
+            {
+                float t = R(0.08f, 0.95f);
+                float width = Mathf.Lerp(0.7f, 1.1f, t);
+                Vector2 q = StreamSide(t, R() < 0.5f ? -1f : 1f, width * R(0.55f, 1.15f));
+                float h = LoomaTerrainShape.Height(q.x, q.y);
+                if (h < -0.3f || h > 0.3f || !Free(q.x, q.y, 0.45f)) continue;
+                AddRock(new Vector3(q.x, h, q.y), R(0.1f, 0.26f), R(0.45f, 0.7f), 700 + i);
+                placed++;
+            }
+        }
+
+        /// <summary>Second tronc mort couché dans le sous-bois (habitat, champignons).</summary>
+        void BuildSecondTrunk()
+        {
+            var trunk = _nat.PickId(LoomaNatureRole.DeadTrunk, "Dead_Trunk_02", _rng);
+            if (trunk == null) return;
+            for (int i = 0; i < 200; i++)
+            {
+                if (!TryPlaceLand(out var p, 0.35f, 0.18f, 2.8f)) continue;
+                if (p.y > 1.3f || InFrontView(p.x, p.z) || FallView(p.x, p.z) || NearWater(p.x, p.z, 1.5f)) continue;
+                Vector3 sz = LoomaNatureLibrary.Size(trunk);
+                float k = R(2.6f, 3.2f) / Mathf.Max(0.1f, Mathf.Max(sz.x, sz.z));
+                float yaw = R(0f, 360f);
+                _nat.Place(trunk, p - Vector3.up * (sz.y * k * 0.18f), Quaternion.Euler(0f, yaw, 0f), Vector3.one * k, true);
+                Vector3 axis = Quaternion.Euler(0f, yaw, 0f) * (sz.x >= sz.z ? Vector3.right : Vector3.forward) * (Mathf.Max(sz.x, sz.z) * k * 0.4f);
+                Occupy(p); Occupy(p + axis); Occupy(p - axis);
+                _woodSpots.Add(p + axis * 0.8f);
+                _woodSpots.Add(p - axis * 0.6f);
+                return;
+            }
+        }
+
+        /// <summary>Arbres de plus au fond et sur les côtés du diorama : un vrai sous-bois en arrière-plan.</summary>
+        void BuildEdgeTrees(int count)
+        {
+            int placed = 0;
+            for (int i = 0; i < count * 8 && placed < count; i++)
+            {
+                if (!TryPlaceLand(out var p, 0.35f, 0.5f, 2.2f)) continue;
+                float edge = Mathf.Max(Mathf.Abs(p.x), p.z);
+                if (edge < LoomaTerrainShape.HalfSize - 4.2f) continue; // seulement fond (nord) et côtés
+                if (InFrontView(p.x, p.z) || FallView(p.x, p.z)) continue;
+                if (!PlaceRealTree(p)) AddTree(p, R(3.4f, 6.2f), 50 + placed);
+                placed++;
+            }
+        }
+
+        /// <summary>Sous-bois au pied des arbres : fougères, petits arbustes et mousse.</summary>
+        void BuildTreeUndergrowth(int perTree)
+        {
+            foreach (var spot in _treeSpots)
+            {
+                for (int k = 0; k < perTree; k++)
+                {
+                    float a = R(0f, Mathf.PI * 2f);
+                    float d = R(0.7f, 2.0f);
+                    float x = spot.x + Mathf.Cos(a) * d, z = spot.y + Mathf.Sin(a) * d;
+                    float h = LoomaTerrainShape.Height(x, z);
+                    if (h < 0.05f || InFrontView(x, z) || !LoomaTerrainShape.InsideIsland(x, z, 0.6f)) continue;
+                    if (1f - LoomaTerrainShape.Normal(x, z).y > 0.5f) continue;
+                    var p = new Vector3(x, h, z);
+                    float r = R();
+                    if (r < 0.5f && _nat.Has(LoomaNatureRole.Fern))
+                        PlaceByHeight(_nat.Pick(LoomaNatureRole.Fern, _rng), p, R(0.35f, 0.6f), false, 0.02f);
+                    else if (r < 0.78f && _nat.Has(LoomaNatureRole.ShrubSmall))
+                        PlaceByHeight(_nat.Pick(LoomaNatureRole.ShrubSmall, _rng), p, R(0.25f, 0.45f), false, 0.03f);
+                    else if (_nat.Has(LoomaNatureRole.Moss))
+                        for (int m = 0; m < 3; m++)
+                        {
+                            Vector3 q = p + new Vector3(R(-0.25f, 0.25f), 0f, R(-0.25f, 0.25f));
+                            q.y = LoomaTerrainShape.Height(q.x, q.z);
+                            PlaceByHeight(_nat.Pick(LoomaNatureRole.Moss, _rng), q, R(0.07f, 0.12f), false, 0.1f);
+                        }
+                }
+            }
+        }
+
+        /// <summary>Branches mortes tombées au sol, sous les arbres.</summary>
+        void BuildGroundBranches(int count)
+        {
+            if (!_nat.Has(LoomaNatureRole.Branches) || _treeSpots.Count == 0) return;
+            for (int i = 0; i < count; i++)
+            {
+                var spot = _treeSpots[_rng.Next(_treeSpots.Count)];
+                float a = R(0f, Mathf.PI * 2f), d = R(0.6f, 2.2f);
+                float x = spot.x + Mathf.Cos(a) * d, z = spot.y + Mathf.Sin(a) * d;
+                float h = LoomaTerrainShape.Height(x, z);
+                if (h < 0.05f || InFrontView(x, z) || 1f - LoomaTerrainShape.Normal(x, z).y > 0.3f) continue;
+                var br = _nat.Pick(LoomaNatureRole.Branches, _rng);
+                Vector3 sz = LoomaNatureLibrary.Size(br);
+                // le modèle est déjà couché : longueur = plus grande emprise au sol
+                float k = R(0.7f, 1.3f) / Mathf.Max(0.05f, Mathf.Max(sz.x, sz.z));
+                Quaternion rot = Quaternion.Euler(R(-4f, 4f), R(0f, 360f), R(-4f, 4f));
+                _nat.Place(br, new Vector3(x, h - sz.y * k * 0.15f, z), rot, Vector3.one * k, false, true);
+            }
+        }
+
+        /// <summary>Fleurs sauvages en petites touffes à la lisière du sous-bois.</summary>
+        void BuildFlowerPatches(int count)
+        {
+            int placed = 0;
+            for (int i = 0; i < count * 10 && placed < count; i++)
+            {
+                if (!TryPlaceLand(out var p, 0.1f, 0.4f, 0.9f, 6)) continue;
+                // lisière : un arbre entre 1,8 et 4,5 m, mais pas juste dessous
+                float best = 99f;
+                foreach (var t in _treeSpots) best = Mathf.Min(best, Vector2.Distance(new Vector2(t.x, t.y), new Vector2(p.x, p.z)));
+                if (best < 1.8f || best > 4.5f) continue;
+                Color main = LoomaPalette.Flowers[_rng.Next(LoomaPalette.Flowers.Length)];
+                Color second = LoomaPalette.Flowers[_rng.Next(LoomaPalette.Flowers.Length)];
+                int n = 5 + _rng.Next(5);
+                for (int k = 0; k < n; k++)
+                {
+                    float a = R(0f, Mathf.PI * 2f), d = Mathf.Sqrt(R()) * 0.55f;
+                    Vector3 b = p + new Vector3(Mathf.Cos(a) * d, 0f, Mathf.Sin(a) * d);
+                    b.y = LoomaTerrainShape.Height(b.x, b.z);
+                    Vector3 top = AddFlower(b, R() < 0.75f ? main : second, R(0.18f, 0.4f), 900 + i * 10 + k);
+                    if (k == 0) _res.FlowerPoints.Add(top + Vector3.up * 0.05f);
+                }
+                Occupy(p);
+                placed++;
+            }
+        }
+
+        /// <summary>Iris d'eau (jaunes et violets) dans les zones calmes du bord du bassin, côté fond et côtés.</summary>
+        void BuildIris(int count)
+        {
+            Vector2 c = LoomaTerrainShape.PoolCenter, rad = LoomaTerrainShape.PoolRadii;
+            int placed = 0;
+            for (int i = 0; i < count * 20 && placed < count; i++)
+            {
+                float a = R(0f, Mathf.PI * 2f);
+                float k = R(0.92f, 1.08f);
+                float x = c.x + Mathf.Cos(a) * rad.x * k, z = c.y + Mathf.Sin(a) * rad.y * k;
+                if (z < c.y - rad.y * 0.25f) continue; // pas sur le bord avant (lisibilité du bassin)
+                float h = LoomaTerrainShape.Height(x, z);
+                if (h < -0.12f || h > 0.15f || !Free(x, z, 0.7f)) continue;
+                var p = new Vector3(x, h, z);
+                Color leafBase = new Color(0.16f, 0.36f, 0.18f, 0f);
+                Color leafTip = LoomaPalette.Vary(new Color(0.36f, 0.62f, 0.30f), 0.08f, _rng); leafTip.a = 0.7f;
+                int leaves = 6 + _rng.Next(4);
+                for (int l = 0; l < leaves; l++)
+                {
+                    float la = R(0f, Mathf.PI * 2f);
+                    Vector3 d = new Vector3(Mathf.Cos(la), 0f, Mathf.Sin(la));
+                    _foliage.AddBlade(p + d * R(0f, 0.08f) - Vector3.up * 0.03f, Vector3.up + d * 0.18f, d * 0.12f, R(0.45f, 0.72f), 0.045f, 4, leafBase, leafTip, 0.6f, MeshBuilder.LeafProfile);
+                }
+                Color petal = R() < 0.6f ? new Color(0.98f, 0.84f, 0.22f) : new Color(0.52f, 0.36f, 0.82f);
+                int flowers = 1 + _rng.Next(3);
+                for (int f = 0; f < flowers; f++)
+                {
+                    Vector3 b = p + new Vector3(R(-0.08f, 0.08f), 0f, R(-0.08f, 0.08f));
+                    Vector3 top = b + new Vector3(R(-0.05f, 0.05f), R(0.6f, 0.85f), R(-0.05f, 0.05f));
+                    Color stem = new Color(0.22f, 0.45f, 0.22f, 0f), stemTop = stem; stemTop.a = 0.8f;
+                    _foliage.AddTube(b, top, 0.011f, 0.008f, 4, stem, stemTop);
+                    var m = Matrix4x4.TRS(top, Quaternion.Euler(R(-10f, 10f), R(0f, 360f), 0f), new Vector3(0.075f, 0.065f, 0.075f));
+                    Color pc = LoomaPalette.Vary(petal, 0.05f, _rng);
+                    _foliage.AddBlob(m, 1, 0.45f, 3f, 1200 + i * 4 + f, true, (dir, nrm) =>
+                    {
+                        Color col = dir.y < -0.2f ? pc * 0.8f : pc; // pétales retombants plus sombres
+                        col.a = 1f;
+                        return col;
+                    });
+                }
+                Occupy(p);
+                placed++;
+            }
         }
 
         // ------------------------------------------------------------------ Sous l'eau
