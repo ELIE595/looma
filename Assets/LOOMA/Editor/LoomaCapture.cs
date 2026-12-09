@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -31,7 +31,70 @@ namespace Looma.EditorTools
             Capture(path, 1920, 1080);
         }
 
-        public static void Capture(string path, int width, int height)
+        /// <summary>Planche de contrôle : les arbres réalistes alignés sur un sol neutre, à côté du niveau (même lumière).</summary>
+        public static void BatchLineup()
+        {
+            string[] args = System.Environment.GetCommandLineArgs();
+            string path = Path.GetFullPath("docs/captures/arbres.png");
+            for (int i = 0; i < args.Length - 1; i++) if (args[i] == "-loomaOut") path = args[i + 1];
+            AssetDatabase.Refresh();
+            Capture(path, 1920, 1080, true);
+        }
+
+        /// <summary>Niveau + planche des arbres : -loomaOut niveau.png -loomaLineup planche.png</summary>
+        public static void BatchAll()
+        {
+            string[] args = System.Environment.GetCommandLineArgs();
+            string level = null, lineup = null, overview = null;
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == "-loomaOut") level = args[i + 1];
+                if (args[i] == "-loomaLineup") lineup = args[i + 1];
+                if (args[i] == "-loomaOverview") overview = args[i + 1];
+            }
+            AssetDatabase.Refresh();
+            if (level != null) Capture(level, 1920, 1080, false);
+            if (overview != null) Capture(overview, 1920, 1080, false, 2.1f);
+            if (lineup != null) Capture(lineup, 1920, 1080, true);
+        }
+
+        static void Lineup(LoomaLevel level, Camera cam)
+        {
+            var origin = new Vector3(120f, 0f, 0f);
+            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.transform.position = origin;
+            ground.transform.localScale = new Vector3(5f, 1f, 3f);
+            var gm = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            gm.SetColor("_BaseColor", new Color(0.36f, 0.48f, 0.22f));
+            gm.SetFloat("_Smoothness", 0.05f);
+            ground.GetComponent<MeshRenderer>().sharedMaterial = gm;
+
+            var lib = new LoomaNatureLibrary(level.nature, null);
+            var order = new[] { (LoomaNatureRole.TreeOak, 5.6f), (LoomaNatureRole.TreeWillow, 5.0f), (LoomaNatureRole.TreeBirch, 6.2f),
+                                (LoomaNatureRole.TreeAlder, 5.4f), (LoomaNatureRole.TreeYoung, 2.4f) };
+            float x = -9.2f;
+            var rng = new System.Random(4);
+            foreach (var (role, h) in order)
+            {
+                var a = lib.Pick(role, rng);
+                if (a == null) { x += 5.5f; continue; }
+                Vector3 sz = LoomaNatureLibrary.Size(a);
+                float k = h / sz.y;
+                lib.Place(a, origin + new Vector3(x, 0f, 0f), Quaternion.Euler(0f, 30f, 0f), Vector3.one * k, true);
+                x += 4.6f;
+            }
+            Debug.Log($"[LOOMA] Planche arbres : {lib.Instances} arbres, {lib.Triangles} triangles (LOD0).");
+            cam.transform.position = origin + new Vector3(0f, 3.6f, -17f);
+            cam.transform.LookAt(origin + new Vector3(0f, 2.9f, 0f));
+            cam.fieldOfView = 42f;
+            cam.farClipPlane = 200f;
+            QualitySettings.shadowDistance = 60f;
+        }
+
+        public static void Capture(string path, int width, int height) => Capture(path, width, height, false);
+
+        /// <param name="pullBack">Vue d'ensemble : recule la caméra (1 = vue de jeu).</param>
+        public static void Capture(string path, int width, int height, bool lineup, float pullBack = 1f)
         {
             EditorSceneManager.OpenScene(LoomaSetup.ScenePath, OpenSceneMode.Single);
             var src = Object.FindFirstObjectByType<LoomaLevel>();
@@ -47,6 +110,16 @@ namespace Looma.EditorTools
 
             var cam = Camera.main;
             if (cam == null) { Debug.LogError("[LOOMA] Capture : pas de caméra."); return; }
+            if (lineup) Lineup(level, cam);
+            else if (pullBack != 1f && cam.transform.forward.y < -0.05f)
+            {
+                var f = cam.transform.forward;
+                float t = -cam.transform.position.y / f.y;
+                var target = cam.transform.position + f * t;
+                cam.transform.position = target - f * t * pullBack;
+                cam.farClipPlane = Mathf.Max(cam.farClipPlane, t * pullBack * 3f);
+                QualitySettings.shadowDistance = Mathf.Max(QualitySettings.shadowDistance, t * pullBack * 2f);
+            }
             var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
             cam.targetTexture = rt;
             cam.aspect = width / (float)height;
@@ -64,6 +137,7 @@ namespace Looma.EditorTools
             foreach (var mf in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
             {
                 if (mf.sharedMesh == null || mf.GetComponent<MeshRenderer>() == null) continue;
+                if (mf.name.EndsWith("_LOD1")) continue; // compte du pire cas : tout en LOD0
                 renderers++;
                 for (int s = 0; s < mf.sharedMesh.subMeshCount; s++) tris += (int)(mf.sharedMesh.GetIndexCount(s) / 3);
             }

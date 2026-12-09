@@ -21,7 +21,7 @@ namespace Looma.EditorTools
         static bool InArt(string path) => path.Replace('\\', '/').StartsWith(ArtRoot + "/");
 
         // Petits éléments : textures 512 suffisent sur mobile
-        static bool Small(string path) => path.Contains("/Fern/") || path.Contains("/Shrub_Small/") || path.Contains("/Moss_Clump/") || path.Contains("/Shrub_Low/");
+        static bool Small(string path) => path.Contains("/Fern/") || path.Contains("/Shrub_Small/") || path.Contains("/Moss_Clump/") || path.Contains("/Shrub_Low/") || path.Contains("_Leaves_");
 
         void OnPreprocessModel()
         {
@@ -95,6 +95,12 @@ namespace Looma.EditorTools
                 string lodPath = folder + "/" + name + "_LOD1.fbx";
                 var lod1 = AssetDatabase.LoadAllAssetsAtPath(lodPath).OfType<Mesh>().FirstOrDefault();
 
+                if (match.role >= LoomaNatureRole.TreeOak)
+                {
+                    list.Add(TreeAsset(shader, id, match.role, meshes[0], lod1));
+                    continue;
+                }
+
                 // Texture : les rochers 01-06 et 07-13 viennent de deux jeux différents
                 string texKey = Path.GetFileName(folder);
                 if (match.role == LoomaNatureRole.Rock && int.TryParse(id.Split('_').Last(), out int n))
@@ -109,7 +115,33 @@ namespace Looma.EditorTools
             return list.OrderBy(a => a.id).ToList();
         }
 
-        static Material GetMaterial(Shader shader, string key, Texture2D tex, LoomaNatureRole role, bool alpha)
+        /// <summary>Arbre Blender : sous-maille écorce + sous-maille feuilles, textures dans Art/Trees/Textures.</summary>
+        static LoomaNatureAsset TreeAsset(Shader shader, string id, LoomaNatureRole role, Mesh mesh, Mesh lod1)
+        {
+            const string texDir = ArtRoot + "/Trees/Textures/";
+            var bark = AssetDatabase.LoadAssetAtPath<Texture2D>(texDir + "T_" + id + "_Bark_BaseMap.png");
+            var leaves = AssetDatabase.LoadAssetAtPath<Texture2D>(texDir + "T_" + id + "_Leaves_BaseMap.png");
+            var a = new LoomaNatureAsset
+            {
+                id = id, role = role, mesh = mesh, lod1 = lod1,
+                material = GetMaterial(shader, id + "_Bark", bark, role, false, false),
+                leafMaterial = GetMaterial(shader, id + "_Leaves", leaves, role, true, true),
+                leafSubmesh = LeafSubmesh(mesh), leafSubmeshLod1 = lod1 != null ? LeafSubmesh(lod1) : -1,
+            };
+            return a;
+        }
+
+        // Les feuilles sont dans le houppier : la sous-maille dont le centre est le plus haut
+        static int LeafSubmesh(Mesh m)
+        {
+            if (m.subMeshCount < 2) return -1;
+            int best = 0;
+            for (int i = 1; i < m.subMeshCount; i++)
+                if (m.GetSubMesh(i).bounds.center.y > m.GetSubMesh(best).bounds.center.y) best = i;
+            return best;
+        }
+
+        static Material GetMaterial(Shader shader, string key, Texture2D tex, LoomaNatureRole role, bool alpha, bool? leafy = null)
         {
             string path = MatDir + "/M_" + key + ".mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -121,8 +153,8 @@ namespace Looma.EditorTools
             mat.shader = shader;
             mat.SetTexture("_BaseMap", tex);
             mat.SetColor("_BaseColor", Color.white);
-            bool foliage = IsFoliage(role) || role >= LoomaNatureRole.TreeOak;
-            mat.SetFloat("_WindStrength", foliage ? 0.1f : 0f);
+            bool foliage = leafy ?? (IsFoliage(role) || role >= LoomaNatureRole.TreeOak);
+            mat.SetFloat("_WindStrength", (foliage || role >= LoomaNatureRole.TreeOak) ? 0.1f : 0f);
             mat.SetFloat("_CausticStrength", role == LoomaNatureRole.Rock ? 0.5f : 0.2f);
             mat.SetFloat("_WaterLevel", LoomaTerrainShape.WaterLevel);
             mat.SetFloat("_Smoothness", foliage ? 0.3f : 0.12f);

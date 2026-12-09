@@ -24,6 +24,24 @@ namespace Looma
         public Mesh mesh;
         public Mesh lod1;
         public Material material;
+        [Tooltip("Arbres : matériau des feuilles (2e sous-maille)")] public Material leafMaterial;
+        public int leafSubmesh = -1, leafSubmeshLod1 = -1;
+
+        public Material[] MaterialsFor(Mesh m)
+        {
+            int leaf = m == lod1 ? leafSubmeshLod1 : leafSubmesh;
+            if (leafMaterial == null || m.subMeshCount < 2 || leaf < 0) return new[] { material };
+            var arr = new Material[m.subMeshCount];
+            for (int i = 0; i < arr.Length; i++) arr[i] = i == leaf ? leafMaterial : material;
+            return arr;
+        }
+
+        public static int Tris(Mesh m)
+        {
+            long n = 0;
+            for (int i = 0; i < m.subMeshCount; i++) n += m.GetIndexCount(i);
+            return (int)(n / 3);
+        }
     }
 
     /// <summary>Accès par rôle et placement des assets nature (un objet par instance, matériaux partagés).</summary>
@@ -70,11 +88,11 @@ namespace Looma
             go.isStatic = true;
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = go.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = a.material;
+            mr.sharedMaterials = a.MaterialsFor(mesh);
             mr.shadowCastingMode = shadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
             mr.receiveShadows = true;
             Instances++;
-            Triangles += (int)(mesh.GetIndexCount(0) / 3);
+            Triangles += LoomaNatureAsset.Tris(mesh);
 
             if (a.lod1 != null && !lowOnly)
             {
@@ -82,7 +100,7 @@ namespace Looma
                 lod1.transform.SetParent(go.transform, false);
                 lod1.AddComponent<MeshFilter>().sharedMesh = a.lod1;
                 var mr1 = lod1.AddComponent<MeshRenderer>();
-                mr1.sharedMaterial = a.material;
+                mr1.sharedMaterials = a.MaterialsFor(a.lod1);
                 mr1.shadowCastingMode = shadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 var group = go.AddComponent<LODGroup>();
                 group.SetLODs(new[] { new LOD(0.35f, new Renderer[] { mr }), new LOD(0.04f, new Renderer[] { mr1 }) });

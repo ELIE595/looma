@@ -81,7 +81,7 @@ namespace Looma
             BuildRocks(46);
             BuildSteppingStones();
             BuildBankWood();
-            BuildTrees(24);
+            BuildTrees(20);
             BuildBushes(36);
             BuildFerns(70);
             BuildUndergrowth(70);
@@ -360,9 +360,44 @@ namespace Looma
                 if (InFrontView(p.x, p.z)) continue;
                 // pas trop au milieu de la vue : surtout au fond et sur les côtés
                 if (p.z < 3f && Mathf.Abs(p.x - 1f) < 6.5f) continue;
-                AddTree(p, R(3.4f, 6.2f), placed);
+                if (!PlaceRealTree(p)) AddTree(p, R(3.4f, 6.2f), placed);
                 placed++;
             }
+        }
+
+        bool NearWater(float x, float z, float r)
+        {
+            for (int k = 0; k < 8; k++)
+            {
+                float a = k * Mathf.PI * 0.25f;
+                if (LoomaTerrainShape.IsWater(x + Mathf.Cos(a) * r, z + Mathf.Sin(a) * r, 0.05f)) return true;
+            }
+            return false;
+        }
+
+        int _willows, _youngs;
+
+        /// <summary>
+        /// Arbre réaliste choisi selon le milieu : saules et aulnes au bord de l'eau, chênes sur les hauteurs,
+        /// bouleaux en lisière du diorama, jeunes arbres pour combler.
+        /// </summary>
+        bool PlaceRealTree(Vector3 p)
+        {
+            if (!_nat.Has(LoomaNatureRole.TreeOak)) return false;
+            float edge = Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z));
+            bool bank = NearWater(p.x, p.z, 2.6f);
+            LoomaNatureRole role;
+            float h;
+            if (bank && _willows < 3 && R() < 0.6f) { role = LoomaNatureRole.TreeWillow; h = R(4.2f, 5.2f); _willows++; }
+            else if (bank) { role = LoomaNatureRole.TreeAlder; h = R(4.4f, 5.6f); }
+            else if (edge > LoomaTerrainShape.HalfSize - 3.2f && R() < 0.6f) { role = LoomaNatureRole.TreeBirch; h = R(5.0f, 6.4f); }
+            else if (_youngs < 4 && R() < 0.25f) { role = LoomaNatureRole.TreeYoung; h = R(1.8f, 2.6f); _youngs++; }
+            else if (p.y > 0.9f) { role = LoomaNatureRole.TreeOak; h = R(4.6f, 6.0f); }
+            else { role = LoomaNatureRole.TreeAlder; h = R(4.4f, 5.4f); }
+            var a = _nat.Pick(role, _rng) ?? _nat.Pick(LoomaNatureRole.TreeOak, _rng);
+            PlaceByHeight(a, p, h, true, 0.02f);
+            Occupy(p);
+            return true;
         }
 
         void AddTree(Vector3 p, float height, int seed)
