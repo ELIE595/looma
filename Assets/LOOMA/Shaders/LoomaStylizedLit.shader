@@ -1,11 +1,15 @@
-// LOOMA — shader stylisé (sol, rochers, végétation, animaux).
-// Couleur = couleur de sommet x _BaseColor. Alpha de sommet = poids du vent.
+// LOOMA — shader stylisé (sol, rochers, végétation, animaux, assets texturés).
+// Couleur = texture _BaseMap x couleur de sommet x _BaseColor. Alpha de sommet = poids du vent.
 // Éclairage doux « half-lambert », ombres URP, ambiance ciel/sol, caustiques sous l'eau.
+// Découpe alpha optionnelle (_AlphaClip / _Cutoff) pour les cartes de feuilles. SRP Batcher et GPU instancing.
 Shader "LOOMA/StylizedLit"
 {
     Properties
     {
+        _BaseMap ("Base Map", 2D) = "white" {}
         _BaseColor ("Base Color", Color) = (1,1,1,1)
+        [Toggle(_ALPHATEST_ON)] _AlphaClip ("Alpha Clip", Float) = 0
+        _Cutoff ("Alpha Cutoff", Range(0,1)) = 0.5
         _WindStrength ("Wind Strength", Float) = 0
         _CausticStrength ("Caustic Strength", Float) = 0
         _WaterLevel ("Water Level", Float) = 0
@@ -27,9 +31,11 @@ Shader "LOOMA/StylizedLit"
             #pragma target 3.0
             #pragma vertex vert
             #pragma fragment frag
+            #pragma shader_feature_local_fragment _ALPHATEST_ON
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fog
+            #pragma multi_compile_instancing
 
             #include "LoomaCommon.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -39,6 +45,8 @@ Shader "LOOMA/StylizedLit"
                 float4 positionOS : POSITION;
                 float3 normalOS   : NORMAL;
                 half4  color      : COLOR;
+                float2 uv         : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
             struct Varyings
@@ -48,17 +56,22 @@ Shader "LOOMA/StylizedLit"
                 float3 normalWS   : TEXCOORD1;
                 half4  color      : COLOR;
                 half   fogFactor  : TEXCOORD2;
+                float2 uv         : TEXCOORD3;
+                UNITY_VERTEX_OUTPUT_STEREO
             };
 
             Varyings vert(Attributes v)
             {
                 Varyings o;
+                UNITY_SETUP_INSTANCE_ID(v);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 float3 posWS = TransformObjectToWorld(v.positionOS.xyz);
                 posWS = LoomaDeform(posWS, v.color.a);
                 o.positionWS = posWS;
                 o.positionCS = TransformWorldToHClip(posWS);
                 o.normalWS = TransformObjectToWorldNormal(v.normalOS);
                 o.color = v.color;
+                o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
                 o.fogFactor = ComputeFogFactor(o.positionCS.z);
                 return o;
             }
@@ -75,8 +88,12 @@ Shader "LOOMA/StylizedLit"
 
             half4 frag(Varyings i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : SV_Target
             {
+                half4 base = LoomaAlbedo(i.uv, i.color.rgb);
+                #if defined(_ALPHATEST_ON)
+                    clip(base.a - _Cutoff);
+                #endif
                 float3 n = normalize(i.normalWS) * IS_FRONT_VFACE(face, 1.0, -1.0);
-                half3 albedo = i.color.rgb * _BaseColor.rgb;
+                half3 albedo = base.rgb;
 
                 float4 shadowCoord = TransformWorldToShadowCoord(i.positionWS);
                 Light light = GetMainLight(shadowCoord);
@@ -117,7 +134,9 @@ Shader "LOOMA/StylizedLit"
             #pragma target 3.0
             #pragma vertex shadowVert
             #pragma fragment shadowFrag
+            #pragma shader_feature_local_fragment _ALPHATEST_ON
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+            #pragma multi_compile_instancing
 
             #include "LoomaCommon.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
@@ -130,13 +149,16 @@ Shader "LOOMA/StylizedLit"
                 float4 positionOS : POSITION;
                 float3 normalOS   : NORMAL;
                 half4  color      : COLOR;
+                float2 uv         : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
-            struct Varyings { float4 positionCS : SV_POSITION; };
+            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; };
 
             Varyings shadowVert(Attributes v)
             {
                 Varyings o;
+                UNITY_SETUP_INSTANCE_ID(v);
                 float3 posWS = LoomaDeform(TransformObjectToWorld(v.positionOS.xyz), v.color.a);
                 float3 nWS = TransformObjectToWorldNormal(v.normalOS);
                 #if _CASTING_PUNCTUAL_LIGHT_SHADOW
@@ -151,10 +173,11 @@ Shader "LOOMA/StylizedLit"
                     cs.z = max(cs.z, UNITY_NEAR_CLIP_VALUE);
                 #endif
                 o.positionCS = cs;
+                o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
                 return o;
             }
 
-            half4 shadowFrag(Varyings i) : SV_Target { return 0; }
+            half4 shadowFrag(Varyings i) : SV_Target { LoomaClip(i.uv); return 0; }
             ENDHLSL
         }
 
@@ -170,22 +193,28 @@ Shader "LOOMA/StylizedLit"
             #pragma target 3.0
             #pragma vertex depthVert
             #pragma fragment depthFrag
+            #pragma shader_feature_local_fragment _ALPHATEST_ON
+            #pragma multi_compile_instancing
             #include "LoomaCommon.hlsl"
 
             struct Attributes
             {
                 float4 positionOS : POSITION;
                 half4  color      : COLOR;
+                float2 uv         : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
             };
-            struct Varyings { float4 positionCS : SV_POSITION; };
+            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; };
 
             Varyings depthVert(Attributes v)
             {
                 Varyings o;
+                UNITY_SETUP_INSTANCE_ID(v);
                 o.positionCS = TransformWorldToHClip(LoomaDeform(TransformObjectToWorld(v.positionOS.xyz), v.color.a));
+                o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
                 return o;
             }
-            half4 depthFrag(Varyings i) : SV_Target { return 0; }
+            half4 depthFrag(Varyings i) : SV_Target { LoomaClip(i.uv); return 0; }
             ENDHLSL
         }
     }

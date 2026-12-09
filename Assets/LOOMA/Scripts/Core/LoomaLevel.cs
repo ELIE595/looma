@@ -17,6 +17,9 @@ namespace Looma
         public Shader waterShader;
         public Shader unlitShader;
 
+        [Header("Assets nature réalistes (remplis par le menu LOOMA > Assets nature)")]
+        public List<LoomaNatureAsset> nature = new List<LoomaNatureAsset>();
+
         [Header("Niveau")]
         public int seed = 7;
         public bool postProcessing = true;
@@ -54,7 +57,10 @@ namespace Looma
             var cam = CreateCamera(out var rig);
             if (postProcessing) CreatePostProcessing();
 
-            var env = new LoomaEnvironmentBuilder(_mats, seed, _world).Build();
+            var builder = new LoomaEnvironmentBuilder(_mats, seed, _world, nature);
+            var env = builder.Build();
+            if (builder.NatureInstances > 0)
+                Debug.Log($"[LOOMA] Assets nature réalistes : {builder.NatureInstances} objets, {builder.NatureTriangles} triangles.");
 
             var water = new GameObject("Water").AddComponent<LoomaWater>();
             water.transform.SetParent(transform, false);

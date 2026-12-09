@@ -46,6 +46,7 @@ namespace Looma.EditorTools
             level.unlitShader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderDir + "LoomaUnlitTransparent.shader");
             if (level.litShader == null || level.waterShader == null || level.unlitShader == null)
                 Debug.LogWarning("[LOOMA] Un shader n'a pas été trouvé. Vérifiez que le projet utilise bien URP (modèle « Universal 3D »).");
+            LoomaNatureImporter.Fill(level);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };

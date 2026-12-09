@@ -5,13 +5,35 @@
 
 // Propriétés matériau (identiques dans toutes les passes pour le SRP Batcher)
 CBUFFER_START(UnityPerMaterial)
+    float4 _BaseMap_ST;
     half4 _BaseColor;
     float _WindStrength;
     float _CausticStrength;
     float _WaterLevel;
     float _Smoothness;
     float _Cull;
+    half _Cutoff;
+    half _AlphaClip;
 CBUFFER_END
+
+// Texture couleur (blanche par défaut : les maillages procéduraux sans UV restent colorés par leurs sommets)
+TEXTURE2D(_BaseMap);
+SAMPLER(sampler_BaseMap);
+
+// Couleur de base = texture x couleur de sommet (RGB) x _BaseColor. Alpha = alpha de la texture.
+half4 LoomaAlbedo(float2 uv, half3 vertexRGB)
+{
+    half4 t = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);
+    return half4(t.rgb * vertexRGB * _BaseColor.rgb, t.a * _BaseColor.a);
+}
+
+// Découpe alpha (feuilles, fougères) quand le mot-clé _ALPHATEST_ON est actif sur le matériau.
+void LoomaClip(float2 uv)
+{
+    #if defined(_ALPHATEST_ON)
+        clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).a * _BaseColor.a - _Cutoff);
+    #endif
+}
 
 // Globales posées par le script LoomaLevel / LoomaGestures
 float4 _LoomaTouch;        // xyz = point touché (monde), w = force 0..1

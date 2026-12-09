@@ -36,15 +36,32 @@ namespace Looma
         MeshBuilder _props;    // rochers, troncs, galets, champignons (fixes)
         MeshBuilder _foliage;  // herbe, fougères, feuillages, fleurs (vent)
         readonly List<Vector2> _occupied = new List<Vector2>();
+        readonly IEnumerable<LoomaNatureAsset> _natureAssets;
+        LoomaNatureLibrary _nat; // assets réalistes (Blender + textures) ; procédural en secours
 
         // Vue caméra : on garde le premier plan dégagé (pas de grands arbres devant le bassin).
         static bool InFrontView(float x, float z) => z < -2.5f && x > -8.5f && x < 9.5f;
 
-        public LoomaEnvironmentBuilder(LoomaMaterials materials, int seed, Transform root)
+        public LoomaEnvironmentBuilder(LoomaMaterials materials, int seed, Transform root, IEnumerable<LoomaNatureAsset> natureAssets = null)
         {
             _m = materials;
             _rng = new System.Random(seed);
             _root = root;
+            _natureAssets = natureAssets;
+        }
+
+        /// <summary>Nombre d'objets et de triangles des assets réalistes placés (pour le budget mobile).</summary>
+        public int NatureInstances => _nat != null ? _nat.Instances : 0;
+        public int NatureTriangles => _nat != null ? _nat.Triangles : 0;
+
+        Quaternion Yaw() => Quaternion.Euler(0f, R(0f, 360f), 0f);
+
+        /// <summary>Place un asset réaliste posé au sol, mis à l'échelle pour atteindre une hauteur cible.</summary>
+        GameObject PlaceByHeight(LoomaNatureAsset a, Vector3 p, float targetHeight, bool shadows, float sink = 0.04f)
+        {
+            float h = Mathf.Max(0.01f, LoomaNatureLibrary.Size(a).y);
+            float s = targetHeight / h;
+            return _nat.Place(a, p - Vector3.up * (sink * targetHeight), Yaw(), Vector3.one * s, shadows);
         }
 
         float R() => (float)_rng.NextDouble();
@@ -57,14 +74,17 @@ namespace Looma
 
             _props = new MeshBuilder();
             _foliage = new MeshBuilder();
+            _nat = new LoomaNatureLibrary(_natureAssets, _root);
 
             BuildSpringRocks();
             BuildLog();
             BuildRocks(46);
             BuildSteppingStones();
+            BuildBankWood();
             BuildTrees(24);
             BuildBushes(36);
             BuildFerns(70);
+            BuildUndergrowth(90);
             BuildFlowers(80);
             BuildMushrooms(12);
             BuildPebbles(110);
@@ -241,6 +261,8 @@ namespace Looma
 
         void Occupy(Vector3 p) => _occupied.Add(new Vector2(p.x, p.z));
 
+        float _lastRockTop; // hauteur du dernier rocher posé (perchoirs de la grenouille)
+
         Matrix4x4 TRS(Vector3 p, float yawDeg, Vector3 scale) =>
             Matrix4x4.TRS(p, Quaternion.Euler(0f, yawDeg, 0f), scale);
 
@@ -248,6 +270,18 @@ namespace Looma
 
         void AddRock(Vector3 p, float size, float flatten, int seed)
         {
+            var real = _nat.Pick(LoomaNatureRole.Rock, _rng);
+            if (real != null)
+            {
+                // Rocher moussu scanné : emprise ≈ celle du rocher procédural, à moitié enfoncé dans le sol
+                Vector3 sz = LoomaNatureLibrary.Size(real);
+                float k = size * 2.1f / Mathf.Max(0.05f, Mathf.Max(sz.x, sz.z));
+                float kh = k * Mathf.Lerp(0.75f, 1.15f, flatten);
+                _nat.Place(real, p - Vector3.up * (sz.y * kh * 0.25f), Yaw(), new Vector3(k, kh, k), size > 0.3f);
+                Occupy(p);
+                _lastRockTop = sz.y * kh * 0.75f;
+                return;
+            }
             var scale = new Vector3(size * R(0.9f, 1.3f), size * flatten, size * R(0.8f, 1.1f));
             var m = Matrix4x4.TRS(p + Vector3.up * (size * flatten * 0.35f), Quaternion.Euler(R(-8f, 8f), R(0f, 360f), R(-8f, 8f)), scale);
             Color stone = LoomaPalette.Vary(LoomaPalette.Stone, 0.12f, _rng);
@@ -285,8 +319,9 @@ namespace Looma
                 if (!nearWater && R() < 0.4f) continue; // plus de rochers près de l'eau
                 float size = nearWater ? R(0.25f, 0.7f) : R(0.35f, 1.1f);
                 if (InFrontView(p.x, p.z)) size = Mathf.Min(size, 0.6f);
+                _lastRockTop = size * 0.55f;
                 AddRock(p, size, R(0.45f, 0.8f), i);
-                if (nearWater && p.y > -0.15f) _res.BankPerches.Add(p + Vector3.up * size * 0.55f);
+                if (nearWater && p.y > -0.15f) _res.BankPerches.Add(p + Vector3.up * _lastRockTop);
             }
         }
 
@@ -375,6 +410,54 @@ namespace Looma
             Occupy(p);
         }
 
+        /// <summary>Souches et racines : sur les berges, là où le sol est humide (assets réalistes seulement).</summary>
+        void BuildBankWood()
+        {
+            int stumps = 0, roots = 0;
+            for (int i = 0; i < 400 && (stumps < 3 || roots < 1); i++)
+            {
+                if (!TryPlaceLand(out var p, 0.15f, 0.4f, 2.2f, 4)) continue;
+                if (p.y > 0.9f || InFrontView(p.x, p.z)) continue;
+                if (roots < 1 && _nat.Has(LoomaNatureRole.Roots) && p.y < 0.5f)
+                {
+                    PlaceByHeight(_nat.Pick(LoomaNatureRole.Roots, _rng), p, R(0.7f, 0.9f), true, 0.15f);
+                    roots++;
+                }
+                else if (stumps < 3 && _nat.Has(LoomaNatureRole.Stump))
+                {
+                    PlaceByHeight(_nat.Pick(LoomaNatureRole.Stump, _rng), p, R(0.45f, 0.65f), true, 0.08f);
+                    stumps++;
+                }
+                else continue;
+                Occupy(p);
+            }
+        }
+
+        /// <summary>Sous-bois réaliste : petits arbustes, plantes basses et touffes de mousse (assets réalistes seulement).</summary>
+        void BuildUndergrowth(int count)
+        {
+            if (!_nat.Has(LoomaNatureRole.ShrubSmall) && !_nat.Has(LoomaNatureRole.ShrubLow) && !_nat.Has(LoomaNatureRole.Moss)) return;
+            for (int i = 0; i < count; i++)
+            {
+                if (!TryPlaceLand(out var p, 0.04f, 0.55f, 0.35f, 10)) continue;
+                float r = R();
+                if (p.y < 0.4f && _nat.Has(LoomaNatureRole.Moss) && r < 0.35f)
+                {
+                    // mousse : en petits tapis près de l'eau et des rochers
+                    for (int k = 0; k < 4; k++)
+                    {
+                        Vector3 q = p + new Vector3(R(-0.3f, 0.3f), 0f, R(-0.3f, 0.3f));
+                        q.y = LoomaTerrainShape.Height(q.x, q.z);
+                        PlaceByHeight(_nat.Pick(LoomaNatureRole.Moss, _rng), q, R(0.07f, 0.12f), false, 0.1f);
+                    }
+                }
+                else if (_nat.Has(LoomaNatureRole.ShrubSmall) && r < 0.75f)
+                    PlaceByHeight(_nat.Pick(LoomaNatureRole.ShrubSmall, _rng), p, R(0.25f, 0.45f), false, 0.03f);
+                else if (_nat.Has(LoomaNatureRole.ShrubLow))
+                    PlaceByHeight(_nat.Pick(LoomaNatureRole.ShrubLow, _rng), p, R(0.18f, 0.3f), false, 0.03f);
+            }
+        }
+
         void BuildBushes(int count)
         {
             for (int i = 0; i < count; i++)
@@ -382,6 +465,13 @@ namespace Looma
                 if (!TryPlaceLand(out var p, 0.12f, 0.5f, 1.0f)) continue;
                 float s = R(0.35f, 0.85f);
                 if (InFrontView(p.x, p.z)) s *= 0.7f;
+                var shrub = _nat.Pick(LoomaNatureRole.ShrubBroad, _rng);
+                if (shrub != null)
+                {
+                    PlaceByHeight(shrub, p, s * 1.5f, true, 0.06f);
+                    Occupy(p);
+                    continue;
+                }
                 Color a = LoomaPalette.Vary(LoomaPalette.Emerald, 0.18f, _rng);
                 Color b = LoomaPalette.Vary(LoomaPalette.MossLight, 0.12f, _rng);
                 int parts = 2 + _rng.Next(3);
@@ -445,6 +535,13 @@ namespace Looma
                 bool nearWater = p.y < 0.45f;
                 if (!nearWater && R() < 0.5f) continue;
                 float size = R(0.45f, 0.9f) * (InFrontView(p.x, p.z) ? 0.75f : 1f);
+                var fern = _nat.Pick(LoomaNatureRole.Fern, _rng);
+                if (fern != null)
+                {
+                    PlaceByHeight(fern, p, size * 0.75f, false, 0.02f);
+                    Occupy(p);
+                    continue;
+                }
                 int fronds = 6 + _rng.Next(4);
                 Color baseC = LoomaPalette.Vary(LoomaPalette.EmeraldDeep, 0.1f, _rng);
                 Color tipC = LoomaPalette.Vary(LoomaPalette.Emerald, 0.15f, _rng);
@@ -520,7 +617,25 @@ namespace Looma
             b.y = LoomaTerrainShape.Height(b.x, b.z) + 0.18f;
             Color bark = LoomaPalette.Bark; bark.a = 0f;
             Color barkL = LoomaPalette.BarkLight; barkL.a = 0f;
-            _props.AddTube(a, b, 0.26f, 0.22f, 10, bark, barkL, true);
+            var trunk = _nat.Pick(LoomaNatureRole.DeadTrunk, _rng);
+            if (trunk != null)
+            {
+                // Tronc scanné, couché dans l'axe a → b ; l'escargot grimpe dessus (rayon = celui du modèle)
+                Vector3 sz = LoomaNatureLibrary.Size(trunk);
+                bool alongX = sz.x >= sz.z;
+                float len = alongX ? sz.x : sz.z;
+                float thick = Mathf.Max(sz.y, alongX ? sz.z : sz.x);
+                Vector3 axis = b - a;
+                float k = axis.magnitude * 1.08f / Mathf.Max(0.1f, len);
+                float kr = 0.5f / Mathf.Max(0.05f, thick);
+                Vector3 flat = new Vector3(axis.x, 0f, axis.z).normalized;
+                Quaternion rot = Quaternion.FromToRotation(alongX ? Vector3.right : Vector3.forward, flat);
+                Vector3 mid = (a + b) * 0.5f;
+                Vector3 scale = alongX ? new Vector3(k, kr, kr) : new Vector3(kr, kr, k);
+                _nat.Place(trunk, mid - Vector3.up * 0.27f, rot, scale, true);
+            }
+            else
+                _props.AddTube(a, b, 0.26f, 0.22f, 10, bark, barkL, true);
             // mousse sur le dessus
             for (int i = 0; i < 6; i++)
             {
