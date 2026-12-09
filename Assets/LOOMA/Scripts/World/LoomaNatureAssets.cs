@@ -58,22 +58,25 @@ namespace Looma
         /// <summary>Taille du modèle (mètres) : x/z = emprise au sol, y = hauteur.</summary>
         public static Vector3 Size(LoomaNatureAsset a) => a.mesh.bounds.size;
 
-        public GameObject Place(LoomaNatureAsset a, Vector3 pos, Quaternion rot, Vector3 scale, bool shadows)
+        /// <param name="small">Petit exemplaire : on affiche directement la version allégée (LOD1).</param>
+        public GameObject Place(LoomaNatureAsset a, Vector3 pos, Quaternion rot, Vector3 scale, bool shadows, bool small = false)
         {
+            bool lowOnly = small && a.lod1 != null;
+            Mesh mesh = lowOnly ? a.lod1 : a.mesh;
             var go = new GameObject(a.id);
             go.transform.SetParent(_root, false);
             go.transform.SetPositionAndRotation(pos, rot);
             go.transform.localScale = scale;
             go.isStatic = true;
-            go.AddComponent<MeshFilter>().sharedMesh = a.mesh;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = a.material;
             mr.shadowCastingMode = shadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
             mr.receiveShadows = true;
             Instances++;
-            Triangles += (int)(a.mesh.GetIndexCount(0) / 3);
+            Triangles += (int)(mesh.GetIndexCount(0) / 3);
 
-            if (a.lod1 != null)
+            if (a.lod1 != null && !lowOnly)
             {
                 var lod1 = new GameObject(a.id + "_LOD1");
                 lod1.transform.SetParent(go.transform, false);

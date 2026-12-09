@@ -61,7 +61,7 @@ namespace Looma
         {
             float h = Mathf.Max(0.01f, LoomaNatureLibrary.Size(a).y);
             float s = targetHeight / h;
-            return _nat.Place(a, p - Vector3.up * (sink * targetHeight), Yaw(), Vector3.one * s, shadows);
+            return _nat.Place(a, p - Vector3.up * (sink * targetHeight), Yaw(), Vector3.one * s, shadows, targetHeight < 0.6f);
         }
 
         float R() => (float)_rng.NextDouble();
@@ -84,7 +84,7 @@ namespace Looma
             BuildTrees(24);
             BuildBushes(36);
             BuildFerns(70);
-            BuildUndergrowth(90);
+            BuildUndergrowth(70);
             BuildFlowers(80);
             BuildMushrooms(12);
             BuildPebbles(110);
@@ -277,7 +277,7 @@ namespace Looma
                 Vector3 sz = LoomaNatureLibrary.Size(real);
                 float k = size * 2.1f / Mathf.Max(0.05f, Mathf.Max(sz.x, sz.z));
                 float kh = k * Mathf.Lerp(0.75f, 1.15f, flatten);
-                _nat.Place(real, p - Vector3.up * (sz.y * kh * 0.25f), Yaw(), new Vector3(k, kh, k), size > 0.3f);
+                _nat.Place(real, p - Vector3.up * (sz.y * kh * 0.25f), Yaw(), new Vector3(k, kh, k), size > 0.3f, size < 0.55f);
                 Occupy(p);
                 _lastRockTop = sz.y * kh * 0.75f;
                 return;
@@ -413,7 +413,8 @@ namespace Looma
         /// <summary>Souches et racines : sur les berges, là où le sol est humide (assets réalistes seulement).</summary>
         void BuildBankWood()
         {
-            int stumps = 0, roots = 0;
+            // Le bloc de racines Poly Haven est une motte dressée (arbre déraciné) : on ne le pose pas pour l'instant.
+            int stumps = 0, roots = 1;
             for (int i = 0; i < 400 && (stumps < 3 || roots < 1); i++)
             {
                 if (!TryPlaceLand(out var p, 0.15f, 0.4f, 2.2f, 4)) continue;
