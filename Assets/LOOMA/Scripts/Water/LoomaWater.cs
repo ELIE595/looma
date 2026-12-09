@@ -32,7 +32,10 @@ namespace Looma
         Rect _rect;
         float _k;
         float _accum;
-        float _bubbleTimer, _dropTimer;
+        float _bubbleTimer, _dropTimer, _rapidTimer;
+
+        static Vector2 PointOnStream(float t, float side) =>
+            LoomaTerrainShape.StreamSide(t, 1f, side * LoomaTerrainShape.StreamWidth(t));
         bool _ready;
 
         public Rect Rect => _rect;
@@ -132,6 +135,19 @@ namespace Looma
                 _bubbleTimer = springBubbleInterval * Random.Range(0.6f, 1.4f);
                 Vector2 s = LoomaTerrainShape.SpringPos + Random.insideUnitCircle * 0.35f;
                 Disturb(new Vector3(s.x, 0f, s.y), 0.22f, -0.035f);
+            }
+            // Petits rapides : l'eau vive frémit sans arrêt
+            if (LoomaLayout.Current.rapids.Length > 0)
+            {
+                _rapidTimer -= dt;
+                if (_rapidTimer <= 0f)
+                {
+                    _rapidTimer = 0.06f;
+                    var rp = LoomaLayout.Current.rapids;
+                    float t = rp[Random.Range(0, rp.Length)] + Random.Range(-0.03f, 0.03f);
+                    Vector2 q = PointOnStream(t, Random.Range(-0.6f, 0.6f));
+                    Disturb(new Vector3(q.x, 0f, q.y), 0.22f, Random.Range(-0.04f, 0.04f));
+                }
             }
             // Gouttes / insectes qui touchent l'eau de temps en temps
             _dropTimer -= dt;

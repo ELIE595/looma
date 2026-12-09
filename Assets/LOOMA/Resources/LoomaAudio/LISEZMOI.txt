@@ -12,5 +12,6 @@ Déposez ici les fichiers audio (.wav, .ogg ou .mp3) avec exactement ces noms :
   splash           plongeon
   complete         toutes les espèces découvertes
   waterfall_loop   bruit de la petite cascade, en boucle (plus fort quand on s'approche)
+  kingfisher_call  cri du martin-pêcheur (niveau 02 Little River)
 
 Aucun code à modifier : le jeu les charge tout seul. Un son absent = silence.

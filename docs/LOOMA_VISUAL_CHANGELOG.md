@@ -71,3 +71,27 @@
   `Scripts/World/LoomaNatureAssets.cs`, `Editor/LoomaNatureImporter.cs`, `Editor/LoomaSetup.cs`, `Editor/LoomaCapture.cs`,
   `Art/Nature/Dead_Trunk_02/*`, `Art/Nature/Branches/*`, `Art/LOOMA_ASSET_MANIFEST.json` (46 assets).
 - **Captures :** `docs/captures/cascade_proche.png`, `cascade_jeu.png`, `cascade_ensemble.png`.
+
+## 2026-12-10 — Niveau Stony 02 « Little River » (branche `niveau-02-little-river`)
+
+- **Demande d'Elie :** continuer la suite du jeu dans l'ordre (univers Stony, niveau 02).
+- **Géographie :** une petite rivière qui serpente sur tout le diorama (12 points de tracé), plus large que le
+  ruisseau du 01 (1,25 → 1,7 m contre 0,7 → 1,1 m) et plus profonde (0,6 m). Elle part d'une cascade de 1 m au
+  nord-ouest et se termine dans un bassin calme au sud-est. Deux petits rapides : lit relevé, pierres scannées qui
+  affleurent, courant ×1,7 et surface qui frémit sans arrêt. Gué de 4 pierres plates. Courant naturel 0,95 m/s
+  (0,55 dans le 01). Mêmes assets nature, même style verrouillé, même eau interactive : aucun asset remplacé.
+- **Espèces à découvrir (5) :** truite fario et vairon dans le courant, martin-pêcheur (nouveau : perché au bout
+  d'une branche au-dessus de l'eau, il plonge quand on touche l'eau près de lui, ou tout seul de temps en temps),
+  libellule, escargot sur le tronc mort. Papillons présents pour l'ambiance, pas à découvrir. Pas de grenouille ni de
+  nénuphars dans ce niveau. Le martin-pêcheur est une forme provisoire en attendant le modèle de l'artiste 3D.
+- **Progression :** à la fin du 01, l'écran « Bravo » propose « Niveau suivant » (FR « Niveau suivant », EN « Next
+  level », ES « Siguiente nivel ») qui ouvre le 02. Les deux scènes sont dans les Build Settings, 01 en premier.
+- **Code :** la géographie de chaque niveau vit dans `Scripts/Core/LoomaLayout.cs` ; `LoomaTerrainShape` lit le
+  niveau courant (le 01 garde exactement ses valeurs). Liste d'espèces par niveau dans `LoomaDiscovery`.
+  Nouveau menu « LOOMA > Créer ou recréer le niveau 02 Little River » et « Ouvrir le niveau 02 Little River ».
+- **Budget :** 311 objets nature, ≈ 438 000 triangles dans le pire cas (tout en LOD0), moins en jeu grâce aux LOD.
+  Mesure indicative sur le PC d'Elie (réglages « Mobile », 1280 × 720, rendu seul) : 21,2 ms par image
+  (≈ 47 img/s), PC partiellement occupé par d'autres programmes. À confirmer sur téléphone.
+- **Son :** `kingfisher_call` ajouté dans `Resources/LoomaAudio/LISEZMOI.txt` (fourni par l'équipe).
+- **Statut :** **provisoire — non approuvé.**
+- **Captures :** `docs/captures/niveau02_jeu.png`, `niveau02_ensemble.png`, `niveau02_cascade.png`.

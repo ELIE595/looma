@@ -3,8 +3,8 @@ using UnityEngine;
 namespace Looma
 {
     /// <summary>
-    /// Forme du niveau Stony 01 « The Green Entrance » : un diorama carré avec une source,
-    /// un ruisseau qui serpente et un petit bassin. Toute la géographie du niveau vient d'ici
+    /// Forme du niveau courant (voir LoomaLayout) : un diorama carré avec une source et sa cascade,
+    /// un cours d'eau qui serpente et un bassin. Toute la géographie du niveau vient d'ici
     /// (terrain, masque de l'eau, placement des plantes, déplacement des poissons).
     /// </summary>
     public static class LoomaTerrainShape
@@ -13,30 +13,31 @@ namespace Looma
         public const float WaterLevel = 0f;
         public const float SkirtBottom = -3.2f; // bas des falaises du diorama
 
-        // Tracé du ruisseau, de la source (début) jusqu'au bassin (fin).
-        public static readonly Vector2[] StreamPath =
-        {
-            new Vector2(-8.6f, 9.0f),
-            new Vector2(-6.6f, 7.3f),
-            new Vector2(-4.6f, 7.5f),
-            new Vector2(-2.7f, 5.7f),
-            new Vector2(-1.5f, 3.4f),
-            new Vector2(-0.3f, 1.6f),
-            new Vector2(1.0f, 0.2f),
-        };
+        static LoomaLayout L => LoomaLayout.Current;
 
-        public static readonly Vector2 PoolCenter = new Vector2(1.2f, -1.6f);
-        public static readonly Vector2 PoolRadii = new Vector2(4.4f, 3.4f);
+        // Tracé du cours d'eau, de la source (début) jusqu'au bassin (fin) — selon le niveau courant.
+        public static Vector2[] StreamPath => L.streamPath;
+        public static Vector2 PoolCenter => L.poolCenter;
+        public static Vector2 PoolRadii => L.poolRadii;
         public static Vector2 SpringPos => StreamPath[0];
+        public static float StreamWidth(float t) => Mathf.Lerp(L.widthStart, L.widthEnd, t);
 
-        // Petite cascade à la source : un rebord rocheux derrière la source, l'eau tombe dans le début du ruisseau.
+        // Petite cascade à la source : un rebord rocheux derrière la source, l'eau tombe dans le début du cours d'eau.
         public static Vector2 FallBackDir => (StreamPath[0] - StreamPath[1]).normalized; // de la source vers le rebord
-        public const float FallHeight = 1.3f;
+        public static float FallHeight => L.fallHeight;
         public static Vector3 FallLip { get { var b = SpringPos + FallBackDir * 0.85f; return new Vector3(b.x, FallHeight, b.y); } }
         public static Vector3 FallFoot { get { var b = SpringPos + FallBackDir * 0.2f; return new Vector3(b.x, WaterLevel, b.y); } }
 
-        // Rectangle couvert par la simulation d'eau (doit englober ruisseau + bassin).
-        public static readonly Rect WaterRect = Rect.MinMaxRect(-10.8f, -6.6f, 7.4f, 11.2f);
+        // Rectangle couvert par la simulation d'eau (doit englober cours d'eau + bassin).
+        public static Rect WaterRect => L.waterRect;
+
+        /// <summary>Intensité d'un petit rapide en t (0 = aucun, 1 = au cœur du rapide).</summary>
+        public static float Rapid(float t)
+        {
+            float r = 0f;
+            foreach (float c in L.rapids) r = Mathf.Max(r, 1f - Mathf.Clamp01(Mathf.Abs(t - c) / 0.045f));
+            return r;
+        }
 
         static float[] _segLen;
         static float _totalLen;
@@ -54,9 +55,12 @@ namespace Looma
             return v / norm;
         }
 
+        static Vector2[] _lenFor;
+
         static void EnsureLengths()
         {
-            if (_segLen != null) return;
+            if (_segLen != null && _lenFor == StreamPath) return;
+            _lenFor = StreamPath;
             _segLen = new float[StreamPath.Length - 1];
             _totalLen = 0f;
             for (int i = 0; i < _segLen.Length; i++)
@@ -64,6 +68,32 @@ namespace Looma
                 _segLen[i] = Vector2.Distance(StreamPath[i], StreamPath[i + 1]);
                 _totalLen += _segLen[i];
             }
+        }
+
+        /// <summary>Point du tracé à la position t (0 = source, 1 = bassin, mesurée en longueur) et sa direction.</summary>
+        public static Vector2 StreamPoint(float t, out Vector2 dir)
+        {
+            EnsureLengths();
+            float target = Mathf.Clamp01(t) * _totalLen, acc = 0f;
+            for (int i = 0; i < _segLen.Length; i++)
+            {
+                if (acc + _segLen[i] >= target || i == _segLen.Length - 1)
+                {
+                    Vector2 a = StreamPath[i], b = StreamPath[i + 1];
+                    dir = (b - a).normalized;
+                    return Vector2.Lerp(a, b, Mathf.Clamp01((target - acc) / Mathf.Max(_segLen[i], 1e-5f)));
+                }
+                acc += _segLen[i];
+            }
+            dir = Vector2.right;
+            return StreamPath[0];
+        }
+
+        /// <summary>Point au bord du cours d'eau : côté ±1, écart depuis l'axe en mètres.</summary>
+        public static Vector2 StreamSide(float t, float sideSign, float offset)
+        {
+            Vector2 c = StreamPoint(t, out Vector2 d);
+            return c + new Vector2(-d.y, d.x) * (sideSign * offset);
         }
 
         /// <summary>Distance au tracé du ruisseau. t = position le long du tracé (0 = source, 1 = bassin).</summary>
@@ -115,11 +145,14 @@ namespace Looma
 
             // Ruisseau
             float dStream = DistanceToStream(x, z, out float t, out _);
-            float width = Mathf.Lerp(0.7f, 1.1f, t);
+            float width = StreamWidth(t);
             float streamMask = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(width * 0.55f, width + 0.9f, dStream));
             if (streamMask > 0f)
             {
-                float streamBed = -0.42f - 0.08f * Mathf.Sin(t * 12f) + bedNoise;
+                float streamBed = -L.bedDepth - 0.08f * Mathf.Sin(t * 12f) + bedNoise;
+                // petits rapides : le lit remonte (eau peu profonde et vive)
+                float rap = Rapid(t);
+                if (rap > 0f) streamBed = Mathf.Lerp(streamBed, -0.2f + bedNoise * 0.6f, rap);
                 h = Mathf.Lerp(h, streamBed, streamMask);
             }
 
@@ -128,7 +161,7 @@ namespace Looma
             float poolMask = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.75f, 1.25f, pd));
             if (poolMask > 0f)
             {
-                float poolBed = -1.45f * (1f - 0.55f * pd * pd) + bedNoise;
+                float poolBed = -L.poolDepth * (1f - 0.55f * pd * pd) + bedNoise;
                 h = Mathf.Lerp(h, Mathf.Min(h, poolBed), poolMask);
             }
 

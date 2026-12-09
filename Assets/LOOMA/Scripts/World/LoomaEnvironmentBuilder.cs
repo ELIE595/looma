@@ -17,6 +17,7 @@ namespace Looma
         public readonly List<Vector3> FlowerPoints = new List<Vector3>();
         public readonly List<Vector3> LilyAnchors = new List<Vector3>();
         public readonly List<Vector3> BankPerches = new List<Vector3>();
+        public readonly List<Vector3> KingfisherPerches = new List<Vector3>(); // bout de branches au-dessus de l'eau
         public readonly List<Vector3> ReedPoints = new List<Vector3>();
         public Vector3 LogStart, LogEnd;
         public float LogRadius;
@@ -41,10 +42,20 @@ namespace Looma
         LoomaNatureLibrary _nat; // assets réalistes (Blender + textures) ; procédural en secours
 
         // Vue caméra : on garde le premier plan dégagé (pas de grands arbres devant le bassin).
-        static bool InFrontView(float x, float z) => z < -2.5f && x > -8.5f && x < 9.5f;
+        static Vector3 CamT => LoomaLayout.Current.camTarget;
+        static bool InFrontView(float x, float z) => z < CamT.z - 1.7f && x > CamT.x - 9.1f && x < CamT.x + 8.9f;
 
         // Cascade : on garde dégagés ses abords et la ligne de vue depuis la caméra de jeu (pas de grand arbre devant).
-        static readonly Vector2 CamXZ = new Vector2(3.1f, -8.6f);
+        // position de la caméra de jeu vue de dessus (cible − direction × distance × cos 42°)
+        static Vector2 CamXZ
+        {
+            get
+            {
+                var l = LoomaLayout.Current;
+                float yaw = l.camYaw * Mathf.Deg2Rad, flat = l.camDistance * Mathf.Cos(42f * Mathf.Deg2Rad);
+                return new Vector2(l.camTarget.x - Mathf.Sin(yaw) * flat, l.camTarget.z - Mathf.Cos(yaw) * flat);
+            }
+        }
         static bool FallView(float x, float z)
         {
             Vector2 s = LoomaTerrainShape.SpringPos, p = new Vector2(x, z) - s;
@@ -90,6 +101,7 @@ namespace Looma
 
             BuildSpringRocks();
             BuildLog();
+            BuildKingfisherPerches(LoomaLayout.Current.kingfishers > 0 ? 3 : 0);
             BuildRocks(46);
             BuildStreamStones(26);
             BuildSteppingStones();
@@ -108,9 +120,10 @@ namespace Looma
             BuildMushrooms(12);
             BuildPebbles(110);
             BuildWaterPlants(28);
+            BuildRapids();
             BuildGrass(_m.Terrain != null ? 520 : 1100); // le sol texturé porte déjà le détail de l'herbe
-            CollectReedPoints(24);
-            CollectLilyAnchors(11);
+            CollectReedPoints(LoomaLayout.Current.reeds);
+            CollectLilyAnchors(LoomaLayout.Current.lilyPads);
             BuildTerrain(); // en dernier : la terre sous les arbres dépend de leur position
 
             Spawn("Props", _props.ToMesh("LOOMA_Props"), _m.Props, true);
@@ -416,15 +429,16 @@ namespace Looma
 
         void BuildSteppingStones()
         {
-            // Trois pierres plates pour traverser le ruisseau
-            for (int i = 0; i < 3; i++)
+            // Pierres plates pour traverser le cours d'eau (un gué)
+            int stones = LoomaLayout.Current.fordStones, seg = LoomaLayout.Current.fordSegment;
+            for (int i = 0; i < stones; i++)
             {
                 float t = 0.52f + i * 0.04f;
-                Vector2 a = LoomaTerrainShape.StreamPath[3], b = LoomaTerrainShape.StreamPath[4];
+                Vector2 a = LoomaTerrainShape.StreamPath[seg], b = LoomaTerrainShape.StreamPath[seg + 1];
                 Vector2 c = Vector2.Lerp(a, b, 0.5f);
                 Vector2 dir = (b - a).normalized;
                 Vector2 side = new Vector2(-dir.y, dir.x);
-                Vector2 q = c + side * ((i - 1) * 0.75f) + dir * R(-0.1f, 0.1f);
+                Vector2 q = c + side * ((i - (stones - 1) * 0.5f) * 0.75f) + dir * R(-0.1f, 0.1f);
                 float h = LoomaTerrainShape.Height(q.x, q.y);
                 var m = Matrix4x4.TRS(new Vector3(q.x, Mathf.Max(h, -0.35f) + 0.12f, q.y), Quaternion.Euler(0f, R(0f, 360f), 0f), new Vector3(0.42f, 0.22f, 0.36f));
                 _props.AddBlob(m, 1, 0.15f, 1.4f, 300 + i, true, (dir3, nrm) =>
@@ -448,7 +462,9 @@ namespace Looma
                 if (!TryPlaceLand(out var p, 0.35f, 0.45f, 2.6f)) continue;
                 if (InFrontView(p.x, p.z) || FallView(p.x, p.z)) continue;
                 // pas trop au milieu de la vue : surtout au fond et sur les côtés
-                if (p.z < 3f && Mathf.Abs(p.x - 1f) < 6.5f) continue;
+                // (Little River : la rivière occupe déjà le centre, on garde des arbres sur ses berges)
+                float clear = LoomaLayout.Current.number >= 2 ? 1.2f : 3.8f;
+                if (p.z < CamT.z + clear && Mathf.Abs(p.x - CamT.x - 0.4f) < 6.5f) continue;
                 if (!PlaceRealTree(p)) AddTree(p, R(3.4f, 6.2f), placed);
                 placed++;
             }
@@ -739,8 +755,8 @@ namespace Looma
         void BuildLog()
         {
             // Tronc mort couché près du bassin (côté est), habitat de l'escargot
-            Vector3 a = new Vector3(5.6f, 0f, 2.2f);
-            Vector3 b = new Vector3(8.4f, 0f, 0.4f);
+            Vector3 a = LoomaLayout.Current.logA;
+            Vector3 b = LoomaLayout.Current.logB;
             a.y = LoomaTerrainShape.Height(a.x, a.z) + 0.2f;
             b.y = LoomaTerrainShape.Height(b.x, b.z) + 0.18f;
             Color bark = LoomaPalette.Bark; bark.a = 0f;
@@ -802,17 +818,7 @@ namespace Looma
             return top;
         }
 
-        /// <summary>Point au bord du ruisseau : t (0 = source, 1 = bassin), côté ±1, écart depuis l'axe.</summary>
-        static Vector2 StreamSide(float t, float sideSign, float offset)
-        {
-            var path = LoomaTerrainShape.StreamPath;
-            float f = Mathf.Clamp01(t) * (path.Length - 1);
-            int i = Mathf.Min((int)f, path.Length - 2);
-            Vector2 a = path[i], b = path[i + 1];
-            Vector2 c = Vector2.Lerp(a, b, f - i);
-            Vector2 dir = (b - a).normalized;
-            return c + new Vector2(-dir.y, dir.x) * (sideSign * offset);
-        }
+        static Vector2 StreamSide(float t, float sideSign, float offset) => LoomaTerrainShape.StreamSide(t, sideSign, offset);
 
         /// <summary>Galets et pierres scannés le long des berges du ruisseau, à moitié dans l'eau.</summary>
         void BuildStreamStones(int count)
@@ -821,11 +827,57 @@ namespace Looma
             for (int i = 0; i < count * 5 && placed < count; i++)
             {
                 float t = R(0.08f, 0.95f);
-                float width = Mathf.Lerp(0.7f, 1.1f, t);
+                float width = LoomaTerrainShape.StreamWidth(t);
                 Vector2 q = StreamSide(t, R() < 0.5f ? -1f : 1f, width * R(0.55f, 1.15f));
                 float h = LoomaTerrainShape.Height(q.x, q.y);
                 if (h < -0.3f || h > 0.3f || !Free(q.x, q.y, 0.45f)) continue;
                 AddRock(new Vector3(q.x, h, q.y), R(0.1f, 0.26f), R(0.45f, 0.7f), 700 + i);
+                placed++;
+            }
+        }
+
+        /// <summary>Petits rapides : pierres scannées en travers du courant, certaines affleurent.</summary>
+        void BuildRapids()
+        {
+            foreach (float c in LoomaLayout.Current.rapids)
+            {
+                for (int k = 0; k < 9; k++)
+                {
+                    float t = c + R(-0.035f, 0.035f);
+                    float w = LoomaTerrainShape.StreamWidth(t);
+                    Vector2 q = StreamSide(t, R() < 0.5f ? -1f : 1f, w * R(0f, 0.75f));
+                    float h = LoomaTerrainShape.Height(q.x, q.y);
+                    AddRock(new Vector3(q.x, h + 0.08f, q.y), R(0.18f, 0.34f), R(0.6f, 0.95f), 1500 + k); // le dessus affleure
+                }
+            }
+        }
+
+        /// <summary>Branches mortes qui avancent au-dessus de l'eau : perchoirs du martin-pêcheur.</summary>
+        void BuildKingfisherPerches(int count)
+        {
+            Color bark = LoomaPalette.Bark; bark.a = 0f;
+            Color barkL = LoomaPalette.BarkLight; barkL.a = 0f;
+            int placed = 0;
+            for (int i = 0; i < 200 && placed < count; i++)
+            {
+                float t = R(0.12f, 0.9f);
+                float sideSign = R() < 0.5f ? -1f : 1f;
+                float w = LoomaTerrainShape.StreamWidth(t);
+                Vector2 bank = StreamSide(t, sideSign, w + 0.9f);
+                Vector2 tip = StreamSide(t, sideSign, w * 0.25f);
+                float hb = LoomaTerrainShape.Height(bank.x, bank.y);
+                if (hb < 0.05f || hb > 1.4f || FallView(bank.x, bank.y)) continue;
+                if (!Free(bank.x, bank.y, 0.6f) || LoomaTerrainShape.Rapid(t) > 0f) continue;
+                bool far = true;
+                foreach (var kp in _res.KingfisherPerches) if (Vector2.Distance(new Vector2(kp.x, kp.z), tip) < 4f) far = false;
+                if (!far) continue;
+                Vector3 a = new Vector3(bank.x, hb - 0.1f, bank.y);
+                Vector3 b = new Vector3(tip.x, 0.75f, tip.y);
+                _props.AddTube(a, b, 0.07f, 0.025f, 6, bark, barkL);
+                Vector3 mid = Vector3.Lerp(a, b, 0.55f);
+                _props.AddTube(mid, mid + new Vector3(R(-0.3f, 0.3f), 0.35f, R(-0.3f, 0.3f)), 0.025f, 0.01f, 5, bark, barkL);
+                _res.KingfisherPerches.Add(b + Vector3.up * 0.03f);
+                Occupy(a);
                 placed++;
             }
         }

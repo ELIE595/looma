@@ -26,6 +26,7 @@ namespace Looma
         public void Init()
         {
             Instance = this;
+            streamSpeed = LoomaLayout.Current.streamSpeed;
             _rect = LoomaTerrainShape.WaterRect;
             _nx = Mathf.CeilToInt(_rect.width / cellSize) + 1;
             _nz = Mathf.CeilToInt(_rect.height / cellSize) + 1;
@@ -52,6 +53,7 @@ namespace Looma
                     float w = Mathf.Clamp01(1f - d / 1.8f);
                     v += tangent * streamSpeed * w * Mathf.Lerp(0.8f, 1.2f, Mathf.Sin(t * 9f) * 0.5f + 0.5f);
                     v *= Mathf.Lerp(1.9f, 1f, Mathf.Clamp01(t / 0.22f)); // courant plus fort au pied de la cascade
+                    v *= 1f + 0.7f * LoomaTerrainShape.Rapid(t);              // et dans les petits rapides
                 }
                 if (pd < 1.2f)
                 {

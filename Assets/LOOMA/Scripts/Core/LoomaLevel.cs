@@ -27,6 +27,8 @@ namespace Looma
         public List<LoomaNatureAsset> nature = new List<LoomaNatureAsset>();
 
         [Header("Niveau")]
+        [Tooltip("1 = Stony 01 The Green Entrance, 2 = Stony 02 Little River")]
+        public int levelNumber = 1;
         public int seed = 7;
         public bool postProcessing = true;
 
@@ -44,7 +46,10 @@ namespace Looma
         {
             Application.targetFrameRate = 60;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
-            LoomaDiscovery.Reset();
+            LoomaLayout.Current = LoomaLayout.ForLevel(levelNumber);
+            var layout = LoomaLayout.Current;
+            LoomaDiscovery.SetSpecies(layout.species);
+            minnows = layout.minnows; trout = layout.trout; dragonflies = layout.dragonflies; butterflies = layout.butterflies;
 
             if (litShader == null) litShader = Shader.Find("LOOMA/StylizedLit");
             if (waterShader == null) waterShader = Shader.Find("LOOMA/Water");
@@ -69,7 +74,7 @@ namespace Looma
             var builder = new LoomaEnvironmentBuilder(_mats, seed, _world, nature);
             var env = builder.Build();
             if (builder.NatureInstances > 0)
-                Debug.Log($"[LOOMA] Assets nature réalistes : {builder.NatureInstances} objets, {builder.NatureTriangles} triangles.");
+                Debug.Log($"[LOOMA] Niveau {levelNumber} — assets nature réalistes : {builder.NatureInstances} objets, {builder.NatureTriangles} triangles ; perchoirs martin-pêcheur : {env.KingfisherPerches.Count}.");
 
             var water = new GameObject("Water").AddComponent<LoomaWater>();
             water.transform.SetParent(transform, false);
@@ -190,6 +195,9 @@ namespace Looma
             data.renderShadows = true;
             go.AddComponent<AudioListener>();
             rig = go.AddComponent<LoomaCameraRig>();
+            var lay = LoomaLayout.Current;
+            rig.target = lay.camTarget; rig.yaw = lay.camYaw; rig.distance = lay.camDistance;
+            rig.panMin = lay.panMin; rig.panMax = lay.panMax;
             rig.Init(cam);
             return cam;
         }
@@ -318,19 +326,31 @@ namespace Looma
             {
                 var go = new GameObject("Trout");
                 go.transform.SetParent(root, false);
-                go.transform.position = RandomWaterPoint(0.8f, true);
+                bool river = LoomaLayout.Current.number >= 2; // Little River : les truites tiennent le courant
+                go.transform.position = RandomWaterPoint(river ? 0.42f : 0.8f, !river);
                 var f = go.AddComponent<LoomaFish>();
                 f.cruiseSpeed = Random.Range(0.4f, 0.55f);
                 f.maxSpeed = 2.6f;
-                f.minDepth = 0.5f;
+                f.minDepth = LoomaLayout.Current.number >= 2 ? 0.35f : 0.5f;
                 f.canRise = true;
                 f.Setup(SpeciesId.Trout, troutBody, troutTail, troutPivot, _mats.Creatures, 0.62f);
             }
 
-            // Grenouille
+            // Grenouille (niveaux avec nénuphars)
+            if (LoomaLayout.Current.frog)
+            {
             var frogGo = new GameObject("Frog");
             frogGo.transform.SetParent(root, false);
             frogGo.AddComponent<LoomaFrog>().Setup(LoomaCreatureMeshes.BuildFrog(0.42f), _mats.Creatures, pads, env.BankPerches);
+            }
+
+            // Martin-pêcheur : perché au-dessus de l'eau, plonge quand on touche l'eau près de lui
+            for (int i = 0; i < LoomaLayout.Current.kingfishers && i < env.KingfisherPerches.Count; i++)
+            {
+                var kf = new GameObject("Kingfisher");
+                kf.transform.SetParent(root, false);
+                kf.AddComponent<LoomaKingfisher>().Setup(LoomaCreatureMeshes.BuildKingfisher(0.22f), _mats.Creatures, env.KingfisherPerches, i);
+            }
 
             // Libellules
             var dfBody = LoomaCreatureMeshes.BuildDragonflyBody(0.34f);

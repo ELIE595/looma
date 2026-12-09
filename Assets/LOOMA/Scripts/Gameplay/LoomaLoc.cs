@@ -40,6 +40,9 @@ namespace Looma
             { "new_species", new[] { "Nouvelle espèce !", "New species!", "¡Nueva especie!" } },
             { "complete_title", new[] { "Bravo !", "Well done!", "¡Bravo!" } },
             { "complete_body", new[] { "Tu as découvert toutes les espèces de The Green Entrance.", "You discovered every species in The Green Entrance.", "Descubriste todas las especies de The Green Entrance." } },
+            { "level_02", new[] { "02 — Little River", "02 — Little River", "02 — Little River" } },
+            { "complete_body_02", new[] { "Tu as découvert toutes les espèces de Little River.", "You discovered every species in Little River.", "Descubriste todas las especies de Little River." } },
+            { "next_level", new[] { "Niveau suivant", "Next level", "Siguiente nivel" } },
             { "replay", new[] { "Rejouer", "Play again", "Jugar otra vez" } },
             { "continue", new[] { "Continuer à explorer", "Keep exploring", "Seguir explorando" } },
             { "prototype", new[] { "Prototype — visuels provisoires", "Prototype — placeholder visuals", "Prototipo — visuales provisionales" } },
@@ -54,6 +57,8 @@ namespace Looma
             { "sp_dragonfly_fact", new[] { "Elle chasse au-dessus de l'eau et se pose sur les roseaux.", "She hunts above the water and rests on the reeds.", "Caza sobre el agua y se posa en los juncos." } },
             { "sp_butterfly", new[] { "Papillon", "Butterfly", "Mariposa" } },
             { "sp_butterfly_fact", new[] { "Il butine les fleurs de la rive et aide les plantes à se reproduire.", "It feeds on the flowers by the bank and helps plants grow new seeds.", "Liba las flores de la orilla y ayuda a las plantas a reproducirse." } },
+            { "sp_kingfisher", new[] { "Martin-pêcheur", "Kingfisher", "Martín pescador" } },
+            { "sp_kingfisher_fact", new[] { "Perché au-dessus de l'eau, il guette les petits poissons et plonge comme une flèche bleue.", "Perched above the water, he watches for small fish and dives like a blue arrow.", "Posado sobre el agua, acecha a los peces pequeños y se zambulle como una flecha azul." } },
             { "sp_snail", new[] { "Escargot", "Snail", "Caracol" } },
             { "sp_snail_fact", new[] { "Il avance doucement sur le bois mort et rentre dans sa coquille si on le touche.", "It crawls slowly on dead wood and hides in its shell when touched.", "Avanza despacio sobre la madera muerta y se esconde en su concha si lo tocas." } },
         };

@@ -1,8 +1,8 @@
 {
   "projet": "LOOMA",
   "univers": "Stony",
-  "niveau": "01 The Green Entrance",
-  "version": "decor-realiste",
+  "niveau": "01 The Green Entrance + 02 Little River",
+  "version": "niveau-02-little-river",
   "note": "Assets provisoires : aucun n'est approuvé. Licence CC0 (Poly Haven), attribution non obligatoire mais conservée.",
   "assets": [
     {
@@ -1091,6 +1091,28 @@
       "fichier": "Shaders/LoomaWaterfall.shader + Shaders/LoomaSoftParticle.shader + Scripts/Water/LoomaWaterfall.cs",
       "description": "Nappe d'eau courbée, disque d'écume, 40 éclaboussures + 16 particules de brume au maximum",
       "son": "waterfall_loop (fourni par l'équipe, silence s'il manque)",
+      "source": "LOOMA (code)",
+      "licence": "LOOMA",
+      "statut": "provisoire — non approuvé"
+    },
+    {
+      "nom": "Martin-pêcheur (placeholder)",
+      "categorie": "animal",
+      "phase": 5,
+      "niveau": "Stony 02 Little River",
+      "fichier": "Scripts/Creatures/LoomaCreatureMeshes.cs (BuildKingfisher) + Scripts/Creatures/LoomaKingfisher.cs",
+      "description": "Forme procédurale provisoire en attendant le modèle de l'artiste 3D ; plonge quand on touche l'eau près de lui",
+      "son": "kingfisher_call (fourni par l'équipe)",
+      "source": "LOOMA (code)",
+      "licence": "LOOMA",
+      "statut": "provisoire — non approuvé"
+    },
+    {
+      "nom": "Scène Stony_02_LittleRiver",
+      "categorie": "niveau",
+      "phase": 5,
+      "fichier": "Scenes/Stony_02_LittleRiver.unity + Scripts/Core/LoomaLayout.cs",
+      "description": "Rivière en méandres, 2 petits rapides, gué de 4 pierres, cascade de 1 m, bassin d'arrivée ; réutilise les assets nature existants",
       "source": "LOOMA (code)",
       "licence": "LOOMA",
       "statut": "provisoire — non approuvé"

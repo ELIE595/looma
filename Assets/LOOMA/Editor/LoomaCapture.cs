@@ -18,7 +18,7 @@ namespace Looma.EditorTools
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             string path = Path.GetFullPath("docs/captures/stony01_" + System.DateTime.Now.ToString("yyyyMMdd_HHmm") + ".png");
             Capture(path, 1920, 1080);
-            EditorSceneManager.OpenScene(LoomaSetup.ScenePath, OpenSceneMode.Single);
+            EditorSceneManager.OpenScene(SceneToUse, OpenSceneMode.Single);
             EditorUtility.RevealInFinder(path);
         }
 
@@ -42,6 +42,8 @@ namespace Looma.EditorTools
         }
 
         /// <summary>Niveau + planche des arbres : -loomaOut niveau.png -loomaLineup planche.png</summary>
+        static string SceneToUse = LoomaSetup.ScenePath;
+
         public static void BatchAll()
         {
             string[] args = System.Environment.GetCommandLineArgs();
@@ -54,6 +56,7 @@ namespace Looma.EditorTools
                 if (args[i] == "-loomaOverview") overview = args[i + 1];
                 if (args[i] == "-loomaBench") bench = true;
                 if (args[i] == "-loomaFall") fall = args[i + 1];
+                if (args[i] == "-loomaScene") SceneToUse = args[i + 1];
             }
             AssetDatabase.Refresh();
             if (level != null) Capture(level, 1920, 1080, false);
@@ -73,7 +76,7 @@ namespace Looma.EditorTools
         /// </summary>
         static void Bench(bool realistic)
         {
-            EditorSceneManager.OpenScene(LoomaSetup.ScenePath, OpenSceneMode.Single);
+            EditorSceneManager.OpenScene(SceneToUse, OpenSceneMode.Single);
             var src = Object.FindFirstObjectByType<LoomaLevel>();
             LoomaNatureImporter.Fill(src);
             string json = EditorJsonUtility.ToJson(src);
@@ -146,7 +149,7 @@ namespace Looma.EditorTools
         /// <param name="fallView">Vue rapprochée de la petite cascade.</param>
         public static void Capture(string path, int width, int height, bool lineup, float pullBack = 1f, bool fallView = false)
         {
-            EditorSceneManager.OpenScene(LoomaSetup.ScenePath, OpenSceneMode.Single);
+            EditorSceneManager.OpenScene(SceneToUse, OpenSceneMode.Single);
             var src = Object.FindFirstObjectByType<LoomaLevel>();
             if (src == null) { Debug.LogError("[LOOMA] Capture : pas de LoomaLevel dans la scène."); return; }
             LoomaNatureImporter.Fill(src);

@@ -103,7 +103,7 @@ namespace Looma
             float right = w - (Screen.width - safe.xMax) / _scale - 16f;
 
             // Titre + compteur
-            Shadowed(new Rect(left, top, 600, 34), LoomaLoc.Get("world") + "  ·  " + LoomaLoc.Get("level"), _title);
+            Shadowed(new Rect(left, top, 600, 34), LoomaLoc.Get("world") + "  ·  " + LoomaLoc.Get(LoomaLayout.Current.levelKey), _title);
             Shadowed(new Rect(left, top + 34, 600, 26), string.Format(LoomaLoc.Get("species_count"), LoomaDiscovery.Count, LoomaDiscovery.Total), _small);
             float x = left;
             foreach (var s in LoomaDiscovery.All)
@@ -176,19 +176,27 @@ namespace Looma
 
         void DrawComplete(float w, float h)
         {
-            var r = new Rect(w * 0.5f - 260, h * 0.5f - 130, 520, 260);
+            string next = LoomaLayout.Current.nextScene;
+            bool hasNext = !string.IsNullOrEmpty(next) && Application.CanStreamedLevelBeLoaded(next);
+            float pw = hasNext ? 720f : 520f;
+            var r = new Rect(w * 0.5f - pw * 0.5f, h * 0.5f - 130, pw, 260);
             Register(r);
             GUI.DrawTexture(r, _panelLight);
             var t = new GUIStyle(_cardTitle) { alignment = TextAnchor.MiddleCenter, fontSize = 34 };
             GUI.Label(new Rect(r.x, r.y + 18, r.width, 44), LoomaLoc.Get("complete_title"), t);
             var b = new GUIStyle(_body) { alignment = TextAnchor.MiddleCenter };
-            GUI.Label(new Rect(r.x + 30, r.y + 70, r.width - 60, 70), LoomaLoc.Get("complete_body"), b);
+            GUI.Label(new Rect(r.x + 30, r.y + 70, r.width - 60, 70), LoomaLoc.Get(LoomaLayout.Current.completeKey), b);
             if (GUI.Button(new Rect(r.x + 30, r.y + 170, 220, 56), LoomaLoc.Get("replay"), _button))
             {
                 LoomaDiscovery.Reset();
                 SceneManager.LoadScene(SceneManager.GetActiveScene().name);
             }
             if (GUI.Button(new Rect(r.x + 270, r.y + 170, 220, 56), LoomaLoc.Get("continue"), _button)) _completeDismissed = true;
+            if (hasNext && GUI.Button(new Rect(r.x + 510, r.y + 170, 180, 56), LoomaLoc.Get("next_level") + " ›", _button))
+            {
+                LoomaDiscovery.Reset();
+                SceneManager.LoadScene(next);
+            }
         }
     }
 }

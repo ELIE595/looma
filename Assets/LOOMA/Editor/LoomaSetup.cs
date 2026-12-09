@@ -15,6 +15,7 @@ namespace Looma.EditorTools
     public static class LoomaSetup
     {
         public const string ScenePath = "Assets/LOOMA/Scenes/Stony_01_TheGreenEntrance.unity";
+        public const string Scene02Path = "Assets/LOOMA/Scenes/Stony_02_LittleRiver.unity";
         const string ShaderDir = "Assets/LOOMA/Shaders/";
         const string AutoKey = "LOOMA_AutoSetupDone";
 
@@ -35,12 +36,49 @@ namespace Looma.EditorTools
         public static void CreateScene()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            CreateLevelScene(ScenePath, 1);
+        }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
+        [MenuItem("LOOMA/Créer ou recréer le niveau 02 Little River", priority = 3)]
+        public static void CreateScene02()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            CreateLevelScene(Scene02Path, 2);
+        }
+
+        /// <summary>Pour la ligne de commande : crée la scène du niveau 02 et met à jour la liste des scènes du jeu.</summary>
+        public static void BatchCreateScene02()
+        {
+            CreateLevelScene(Scene02Path, 2);
+            UpdateBuildScenes();
+        }
+
+        [MenuItem("LOOMA/Ouvrir le niveau 02 Little River", priority = 4)]
+        public static void OpenScene02()
+        {
+            if (!File.Exists(Scene02Path)) { CreateScene02(); return; }
+            if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                EditorSceneManager.OpenScene(Scene02Path, OpenSceneMode.Single);
+        }
+
+        /// <summary>Scènes du jeu dans l'ordre (01 puis 02) : nécessaire pour le bouton « Niveau suivant ».</summary>
+        public static void UpdateBuildScenes()
+        {
+            var list = new System.Collections.Generic.List<EditorBuildSettingsScene>();
+            foreach (var path in new[] { ScenePath, Scene02Path })
+                if (File.Exists(path)) list.Add(new EditorBuildSettingsScene(path, true));
+            EditorBuildSettings.scenes = list.ToArray();
+        }
+
+        static void CreateLevelScene(string path, int number)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             var go = new GameObject("LOOMA_Level");
             var level = go.AddComponent<LoomaLevel>();
+            level.levelNumber = number;
+            level.seed = number == 1 ? 7 : 23;
             level.litShader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderDir + "LoomaStylizedLit.shader");
             level.waterShader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderDir + "LoomaWater.shader");
             level.unlitShader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderDir + "LoomaUnlitTransparent.shader");
@@ -51,10 +89,10 @@ namespace Looma.EditorTools
                 Debug.LogWarning("[LOOMA] Un shader n'a pas été trouvé. Vérifiez que le projet utilise bien URP (modèle « Universal 3D »).");
             LoomaNatureImporter.Fill(level);
 
-            EditorSceneManager.SaveScene(scene, ScenePath);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            EditorSceneManager.SaveScene(scene, path);
+            UpdateBuildScenes();
             Selection.activeGameObject = go;
-            Debug.Log("[LOOMA] Scène prête : " + ScenePath + ". Appuyez sur Play (▶) pour tester.");
+            Debug.Log("[LOOMA] Scène prête : " + path + ". Appuyez sur Play (▶) pour tester.");
         }
 
         [MenuItem("LOOMA/Ouvrir la scène du prototype", priority = 2)]

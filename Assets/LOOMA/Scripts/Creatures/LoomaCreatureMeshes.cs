@@ -127,6 +127,42 @@ namespace Looma
 
         // ------------------------------------------------------------------ Libellule et papillon
 
+        /// <summary>Martin-pêcheur posé (regarde vers +Z, pattes à l'origine) : dos bleu turquoise, ventre orange, long bec noir.</summary>
+        public static Mesh BuildKingfisher(float size)
+        {
+            var mb = new MeshBuilder();
+            Color blue = new Color(0.08f, 0.55f, 0.80f);
+            Color cyan = new Color(0.25f, 0.85f, 0.95f);
+            Color orange = new Color(0.95f, 0.50f, 0.15f);
+            Color white = new Color(0.96f, 0.95f, 0.88f);
+            Color dark = new Color(0.06f, 0.06f, 0.07f);
+            System.Func<Vector3, Vector3, Color> body = (d, n) =>
+            {
+                Color c = Color.Lerp(orange, blue, Mathf.SmoothStep(-0.25f, 0.15f, d.y));
+                if (d.y > 0.35f && Mathf.Abs(d.x) < 0.35f) c = Color.Lerp(c, cyan, 0.75f); // bande turquoise du dos
+                return A0(c);
+            };
+            // corps penché, tête ronde, queue courte
+            mb.AddBlob(Matrix4x4.TRS(new Vector3(0f, 0.55f, 0f) * size, Quaternion.Euler(-30f, 0f, 0f), new Vector3(0.36f, 0.36f, 0.62f) * size), 2, 0.02f, 2f, 21, false, body);
+            System.Func<Vector3, Vector3, Color> head = (d, n) =>
+            {
+                Color c = d.y > 0.05f ? blue : orange;
+                if (d.y > 0.25f && Mathf.PerlinNoise(d.x * 9f + 2f, d.z * 9f) > 0.6f) c = cyan; // tête mouchetée
+                if (Mathf.Abs(d.x) > 0.7f && d.y < 0.2f && d.y > -0.35f && d.z < 0.2f) c = white; // tache blanche du cou
+                return A0(c);
+            };
+            mb.AddBlob(Matrix4x4.TRS(new Vector3(0f, 0.92f, 0.22f) * size, Quaternion.identity, Vector3.one * 0.3f * size), 2, 0f, 2f, 22, false, head);
+            mb.AddTube(new Vector3(0f, 0.9f, 0.45f) * size, new Vector3(0f, 0.86f, 0.95f) * size, 0.07f * size, 0.008f * size, 6, A0(dark), A0(dark));
+            mb.AddBlob(Matrix4x4.TRS(new Vector3(0f, 0.36f, -0.5f) * size, Quaternion.Euler(30f, 0f, 0f), new Vector3(0.16f, 0.05f, 0.3f) * size), 1, 0f, 1f, 23, false, (d, n) => A0(blue));
+            // yeux
+            for (int sd = -1; sd <= 1; sd += 2)
+                mb.AddBlob(Matrix4x4.TRS(new Vector3(0.24f * sd, 0.96f, 0.32f) * size, Quaternion.identity, Vector3.one * 0.05f * size), 1, 0f, 1f, 24, false, (d, n) => A0(dark));
+            // pattes rouges courtes
+            for (int sd = -1; sd <= 1; sd += 2)
+                mb.AddTube(new Vector3(0.08f * sd, 0.3f, 0.05f) * size, new Vector3(0.08f * sd, 0f, 0.08f) * size, 0.03f * size, 0.025f * size, 4, A0(new Color(0.85f, 0.25f, 0.2f)), A0(new Color(0.85f, 0.25f, 0.2f)));
+            return mb.ToMesh("LOOMA_Kingfisher");
+        }
+
         public static Mesh BuildDragonflyBody(float size)
         {
             var mb = new MeshBuilder();
