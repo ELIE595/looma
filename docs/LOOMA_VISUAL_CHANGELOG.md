@@ -153,3 +153,19 @@
   d'Elie occupé) : 21,6 ms par image (≈ 46 img/s).
 - **Sons :** `otter_squeak`, `squirrel_chatter` ajoutés à la liste des sons à fournir.
 - **Statut :** **provisoire — non approuvé.** Captures : `docs/captures/niveau04_jeu.png`, `niveau04_ensemble.png`.
+
+## 2026-12-10 — Musiques et petits sons (branche `musique-integration`)
+
+- **14 musiques d'Elie** (Resources/LoomaAudio/Music, tableau MUSIQUES.md) : thème principal + un thème par univers
+  (les 11 univers en ont un) + 2 en réserve. 7 sont **provisoires** (Frozen Highlands, Mangrove World, Amberfen,
+  Deep Blue, Skyfall Springs, réserves 1 et 2) : marqués `audio_provisoire` dans le manifeste et dans `LoomaMusic.Provisional`.
+  Licence des morceaux provisoires à vérifier avant toute publication sur les stores.
+- **Lecteur de musique `LoomaMusic`** : un seul lecteur commun à toutes les scènes, fondu enchaîné doux (2,5 s) d'un
+  morceau à l'autre, boucle, volume = réglage Musique (sauvegardé). Chaque niveau joue le thème de son univers.
+  Un fichier du même nom dans `LoomaContent/audio/` (déposé plus tard par l'espace admin) remplace celui du jeu.
+  Morceau absent = silence, sans erreur.
+- **Import mobile automatique** : Streaming, Vorbis 70 %, sans préchargement (jingles : en mémoire).
+- **18 sons provisoires synthétisés** (SONS_PROVISOIRES.md, générateur dans tools/audio) : clic sur tous les boutons,
+  eau, découverte, récompense, jingles (découverte, niveau réussi, personnage retrouvé, médaille, univers terminé)
+  avec effacement léger de la musique pendant le jingle.
+- **Statut :** **provisoire — non approuvé.**

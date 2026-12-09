@@ -6,8 +6,9 @@ namespace Looma
     /// <summary>
     /// Intégration audio uniquement : la musique et les sons sont fournis par l'équipe.
     /// Déposez les fichiers dans Assets/LOOMA/Resources/LoomaAudio/ avec ces noms (sans extension) :
-    ///   ambience_stony, music_stony, water_tap, water_wave, water_current, discovery, frog_croak, splash, complete
+    ///   ambience_stony, water_tap, water_wave, water_current, discovery, frog_croak, splash, complete
     /// Tant qu'un fichier manque, le jeu reste simplement silencieux pour ce son.
+    /// La musique (thème principal, thèmes d'univers, jingles) est jouée par LoomaMusic.
     /// </summary>
     public class LoomaAudio : MonoBehaviour
     {
@@ -18,7 +19,7 @@ namespace Looma
         public float musicVolume = 0.45f;
 
         readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
-        AudioSource _oneShot, _ambience, _music, _current;
+        AudioSource _oneShot, _ambience, _current;
         float _currentTarget;
 
         public void Init()
@@ -28,7 +29,8 @@ namespace Looma
             _oneShot.playOnAwake = false;
 
             _ambience = MakeLoop("ambience_stony", ambienceVolume);
-            _music = MakeLoop("music_stony", musicVolume);
+            // musique : thème de l'univers du niveau, en fondu enchaîné (lecteur commun à toutes les scènes)
+            LoomaMusic.PlayUniverse(LoomaLayout.Current.universe);
             _current = MakeLoop("water_current", 0f);
 
             LoomaEvents.Tapped += OnTap;
@@ -109,7 +111,29 @@ namespace Looma
         void OnTap(Vector3 p, bool onWater) { if (onWater) Play("water_tap", 0.8f, 0.12f); }
         void OnWave(Vector3 p, float s, bool onWater) { if (onWater) Play("water_wave", 0.5f + 0.5f * s); }
         void OnDrag(Vector3 p, Vector3 v, bool onWater) { if (onWater) _currentTarget = Mathf.Clamp01(v.magnitude / 2.5f); }
-        void OnDiscovered(SpeciesInfo s) => Play("discovery", 0.9f, 0f);
-        void OnCompleted() => Play("complete", 1f, 0f);
+        void OnDiscovered(SpeciesInfo s) => JingleOr("jingle_discovery", "discovery");
+
+        void OnCompleted()
+        {
+            // dernier niveau d'un univers : jingle « univers terminé », sinon « niveau réussi »
+            bool universeDone = LoomaLayout.Current.number >= 6;
+            JingleOr(universeDone ? "jingle_universe_complete" : "jingle_level_complete", "complete");
+        }
+
+        /// <summary>Joue le jingle (la musique s'efface un instant) ; à défaut, le petit son équivalent.</summary>
+        void JingleOr(string jingle, string sfx)
+        {
+            if (Get(jingle) != null || LoomaMusic.HasOverride(jingle)) LoomaMusic.PlayJingle(jingle);
+            else Play(sfx, 1f, 0f);
+        }
+
+        /// <summary>Récompense (pièces, points) : petit son « reward ».</summary>
+        public static void Reward() => Play("reward", 0.9f, 0.02f);
+        /// <summary>Personnage retrouvé (quêtes) : jingle dédié.</summary>
+        public static void CharacterFound() => LoomaMusic.PlayJingle("jingle_character_found");
+        /// <summary>Médaille gagnée : jingle dédié.</summary>
+        public static void Medal() => LoomaMusic.PlayJingle("jingle_medal");
+        /// <summary>Retour / fermeture d'un écran.</summary>
+        public static void UiBack() => Play("ui_back", 0.8f, 0.03f);
     }
 }

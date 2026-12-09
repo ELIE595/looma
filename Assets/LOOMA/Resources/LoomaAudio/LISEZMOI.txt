@@ -11,11 +11,5 @@ Déposez ici les fichiers audio (.wav, .ogg ou .mp3) avec exactement ces noms :
   frog_croak       coassement de la grenouille
   splash           plongeon
   complete         toutes les espèces découvertes
-  waterfall_loop   bruit de la petite cascade, en boucle (plus fort quand on s'approche)
-  kingfisher_call  cri du martin-pêcheur (niveau 02 Little River)
-  heron_call       cri du héron cendré (niveau 03 The Hidden Pond)
-  leaves_rustle    froissement de feuilles mortes (la salamandre sort de sa cachette, niveau 03)
-  otter_squeak     petit cri de la loutre (niveau 04 Living Roots)
-  squirrel_chatter jacassement de l'écureuil (niveau 04)
 
 Aucun code à modifier : le jeu les charge tout seul. Un son absent = silence.

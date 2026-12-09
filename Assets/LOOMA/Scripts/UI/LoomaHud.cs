@@ -119,7 +119,7 @@ namespace Looma
             // Langue
             var langRect = new Rect(right - 84, top, 84, 44);
             Register(langRect);
-            if (GUI.Button(langRect, LoomaLoc.LangLabel, _button)) LoomaLoc.Next();
+            if (Btn(langRect, LoomaLoc.LangLabel, _button)) LoomaLoc.Next();
 
             // Conseils
             DrawHint(w, h);
@@ -186,17 +186,25 @@ namespace Looma
             GUI.Label(new Rect(r.x, r.y + 18, r.width, 44), LoomaLoc.Get("complete_title"), t);
             var b = new GUIStyle(_body) { alignment = TextAnchor.MiddleCenter };
             GUI.Label(new Rect(r.x + 30, r.y + 70, r.width - 60, 70), LoomaLayout.Current.CompleteText, b);
-            if (GUI.Button(new Rect(r.x + 30, r.y + 170, 220, 56), LoomaLoc.Get("replay"), _button))
+            if (Btn(new Rect(r.x + 30, r.y + 170, 220, 56), LoomaLoc.Get("replay"), _button))
             {
                 LoomaDiscovery.Reset();
                 SceneManager.LoadScene(SceneManager.GetActiveScene().name);
             }
-            if (GUI.Button(new Rect(r.x + 270, r.y + 170, 220, 56), LoomaLoc.Get("continue"), _button)) _completeDismissed = true;
-            if (hasNext && GUI.Button(new Rect(r.x + 510, r.y + 170, 180, 56), LoomaLoc.Get("next_level") + " ›", _button))
+            if (Btn(new Rect(r.x + 270, r.y + 170, 220, 56), LoomaLoc.Get("continue"), _button)) _completeDismissed = true;
+            if (hasNext && Btn(new Rect(r.x + 510, r.y + 170, 180, 56), LoomaLoc.Get("next_level") + " ›", _button))
             {
                 LoomaDiscovery.Reset();
                 SceneManager.LoadScene(next);
             }
+        }
+
+        /// <summary>Bouton de l'interface avec son de clic (ui_click, son provisoire en attendant les vrais sons).</summary>
+        static bool Btn(Rect r, string text, GUIStyle style)
+        {
+            if (!GUI.Button(r, text, style)) return false;
+            LoomaAudio.Play("ui_click", 0.8f, 0.03f);
+            return true;
         }
     }
 }
