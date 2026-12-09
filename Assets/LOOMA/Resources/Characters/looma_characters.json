@@ -1,0 +1,843 @@
+{
+ "version": "1.0",
+ "date": "2026-12-09",
+ "source": [
+  "LOOMA_personnages_planche_v2.3.json",
+  "LOOMA_personnages_quetes_v0.2.json"
+ ],
+ "note": "Chargement Unity : Resources.Load<TextAsset>(\"Characters/looma_characters\") et Resources.Load<Texture2D>(portrait) (comme le logo Stony AI). Portraits PNG transparents, 1024 px de haut max.",
+ "characters": [
+  {
+   "id": "inova",
+   "code": "CHR_01",
+   "name": "Inova",
+   "gender": "female",
+   "universe": "stony",
+   "universe_name": "Stony",
+   "accent_color": "#7FB800",
+   "portrait": "Characters/Portraits/CHR_01_Inova",
+   "portrait_source": "planche d'Elie (découpe)",
+   "personality_fr": "curieuse, inventive, bavarde, rit fort",
+   "companion_species": "écureuil roux",
+   "helper_power": {
+    "name": "Pousse-vite",
+    "effect": "Fait pousser un pont de lianes ou un massif de fleurs qui attire les insectes pendant 30 s. Recharge 45 s."
+   },
+   "signature_accessory": "loupe en laiton en collier, bracelet de graines",
+   "quest": {
+    "riddle_fr": "Je dors là où tombe l'eau. Seul celui qui marche lentement dans la nuit des feuilles saura me réveiller.",
+    "steps_fr": [
+     "Observer l'escargot jusqu'au bout de sa route",
+     "Découvrir la salamandre tachetée (après la pluie ou la nuit)",
+     "Appui long derrière la Grande Cascade (niveau 05)"
+    ],
+    "difficulty": 2,
+    "difficulty_label": "Moyen",
+    "base_points": 250
+   },
+   "outfit_fr": "bomber bleu ciel à empiècements moutarde sur crop top blanc, jean slim marine, baskets moutarde",
+   "hair_fr": "nattes collées prolongées en longues tresses",
+   "approval_status": "concept_review",
+   "i18n_todo": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "keys",
+   "code": "CHR_02",
+   "name": "Keys",
+   "gender": "female",
+   "universe": "deep",
+   "universe_name": "Deep Blue",
+   "accent_color": "#0077B6",
+   "portrait": "Characters/Portraits/CHR_02_Keys",
+   "portrait_source": "planche d'Elie (découpe)",
+   "personality_fr": "calme, sûre d'elle, musicienne, mystérieuse",
+   "companion_species": "baleine à bosse",
+   "helper_power": {
+    "name": "Carte lumineuse",
+    "effect": "Allume la bioluminescence : chemins et créatures cachées des profondeurs visibles 20 s. Recharge 75 s."
+   },
+   "signature_accessory": "pendentif clé ancienne bioluminescente",
+   "quest": {
+    "riddle_fr": "La géante chante une chanson que personne n'a finie. Joue-lui la note qui manque.",
+    "steps_fr": [
+     "Découvrir la baleine à bosse",
+     "Découvrir la raie manta",
+     "Rejouer la phrase du chant par des vagues, puis ajouter la note qui manque"
+    ],
+    "difficulty": 5,
+    "difficulty_label": "Légendaire",
+    "base_points": 1000
+   },
+   "outfit_fr": "bomber bordeaux sur crop top blanc, jogger cargo vert olive, baskets montantes bordeaux et blanches",
+   "hair_fr": "longues tresses",
+   "approval_status": "concept_review",
+   "i18n_todo": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "nora",
+   "code": "CHR_03",
+   "name": "Nora",
+   "gender": "female",
+   "universe": "frozen",
+   "universe_name": "Frozen Highlands",
+   "accent_color": "#A9D6E5",
+   "portrait": "Characters/Portraits/CHR_03_Nora",
+   "portrait_source": "planche d'Elie (découpe)",
+   "personality_fr": "déterminée, compétitive, loyale",
+   "companion_species": "harfang des neiges",
+   "helper_power": {
+    "name": "Aurore",
+    "effect": "La nuit, illumine la scène 15 s : traces d'animaux et passages secrets deviennent visibles. Recharge 90 s."
+   },
+   "signature_accessory": "mitaines motif flocon, broche harfang",
+   "quest": {
+    "riddle_fr": "Quand le ciel danse vert et violet, la chouette blanche se pose où je patine. Trois traces, trois animaux, un seul chemin.",
+    "steps_fr": [
+     "Attendre la nuit et l'aurore",
+     "Découvrir le harfang des neiges",
+     "Découvrir la loutre de rivière en train de glisser",
+     "Suivre les trois traces jusqu'au lac gelé"
+    ],
+    "difficulty": 4,
+    "difficulty_label": "Expert",
+    "base_points": 700
+   },
+   "outfit_fr": "veste verte ouverte sur crop top noir, short en jean, chaussettes blanches, baskets vert-gris",
+   "hair_fr": "nattes collées courtes",
+   "approval_status": "concept_review",
+   "i18n_todo": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "annette",
+   "code": "CHR_04",
+   "name": "Annette",
+   "gender": "female",
+   "universe": "dimerss",
+   "universe_name": "Dimerss",
+   "accent_color": "#8E2E4A",
+   "portrait": "Characters/Portraits/CHR_04_Annette",
+   "portrait_source": "planche d'Elie (découpe)",
+   "personality_fr": "douce, attentionnée, têtue quand il le faut",
+   "companion_species": "héron cendré",
+   "helper_power": {
+    "name": "Eau calme",
+    "effect": "Apaise l'eau pendant 20 s : les animaux prudents se laissent approcher sans fuir. Recharge 60 s."
+   },
+   "signature_accessory": "thermos de thé en bandoulière",
+   "quest": {
+    "riddle_fr": "Le grand gardien du fond ne sort que quand l'eau ne tremble plus. Écoute le héron : il sait attendre.",
+    "steps_fr": [
+     "Observer le héron cendré pêcher",
+     "Rester 15 s sans geste au bord du bassin profond",
+     "Découvrir la salamandre géante du Japon",
+     "Entrer dans le pavillon de thé"
+    ],
+    "difficulty": 3,
+    "difficulty_label": "Difficile",
+    "base_points": 450
+   },
+   "outfit_fr": "tee-shirt blanc, mini-jupe noire, baskets blanches",
+   "hair_fr": "deux puffs afro",
+   "approval_status": "concept_review",
+   "i18n_todo": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "tegra",
+   "code": "CHR_05",
+   "name": "Tegra",
+   "gender": "female",
+   "universe": "mangrove",
+   "universe_name": "Mangrove World",
+   "accent_color": "#1D3557",
+   "portrait": "Characters/Portraits/CHR_05_Tegra",
+   "portrait_source": "planche d'Elie (découpe)",
+   "personality_fr": "meneuse, courageuse, protectrice",
+   "companion_species": "lamantin",
+   "helper_power": {
+    "name": "Maîtresse des marées",
+    "effect": "Fait monter ou descendre la marée 20 s pour ouvrir ou fermer des passages. Recharge 90 s."
+   },
+   "signature_accessory": "boussole ancienne au cou, bracelet en corde de marin",
+   "quest": {
+    "riddle_fr": "Le doux géant des racines broute quand la mer revient. Suis le vol rose et attends la marée haute.",
+    "steps_fr": [
+     "Découvrir la spatule rosée",
+     "Attendre la marée haute",
+     "Découvrir le lamantin"
+    ],
+    "difficulty": 4,
+    "difficulty_label": "Expert",
+    "base_points": 700
+   },
+   "outfit_fr": "hoodie zippé rose sur crop top blanc, jogger cargo anthracite, baskets roses",
+   "hair_fr": "chignon haut sur nattes collées",
+   "approval_status": "concept_review",
+   "i18n_todo": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "nima",
+   "code": "CHR_06",
+   "name": "Nima",
+   "gender": "female",
+   "universe": "moon",
+   "universe_name": "Moonlit Lake",
+   "accent_color": "#6A4C93",
+   "portrait": "Characters/Portraits/CHR_06_Nima",
+   "portrait_source": "planche d'Elie (découpe)",
+   "personality_fr": "sereine, chanteuse, sage, taquine",
+   "companion_species": "méduse lanterne",
+   "helper_power": {
+    "name": "Reflet de lune",
+    "effect": "Révèle les chemins visibles seulement dans le reflet de l'eau. Recharge 75 s."
+   },
+   "signature_accessory": "pince à cheveux croissant de lune, bracelets fins en argent",
+   "quest": {
+    "riddle_fr": "Ce que tu cherches n'est pas sur la rive, mais dans son reflet. Fais chanter le lac et la lune t'ouvrira la porte.",
+    "steps_fr": [
+     "Découvrir la méduse lanterne",
+     "Découvrir le castor et son barrage",
+     "Faire vibrer 4 nénuphars dans l'ordre pour jouer la mélodie du lac"
+    ],
+    "difficulty": 4,
+    "difficulty_label": "Expert",
+    "base_points": 700
+   },
+   "outfit_fr": "hoodie violet, jean slim bleu, baskets violettes",
+   "hair_fr": "tresses teintées bordeaux",
+   "approval_status": "concept_review",
+   "i18n_todo": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "kassy",
+   "code": "CHR_07",
+   "name": "Kassy",
+   "gender": "female",
+   "universe": "jungle",
+   "universe_name": "Wild Jungle",
+   "accent_color": "#C8553D",
+   "portrait": "Characters/Portraits/CHR_07_Kassy",
+   "portrait_source": "planche d'Elie (découpe)",
+   "personality_fr": "courageuse, franche, protectrice des animaux",
+   "companion_species": "dauphin rose de l'Amazone",
+   "helper_power": {
+    "name": "Appel sauvage",
+    "effect": "Attire les animaux proches vers le joueur pendant 10 s. Recharge 75 s."
+   },
+   "signature_accessory": "sifflet en bois sculpté, bandana à feuilles de monstera noué au poignet",
+   "quest": {
+    "riddle_fr": "Dans le fleuve couleur de thé nage un ami rose qui chante. Réponds-lui trois fois.",
+    "steps_fr": [
+     "Découvrir le dauphin rose de l'Amazone",
+     "Découvrir le toucan",
+     "Répondre au chant du dauphin par 3 ondulations au bon rythme"
+    ],
+    "difficulty": 4,
+    "difficulty_label": "Expert",
+    "base_points": 700
+   },
+   "outfit_fr": "veste en jean moutarde courte sur crop top noir, jupe plissée violette, chaussettes blanches, boots noires",
+   "hair_fr": "chignon haut avec mèches libres",
+   "approval_status": "concept_review",
+   "i18n_todo": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "leya",
+   "code": "CHR_08",
+   "name": "Leya",
+   "gender": "female",
+   "universe": "sky",
+   "universe_name": "Skyfall Springs",
+   "accent_color": "#9B8FD9",
+   "portrait": "Characters/Portraits/CHR_08_Leya",
+   "portrait_source": "planche d'Elie (découpe)",
+   "personality_fr": "joyeuse, optimiste, un peu tête en l'air",
+   "companion_species": "marmotte",
+   "helper_power": {
+    "name": "Pluie fine",
+    "effect": "Fait pleuvoir 15 s : les plantes repoussent, grenouilles et escargots sortent, la clarté de l'eau monte. Recharge 90 s."
+   },
+   "signature_accessory": "pendentif anémomètre, barrettes en forme de nuage",
+   "quest": {
+    "riddle_fr": "Quand la marmotte siffle trois fois, le ciel pleure de joie. Sous l'arc de couleurs, je t'attends.",
+    "steps_fr": [
+     "Découvrir la marmotte",
+     "Découvrir l'aigle royal (la marmotte siffle à son passage)",
+     "Lancer une vague dans la brume face au soleil pour créer un arc-en-ciel"
+    ],
+    "difficulty": 3,
+    "difficulty_label": "Difficile",
+    "base_points": 450
+   },
+   "outfit_fr": "varsity bleu et crème sur crop top blanc, jogger cargo beige, baskets beiges",
+   "hair_fr": "locs mi-longues",
+   "approval_status": "concept_review",
+   "i18n_todo": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "kelly",
+   "code": "CHR_09",
+   "name": "Kelly",
+   "gender": "female",
+   "universe": "coral",
+   "universe_name": "Coral Kingdom",
+   "accent_color": "#FF7F6E",
+   "portrait": "Characters/Portraits/CHR_09_Kelly",
+   "portrait_source": "planche d'Elie (découpe)",
+   "personality_fr": "solaire, bavarde, note tous les poissons dans son carnet",
+   "companion_species": "poisson-clown",
+   "helper_power": {
+    "name": "Bulle d'air",
+    "effect": "Plongée prolongée et bulle protectrice : les poissons farouches ne fuient plus pendant 20 s. Recharge 60 s."
+   },
+   "signature_accessory": "montre de plongée, barrette étoile de mer",
+   "quest": {
+    "riddle_fr": "Je compte tout ce qui nage. Il me manque trois amis : la crevette qui nettoie, l'orange qui se cache, l'étoile qui marche sur le sable.",
+    "steps_fr": [
+     "Découvrir la crevette nettoyeuse",
+     "Découvrir le poisson-clown dans son anémone",
+     "Découvrir l'étoile de mer"
+    ],
+    "difficulty": 4,
+    "difficulty_label": "Expert",
+    "base_points": 700
+   },
+   "outfit_fr": "débardeur jaune, jupe plissée marine, baskets beiges",
+   "hair_fr": "afro volumineuse avec bandeau tressé rose",
+   "approval_status": "concept_review",
+   "i18n_todo": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "hadassa",
+   "code": "CHR_10",
+   "name": "Hadassa",
+   "gender": "female",
+   "universe": "amber",
+   "universe_name": "Amberfen",
+   "accent_color": "#B5651D",
+   "portrait": "Characters/Portraits/CHR_10_Hadassa",
+   "portrait_source": "planche d'Elie (découpe)",
+   "personality_fr": "brillante, posée, passionnée de mystères",
+   "companion_species": "axolotl",
+   "helper_power": {
+    "name": "Mémoire d'ambre",
+    "effect": "Une fois par mission, donne un indice qui ne baisse pas la cote. Révèle aussi les fossiles cachés."
+   },
+   "signature_accessory": "lunettes rondes dorées, pendentif d'ambre",
+   "quest": {
+    "riddle_fr": "Je souris toujours et ne grandis jamais tout à fait. Trouve-moi, et la tourbière te racontera son secret.",
+    "steps_fr": [
+     "Découvrir l'axolotl",
+     "Découvrir l'agrion jouvencelle",
+     "Vague douce sur la tourbe pour dégager l'ambre au message"
+    ],
+    "difficulty": 4,
+    "difficulty_label": "Expert",
+    "base_points": 700
+   },
+   "outfit_fr": "veste beige sur top noir, mini-jupe en jean, chaussettes blanches, baskets montantes noires",
+   "hair_fr": "boucles volumineuses aux épaules",
+   "approval_status": "concept_review",
+   "i18n_todo": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "stony",
+   "code": "CHR_11",
+   "name": "Stony",
+   "gender": "male",
+   "universe": "stony",
+   "universe_name": "Stony",
+   "accent_color": "#2E8B57",
+   "portrait": "Characters/Portraits/CHR_11_Stony",
+   "portrait_source": "planche d'Elie (découpe)",
+   "personality_fr": "calme, protecteur, observateur, humour pince-sans-rire",
+   "companion_species": "martin-pêcheur",
+   "helper_power": {
+    "name": "Écho des racines",
+    "effect": "Touche le sol : les animaux cachés dans un rayon de 15 m brillent pendant 10 s. Recharge 60 s."
+   },
+   "signature_accessory": "pendentif goutte d'eau en pierre turquoise",
+   "quest": {
+    "riddle_fr": "Là où l'eau naît sans bruit, sous la plus vieille racine, je compte trois chants : celui qui plonge, celui qui coasse, celui qui brille au soleil.",
+    "steps_fr": [
+     "Découvrir le martin-pêcheur",
+     "Découvrir la grenouille verte",
+     "Découvrir le papillon citron",
+     "Une ondulation douce sous la grande racine (niveau 04 Living Roots)"
+    ],
+    "difficulty": 1,
+    "difficulty_label": "Facile",
+    "base_points": 100
+   },
+   "outfit_fr": "veste de travail camel sur tee blanc, cargo anthracite, boots camel",
+   "hair_fr": "dégradé court avec raie",
+   "approval_status": "concept_review",
+   "i18n_todo": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "berry",
+   "code": "CHR_12",
+   "name": "Berry",
+   "gender": "male",
+   "universe": "amber",
+   "universe_name": "Amberfen",
+   "accent_color": "#D4A017",
+   "portrait": "Characters/Portraits/CHR_12_Berry",
+   "portrait_source": "planche d'Elie (découpe)",
+   "personality_fr": "gourmand, joyeux, patient, aime ce qui pousse",
+   "companion_species": "cistude d'Europe",
+   "helper_power": {
+    "name": "Filtre d'ambre",
+    "effect": "Clarifie l'eau d'une zone 30 s : l'Harmonie monte, les espèces sensibles reviennent. Recharge 90 s."
+   },
+   "signature_accessory": "sacoche à bocaux d'échantillons",
+   "quest": {
+    "riddle_fr": "Je garde l'eau propre comme le marais garde le temps. Trouve la tortue qui dort au soleil et l'ombre qui meugle dans les roseaux.",
+    "steps_fr": [
+     "Découvrir la cistude au soleil",
+     "Découvrir le butor étoilé (son grave dans les roseaux)",
+     "Clarifier 3 mares"
+    ],
+    "difficulty": 3,
+    "difficulty_label": "Difficile",
+    "base_points": 450
+   },
+   "outfit_fr": "hoodie bordeaux, cargo marron, baskets noires",
+   "hair_fr": "coupe courte haute",
+   "approval_status": "concept_review",
+   "i18n_todo": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "dimerss",
+   "code": "CHR_13",
+   "name": "Dimerss",
+   "gender": "male",
+   "universe": "dimerss",
+   "universe_name": "Dimerss",
+   "accent_color": "#E8A0B4",
+   "portrait": "Characters/Portraits/CHR_13_Dimerss",
+   "portrait_source": "planche d'Elie (découpe)",
+   "personality_fr": "rêveur, artiste, élégant, parle peu mais juste",
+   "companion_species": "carpe koï",
+   "helper_power": {
+    "name": "Vent de pétales",
+    "effect": "Un souffle crée un courant doux qui guide poissons et nénuphars vers un point et révèle les traces au sol. Recharge 40 s."
+   },
+   "signature_accessory": "pinceau de calligraphie dans une sacoche de cuir, bague-pétale",
+   "quest": {
+    "riddle_fr": "Mille pétales tombent sur l'eau. Celui qui les fait danser sans les noyer verra mon reflet sous le pont rouge.",
+    "steps_fr": [
+     "Découvrir la carpe koï",
+     "Découvrir le canard mandarin",
+     "Guider 5 pétales jusqu'au pont rouge avec des glissés doux (une vague trop forte les fait couler : on recommence, sans pénalité)"
+    ],
+    "difficulty": 2,
+    "difficulty_label": "Moyen",
+    "base_points": 250
+   },
+   "outfit_fr": "bomber noir à manches grises sur tee blanc, cargo beige, baskets noires et blanches",
+   "hair_fr": "twists courts à pointes cuivrées",
+   "approval_status": "concept_review",
+   "i18n_todo": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "denver",
+   "code": "CHR_14",
+   "name": "Denver",
+   "gender": "male",
+   "universe": "frozen",
+   "universe_name": "Frozen Highlands",
+   "accent_color": "#3D6E9E",
+   "portrait": "Characters/Portraits/CHR_14_Denver",
+   "portrait_source": "planche d'Elie (découpe)",
+   "personality_fr": "calme, fort, gentil, fait des blagues nulles",
+   "companion_species": "renard polaire",
+   "helper_power": {
+    "name": "Pont de givre",
+    "effect": "Gèle une bande d'eau 20 s pour traverser ou bloquer un courant. Recharge 60 s."
+   },
+   "signature_accessory": "bonnet tricoté à oreillettes et pompon blanc",
+   "quest": {
+    "riddle_fr": "Sous la glace qui chante, un poisson rouge comme une braise attend. Le renard sait où creuser.",
+    "steps_fr": [
+     "Suivre les traces du renard polaire",
+     "Découvrir l'omble chevalier sous la glace",
+     "Appui long sur la glace qui chante"
+    ],
+    "difficulty": 3,
+    "difficulty_label": "Difficile",
+    "base_points": 450
+   },
+   "outfit_fr": "tee-shirt moutarde, jean marine, baskets blanches",
+   "hair_fr": "coupe courte bouclée",
+   "approval_status": "concept_review",
+   "i18n_todo": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "kenan",
+   "code": "CHR_15",
+   "name": "Kenan",
+   "gender": "male",
+   "universe": "jungle",
+   "universe_name": "Wild Jungle",
+   "accent_color": "#3C8D2F",
+   "portrait": "Characters/Portraits/CHR_15_Kenan",
+   "portrait_source": "planche d'Elie (découpe)",
+   "personality_fr": "aventurier, drôle, impulsif",
+   "companion_species": "toucan",
+   "helper_power": {
+    "name": "Grimpe-liane",
+    "effect": "Fait descendre une liane pour atteindre la canopée et les zones hautes. Recharge 40 s."
+   },
+   "signature_accessory": "longue-vue en bambou, bracelet de perles aux couleurs du toucan",
+   "quest": {
+    "riddle_fr": "Le dormeur suspendu connaît le chemin, mais il prend son temps. Suis-le jusqu'au bleu qui vole.",
+    "steps_fr": [
+     "Découvrir le paresseux",
+     "Observer la dendrobate sans la toucher",
+     "Découvrir le morpho bleu dans la canopée"
+    ],
+    "difficulty": 3,
+    "difficulty_label": "Difficile",
+    "base_points": 450
+   },
+   "outfit_fr": "hoodie marine, chino beige, baskets noires",
+   "hair_fr": "coupe courte à plat",
+   "approval_status": "concept_review",
+   "i18n_todo": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "emogie",
+   "code": "CHR_16",
+   "name": "Emogie",
+   "gender": "male",
+   "universe": "mangrove",
+   "universe_name": "Mangrove World",
+   "accent_color": "#2A9D8F",
+   "portrait": "Characters/Portraits/CHR_16_Emogie",
+   "portrait_source": "planche d'Elie (découpe)",
+   "personality_fr": "expressif, émotif, drôle, fait danser tout le monde",
+   "companion_species": "crabe violoniste",
+   "helper_power": {
+    "name": "Rythme des marées",
+    "effect": "En tapotant un rythme, crabes et périophtalmes creusent et révèlent des objets enfouis. Recharge 45 s."
+   },
+   "signature_accessory": "casque audio autour du cou, bracelets en corde",
+   "quest": {
+    "riddle_fr": "À marée basse, les violonistes jouent. Celui qui saute hors de l'eau connaît la mesure.",
+    "steps_fr": [
+     "Découvrir le crabe violoniste",
+     "Découvrir le périophtalme",
+     "Tapoter le rythme à 4 temps dans la vase"
+    ],
+    "difficulty": 4,
+    "difficulty_label": "Expert",
+    "base_points": 700
+   },
+   "outfit_fr": "chemise verte ouverte sur tee moutarde, pantalon vert foncé, baskets beiges",
+   "hair_fr": "courte bouclée aux reflets cuivrés",
+   "approval_status": "concept_review",
+   "i18n_todo": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "van",
+   "code": "CHR_17",
+   "name": "Van",
+   "gender": "male",
+   "universe": "sky",
+   "universe_name": "Skyfall Springs",
+   "accent_color": "#4FA3E0",
+   "portrait": "Characters/Portraits/CHR_17_Van",
+   "portrait_source": "planche d'Elie (découpe)",
+   "personality_fr": "énergique, casse-cou, généreux, toujours pressé",
+   "companion_species": "cincle plongeur",
+   "helper_power": {
+    "name": "Courant ascendant",
+    "effect": "Crée une colonne d'air qui soulève le joueur vers les îles flottantes et les zones hautes. Recharge 50 s."
+   },
+   "signature_accessory": "lunettes d'aviateur sur le front",
+   "quest": {
+    "riddle_fr": "Je joue avec les nuages là où l'eau tombe vers le haut. Suis l'oiseau qui marche sous la cascade.",
+    "steps_fr": [
+     "Découvrir le cincle plongeur",
+     "Découvrir le martinet des nuées",
+     "Ondulations sur les trois bassins pour faire jaillir une gerbe d'eau"
+    ],
+    "difficulty": 2,
+    "difficulty_label": "Moyen",
+    "base_points": 250
+   },
+   "outfit_fr": "varsity noir à manches grises sur hoodie gris, pantalon kaki, pas de barbe visible",
+   "hair_fr": "twists courts en épis",
+   "approval_status": "concept_review",
+   "i18n_todo": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "franck",
+   "code": "CHR_18",
+   "name": "Franck",
+   "gender": "male",
+   "universe": "all",
+   "universe_name": "Tous les univers",
+   "accent_color": "#C2B280",
+   "portrait": "Characters/Portraits/CHR_18_Franck",
+   "portrait_source": "planche d'Elie (découpe)",
+   "personality_fr": "énigmatique, sage, solitaire mais bienveillant",
+   "companion_species": "Veilleur des eaux",
+   "helper_power": {
+    "name": "Boussole des secrets",
+    "effect": "Indique la direction de la découverte la plus proche : espèce, indice ou zone cachée. Recharge 120 s."
+   },
+   "signature_accessory": "carte du monde roulée sur le dos, boussole des secrets",
+   "quest": {
+    "riddle_fr": "Onze lettres signées F. dorment dans onze univers. Réunis-les quand les 22 autres veilleront avec toi.",
+    "steps_fr": [
+     "Trouver une lettre signée F. dans chacun des 11 univers",
+     "Retrouver les 22 autres Veilleurs",
+     "Rejoindre le cœur de la carte du monde"
+    ],
+    "difficulty": 5,
+    "difficulty_label": "Légendaire",
+    "base_points": 1000
+   },
+   "outfit_fr": "chemise à carreaux marron ouverte sur tee blanc, jean bleu retroussé, baskets blanches",
+   "hair_fr": "locs courtes",
+   "approval_status": "concept_review",
+   "i18n_todo": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "benji",
+   "code": "CHR_19",
+   "name": "Benji",
+   "gender": "male",
+   "universe": "forgotten",
+   "universe_name": "The Forgotten Waters",
+   "accent_color": "#9C6644",
+   "portrait": "Characters/Portraits/CHR_19_Benji",
+   "portrait_source": "planche d'Elie (découpe)",
+   "personality_fr": "bricoleur, espiègle, optimiste",
+   "companion_species": "triops",
+   "helper_power": {
+    "name": "Réparation",
+    "effect": "Remet en marche vannes, roues à eau et ponts de pierre, et ouvre les zones cachées. Recharge 60 s."
+   },
+   "signature_accessory": "ceinture à outils, clé à molette décorée de mousse",
+   "quest": {
+    "riddle_fr": "Les vieilles roues ne tournent plus depuis le Silence. Donne-leur de l'eau dans le bon ordre, et je sortirai de mon atelier.",
+    "steps_fr": [
+     "Trouver les 3 roues à eau",
+     "Guider le courant dans les 3 canaux, dans le bon ordre",
+     "Ouvrir l'atelier"
+    ],
+    "difficulty": 5,
+    "difficulty_label": "Légendaire",
+    "base_points": 1000
+   },
+   "outfit_fr": "tee-shirt noir, cargo olive, baskets bordeaux",
+   "hair_fr": "dessus décoloré blond, côtés courts",
+   "approval_status": "concept_review",
+   "i18n_todo": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "kira",
+   "code": "CHR_20",
+   "name": "Kira",
+   "gender": "male",
+   "universe": "moon",
+   "universe_name": "Moonlit Lake",
+   "accent_color": "#2B3A67",
+   "portrait": "Characters/Portraits/CHR_20_Kira",
+   "portrait_source": "planche d'Elie (découpe)",
+   "personality_fr": "mystérieux, poète, timide mais drôle avec ses amis",
+   "companion_species": "chouette effraie",
+   "helper_power": {
+    "name": "Vision de lune",
+    "effect": "Voir dans le noir 20 s : les animaux nocturnes apparaissent. Recharge 60 s."
+   },
+   "signature_accessory": "lanterne de poche qui attire les lucioles",
+   "quest": {
+    "riddle_fr": "Je ne parle qu'aux lucioles. Quand elles écrivent mon nom au-dessus du lac, il est déjà minuit.",
+    "steps_fr": [
+     "Toucher 5 nuées de lucioles",
+     "Découvrir la chouette effraie",
+     "Ondulation au centre du lac à minuit (heure du jeu)"
+    ],
+    "difficulty": 3,
+    "difficulty_label": "Difficile",
+    "base_points": 450
+   },
+   "outfit_fr": "varsity rouge et crème sur hoodie gris, jean marine, baskets rouges et blanches",
+   "hair_fr": "boucles noires",
+   "approval_status": "concept_review",
+   "i18n_todo": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "emile",
+   "code": "CHR_21",
+   "name": "Emile",
+   "gender": "male",
+   "universe": "forgotten",
+   "universe_name": "The Forgotten Waters",
+   "accent_color": "#7D8A7A",
+   "portrait": "Characters/Portraits/CHR_21_Emile",
+   "portrait_source": "planche d'Elie (découpe)",
+   "personality_fr": "rêveur, conteur, nostalgique, gentil",
+   "companion_species": "limule",
+   "helper_power": {
+    "name": "Échos du passé",
+    "effect": "Montre le lieu avant le Grand Silence : où vivaient les espèces, où sont les mécanismes anciens. Recharge 90 s."
+   },
+   "signature_accessory": "carnet relié de cuir, montre à gousset arrêtée à l'heure du Grand Silence",
+   "quest": {
+    "riddle_fr": "Ce qui vivait avant les dinosaures nage encore ici. Montre-moi trois survivants et je te montrerai l'heure où tout s'est tu.",
+    "steps_fr": [
+     "Découvrir le cœlacanthe",
+     "Découvrir la limule",
+     "Découvrir le triops"
+    ],
+    "difficulty": 5,
+    "difficulty_label": "Légendaire",
+    "base_points": 1000
+   },
+   "outfit_fr": "veste moutarde sur tee noir, jean noir, baskets noires",
+   "hair_fr": "coupe courte",
+   "approval_status": "concept_review",
+   "i18n_todo": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "alea",
+   "code": "CHR_22",
+   "name": "Alea",
+   "gender": "male",
+   "universe": "coral",
+   "universe_name": "Coral Kingdom",
+   "accent_color": "#00B4D8",
+   "portrait": "Characters/Portraits/CHR_22_Alea",
+   "portrait_source": "Gemini (Elie)",
+   "personality_fr": "cool, optimiste, chanceux",
+   "companion_species": "tortue verte",
+   "helper_power": {
+    "name": "Souffle de corail",
+    "effect": "Soigne le corail blanchi d'une zone : les couleurs et les poissons reviennent. Recharge 90 s."
+   },
+   "signature_accessory": "collier de coquillages, masque de plongée sur la tête",
+   "quest": {
+    "riddle_fr": "Le petit cheval de la mer se cache où l'herbe ondule. Le jardinier à huit bras t'indiquera ma grotte.",
+    "steps_fr": [
+     "Découvrir l'hippocampe dans l'herbier",
+     "Découvrir le poulpe",
+     "Suivre le poulpe jusqu'à la grotte"
+    ],
+    "difficulty": 4,
+    "difficulty_label": "Expert",
+    "base_points": 700
+   },
+   "outfit_fr": "chemise bordeaux à manches courtes ouverte sur tee gris, jean gris-bleu, baskets bordeaux",
+   "hair_fr": "locs",
+   "approval_status": "concept_review",
+   "i18n_todo": [
+    "en",
+    "es"
+   ]
+  },
+  {
+   "id": "kevin",
+   "code": "CHR_23",
+   "name": "Kevin",
+   "gender": "male",
+   "universe": "deep",
+   "universe_name": "Deep Blue",
+   "accent_color": "#023E8A",
+   "portrait": "Characters/Portraits/CHR_23_Kevin",
+   "portrait_source": "Gemini (Elie)",
+   "personality_fr": "génie, introverti, très drôle quand on le connaît",
+   "companion_species": "nautile",
+   "helper_power": {
+    "name": "Sonar",
+    "effect": "Envoie une onde qui affiche sur la mini-carte les animaux et objets dans un grand rayon. Recharge 60 s."
+   },
+   "signature_accessory": "tablette sonar maison en bandoulière, écouteurs",
+   "quest": {
+    "riddle_fr": "Dans le noir total, une petite lumière pêche pour manger. Plus bas encore, la coquille en spirale garde mon signal.",
+    "steps_fr": [
+     "Découvrir la baudroie abyssale",
+     "Découvrir le calmar",
+     "Découvrir le nautile",
+     "Descendre jusqu'au signal"
+    ],
+    "difficulty": 5,
+    "difficulty_label": "Légendaire",
+    "base_points": 1000
+   },
+   "outfit_fr": "doudoune sans manches bleue sur tee blanc, capuche grise, cargo en jean, baskets blanches",
+   "hair_fr": "coupe courte",
+   "approval_status": "concept_review",
+   "i18n_todo": [
+    "en",
+    "es"
+   ]
+  }
+ ]
+}

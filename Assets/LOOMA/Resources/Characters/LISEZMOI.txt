@@ -1,0 +1,15 @@
+LOOMA · Personnages (9/12/2026)
+
+Contenu
+- Portraits/CHR_01_Inova.png ... CHR_23_Kevin.png : les 23 personnages, PNG transparents.
+  CHR_01 à CHR_21 : découpes fidèles de la planche d'Elie (mêmes visages, mêmes tenues).
+  CHR_22 Alea et CHR_23 Kevin : rendus faits par Elie (Gemini), fond retiré.
+- looma_characters.json : nom, univers, couleur, compagnon animal, pouvoir d'aide,
+  énigme, étapes, difficulté (1 à 5) et points de base de chaque quête.
+
+Chargement dans Unity
+  var data = Resources.Load<TextAsset>("Characters/looma_characters");
+  var tex  = Resources.Load<Texture2D>("Characters/Portraits/CHR_11_Stony");
+
+Statut : concept_review (pas encore approuvé). Textes en français, EN et ES à faire.
+Les rendus Canva haute définition remplaceront ces portraits quand ils seront exportés.
