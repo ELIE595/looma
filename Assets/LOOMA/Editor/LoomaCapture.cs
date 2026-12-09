@@ -46,16 +46,63 @@ namespace Looma.EditorTools
         {
             string[] args = System.Environment.GetCommandLineArgs();
             string level = null, lineup = null, overview = null;
+            bool bench = false;
             for (int i = 0; i < args.Length - 1; i++)
             {
                 if (args[i] == "-loomaOut") level = args[i + 1];
                 if (args[i] == "-loomaLineup") lineup = args[i + 1];
                 if (args[i] == "-loomaOverview") overview = args[i + 1];
+                if (args[i] == "-loomaBench") bench = true;
             }
             AssetDatabase.Refresh();
             if (level != null) Capture(level, 1920, 1080, false);
             if (overview != null) Capture(overview, 1920, 1080, false, 2.1f);
             if (lineup != null) Capture(lineup, 1920, 1080, true);
+            if (bench)
+            {
+                Bench(false);
+                Bench(true);
+            }
+        }
+
+        /// <summary>
+        /// Mesure indicative du coût de rendu (vue de jeu, 1280x720, 60 images rendues à la suite sur ce PC) :
+        /// décor d'origine (procédural) contre décor réaliste. Sert à comparer, pas à prédire les fps d'un téléphone.
+        /// </summary>
+        static void Bench(bool realistic)
+        {
+            EditorSceneManager.OpenScene(LoomaSetup.ScenePath, OpenSceneMode.Single);
+            var src = Object.FindFirstObjectByType<LoomaLevel>();
+            LoomaNatureImporter.Fill(src);
+            string json = EditorJsonUtility.ToJson(src);
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var level = new GameObject("LOOMA_Level").AddComponent<LoomaLevel>();
+            EditorJsonUtility.FromJsonOverwrite(json, level);
+            if (!realistic) { level.nature = new System.Collections.Generic.List<LoomaNatureAsset>(); level.groundLayers = new Texture2D[5]; }
+            int q = QualitySettings.GetQualityLevel();
+            QualitySettings.SetQualityLevel(0, true); // réglages « Mobile » (ceux des téléphones)
+            typeof(LoomaLevel).GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(level, null);
+            var cam = Camera.main;
+            var rt = new RenderTexture(1280, 720, 24, RenderTextureFormat.ARGB32);
+            cam.targetTexture = rt;
+            var tex = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+            void Frame()
+            {
+                cam.Render();
+                RenderTexture.active = rt;
+                tex.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); // attend la fin du rendu GPU
+                RenderTexture.active = null;
+            }
+            for (int i = 0; i < 5; i++) Frame();
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            const int frames = 60;
+            for (int i = 0; i < frames; i++) Frame();
+            sw.Stop();
+            double ms = sw.Elapsed.TotalMilliseconds / frames;
+            Debug.Log($"[LOOMA] Mesure {(realistic ? "décor réaliste" : "décor d'origine")} : {ms:F1} ms par image (≈ {1000.0 / ms:F0} images/s sur ce PC, rendu seul).");
+            cam.targetTexture = null;
+            Object.DestroyImmediate(rt);
+            QualitySettings.SetQualityLevel(q, true);
         }
 
         static void Lineup(LoomaLevel level, Camera cam)

@@ -16,6 +16,10 @@ namespace Looma
         public Shader litShader;
         public Shader waterShader;
         public Shader unlitShader;
+        public Shader terrainShader;
+
+        [Header("Sol texturé (herbe, terre, mousse, galets, vase) — rempli par le menu LOOMA")]
+        public Texture2D[] groundLayers = new Texture2D[5];
 
         [Header("Assets nature réalistes (remplis par le menu LOOMA > Assets nature)")]
         public List<LoomaNatureAsset> nature = new List<LoomaNatureAsset>();
@@ -43,6 +47,7 @@ namespace Looma
             if (litShader == null) litShader = Shader.Find("LOOMA/StylizedLit");
             if (waterShader == null) waterShader = Shader.Find("LOOMA/Water");
             if (unlitShader == null) unlitShader = Shader.Find("LOOMA/UnlitTransparent");
+            if (terrainShader == null) terrainShader = Shader.Find("LOOMA/Terrain");
             if (litShader == null || waterShader == null || unlitShader == null)
             {
                 Debug.LogError("[LOOMA] Shaders introuvables. Utilisez le menu LOOMA > Créer la scène du prototype.");
@@ -108,6 +113,23 @@ namespace Looma
                 Unlit = new Material(unlitShader) { name = "LOOMA_Unlit" },
             };
             _mats.Water.renderQueue = (int)RenderQueue.Transparent;
+            _mats.Terrain = TerrainMaterial();
+        }
+
+        /// <summary>Sol texturé si les 5 textures sont présentes ; sinon le sol coloré par sommets sert de secours.</summary>
+        Material TerrainMaterial()
+        {
+            if (terrainShader == null || groundLayers == null || groundLayers.Length < 5) return null;
+            foreach (var t in groundLayers) if (t == null) return null;
+            var m = new Material(terrainShader) { name = "LOOMA_Terrain" };
+            string[] slots = { "_GrassMap", "_SoilMap", "_MossMap", "_PebbleMap", "_MudMap" };
+            for (int i = 0; i < 5; i++) m.SetTexture(slots[i], groundLayers[i]);
+            m.SetFloat("_GroundTiling", 0.42f);
+            m.SetColor("_GrassTint", new Color(0.60f, 0.88f, 0.52f));
+            m.SetFloat("_CausticStrength", 0.55f);
+            m.SetFloat("_WaterLevel", LoomaTerrainShape.WaterLevel);
+            m.SetFloat("_Smoothness", 0.1f);
+            return m;
         }
 
         void SetupLighting()

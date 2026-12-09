@@ -45,6 +45,7 @@ namespace Looma.EditorTools
             var ti = (TextureImporter)assetImporter;
             string file = Path.GetFileNameWithoutExtension(assetPath);
             ti.mipmapEnabled = true;
+            if (assetPath.Contains("/Ground/")) { ti.wrapMode = TextureWrapMode.Repeat; ti.anisoLevel = 4; }
             ti.maxTextureSize = Small(assetPath) ? 512 : 1024;
             if (file.EndsWith("_Normal")) ti.textureType = TextureImporterType.NormalMap;
             else if (file.EndsWith("_Rough")) ti.sRGBTexture = false;
@@ -172,6 +173,11 @@ namespace Looma.EditorTools
         {
             if (level == null) return 0;
             level.nature = Collect();
+            level.terrainShader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/LOOMA/Shaders/LoomaTerrain.shader");
+            string[] layers = { "Grass", "Soil", "Moss", "Pebbles", "Mud" };
+            level.groundLayers = new Texture2D[layers.Length];
+            for (int i = 0; i < layers.Length; i++)
+                level.groundLayers[i] = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtRoot + "/Ground/T_Ground_" + layers[i] + "_BaseMap.jpg");
             EditorUtility.SetDirty(level);
             return level.nature.Count;
         }

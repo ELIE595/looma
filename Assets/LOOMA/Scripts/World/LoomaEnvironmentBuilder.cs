@@ -8,6 +8,7 @@ namespace Looma
     public class LoomaMaterials
     {
         public Material Ground, Props, Foliage, Creatures, Water, Unlit;
+        public Material Terrain; // sol texturé (null = sol coloré par sommets)
     }
 
     /// <summary>Points d'intérêt produits par le constructeur (pour placer les animaux).</summary>
@@ -69,7 +70,6 @@ namespace Looma
 
         public LoomaEnvironmentResult Build()
         {
-            BuildTerrain();
             BuildSkirt();
 
             _props = new MeshBuilder();
@@ -89,9 +89,10 @@ namespace Looma
             BuildMushrooms(12);
             BuildPebbles(110);
             BuildWaterPlants(28);
-            BuildGrass(1100);
+            BuildGrass(_m.Terrain != null ? 520 : 1100); // le sol texturé porte déjà le détail de l'herbe
             CollectReedPoints(16);
             CollectLilyAnchors(11);
+            BuildTerrain(); // en dernier : la terre sous les arbres dépend de leur position
 
             Spawn("Props", _props.ToMesh("LOOMA_Props"), _m.Props, true);
             Spawn("Foliage", _foliage.ToMesh("LOOMA_Foliage"), _m.Foliage, true);
@@ -125,7 +126,7 @@ namespace Looma
                 float x = -half + xi * step, z = -half + zi * step;
                 float h = LoomaTerrainShape.Height(x, z);
                 Vector3 nrm = LoomaTerrainShape.Normal(x, z);
-                mb.AddVertex(new Vector3(x, h, z), nrm, GroundColor(x, z, h, nrm));
+                mb.AddVertex(new Vector3(x, h, z), nrm, _m.Terrain != null ? GroundWeights(x, z, h, nrm) : GroundColor(x, z, h, nrm));
             }
             for (int zi = 0; zi < n - 1; zi++)
             for (int xi = 0; xi < n - 1; xi++)
@@ -134,7 +135,48 @@ namespace Looma
                 mb.AddTriangle(i0, i2, i1);
                 mb.AddTriangle(i1, i2, i3);
             }
-            Spawn("Terrain", mb.ToMesh("LOOMA_Terrain"), _m.Ground, true);
+            Spawn("Terrain", mb.ToMesh("LOOMA_Terrain"), _m.Terrain != null ? _m.Terrain : _m.Ground, true);
+        }
+
+        readonly List<Vector4> _treeSpots = new List<Vector4>(); // x, z, rayon du houppier
+
+        /// <summary>
+        /// Poids des couches du sol texturé (R terre, G mousse, B galets, A vase ; herbe = le reste) :
+        /// galets au fond de l'eau, vase sur la berge, mousse près de l'eau et à l'ombre, terre sous les arbres.
+        /// </summary>
+        Color GroundWeights(float x, float z, float h, Vector3 n)
+        {
+            float n1 = LoomaTerrainShape.Fbm(x * 0.35f + 40f, z * 0.35f + 12f);
+            float n2 = LoomaTerrainShape.Fbm(x * 1.3f + 7f, z * 1.3f + 3f);
+            float slope = 1f - n.y;
+            float soil = 0f, moss = 0f, pebble = 0f, mud = 0f;
+            if (h < -0.06f)
+            {
+                pebble = Mathf.Lerp(0.75f, 1f, n2);
+                mud = Mathf.Clamp01(-h - 0.7f) * 0.5f * (1f - n2);
+                moss = Mathf.Clamp01(-h - 1.1f) * 0.4f;
+            }
+            else if (h < 0.22f)
+            {
+                float t = Mathf.InverseLerp(-0.06f, 0.22f, h);
+                mud = (1f - t) * 0.9f;
+                pebble = (1f - t) * 0.35f * n2;
+                moss = t * 0.75f;
+            }
+            else
+            {
+                moss = Mathf.Clamp01(1f - (h - 0.22f) / 0.9f) * 0.55f + Mathf.Clamp01(n1 * 1.8f - 0.95f) * 0.6f;
+                soil = Mathf.Clamp01((slope - 0.3f) * 2.5f) + Mathf.Clamp01((0.32f - n2) * 2f) * 0.35f;
+                foreach (var t in _treeSpots)
+                {
+                    float d = new Vector2(x - t.x, z - t.y).magnitude / t.z;
+                    if (d < 1f) { soil = Mathf.Max(soil, (1f - d) * 1.1f); moss = Mathf.Max(moss, Mathf.Clamp01(1.3f - d) * 0.45f); }
+                }
+            }
+            soil = Mathf.Clamp01(soil); moss = Mathf.Clamp01(moss);
+            float sum = soil + moss + pebble + mud;
+            if (sum > 1f) { soil /= sum; moss /= sum; pebble /= sum; mud /= sum; }
+            return new Color(soil, moss, pebble, mud);
         }
 
         Color GroundColor(float x, float z, float h, Vector3 n)
@@ -396,6 +438,7 @@ namespace Looma
             else { role = LoomaNatureRole.TreeAlder; h = R(4.4f, 5.4f); }
             var a = _nat.Pick(role, _rng) ?? _nat.Pick(LoomaNatureRole.TreeOak, _rng);
             PlaceByHeight(a, p, h, true, 0.02f);
+            _treeSpots.Add(new Vector4(p.x, p.z, h * 0.5f, 0f));
             Occupy(p);
             return true;
         }
@@ -504,7 +547,10 @@ namespace Looma
                 var shrub = _nat.Pick(LoomaNatureRole.ShrubBroad, _rng);
                 if (shrub != null)
                 {
-                    PlaceByHeight(shrub, p, s * 1.5f, true, 0.06f);
+                    // un arbuste sur trois seulement (le sous-bois réaliste complète) ; ombre pour les plus grands
+                    if (i % 3 != 0) continue;
+                    float hgt = s * 1.5f;
+                    PlaceByHeight(shrub, p, hgt, hgt > 0.9f, 0.06f);
                     Occupy(p);
                     continue;
                 }

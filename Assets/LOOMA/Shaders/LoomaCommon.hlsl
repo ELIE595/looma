@@ -14,6 +14,8 @@ CBUFFER_START(UnityPerMaterial)
     float _Cull;
     half _Cutoff;
     half _AlphaClip;
+    float _GroundTiling;   // LOOMA/Terrain : répétitions par mètre
+    half4 _GrassTint;      // LOOMA/Terrain : teinte de l'herbe (palette émeraude)
 CBUFFER_END
 
 // Texture couleur (blanche par défaut : les maillages procéduraux sans UV restent colorés par leurs sommets)

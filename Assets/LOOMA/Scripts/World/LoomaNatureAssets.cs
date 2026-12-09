@@ -103,7 +103,9 @@ namespace Looma
                 mr1.sharedMaterials = a.MaterialsFor(a.lod1);
                 mr1.shadowCastingMode = shadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 var group = go.AddComponent<LODGroup>();
-                group.SetLODs(new[] { new LOD(0.35f, new Renderer[] { mr }), new LOD(0.04f, new Renderer[] { mr1 }) });
+                // Arbres : version allégée dès qu'ils occupent moins de la moitié de l'écran en hauteur
+                float lod0 = a.role >= LoomaNatureRole.TreeOak ? 0.5f : 0.35f;
+                group.SetLODs(new[] { new LOD(lod0, new Renderer[] { mr }), new LOD(0.02f, new Renderer[] { mr1 }) });
                 group.RecalculateBounds();
             }
             return go;
