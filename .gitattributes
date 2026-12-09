@@ -1,0 +1,17 @@
+* text=auto
+*.cs text
+*.shader text
+*.hlsl text
+*.md text
+*.unity text merge=unityyamlmerge eol=lf
+*.prefab text merge=unityyamlmerge eol=lf
+*.asset text merge=unityyamlmerge eol=lf
+*.meta text eol=lf
+# Gros fichiers (sons, modèles, textures) : à passer en Git LFS quand ils arriveront
+*.png binary
+*.jpg binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.fbx binary
+*.blend binary

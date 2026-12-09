@@ -1,0 +1,613 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Looma
+{
+    /// <summary>Matériaux partagés du niveau.</summary>
+    public class LoomaMaterials
+    {
+        public Material Ground, Props, Foliage, Creatures, Water, Unlit;
+    }
+
+    /// <summary>Points d'intérêt produits par le constructeur (pour placer les animaux).</summary>
+    public class LoomaEnvironmentResult
+    {
+        public readonly List<Vector3> FlowerPoints = new List<Vector3>();
+        public readonly List<Vector3> LilyAnchors = new List<Vector3>();
+        public readonly List<Vector3> BankPerches = new List<Vector3>();
+        public readonly List<Vector3> ReedPoints = new List<Vector3>();
+        public Vector3 LogStart, LogEnd;
+        public float LogRadius;
+    }
+
+    /// <summary>
+    /// Construit le diorama Stony 01 de façon procédurale : terrain et falaises, rochers, arbres,
+    /// buissons, herbes, fougères, fleurs, champignons, tronc mort, galets et herbiers.
+    /// Les maillages statiques sont fusionnés par matériau pour limiter les draw calls sur mobile.
+    /// </summary>
+    public class LoomaEnvironmentBuilder
+    {
+        readonly LoomaMaterials _m;
+        readonly System.Random _rng;
+        readonly Transform _root;
+        readonly LoomaEnvironmentResult _res = new LoomaEnvironmentResult();
+
+        MeshBuilder _props;    // rochers, troncs, galets, champignons (fixes)
+        MeshBuilder _foliage;  // herbe, fougères, feuillages, fleurs (vent)
+        readonly List<Vector2> _occupied = new List<Vector2>();
+
+        // Vue caméra : on garde le premier plan dégagé (pas de grands arbres devant le bassin).
+        static bool InFrontView(float x, float z) => z < -2.5f && x > -8.5f && x < 9.5f;
+
+        public LoomaEnvironmentBuilder(LoomaMaterials materials, int seed, Transform root)
+        {
+            _m = materials;
+            _rng = new System.Random(seed);
+            _root = root;
+        }
+
+        float R() => (float)_rng.NextDouble();
+        float R(float a, float b) => a + (b - a) * (float)_rng.NextDouble();
+
+        public LoomaEnvironmentResult Build()
+        {
+            BuildTerrain();
+            BuildSkirt();
+
+            _props = new MeshBuilder();
+            _foliage = new MeshBuilder();
+
+            BuildSpringRocks();
+            BuildLog();
+            BuildRocks(46);
+            BuildSteppingStones();
+            BuildTrees(24);
+            BuildBushes(36);
+            BuildFerns(70);
+            BuildFlowers(80);
+            BuildMushrooms(12);
+            BuildPebbles(110);
+            BuildWaterPlants(28);
+            BuildGrass(1100);
+            CollectReedPoints(16);
+            CollectLilyAnchors(11);
+
+            Spawn("Props", _props.ToMesh("LOOMA_Props"), _m.Props, true);
+            Spawn("Foliage", _foliage.ToMesh("LOOMA_Foliage"), _m.Foliage, true);
+            return _res;
+        }
+
+        GameObject Spawn(string name, Mesh mesh, Material mat, bool castShadows)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(_root, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = castShadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
+            mr.receiveShadows = true;
+            go.isStatic = false;
+            return go;
+        }
+
+        // ------------------------------------------------------------------ Terrain
+
+        void BuildTerrain()
+        {
+            const float step = 0.2f;
+            float half = LoomaTerrainShape.HalfSize;
+            int n = Mathf.RoundToInt(2f * half / step) + 1;
+            var mb = new MeshBuilder();
+            for (int zi = 0; zi < n; zi++)
+            for (int xi = 0; xi < n; xi++)
+            {
+                float x = -half + xi * step, z = -half + zi * step;
+                float h = LoomaTerrainShape.Height(x, z);
+                Vector3 nrm = LoomaTerrainShape.Normal(x, z);
+                mb.AddVertex(new Vector3(x, h, z), nrm, GroundColor(x, z, h, nrm));
+            }
+            for (int zi = 0; zi < n - 1; zi++)
+            for (int xi = 0; xi < n - 1; xi++)
+            {
+                int i0 = zi * n + xi, i1 = i0 + 1, i2 = i0 + n, i3 = i2 + 1;
+                mb.AddTriangle(i0, i2, i1);
+                mb.AddTriangle(i1, i2, i3);
+            }
+            Spawn("Terrain", mb.ToMesh("LOOMA_Terrain"), _m.Ground, true);
+        }
+
+        Color GroundColor(float x, float z, float h, Vector3 n)
+        {
+            float n1 = LoomaTerrainShape.Fbm(x * 0.35f + 40f, z * 0.35f + 12f);
+            float n2 = LoomaTerrainShape.Fbm(x * 1.3f + 7f, z * 1.3f + 3f);
+            float slope = 1f - n.y;
+            Color c;
+            if (h < -0.06f)
+            {
+                // lit de la rivière : sable clair et galets
+                c = Color.Lerp(LoomaPalette.Sand, LoomaPalette.StoneDark, Mathf.Clamp01(n2 * 1.2f - 0.2f));
+                c = Color.Lerp(c, LoomaPalette.Moss * 0.8f, Mathf.Clamp01(-h - 0.9f) * 0.6f);
+            }
+            else if (h < 0.16f)
+            {
+                // berge humide
+                float t = Mathf.InverseLerp(-0.06f, 0.16f, h);
+                c = Color.Lerp(LoomaPalette.SoilDark, LoomaPalette.Moss, t);
+                c = Color.Lerp(c, LoomaPalette.StoneDark, n2 * 0.35f);
+            }
+            else
+            {
+                c = Color.Lerp(LoomaPalette.Emerald, LoomaPalette.MossLight, Mathf.Clamp01(n1 * 1.6f - 0.45f));
+                c = Color.Lerp(c, LoomaPalette.EmeraldDeep, Mathf.Clamp01((0.45f - n2) * 1.5f));
+                c = Color.Lerp(c, LoomaPalette.Stone, Mathf.Clamp01((slope - 0.35f) * 3f));
+            }
+            c.a = 0f;
+            return c;
+        }
+
+        /// <summary>Falaises du diorama : strates de terre et de pierre sur les 4 côtés.</summary>
+        void BuildSkirt()
+        {
+            var mb = new MeshBuilder();
+            float half = LoomaTerrainShape.HalfSize;
+            const float step = 0.2f;
+            int n = Mathf.RoundToInt(2f * half / step) + 1;
+            const int rows = 8;
+            float bottom = LoomaTerrainShape.SkirtBottom;
+
+            void Side(System.Func<float, Vector2> pos, Vector3 outward)
+            {
+                int start = mb.VertexCount;
+                for (int i = 0; i < n; i++)
+                {
+                    Vector2 p = pos(-half + i * step);
+                    float top = LoomaTerrainShape.Height(p.x, p.y);
+                    for (int r = 0; r <= rows; r++)
+                    {
+                        float t = r / (float)rows;
+                        float y = Mathf.Lerp(top, bottom, t);
+                        float wobble = (Mathf.PerlinNoise(p.x * 0.8f + p.y * 0.8f, y * 1.3f) - 0.5f) * 0.25f;
+                        Vector3 v = new Vector3(p.x, y, p.y) + outward * (wobble * t);
+                        mb.AddVertex(v, outward, SkirtColor(y, top, p.x + p.y));
+                    }
+                }
+                for (int i = 0; i < n - 1; i++)
+                for (int r = 0; r < rows; r++)
+                {
+                    int a = start + i * (rows + 1) + r;
+                    int b = a + 1;
+                    int c = a + rows + 1;
+                    int d = c + 1;
+                    // ordre choisi pour que la face visible regarde vers l'extérieur
+                    if (Vector3.Dot(Vector3.Cross(mb.Vertices[b] - mb.Vertices[a], mb.Vertices[c] - mb.Vertices[a]), outward) > 0f)
+                    {
+                        mb.AddTriangle(a, b, c);
+                        mb.AddTriangle(c, b, d);
+                    }
+                    else
+                    {
+                        mb.AddTriangle(a, c, b);
+                        mb.AddTriangle(c, d, b);
+                    }
+                }
+            }
+
+            Side(s => new Vector2(s, -half), Vector3.back);
+            Side(s => new Vector2(s, half), Vector3.forward);
+            Side(s => new Vector2(-half, s), Vector3.left);
+            Side(s => new Vector2(half, s), Vector3.right);
+            Spawn("Cliffs", mb.ToMesh("LOOMA_Cliffs"), _m.Ground, false);
+        }
+
+        Color SkirtColor(float y, float top, float seed)
+        {
+            float depth = top - y;
+            float band = Mathf.PerlinNoise(seed * 0.3f, y * 2.2f);
+            Color c;
+            if (depth < 0.18f) c = LoomaPalette.Moss;
+            else if (depth < 1.0f) c = Color.Lerp(LoomaPalette.Soil, LoomaPalette.SoilDark, band);
+            else c = Color.Lerp(LoomaPalette.Stone, LoomaPalette.StoneDark, band * 0.8f + (depth - 1f) * 0.15f);
+            c.a = 0f;
+            return c;
+        }
+
+        // ------------------------------------------------------------------ Placement
+
+        bool TryPlaceLand(out Vector3 p, float minHeight, float maxSlope, float spacing, int tries = 30)
+        {
+            float half = LoomaTerrainShape.HalfSize - 0.6f;
+            for (int t = 0; t < tries; t++)
+            {
+                float x = R(-half, half), z = R(-half, half);
+                float h = LoomaTerrainShape.Height(x, z);
+                if (h < minHeight) continue;
+                if (1f - LoomaTerrainShape.Normal(x, z).y > maxSlope) continue;
+                if (spacing > 0f && !Free(x, z, spacing)) continue;
+                p = new Vector3(x, h, z);
+                return true;
+            }
+            p = Vector3.zero;
+            return false;
+        }
+
+        bool Free(float x, float z, float spacing)
+        {
+            var q = new Vector2(x, z);
+            foreach (var o in _occupied)
+                if ((o - q).sqrMagnitude < spacing * spacing) return false;
+            return true;
+        }
+
+        void Occupy(Vector3 p) => _occupied.Add(new Vector2(p.x, p.z));
+
+        Matrix4x4 TRS(Vector3 p, float yawDeg, Vector3 scale) =>
+            Matrix4x4.TRS(p, Quaternion.Euler(0f, yawDeg, 0f), scale);
+
+        // ------------------------------------------------------------------ Rochers
+
+        void AddRock(Vector3 p, float size, float flatten, int seed)
+        {
+            var scale = new Vector3(size * R(0.9f, 1.3f), size * flatten, size * R(0.8f, 1.1f));
+            var m = Matrix4x4.TRS(p + Vector3.up * (size * flatten * 0.35f), Quaternion.Euler(R(-8f, 8f), R(0f, 360f), R(-8f, 8f)), scale);
+            Color stone = LoomaPalette.Vary(LoomaPalette.Stone, 0.12f, _rng);
+            bool underwater = p.y < -0.1f;
+            _props.AddBlob(m, 1, 0.28f, 1.6f, seed, true, (dir, nrm) =>
+            {
+                float moss = Mathf.Clamp01((nrm.y - 0.45f) * 2.5f);
+                Color c = Color.Lerp(stone, LoomaPalette.StoneDark, Mathf.Clamp01(-dir.y));
+                c = Color.Lerp(c, underwater ? LoomaPalette.Moss * 0.75f : LoomaPalette.MossLight, moss * (underwater ? 0.5f : 0.85f));
+                c.a = 0f;
+                return c;
+            });
+            Occupy(p);
+        }
+
+        void BuildSpringRocks()
+        {
+            Vector2 s = LoomaTerrainShape.SpringPos;
+            for (int i = 0; i < 7; i++)
+            {
+                float a = i / 7f * Mathf.PI * 2f + R(-0.3f, 0.3f);
+                float r = R(1.2f, 1.9f);
+                float x = s.x + Mathf.Cos(a) * r, z = s.y + Mathf.Sin(a) * r;
+                if (Mathf.Sin(a) < -0.5f && Mathf.Cos(a) > 0.2f) continue; // laisse sortir le ruisseau
+                AddRock(new Vector3(x, LoomaTerrainShape.Height(x, z), z), R(0.7f, 1.3f), R(0.6f, 0.9f), i + 100);
+            }
+        }
+
+        void BuildRocks(int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                if (!TryPlaceLand(out var p, -1.6f, 0.6f, 1.0f)) continue;
+                bool nearWater = p.y < 0.35f;
+                if (!nearWater && R() < 0.4f) continue; // plus de rochers près de l'eau
+                float size = nearWater ? R(0.25f, 0.7f) : R(0.35f, 1.1f);
+                if (InFrontView(p.x, p.z)) size = Mathf.Min(size, 0.6f);
+                AddRock(p, size, R(0.45f, 0.8f), i);
+                if (nearWater && p.y > -0.15f) _res.BankPerches.Add(p + Vector3.up * size * 0.55f);
+            }
+        }
+
+        void BuildSteppingStones()
+        {
+            // Trois pierres plates pour traverser le ruisseau
+            for (int i = 0; i < 3; i++)
+            {
+                float t = 0.52f + i * 0.04f;
+                Vector2 a = LoomaTerrainShape.StreamPath[3], b = LoomaTerrainShape.StreamPath[4];
+                Vector2 c = Vector2.Lerp(a, b, 0.5f);
+                Vector2 dir = (b - a).normalized;
+                Vector2 side = new Vector2(-dir.y, dir.x);
+                Vector2 q = c + side * ((i - 1) * 0.75f) + dir * R(-0.1f, 0.1f);
+                float h = LoomaTerrainShape.Height(q.x, q.y);
+                var m = Matrix4x4.TRS(new Vector3(q.x, Mathf.Max(h, -0.35f) + 0.12f, q.y), Quaternion.Euler(0f, R(0f, 360f), 0f), new Vector3(0.42f, 0.22f, 0.36f));
+                _props.AddBlob(m, 1, 0.15f, 1.4f, 300 + i, true, (dir3, nrm) =>
+                {
+                    Color col = Color.Lerp(LoomaPalette.Stone, LoomaPalette.MossLight, Mathf.Clamp01(nrm.y - 0.6f) * 0.6f);
+                    col.a = 0f;
+                    return col;
+                });
+                _res.BankPerches.Add(new Vector3(q.x, Mathf.Max(h, -0.35f) + 0.32f, q.y));
+                _ = t;
+            }
+        }
+
+        // ------------------------------------------------------------------ Arbres et buissons
+
+        void BuildTrees(int count)
+        {
+            int placed = 0;
+            for (int i = 0; i < count * 4 && placed < count; i++)
+            {
+                if (!TryPlaceLand(out var p, 0.35f, 0.45f, 2.6f)) continue;
+                if (InFrontView(p.x, p.z)) continue;
+                // pas trop au milieu de la vue : surtout au fond et sur les côtés
+                if (p.z < 3f && Mathf.Abs(p.x - 1f) < 6.5f) continue;
+                AddTree(p, R(3.4f, 6.2f), placed);
+                placed++;
+            }
+        }
+
+        void AddTree(Vector3 p, float height, int seed)
+        {
+            float trunkR = height * 0.045f;
+            Vector3 lean = new Vector3(R(-0.25f, 0.25f), 1f, R(-0.25f, 0.25f)).normalized;
+            Vector3 top = p + lean * height * 0.62f;
+            Color bark = LoomaPalette.Vary(LoomaPalette.Bark, 0.12f, _rng); bark.a = 0f;
+            Color barkL = LoomaPalette.Vary(LoomaPalette.BarkLight, 0.1f, _rng); barkL.a = 0f;
+            _props.AddTube(p - Vector3.up * 0.3f, top, trunkR * 1.5f, trunkR * 0.7f, 9, bark, barkL);
+            // racines
+            for (int r = 0; r < 4; r++)
+            {
+                float a = r * Mathf.PI * 0.5f + R(-0.4f, 0.4f);
+                Vector3 d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                Vector3 end = p + d * trunkR * 4.5f;
+                end.y = LoomaTerrainShape.Height(end.x, end.z) - 0.05f;
+                _props.AddTube(p + Vector3.up * trunkR * 2f, end, trunkR * 0.6f, trunkR * 0.15f, 5, bark, bark);
+            }
+            // branches
+            for (int b = 0; b < 3; b++)
+            {
+                float a = R(0f, Mathf.PI * 2f);
+                Vector3 s = p + lean * height * R(0.35f, 0.55f);
+                Vector3 e = s + new Vector3(Mathf.Cos(a), R(0.4f, 0.8f), Mathf.Sin(a)) * height * 0.22f;
+                _props.AddTube(s, e, trunkR * 0.45f, trunkR * 0.2f, 5, bark, barkL);
+            }
+            // feuillage : plusieurs boules, plus claires sur le dessus (lumière du soleil)
+            int blobs = 5 + _rng.Next(3);
+            Color leafA = LoomaPalette.Vary(LoomaPalette.Emerald, 0.15f, _rng);
+            Color leafB = LoomaPalette.Vary(LoomaPalette.EmeraldLight, 0.12f, _rng);
+            for (int k = 0; k < blobs; k++)
+            {
+                Vector3 off = new Vector3(R(-1f, 1f), R(-0.3f, 0.8f), R(-1f, 1f)) * height * 0.22f;
+                float s = height * R(0.2f, 0.3f);
+                var m = Matrix4x4.TRS(top + off + Vector3.up * height * 0.12f, Quaternion.Euler(0f, R(0f, 360f), 0f), new Vector3(s, s * 0.85f, s));
+                _foliage.AddBlob(m, 2, 0.22f, 2.2f, seed * 10 + k, false, (dir, nrm) =>
+                {
+                    float up = Mathf.Clamp01(nrm.y * 0.5f + 0.5f);
+                    Color c = Color.Lerp(LoomaPalette.EmeraldDeep, Color.Lerp(leafA, leafB, up), up);
+                    c.a = 0.18f;
+                    return c;
+                });
+            }
+            Occupy(p);
+        }
+
+        void BuildBushes(int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                if (!TryPlaceLand(out var p, 0.12f, 0.5f, 1.0f)) continue;
+                float s = R(0.35f, 0.85f);
+                if (InFrontView(p.x, p.z)) s *= 0.7f;
+                Color a = LoomaPalette.Vary(LoomaPalette.Emerald, 0.18f, _rng);
+                Color b = LoomaPalette.Vary(LoomaPalette.MossLight, 0.12f, _rng);
+                int parts = 2 + _rng.Next(3);
+                for (int k = 0; k < parts; k++)
+                {
+                    Vector3 off = new Vector3(R(-0.6f, 0.6f), 0f, R(-0.6f, 0.6f)) * s;
+                    float ss = s * R(0.7f, 1.1f);
+                    var m = Matrix4x4.TRS(p + off + Vector3.up * ss * 0.45f, Quaternion.identity, new Vector3(ss, ss * 0.8f, ss));
+                    _foliage.AddBlob(m, 1, 0.25f, 2.5f, i * 7 + k, false, (dir, nrm) =>
+                    {
+                        float up = Mathf.Clamp01(nrm.y * 0.5f + 0.5f);
+                        Color c = Color.Lerp(LoomaPalette.EmeraldDeep, Color.Lerp(a, b, up), up);
+                        c.a = 0.12f * Mathf.Clamp01(dir.y + 0.5f);
+                        return c;
+                    });
+                }
+                // quelques baies sur certains buissons
+                if (R() < 0.35f)
+                {
+                    for (int k = 0; k < 5; k++)
+                    {
+                        Vector3 d = new Vector3(R(-1f, 1f), R(0.2f, 1f), R(-1f, 1f)).normalized;
+                        var m = Matrix4x4.TRS(p + Vector3.up * s * 0.45f + d * s * 0.85f, Quaternion.identity, Vector3.one * 0.05f);
+                        _foliage.AddBlob(m, 0, 0f, 1f, k, true, (dd, nn) => new Color(0.85f, 0.18f, 0.22f, 0.12f));
+                    }
+                }
+                Occupy(p);
+            }
+        }
+
+        // ------------------------------------------------------------------ Petite végétation
+
+        void BuildGrass(int tufts)
+        {
+            for (int i = 0; i < tufts; i++)
+            {
+                if (!TryPlaceLand(out var p, 0.02f, 0.55f, 0f, 8)) continue;
+                float dens = LoomaTerrainShape.Fbm(p.x * 0.4f + 5f, p.z * 0.4f + 9f);
+                if (R() > dens * 1.6f) continue;
+                int blades = 4 + _rng.Next(4);
+                Color baseC = LoomaPalette.Vary(LoomaPalette.EmeraldDeep, 0.15f, _rng);
+                Color tipC = LoomaPalette.Vary(R() < 0.5f ? LoomaPalette.MossLight : LoomaPalette.EmeraldLight, 0.12f, _rng);
+                float hgt = R(0.22f, 0.5f) * (p.y < 0.25f ? 1.4f : 1f);
+                for (int b = 0; b < blades; b++)
+                {
+                    float a = R(0f, Mathf.PI * 2f);
+                    Vector3 off = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * R(0f, 0.12f);
+                    Vector3 up = new Vector3(R(-0.25f, 0.25f), 1f, R(-0.25f, 0.25f));
+                    Vector3 bend = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * R(0.15f, 0.45f);
+                    _foliage.AddBlade(p + off - Vector3.up * 0.02f, up, bend, hgt * R(0.7f, 1.2f), R(0.035f, 0.06f), 3, baseC, tipC, 1f, MeshBuilder.GrassProfile);
+                }
+            }
+        }
+
+        void BuildFerns(int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                if (!TryPlaceLand(out var p, 0.05f, 0.5f, 0.6f)) continue;
+                // les fougères aiment l'ombre et l'humidité : près de l'eau ou des arbres
+                bool nearWater = p.y < 0.45f;
+                if (!nearWater && R() < 0.5f) continue;
+                float size = R(0.45f, 0.9f) * (InFrontView(p.x, p.z) ? 0.75f : 1f);
+                int fronds = 6 + _rng.Next(4);
+                Color baseC = LoomaPalette.Vary(LoomaPalette.EmeraldDeep, 0.1f, _rng);
+                Color tipC = LoomaPalette.Vary(LoomaPalette.Emerald, 0.15f, _rng);
+                for (int f = 0; f < fronds; f++)
+                {
+                    float a = f / (float)fronds * Mathf.PI * 2f + R(-0.2f, 0.2f);
+                    Vector3 d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                    Vector3 up = (Vector3.up * 1.2f + d * 0.6f).normalized;
+                    _foliage.AddBlade(p, up, d * 0.55f - Vector3.up * 0.2f, size * R(0.8f, 1.1f), size * 0.32f, 6, baseC, tipC, 0.8f,
+                        t => MeshBuilder.LeafProfile(t) * (((int)(t * 12f)) % 2 == 0 ? 1f : 0.7f));
+                }
+                Occupy(p);
+            }
+        }
+
+        void BuildFlowers(int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                if (!TryPlaceLand(out var p, 0.08f, 0.45f, 0.25f, 12)) continue;
+                Color petal = LoomaPalette.Flowers[_rng.Next(LoomaPalette.Flowers.Length)];
+                int stems = 1 + _rng.Next(3);
+                for (int s = 0; s < stems; s++)
+                {
+                    Vector3 basePos = p + new Vector3(R(-0.12f, 0.12f), 0f, R(-0.12f, 0.12f));
+                    float h = R(0.22f, 0.45f);
+                    Vector3 top = basePos + new Vector3(R(-0.06f, 0.06f), h, R(-0.06f, 0.06f));
+                    Color stem = LoomaPalette.Moss; stem.a = 0f;
+                    Color stemTop = LoomaPalette.Moss; stemTop.a = 0.9f;
+                    _foliage.AddTube(basePos, top, 0.012f, 0.009f, 4, stem, stemTop);
+                    var m = Matrix4x4.TRS(top, Quaternion.Euler(0f, R(0f, 360f), 0f), new Vector3(0.07f, 0.035f, 0.07f));
+                    Color pc = LoomaPalette.Vary(petal, 0.06f, _rng);
+                    _foliage.AddBlob(m, 1, 0.35f, 4f, i * 3 + s, true, (dir, nrm) =>
+                    {
+                        Color c = dir.y > 0.6f ? new Color(1f, 0.82f, 0.25f) : pc; // cœur jaune
+                        c.a = 1f;
+                        return c;
+                    });
+                    if (s == 0) _res.FlowerPoints.Add(top + Vector3.up * 0.05f);
+                }
+                Occupy(p);
+            }
+        }
+
+        void BuildMushrooms(int count)
+        {
+            Vector3 center = (_res.LogStart + _res.LogEnd) * 0.5f;
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 p = center + new Vector3(R(-2f, 2f), 0f, R(-1.6f, 1.6f));
+                p.y = LoomaTerrainShape.Height(p.x, p.z);
+                if (p.y < 0.05f) continue;
+                float h = R(0.08f, 0.2f);
+                Color stem = new Color(0.93f, 0.89f, 0.80f, 0f);
+                _props.AddTube(p, p + Vector3.up * h, 0.025f, 0.02f, 6, stem, stem);
+                Color cap = R() < 0.5f ? new Color(0.78f, 0.42f, 0.22f) : new Color(0.62f, 0.38f, 0.24f);
+                var m = Matrix4x4.TRS(p + Vector3.up * h, Quaternion.identity, new Vector3(0.09f, 0.055f, 0.09f) * R(0.8f, 1.3f));
+                _props.AddBlob(m, 1, 0.08f, 2f, i, false, (dir, nrm) =>
+                {
+                    Color c = dir.y < 0f ? new Color(0.9f, 0.84f, 0.72f) : cap;
+                    c.a = 0f;
+                    return c;
+                });
+            }
+        }
+
+        void BuildLog()
+        {
+            // Tronc mort couché près du bassin (côté est), habitat de l'escargot
+            Vector3 a = new Vector3(5.6f, 0f, 2.2f);
+            Vector3 b = new Vector3(8.4f, 0f, 0.4f);
+            a.y = LoomaTerrainShape.Height(a.x, a.z) + 0.2f;
+            b.y = LoomaTerrainShape.Height(b.x, b.z) + 0.18f;
+            Color bark = LoomaPalette.Bark; bark.a = 0f;
+            Color barkL = LoomaPalette.BarkLight; barkL.a = 0f;
+            _props.AddTube(a, b, 0.26f, 0.22f, 10, bark, barkL, true);
+            // mousse sur le dessus
+            for (int i = 0; i < 6; i++)
+            {
+                Vector3 p = Vector3.Lerp(a, b, R(0.1f, 0.9f)) + Vector3.up * 0.2f;
+                var m = Matrix4x4.TRS(p, Quaternion.Euler(0f, R(0f, 360f), 0f), new Vector3(0.22f, 0.08f, 0.18f));
+                _foliage.AddBlob(m, 1, 0.3f, 3f, 500 + i, false, (dir, nrm) => new Color(0.48f, 0.66f, 0.26f, 0.05f));
+            }
+            _res.LogStart = a;
+            _res.LogEnd = b;
+            _res.LogRadius = 0.25f;
+            _occupied.Add(new Vector2(a.x, a.z));
+            _occupied.Add(new Vector2((a.x + b.x) * 0.5f, (a.z + b.z) * 0.5f));
+            _occupied.Add(new Vector2(b.x, b.z));
+        }
+
+        // ------------------------------------------------------------------ Sous l'eau
+
+        void BuildPebbles(int count)
+        {
+            Rect r = LoomaTerrainShape.WaterRect;
+            for (int i = 0; i < count; i++)
+            {
+                float x = R(r.xMin, r.xMax), z = R(r.yMin, r.yMax);
+                float h = LoomaTerrainShape.Height(x, z);
+                if (h > 0.05f || h < -1.6f) continue;
+                float s = R(0.06f, 0.18f);
+                var m = Matrix4x4.TRS(new Vector3(x, h + s * 0.2f, z), Quaternion.Euler(0f, R(0f, 360f), 0f), new Vector3(s * 1.3f, s * 0.6f, s));
+                Color c = LoomaPalette.Vary(R() < 0.5f ? LoomaPalette.Stone : LoomaPalette.Sand, 0.18f, _rng);
+                _props.AddBlob(m, 0, 0.1f, 2f, i, true, (dir, nrm) => { var cc = c; cc.a = 0f; return cc; });
+            }
+        }
+
+        void BuildWaterPlants(int count)
+        {
+            Rect r = LoomaTerrainShape.WaterRect;
+            int placed = 0;
+            for (int i = 0; i < count * 6 && placed < count; i++)
+            {
+                float x = R(r.xMin, r.xMax), z = R(r.yMin, r.yMax);
+                float h = LoomaTerrainShape.Height(x, z);
+                if (h > -0.35f || h < -1.4f) continue;
+                Color baseC = new Color(0.10f, 0.32f, 0.20f);
+                Color tipC = LoomaPalette.Vary(new Color(0.28f, 0.58f, 0.30f), 0.12f, _rng);
+                int blades = 5 + _rng.Next(4);
+                float len = Mathf.Min(-h - 0.08f, R(0.4f, 0.9f));
+                for (int b = 0; b < blades; b++)
+                {
+                    float a = R(0f, Mathf.PI * 2f);
+                    Vector3 d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                    _foliage.AddBlade(new Vector3(x, h, z) + d * R(0f, 0.12f), Vector3.up + d * 0.15f, d * 0.2f, len * R(0.7f, 1.1f), 0.05f, 5, baseC, tipC, 1.4f, MeshBuilder.GrassProfile);
+                }
+                placed++;
+            }
+        }
+
+        // ------------------------------------------------------------------ Points pour objets animés
+
+        void CollectReedPoints(int count)
+        {
+            Rect r = LoomaTerrainShape.WaterRect;
+            for (int i = 0; i < 600 && _res.ReedPoints.Count < count; i++)
+            {
+                float x = R(r.xMin, r.xMax), z = R(r.yMin, r.yMax);
+                float h = LoomaTerrainShape.Height(x, z);
+                if (h > 0.08f || h < -0.28f) continue;
+                bool far = true;
+                foreach (var q in _res.ReedPoints) if ((new Vector2(q.x - x, q.z - z)).sqrMagnitude < 1.3f) { far = false; break; }
+                if (!far) continue;
+                _res.ReedPoints.Add(new Vector3(x, h, z));
+            }
+        }
+
+        void CollectLilyAnchors(int count)
+        {
+            Vector2 c = LoomaTerrainShape.PoolCenter;
+            for (int i = 0; i < 400 && _res.LilyAnchors.Count < count; i++)
+            {
+                float a = R(0f, Mathf.PI * 2f);
+                float rr = Mathf.Sqrt(R(0.05f, 1f)) * 0.85f;
+                float x = c.x + Mathf.Cos(a) * LoomaTerrainShape.PoolRadii.x * rr;
+                float z = c.y + Mathf.Sin(a) * LoomaTerrainShape.PoolRadii.y * rr;
+                if (!LoomaTerrainShape.IsWater(x, z, 0.35f)) continue;
+                bool far = true;
+                foreach (var q in _res.LilyAnchors) if ((new Vector2(q.x - x, q.z - z)).sqrMagnitude < 0.9f) { far = false; break; }
+                if (!far) continue;
+                _res.LilyAnchors.Add(new Vector3(x, 0f, z));
+            }
+        }
+    }
+}

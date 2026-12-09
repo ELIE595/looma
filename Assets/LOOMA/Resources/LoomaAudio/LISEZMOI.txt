@@ -1,0 +1,15 @@
+LOOMA — sons et musique (fournis par l'équipe)
+
+Déposez ici les fichiers audio (.wav, .ogg ou .mp3) avec exactement ces noms :
+
+  ambience_stony   ambiance de forêt en boucle
+  music_stony      musique de l'univers Stony en boucle
+  water_tap        toucher bref sur l'eau (ondulation)
+  water_wave       appui long relâché (vague)
+  water_current    glisser sur l'eau (courant), en boucle
+  discovery        nouvelle espèce découverte
+  frog_croak       coassement de la grenouille
+  splash           plongeon
+  complete         toutes les espèces découvertes
+
+Aucun code à modifier : le jeu les charge tout seul. Un son absent = silence.

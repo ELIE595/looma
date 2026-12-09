@@ -1,0 +1,209 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Looma
+{
+    /// <summary>
+    /// Poisson autonome : nage d'un point à l'autre, suit le courant, s'approche par curiosité
+    /// quand on touche l'eau doucement, fuit les vagues. La truite monte parfois gober en surface.
+    /// </summary>
+    public class LoomaFish : LoomaCreature
+    {
+        static readonly List<LoomaFish> All = new List<LoomaFish>();
+
+        public float cruiseSpeed = 0.6f;
+        public float maxSpeed = 2.2f;
+        public float minDepth = 0.22f;     // profondeur minimale du lit sous le poisson
+        public float length = 0.25f;
+        public bool canRise;               // monte gober en surface (truite)
+
+        Transform _tail;
+        Vector3 _vel, _target;
+        float _retarget, _wiggle;
+        float _flee; Vector3 _fleeFrom;
+        float _curious; Vector3 _curiousPoint;
+        float _riseTimer; bool _rising;
+        float _depthBias;
+
+        public void Setup(SpeciesId id, Mesh body, Mesh tail, float tailPivotZ, Material mat, float len)
+        {
+            species = id;
+            length = len;
+            gameObject.AddComponent<MeshFilter>().sharedMesh = body;
+            var mr = gameObject.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            var t = new GameObject("Tail");
+            t.transform.SetParent(transform, false);
+            t.transform.localPosition = new Vector3(0f, 0f, tailPivotZ);
+            t.AddComponent<MeshFilter>().sharedMesh = tail;
+            var tr = t.AddComponent<MeshRenderer>();
+            tr.sharedMaterial = mat;
+            tr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            _tail = t.transform;
+
+            AddTouchCollider(Mathf.Max(len * 1.6f, 0.35f) / Mathf.Max(transform.localScale.x, 0.01f));
+            _riseTimer = Random.Range(6f, 16f);
+            _depthBias = Random.Range(0f, 1f);
+            PickTarget();
+        }
+
+        void OnEnable()
+        {
+            All.Add(this);
+            LoomaEvents.Tapped += OnTap;
+            LoomaEvents.WaveReleased += OnWave;
+        }
+
+        void OnDisable()
+        {
+            All.Remove(this);
+            LoomaEvents.Tapped -= OnTap;
+            LoomaEvents.WaveReleased -= OnWave;
+        }
+
+        void OnTap(Vector3 p, bool onWater)
+        {
+            if (!onWater) return;
+            float d = Vector3.Distance(Flat(p), Flat(transform.position));
+            if (d < 1.0f) { Flee(p, 0.8f); return; }          // trop près : sursaut
+            if (d < 3.5f && _flee <= 0f) { _curious = 2.5f; _curiousPoint = p; }
+        }
+
+        void OnWave(Vector3 p, float strength, bool onWater)
+        {
+            float range = 2f + 4f * strength;
+            if (Vector3.Distance(Flat(p), Flat(transform.position)) < range) Flee(p, 1.2f + strength);
+        }
+
+        public override void OnTouched()
+        {
+            base.OnTouched();
+            Flee(transform.position - transform.forward, 0.7f);
+        }
+
+        void Flee(Vector3 from, float seconds)
+        {
+            _flee = seconds;
+            _fleeFrom = from;
+            _curious = 0f;
+            _rising = false;
+        }
+
+        static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+
+        void PickTarget()
+        {
+            Rect r = LoomaTerrainShape.WaterRect;
+            Vector3 p = transform.position;
+            for (int i = 0; i < 20; i++)
+            {
+                // de préférence pas trop loin
+                float x = Mathf.Clamp(p.x + Random.Range(-4f, 4f), r.xMin, r.xMax);
+                float z = Mathf.Clamp(p.z + Random.Range(-4f, 4f), r.yMin, r.yMax);
+                if (LoomaTerrainShape.WaterDepth(x, z) > minDepth + 0.08f)
+                {
+                    _target = new Vector3(x, 0f, z);
+                    _retarget = Random.Range(3f, 7f);
+                    return;
+                }
+            }
+            _target = p;
+            _retarget = 1f;
+        }
+
+        void Update()
+        {
+            float dt = Mathf.Min(Time.deltaTime, 0.05f);
+            Vector3 p = transform.position;
+            _retarget -= dt;
+            _flee -= dt;
+            _curious -= dt;
+
+            if (_retarget <= 0f || Flat(_target - p).sqrMagnitude < 0.09f) PickTarget();
+
+            Vector3 desired;
+            float speed;
+            if (_flee > 0f)
+            {
+                desired = Flat(p - _fleeFrom).normalized;
+                speed = maxSpeed;
+            }
+            else if (_curious > 0f)
+            {
+                Vector3 to = Flat(_curiousPoint - p);
+                desired = to.magnitude > 0.35f ? to.normalized : Vector3.zero;
+                speed = cruiseSpeed * 1.4f;
+            }
+            else
+            {
+                desired = Flat(_target - p).normalized;
+                speed = cruiseSpeed * (0.7f + 0.3f * Mathf.PerlinNoise(Time.time * 0.3f, _depthBias * 10f));
+            }
+
+            // séparation avec les autres poissons
+            Vector3 sep = Vector3.zero;
+            foreach (var o in All)
+            {
+                if (o == this) continue;
+                Vector3 d = Flat(p - o.transform.position);
+                float m = d.magnitude;
+                float min = (length + o.length) * 1.2f;
+                if (m < min && m > 0.001f) sep += d / m * (1f - m / min);
+            }
+
+            Vector3 wanted = (desired + sep * 1.5f) * speed;
+            float turn = _flee > 0f ? 6f : 2.2f;
+            _vel = Vector3.Lerp(_vel, wanted, dt * turn);
+
+            Vector3 current = LoomaFlow.Instance != null ? LoomaFlow.Instance.Sample3(p) * 0.6f : Vector3.zero;
+            Vector3 next = p + (_vel + current) * dt;
+
+            // rester dans l'eau assez profonde
+            if (LoomaTerrainShape.WaterDepth(next.x, next.z) < minDepth)
+            {
+                Vector3 n = LoomaTerrainShape.Normal(next.x, next.z);
+                _vel = Vector3.Reflect(_vel, Flat(n).normalized) * 0.5f;
+                next = p;
+                PickTarget();
+            }
+
+            // profondeur de nage
+            float bed = LoomaTerrainShape.Height(next.x, next.z);
+            float targetY = Mathf.Lerp(bed + 0.12f, -0.16f, 0.35f + 0.4f * _depthBias);
+            if (canRise) UpdateRise(dt, ref targetY, next);
+            targetY = Mathf.Clamp(targetY, bed + 0.08f, -0.05f);
+            next.y = Mathf.Lerp(p.y, targetY, dt * 2f);
+            transform.position = next;
+
+            Vector3 look = _vel + current * 0.3f;
+            if (look.sqrMagnitude > 0.0004f)
+            {
+                look.y = Mathf.Clamp((targetY - p.y) * 2f, -0.4f, 0.4f) * look.magnitude;
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(look), dt * 6f);
+            }
+
+            float spd = _vel.magnitude;
+            _wiggle += dt * (5f + spd * 12f);
+            if (_tail != null) _tail.localRotation = Quaternion.Euler(0f, Mathf.Sin(_wiggle) * (14f + spd * 18f), 0f);
+        }
+
+        void UpdateRise(float dt, ref float targetY, Vector3 pos)
+        {
+            if (_flee > 0f) return;
+            _riseTimer -= dt;
+            if (!_rising && _riseTimer <= 0f) _rising = true;
+            if (_rising)
+            {
+                targetY = -0.04f;
+                if (transform.position.y > -0.1f)
+                {
+                    LoomaWater.Instance?.Disturb(pos, 0.22f, -0.07f);
+                    _rising = false;
+                    _riseTimer = Random.Range(8f, 20f);
+                }
+            }
+        }
+    }
+}

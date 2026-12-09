@@ -1,0 +1,47 @@
+#ifndef LOOMA_COMMON_INCLUDED
+#define LOOMA_COMMON_INCLUDED
+
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+// Propriétés matériau (identiques dans toutes les passes pour le SRP Batcher)
+CBUFFER_START(UnityPerMaterial)
+    half4 _BaseColor;
+    float _WindStrength;
+    float _CausticStrength;
+    float _WaterLevel;
+    float _Smoothness;
+    float _Cull;
+CBUFFER_END
+
+// Globales posées par le script LoomaLevel / LoomaGestures
+float4 _LoomaTouch;        // xyz = point touché (monde), w = force 0..1
+float4 _LoomaWind;         // xy = direction, z = vitesse, w = rafale
+half4 _LoomaSkyAmbient;
+half4 _LoomaGroundAmbient;
+
+// Vent + plantes qui s'écartent sous le doigt. weight = alpha de la couleur de sommet.
+float3 LoomaDeform(float3 positionWS, float weight)
+{
+    float t = _Time.y * max(_LoomaWind.z, 0.1);
+    float phase = dot(positionWS.xz, float2(0.37, 0.21));
+    float sway = sin(t + phase) * 0.6 + sin(t * 2.3 + phase * 1.7) * 0.25;
+    float amount = _WindStrength * weight * (sway + _LoomaWind.w);
+    positionWS.xz += _LoomaWind.xy * amount;
+
+    float3 d = positionWS - _LoomaTouch.xyz;
+    float dist = length(d.xz);
+    float fall = saturate(1.0 - dist / 1.6);
+    fall *= fall;
+    float2 pushDir = d.xz / max(dist, 0.001);
+    float push = fall * _LoomaTouch.w * weight;
+    positionWS.xz += pushDir * push * 0.45;
+    positionWS.y -= push * 0.12;
+    return positionWS;
+}
+
+half3 LoomaAmbient(float3 n)
+{
+    return lerp(_LoomaGroundAmbient.rgb, _LoomaSkyAmbient.rgb, saturate(n.y * 0.5 + 0.5));
+}
+
+#endif

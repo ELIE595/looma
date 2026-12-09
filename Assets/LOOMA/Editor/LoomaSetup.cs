@@ -1,0 +1,94 @@
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Looma.EditorTools
+{
+    /// <summary>
+    /// Menu « LOOMA » de l'éditeur Unity.
+    /// À la première ouverture du projet, la scène du prototype est créée et ouverte automatiquement.
+    /// </summary>
+    [InitializeOnLoad]
+    public static class LoomaSetup
+    {
+        public const string ScenePath = "Assets/LOOMA/Scenes/Stony_01_TheGreenEntrance.unity";
+        const string ShaderDir = "Assets/LOOMA/Shaders/";
+        const string AutoKey = "LOOMA_AutoSetupDone";
+
+        static LoomaSetup()
+        {
+            EditorApplication.delayCall += () =>
+            {
+                if (Application.isBatchMode || EditorApplication.isPlayingOrWillChangePlaymode) return;
+                if (File.Exists(ScenePath) || SessionState.GetBool(AutoKey, false)) return;
+                SessionState.SetBool(AutoKey, true);
+                Debug.Log("[LOOMA] Première ouverture : création de la scène du prototype et des réglages mobiles.");
+                ApplyMobileSettings();
+                CreateScene();
+            };
+        }
+
+        [MenuItem("LOOMA/Créer ou recréer la scène du prototype", priority = 1)]
+        public static void CreateScene()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            var go = new GameObject("LOOMA_Level");
+            var level = go.AddComponent<LoomaLevel>();
+            level.litShader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderDir + "LoomaStylizedLit.shader");
+            level.waterShader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderDir + "LoomaWater.shader");
+            level.unlitShader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderDir + "LoomaUnlitTransparent.shader");
+            if (level.litShader == null || level.waterShader == null || level.unlitShader == null)
+                Debug.LogWarning("[LOOMA] Un shader n'a pas été trouvé. Vérifiez que le projet utilise bien URP (modèle « Universal 3D »).");
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            Selection.activeGameObject = go;
+            Debug.Log("[LOOMA] Scène prête : " + ScenePath + ". Appuyez sur Play (▶) pour tester.");
+        }
+
+        [MenuItem("LOOMA/Ouvrir la scène du prototype", priority = 2)]
+        public static void OpenScene()
+        {
+            if (!File.Exists(ScenePath)) { CreateScene(); return; }
+            if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        }
+
+        [MenuItem("LOOMA/Appliquer les réglages mobiles (Android et iPhone)", priority = 20)]
+        public static void ApplyMobileSettings()
+        {
+            PlayerSettings.companyName = "Stony AI";
+            PlayerSettings.productName = "LOOMA";
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.stonyai.looma");
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, "com.stonyai.looma");
+            PlayerSettings.bundleVersion = "0.1.0";
+
+            // Paysage uniquement (diorama large)
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+            PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            PlayerSettings.allowedAutorotateToPortrait = false;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+
+            // Android : IL2CPP + ARM64 (exigé par Google Play, compatible avec tous les téléphones récents)
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+
+            // iPhone
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.iOS, ScriptingImplementation.IL2CPP);
+
+            AssetDatabase.SaveAssets();
+            Debug.Log("[LOOMA] Réglages mobiles appliqués (LOOMA, com.stonyai.looma, paysage, IL2CPP ARM64).");
+        }
+
+        [MenuItem("LOOMA/Réinitialiser la création automatique", priority = 40)]
+        public static void ResetAuto() => SessionState.SetBool(AutoKey, false);
+    }
+}
