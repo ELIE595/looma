@@ -1,0 +1,180 @@
+{
+    "id": "stony_03",
+    "universe": "stony",
+    "universeName": {
+        "fr": "STONY",
+        "en": "STONY",
+        "es": "STONY"
+    },
+    "title": {
+        "fr": "03 — The Hidden Pond",
+        "en": "03 — The Hidden Pond",
+        "es": "03 — The Hidden Pond"
+    },
+    "completeText": {
+        "fr": "Tu as découvert toutes les espèces de l'étang caché.",
+        "en": "You discovered every species of the hidden pond.",
+        "es": "Descubriste todas las especies del estanque escondido."
+    },
+    "mainDiscovery": {
+        "fr": "Dans l'eau calme, les ondulations portent loin et révèlent les animaux cachés.",
+        "en": "In still water, ripples travel far and reveal hidden animals.",
+        "es": "En el agua tranquila, las ondas llegan lejos y revelan a los animales escondidos."
+    },
+    "number": 3,
+    "levelKey": "level_03",
+    "completeKey": "complete_body_03",
+    "nextScene": "",
+    "streamPath": [
+        {
+            "x": -8.199999809265137,
+            "y": 9.199999809265137
+        },
+        {
+            "x": -6.400000095367432,
+            "y": 7.599999904632568
+        },
+        {
+            "x": -4.599999904632568,
+            "y": 6.400000095367432
+        },
+        {
+            "x": -3.0,
+            "y": 4.599999904632568
+        },
+        {
+            "x": -1.7999999523162842,
+            "y": 3.0
+        }
+    ],
+    "widthStart": 0.6000000238418579,
+    "widthEnd": 0.8999999761581421,
+    "bedDepth": 0.3499999940395355,
+    "streamSpeed": 0.25,
+    "rapids": [],
+    "fordSegment": 1,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 0.6000000238418579,
+        "y": -0.4000000059604645
+    },
+    "poolRadii": {
+        "x": 5.400000095367432,
+        "y": 4.300000190734863
+    },
+    "poolDepth": 1.600000023841858,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -11.0,
+        "y": -6.599999904632568,
+        "width": 18.799999237060548,
+        "height": 17.600000381469728
+    },
+    "fallHeight": 0.699999988079071,
+    "logA": {
+        "x": 4.599999904632568,
+        "y": 0.0,
+        "z": 4.599999904632568
+    },
+    "logB": {
+        "x": 7.199999809265137,
+        "y": 0.0,
+        "z": 2.799999952316284
+    },
+    "camTarget": {
+        "x": 0.4000000059604645,
+        "y": 0.0,
+        "z": -0.6000000238418579
+    },
+    "camYaw": -14.0,
+    "camDistance": 12.5,
+    "panMin": {
+        "x": -7.0,
+        "y": -6.0
+    },
+    "panMax": {
+        "x": 7.0,
+        "y": 7.5
+    },
+    "species": [
+        "Turtle",
+        "Frog",
+        "Salamander",
+        "Heron",
+        "Butterfly"
+    ],
+    "minnows": 6,
+    "trout": 0,
+    "dragonflies": 2,
+    "butterflies": 4,
+    "kingfishers": 0,
+    "lilyPads": 18,
+    "reeds": 36,
+    "frog": true,
+    "turtles": 1,
+    "herons": 1,
+    "salamanders": 1,
+    "baskingRocks": 2,
+    "waterDamping": 0.9940000176429749,
+    "shadedGlade": true,
+    "palette": {
+        "sunColor": {
+            "r": 1.0,
+            "g": 0.8600000143051148,
+            "b": 0.6200000047683716,
+            "a": 1.0
+        },
+        "sunIntensity": 1.0499999523162842,
+        "shadowStrength": 0.8500000238418579,
+        "ambientSky": {
+            "r": 0.46000000834465029,
+            "g": 0.6200000047683716,
+            "b": 0.5199999809265137,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.36000001430511477,
+            "g": 0.47999998927116396,
+            "b": 0.3400000035762787,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.2199999988079071,
+            "g": 0.25999999046325686,
+            "b": 0.1599999964237213,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.6200000047683716,
+            "g": 0.7599999904632568,
+            "b": 0.6200000047683716,
+            "a": 1.0
+        },
+        "fogStart": 18.0,
+        "fogEnd": 55.0,
+        "background": {
+            "r": 0.800000011920929,
+            "g": 0.8999999761581421,
+            "b": 0.8600000143051148,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.6000000238418579,
+            "g": 0.8799999952316284,
+            "b": 0.5199999809265137,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.4000000059604645,
+            "g": 0.9300000071525574,
+            "b": 0.8600000143051148,
+            "a": 0.30000001192092898
+        },
+        "waterDeep": {
+            "r": 0.03999999910593033,
+            "g": 0.46000000834465029,
+            "b": 0.5,
+            "a": 0.800000011920929
+        }
+    }
+}

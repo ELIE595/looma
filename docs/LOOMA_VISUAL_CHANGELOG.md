@@ -125,3 +125,12 @@
 - **Sons :** `heron_call` et `leaves_rustle` ajoutés à `Resources/LoomaAudio/LISEZMOI.txt` (fournis par l'équipe).
 - **Statut :** **provisoire — non approuvé.**
 - **Captures :** `docs/captures/niveau03_jeu.png`, `niveau03_ensemble.png`.
+
+## 2026-12-10 — Niveaux pilotés par des données (branche `niveaux-donnees`)
+
+- **Demande d'Elie (via le plan) :** préparer l'espace admin en rendant chaque niveau modifiable à distance.
+- Chaque niveau est maintenant un fichier JSON (`Resources/LoomaLevels/stony_01..03.json`) : univers, noms FR/EN/ES,
+  terrain, eau, espèces, population, palette et lumière, découverte principale. Format décrit dans
+  `docs/LOOMA_LEVEL_DATA.md`.
+- **Aucun changement visuel :** 01, 02 et 03 donnent exactement les mêmes objets et triangles qu'avant (vérifié).
+- **Statut :** provisoire — non approuvé.

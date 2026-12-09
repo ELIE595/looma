@@ -27,7 +27,9 @@ namespace Looma
         public List<LoomaNatureAsset> nature = new List<LoomaNatureAsset>();
 
         [Header("Niveau")]
-        [Tooltip("1 = Stony 01 The Green Entrance, 2 = Stony 02 Little River")]
+        [Tooltip("Univers (nom du fichier de données : <univers>_<nn>.json dans Resources/LoomaLevels)")]
+        public string universe = "stony";
+        [Tooltip("Numéro du niveau dans l'univers (1 à 6)")]
         public int levelNumber = 1;
         public int seed = 7;
         public bool postProcessing = true;
@@ -46,9 +48,9 @@ namespace Looma
         {
             Application.targetFrameRate = 60;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
-            LoomaLayout.Current = LoomaLayout.ForLevel(levelNumber);
+            LoomaLayout.Current = LoomaLayout.Load(string.IsNullOrEmpty(universe) ? "stony" : universe, levelNumber);
             var layout = LoomaLayout.Current;
-            LoomaDiscovery.SetSpecies(layout.species);
+            LoomaDiscovery.SetSpecies(layout.SpeciesIds);
             minnows = layout.minnows; trout = layout.trout; dragonflies = layout.dragonflies; butterflies = layout.butterflies;
 
             if (litShader == null) litShader = Shader.Find("LOOMA/StylizedLit");
@@ -128,10 +130,12 @@ namespace Looma
                 Props = Lit("LOOMA_Props", 0f, 0.5f, 0.25f, false),
                 Foliage = Lit("LOOMA_Foliage", 0.12f, 0.3f, 0.35f, true),
                 Creatures = Lit("LOOMA_Creatures", 0f, 0.25f, 0.5f, true),
-                Water = new Material(waterShader) { name = "LOOMA_Water" },
+                Water = new Material(waterShader) { name = "LOOMA_Water" }, // couleurs de l'eau : palette du niveau
                 Unlit = new Material(unlitShader) { name = "LOOMA_Unlit" },
             };
             _mats.Water.renderQueue = (int)RenderQueue.Transparent;
+            _mats.Water.SetColor("_ShallowColor", LoomaLayout.Current.palette.waterShallow);
+            _mats.Water.SetColor("_DeepColor", LoomaLayout.Current.palette.waterDeep);
             _mats.Terrain = TerrainMaterial();
         }
 
@@ -144,7 +148,7 @@ namespace Looma
             string[] slots = { "_GrassMap", "_SoilMap", "_MossMap", "_PebbleMap", "_MudMap" };
             for (int i = 0; i < 5; i++) m.SetTexture(slots[i], groundLayers[i]);
             m.SetFloat("_GroundTiling", 0.42f);
-            m.SetColor("_GrassTint", new Color(0.60f, 0.88f, 0.52f));
+            m.SetColor("_GrassTint", LoomaLayout.Current.palette.grassTint);
             m.SetFloat("_CausticStrength", 0.55f);
             m.SetFloat("_WaterLevel", LoomaTerrainShape.WaterLevel);
             m.SetFloat("_Smoothness", 0.1f);
@@ -158,35 +162,22 @@ namespace Looma
             sunGo.transform.rotation = Quaternion.Euler(48f, 135f, 0f);
             var sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = LoomaPalette.Sun;
-            sun.intensity = 1.3f;
+            var pal = LoomaLayout.Current.palette;
+            sun.color = pal.sunColor;
+            sun.intensity = pal.sunIntensity;
             sun.shadows = LightShadows.Soft;
-            sun.shadowStrength = 0.75f;
+            sun.shadowStrength = pal.shadowStrength;
             RenderSettings.sun = sun;
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = LoomaPalette.SkyAmbient;
-            RenderSettings.ambientEquatorColor = Color.Lerp(LoomaPalette.SkyAmbient, LoomaPalette.GroundAmbient, 0.5f);
-            RenderSettings.ambientGroundColor = LoomaPalette.GroundAmbient;
+            RenderSettings.ambientSkyColor = pal.ambientSky;
+            RenderSettings.ambientEquatorColor = pal.ambientEquator;
+            RenderSettings.ambientGroundColor = pal.ambientGround;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = LoomaPalette.Fog;
-            RenderSettings.fogStartDistance = 24f;
-            RenderSettings.fogEndDistance = 70f;
-
-            if (LoomaLayout.Current.shadedGlade)
-            {
-                // Sous-bois : soleil plus doux et plus chaud filtré par les feuillages, ambiance verte et feutrée
-                sun.intensity = 1.05f;
-                sun.color = new Color(1.0f, 0.86f, 0.62f);
-                sun.shadowStrength = 0.85f;
-                RenderSettings.ambientSkyColor = new Color(0.46f, 0.62f, 0.52f);
-                RenderSettings.ambientEquatorColor = new Color(0.36f, 0.48f, 0.34f);
-                RenderSettings.ambientGroundColor = new Color(0.22f, 0.26f, 0.16f);
-                RenderSettings.fogColor = new Color(0.62f, 0.76f, 0.62f);
-                RenderSettings.fogStartDistance = 18f;
-                RenderSettings.fogEndDistance = 55f;
-            }
+            RenderSettings.fogColor = pal.fogColor;
+            RenderSettings.fogStartDistance = pal.fogStart;
+            RenderSettings.fogEndDistance = pal.fogEnd;
 
             Shader.SetGlobalColor("_LoomaSkyAmbient", LoomaPalette.SkyAmbient);
             Shader.SetGlobalColor("_LoomaGroundAmbient", LoomaPalette.GroundAmbient);
@@ -204,7 +195,7 @@ namespace Looma
             cam.nearClipPlane = 0.1f;
             cam.farClipPlane = 120f;
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = LoomaPalette.Background;
+            cam.backgroundColor = LoomaLayout.Current.palette.background;
             var data = cam.GetUniversalAdditionalCameraData();
             data.renderPostProcessing = postProcessing;
             data.antialiasing = AntialiasingMode.FastApproximateAntialiasing;

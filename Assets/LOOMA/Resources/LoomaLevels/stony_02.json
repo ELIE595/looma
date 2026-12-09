@@ -1,0 +1,211 @@
+{
+    "id": "stony_02",
+    "universe": "stony",
+    "universeName": {
+        "fr": "STONY",
+        "en": "STONY",
+        "es": "STONY"
+    },
+    "title": {
+        "fr": "02 — Little River",
+        "en": "02 — Little River",
+        "es": "02 — Little River"
+    },
+    "completeText": {
+        "fr": "Tu as découvert toutes les espèces de Little River.",
+        "en": "You discovered every species in Little River.",
+        "es": "Descubriste todas las especies de Little River."
+    },
+    "mainDiscovery": {
+        "fr": "Le courant porte les poissons ; le martin-pêcheur plonge quand on touche l'eau près de lui.",
+        "en": "The current carries the fish; the kingfisher dives when you touch the water near him.",
+        "es": "La corriente lleva a los peces; el martín pescador se zambulle cuando tocas el agua cerca de él."
+    },
+    "number": 2,
+    "levelKey": "level_02",
+    "completeKey": "complete_body_02",
+    "nextScene": "Stony_03_TheHiddenPond",
+    "streamPath": [
+        {
+            "x": -9.800000190734864,
+            "y": 9.600000381469727
+        },
+        {
+            "x": -7.199999809265137,
+            "y": 8.199999809265137
+        },
+        {
+            "x": -4.400000095367432,
+            "y": 9.0
+        },
+        {
+            "x": -1.600000023841858,
+            "y": 8.0
+        },
+        {
+            "x": -0.4000000059604645,
+            "y": 5.599999904632568
+        },
+        {
+            "x": -2.200000047683716,
+            "y": 3.200000047683716
+        },
+        {
+            "x": -4.599999904632568,
+            "y": 1.600000023841858
+        },
+        {
+            "x": -5.0,
+            "y": -1.0
+        },
+        {
+            "x": -3.0,
+            "y": -3.0
+        },
+        {
+            "x": 0.20000000298023225,
+            "y": -3.200000047683716
+        },
+        {
+            "x": 2.799999952316284,
+            "y": -2.0
+        },
+        {
+            "x": 4.599999904632568,
+            "y": -3.0
+        }
+    ],
+    "widthStart": 1.25,
+    "widthEnd": 1.7000000476837159,
+    "bedDepth": 0.6000000238418579,
+    "streamSpeed": 0.949999988079071,
+    "rapids": [
+        0.30000001192092898,
+        0.6600000262260437
+    ],
+    "fordSegment": 5,
+    "fordStones": 4,
+    "poolCenter": {
+        "x": 6.599999904632568,
+        "y": -4.400000095367432
+    },
+    "poolRadii": {
+        "x": 3.0,
+        "y": 2.5
+    },
+    "poolDepth": 1.350000023841858,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -12.0,
+        "y": -7.599999904632568,
+        "width": 22.399999618530275,
+        "height": 19.200000762939454
+    },
+    "fallHeight": 1.0,
+    "logA": {
+        "x": 3.200000047683716,
+        "y": 0.0,
+        "z": 3.5999999046325685
+    },
+    "logB": {
+        "x": 6.0,
+        "y": 0.0,
+        "z": 2.200000047683716
+    },
+    "camTarget": {
+        "x": -0.800000011920929,
+        "y": 0.0,
+        "z": 0.4000000059604645
+    },
+    "camYaw": -12.0,
+    "camDistance": 13.0,
+    "panMin": {
+        "x": -8.0,
+        "y": -6.0
+    },
+    "panMax": {
+        "x": 8.0,
+        "y": 8.0
+    },
+    "species": [
+        "Trout",
+        "Minnow",
+        "Kingfisher",
+        "Dragonfly",
+        "Snail"
+    ],
+    "minnows": 8,
+    "trout": 3,
+    "dragonflies": 3,
+    "butterflies": 2,
+    "kingfishers": 1,
+    "lilyPads": 0,
+    "reeds": 30,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 0,
+    "waterDamping": 0.9860000014305115,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 1.0,
+            "g": 0.9100000262260437,
+            "b": 0.7599999904632568,
+            "a": 1.0
+        },
+        "sunIntensity": 1.2999999523162842,
+        "shadowStrength": 0.75,
+        "ambientSky": {
+            "r": 0.5600000023841858,
+            "g": 0.699999988079071,
+            "b": 0.7200000286102295,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.4300000071525574,
+            "g": 0.5,
+            "b": 0.46000000834465029,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.30000001192092898,
+            "g": 0.30000001192092898,
+            "b": 0.20000000298023225,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.7400000095367432,
+            "g": 0.8600000143051148,
+            "b": 0.8199999928474426,
+            "a": 1.0
+        },
+        "fogStart": 24.0,
+        "fogEnd": 70.0,
+        "background": {
+            "r": 0.800000011920929,
+            "g": 0.8999999761581421,
+            "b": 0.8600000143051148,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.6000000238418579,
+            "g": 0.8799999952316284,
+            "b": 0.5199999809265137,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.4000000059604645,
+            "g": 0.9300000071525574,
+            "b": 0.8600000143051148,
+            "a": 0.30000001192092898
+        },
+        "waterDeep": {
+            "r": 0.03999999910593033,
+            "g": 0.46000000834465029,
+            "b": 0.5,
+            "a": 0.800000011920929
+        }
+    }
+}
