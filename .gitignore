@@ -30,3 +30,10 @@ crashlytics-build.properties
 # OS
 .DS_Store
 Thumbs.db
+
+# Fichiers du modèle Unity sans rapport avec LOOMA
+/Assets/TutorialInfo/
+/Assets/TutorialInfo.meta
+/Assets/Readme.asset
+/Assets/Readme.asset.meta
+*.slnx
