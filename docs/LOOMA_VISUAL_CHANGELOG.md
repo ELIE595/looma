@@ -1,5 +1,11 @@
 # LOOMA — journal des changements visuels
 
+## v0.9.2 — 10/12/2026 — Carte au doigt et écran de jeu épuré réunis (concept_review)
+
+- Version web qui réunit la v0.9.1 (carte à un doigt, monde réactif, 60 i/s adaptatif, son sur iPhone) et le HUD épuré de la PR 3 (une seule pastille découvertes + cristaux, messages courts).
+- Astuces mises à jour pour les nouveaux gestes (Gameplay/LoomaLoc.cs) : « Fais glisser un doigt : la carte bouge et l'eau suit ton doigt » et « Touche deux fois pour recentrer, pince pour zoomer » (fr, en, es). L'ancienne astuce « Deux doigts : zoomer et déplacer la vue » est retirée.
+- Test WebKit profil iPhone 13 (390×844), niveau Stony 01 : HUD épuré affiché, aucune erreur dans la console, glisser 12,5 i/s (80 ms par image, 95 % des images sous 89 ms), même vitesse qu'au repos (11,8 i/s). Rendu logiciel sans carte graphique : chiffres à comparer entre eux seulement.
+
 ## v0.9.1 — 10/12/2026 — Carte au doigt, monde réactif, 60 i/s, son sur iPhone (concept_review)
 
 Demande d'Elie après essai sur iPhone : « je veux que tout bouge comme sur une vraie map », un seul doigt, que chaque mouvement fasse réagir le monde, plus fluide, et la musique ne sortait pas.
