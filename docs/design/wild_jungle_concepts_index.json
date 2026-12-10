@@ -1,0 +1,41 @@
+{
+ "univers": "wild_jungle",
+ "statut_global": "concept_review",
+ "concepts": [
+  {
+   "vue": "niveau_01_jungle_gate",
+   "source": "Gemini (Elie)",
+   "fichier": "niveau_01_jungle_gate_concept_gemini_v1.jpg",
+   "date": "2026-12-10",
+   "statut": "concept_review",
+   "note": "très riche en faune : toucan, coati, héliconius, rainette aux yeux rouges, tatou, plus paresseux, capybara, dendrobate, tortue, aigrette, colibri, néons, crevettes"
+  },
+  {
+   "vue": "niveau_02_tea_river",
+   "source": "autre outil (Elie)",
+   "fichier": "niveau_02_tea_river_concept_v1.png",
+   "date": "2026-12-10",
+   "statut": "concept_review",
+   "ecart_style": "autre outil qu'Elie : cadrage plus serré (vue rapprochée plutôt que diorama isométrique entier) et panneau texte « Wild Jungle · Level » incrusté, absent de l'Art Bible",
+   "note": "dauphin rose, tortues avec papillons, hoazin, loutres géantes, aigrettes, néons"
+  },
+  {
+   "vue": "niveau_01_jungle_gate",
+   "source": "autre outil (Elie)",
+   "fichier": "niveau_01_jungle_gate_concept_v2.png",
+   "date": "2026-12-10",
+   "statut": "concept_review",
+   "ecart_style": "autre outil qu'Elie : cadrage plus serré (vue rapprochée plutôt que diorama isométrique entier) et panneau texte « Wild Jungle · Level » incrusté, absent de l'Art Bible",
+   "note": "v2 ; la v1 Gemini est conservée"
+  },
+  {
+   "vue": "niveau_03_lily_lagoon",
+   "source": "autre outil (Elie)",
+   "fichier": "niveau_03_lily_lagoon_concept_v1.png",
+   "date": "2026-12-10",
+   "statut": "concept_review",
+   "ecart_style": "autre outil qu'Elie : cadrage plus serré (vue rapprochée plutôt que diorama isométrique entier) et panneau texte « Wild Jungle · Level » incrusté, absent de l'Art Bible",
+   "note": "jacana, capybara, caïman, ibis rouges, nénuphars géants"
+  }
+ ]
+}

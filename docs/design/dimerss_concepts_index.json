@@ -1,0 +1,58 @@
+{
+ "univers": "dimerss",
+ "statut_global": "concept_review",
+ "concepts": [
+  {
+   "vue": "niveau_01_petal_gate",
+   "source": "Gemini (Elie)",
+   "fichier": "niveau_01_petal_gate_concept_gemini_v1.jpg",
+   "date": "2026-12-09",
+   "statut": "concept_review"
+  },
+  {
+   "vue": "niveau_02_red_bridge_pond",
+   "source": "Gemini (Elie)",
+   "fichier": "niveau_02_red_bridge_pond_concept_gemini_v1.jpg",
+   "date": "2026-12-09",
+   "statut": "concept_review"
+  },
+  {
+   "vue": "niveau_03_lotus_marsh",
+   "source": "Gemini (Elie)",
+   "fichier": "niveau_03_lotus_marsh_concept_gemini_v1.jpg",
+   "date": "2026-12-09",
+   "statut": "concept_review"
+  },
+  {
+   "vue": "niveau_04_tea_house_stream",
+   "source": "Gemini (Elie)",
+   "fichier": "niveau_04_tea_house_stream_concept_gemini_v1.jpg",
+   "date": "2026-12-09",
+   "statut": "concept_review"
+  },
+  {
+   "vue": "niveau_05_firefly_falls",
+   "source": "Gemini (Elie)",
+   "fichier": "niveau_05_firefly_falls_concept_gemini_v1.jpg",
+   "date": "2026-12-09",
+   "statut": "concept_review"
+  },
+  {
+   "vue": "niveau_06_blossom_summit",
+   "source": "Gemini (Elie)",
+   "fichier": "niveau_06_blossom_summit_concept_gemini_v1.jpg",
+   "date": "2026-12-09",
+   "statut": "concept_review",
+   "role": "remplacée par v2"
+  },
+  {
+   "vue": "niveau_06_blossom_summit",
+   "source": "Gemini (Elie)",
+   "fichier": "niveau_06_blossom_summit_concept_gemini_v2.jpg",
+   "date": "2026-12-09",
+   "statut": "concept_review",
+   "role": "concept principal",
+   "note": "version enrichie : grues, mejiros, papillons, libellule, grenouille, koïs, escargot, lapin"
+  }
+ ]
+}
