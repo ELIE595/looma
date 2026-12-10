@@ -95,6 +95,24 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/LOOMA/Scenes/frozen_highlands/FrozenHighlands_06_AuroraTarn.unity
     guid: 41d983f1646d655488746a80a1eb8775
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/mangrove_world/MangroveWorld_01_RootGate.unity
+    guid: 04780b31d049574459c721a519842354
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/mangrove_world/MangroveWorld_02_MudflatDrums.unity
+    guid: ed61dd71f668d974d9cd92d576e96ee6
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/mangrove_world/MangroveWorld_03_PinkLagoon.unity
+    guid: 4c6370b8991e066409e11a55b6715e84
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/mangrove_world/MangroveWorld_04_HighTideMeadow.unity
+    guid: f1e8c7c7c341f954dad5b8cc98073ce8
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/mangrove_world/MangroveWorld_05_CanopyRoots.unity
+    guid: 9015b760f5bb35b4c8422871ab788669
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/mangrove_world/MangroveWorld_06_MoonTide.unity
+    guid: cdb6348713f8648498160a9d77226707
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

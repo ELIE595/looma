@@ -1,0 +1,238 @@
+{
+    "id": "mangrove_world_04",
+    "universe": "mangrove_world",
+    "universeName": {
+        "fr": "MANGROVE WORLD",
+        "en": "MANGROVE WORLD",
+        "es": "MUNDO MANGLAR"
+    },
+    "title": {
+        "fr": "04 — High Tide Meadow",
+        "en": "04 — High Tide Meadow",
+        "es": "04 — High Tide Meadow"
+    },
+    "completeText": {
+        "fr": "Tu as découvert toutes les espèces de High Tide Meadow.",
+        "en": "You discovered every species of High Tide Meadow.",
+        "es": "Descubriste todas las especies de High Tide Meadow."
+    },
+    "mainDiscovery": {
+        "fr": "À marée haute, fais une vague douce : le lamantin vient brouter les herbiers.",
+        "en": "At high tide, make a gentle wave: the manatee comes to graze the seagrass.",
+        "es": "Con marea alta, haz una ola suave: el manatí viene a pastar."
+    },
+    "scene": "MangroveWorld_04_HighTideMeadow",
+    "number": 4,
+    "levelKey": "",
+    "completeKey": "",
+    "nextScene": "MangroveWorld_05_CanopyRoots",
+    "streamPath": [
+        {
+            "x": -8.199999809265137,
+            "y": 9.199999809265137
+        },
+        {
+            "x": -6.400000095367432,
+            "y": 7.599999904632568
+        },
+        {
+            "x": -4.599999904632568,
+            "y": 6.400000095367432
+        },
+        {
+            "x": -3.0,
+            "y": 4.599999904632568
+        },
+        {
+            "x": -1.7999999523162842,
+            "y": 3.0
+        }
+    ],
+    "widthStart": 0.6000000238418579,
+    "widthEnd": 0.8999999761581421,
+    "bedDepth": 0.3499999940395355,
+    "streamSpeed": 0.25,
+    "rapids": [],
+    "fordSegment": 1,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 0.6000000238418579,
+        "y": -0.4000000059604645
+    },
+    "poolRadii": {
+        "x": 5.400000095367432,
+        "y": 4.300000190734863
+    },
+    "poolDepth": 1.600000023841858,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -11.0,
+        "y": -6.599999904632568,
+        "width": 18.799999237060547,
+        "height": 17.600000381469727
+    },
+    "fallHeight": 0.699999988079071,
+    "logA": {
+        "x": 4.599999904632568,
+        "y": 0.0,
+        "z": 4.599999904632568
+    },
+    "logB": {
+        "x": 7.199999809265137,
+        "y": 0.0,
+        "z": 2.799999952316284
+    },
+    "camTarget": {
+        "x": 0.4000000059604645,
+        "y": 0.0,
+        "z": -0.6000000238418579
+    },
+    "camYaw": -14.0,
+    "camDistance": 12.5,
+    "panMin": {
+        "x": -7.0,
+        "y": -6.0
+    },
+    "panMax": {
+        "x": 7.0,
+        "y": 7.5
+    },
+    "species": [
+        "Manatee",
+        "SeaTurtle",
+        "LemonShark",
+        "UpsideDownJellyfish"
+    ],
+    "minnows": 0,
+    "trout": 0,
+    "dragonflies": 0,
+    "butterflies": 0,
+    "kingfishers": 0,
+    "lilyPads": 0,
+    "reeds": 30,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 2,
+    "waterDamping": 0.9940000176429749,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 1.0,
+            "g": 0.9,
+            "b": 0.72,
+            "a": 1.0
+        },
+        "sunIntensity": 1.4,
+        "shadowStrength": 0.65,
+        "ambientSky": {
+            "r": 0.62,
+            "g": 0.75,
+            "b": 0.78,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.55,
+            "g": 0.58,
+            "b": 0.5,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.32,
+            "g": 0.28,
+            "b": 0.2,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.9,
+            "g": 0.88,
+            "b": 0.78,
+            "a": 1.0
+        },
+        "fogStart": 24.0,
+        "fogEnd": 75.0,
+        "background": {
+            "r": 0.95,
+            "g": 0.92,
+            "b": 0.82,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.72,
+            "g": 0.78,
+            "b": 0.5,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.35,
+            "g": 0.85,
+            "b": 0.8,
+            "a": 0.3
+        },
+        "waterDeep": {
+            "r": 0.05,
+            "g": 0.35,
+            "b": 0.38,
+            "a": 0.85
+        }
+    },
+    "ambient": [
+        {
+            "look": "manatee",
+            "count": 1,
+            "groups": 1,
+            "discover": "Manatee"
+        },
+        {
+            "look": "sea_turtle",
+            "count": 1,
+            "groups": 1,
+            "discover": "SeaTurtle"
+        },
+        {
+            "look": "lemon_shark",
+            "count": 2,
+            "groups": 1,
+            "discover": "LemonShark"
+        },
+        {
+            "look": "upside_down_jelly",
+            "count": 5,
+            "groups": 2,
+            "discover": "UpsideDownJellyfish"
+        },
+        {
+            "look": "minnow",
+            "count": 20,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "seahorse",
+            "count": 3,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "eagle_ray",
+            "count": 1,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "fairy_tern",
+            "count": 2,
+            "groups": 1,
+            "discover": ""
+        }
+    ],
+    "petals": 0,
+    "crystals": 0,
+    "troutLeap": false,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0,
+    "statut": "concept_review ; fiche docs/design/mangrove_world_niveaux_prompts_v1.md ; marée pas encore jouable (prévue)"
+}

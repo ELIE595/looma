@@ -10,7 +10,8 @@ namespace Looma
         TreeFrog, RedDragonfly, BushWarbler, VariedTit, Koi, MandarinDuck, SawaganiCrab, Swallow, PondTurtle, LittleEgret, Loach, GiantSalamander, Ayu, JapaneseSquirrel, Higurashi, GenjiFirefly, Dipper, KajikaFrog, ScopsOwl, RedCrownedCrane, Mejiro, JapaneseHare, GreenPheasant,
         Toucan, Coati, Heliconius, RedEyedTreeFrog, Armadillo, Sloth, Capybara, DartFrog, RiverTurtle, Hummingbird, NeonTetra, PinkDolphin, Hoatzin, GiantOtter, Jacana, Caiman, ScarletIbis, StrawberryFrog, AmazonKingfisher, Glasswing, ScarletMacaw, BlueMorpho, Basilisk, Discus, Arowana, Jaguar, Potoo,
         Clownfish, BlueTang, HermitCrab, FairyTern, ParrotFish, ButterflyFish, Starfish, CleanerShrimp, SeaTurtle, GardenEel, Pufferfish, GhostCrab, Seahorse, Dugong, Pipefish, QueenConch, EagleRay, NapoleonWrasse, Frigatebird, MantisShrimp, MantaRay, MandarinFish, GiantClam, Nudibranch,
-        ArcticChar, WhiteThroatedDipper, Ptarmigan, MountainHare, Grayling, Lemming, SnowBunting, ArcticTern, AtlanticSalmon, BrownBear, Osprey, Stonefly, Ermine, Wallcreeper, HarlequinDuck, AlpineNewt, Reindeer, ArcticFox, GoldenEagle, AlpineBumblebee, SnowyOwl, MuskOx, WhooperSwan, RedThroatedLoon }
+        ArcticChar, WhiteThroatedDipper, Ptarmigan, MountainHare, Grayling, Lemming, SnowBunting, ArcticTern, AtlanticSalmon, BrownBear, Osprey, Stonefly, Ermine, Wallcreeper, HarlequinDuck, AlpineNewt, Reindeer, ArcticFox, GoldenEagle, AlpineBumblebee, SnowyOwl, MuskOx, WhooperSwan, RedThroatedLoon,
+        FiddlerCrab, Mudskipper, RedMangroveCrab, Redshank, MangrovePeriwinkle, RoseateSpoonbill, Flamingo, Stingray, Archerfish, Manatee, LemonShark, UpsideDownJellyfish, ProboscisMonkey, CollaredKingfisher, FruitBat, GreenIguana, LanternCrab, SaltwaterCrocodile, SmallClawedOtter, BrownFishOwl }
 
     /// <summary>Fiche courte d'une espèce pour le prototype (la fiche complète vit dans LOOMA_WORLD_DATABASE.json).</summary>
     public struct SpeciesInfo
@@ -139,6 +140,26 @@ namespace Looma
             new SpeciesInfo { id = SpeciesId.MuskOx, key = "sp_musk_ox", latin = "Ovibos moschatus", color = new Color(0.3f, 0.22f, 0.16f) },
             new SpeciesInfo { id = SpeciesId.WhooperSwan, key = "sp_whooper_swan", latin = "Cygnus cygnus", color = new Color(0.98f, 0.98f, 0.97f) },
             new SpeciesInfo { id = SpeciesId.RedThroatedLoon, key = "sp_red_throated_loon", latin = "Gavia stellata", color = new Color(0.5f, 0.5f, 0.52f) },
+            new SpeciesInfo { id = SpeciesId.FiddlerCrab, key = "sp_fiddler_crab", latin = "Uca pugnax", color = new Color(0.95f, 0.55f, 0.15f) },
+            new SpeciesInfo { id = SpeciesId.Mudskipper, key = "sp_mudskipper", latin = "Periophthalmus barbarus", color = new Color(0.5f, 0.45f, 0.35f) },
+            new SpeciesInfo { id = SpeciesId.RedMangroveCrab, key = "sp_red_mangrove_crab", latin = "Goniopsis cruentata", color = new Color(0.85f, 0.2f, 0.25f) },
+            new SpeciesInfo { id = SpeciesId.Redshank, key = "sp_redshank", latin = "Tringa totanus", color = new Color(0.55f, 0.45f, 0.35f) },
+            new SpeciesInfo { id = SpeciesId.MangrovePeriwinkle, key = "sp_mangrove_periwinkle", latin = "Littoraria angulifera", color = new Color(0.7f, 0.55f, 0.35f) },
+            new SpeciesInfo { id = SpeciesId.RoseateSpoonbill, key = "sp_roseate_spoonbill", latin = "Platalea ajaja", color = new Color(0.95f, 0.55f, 0.65f) },
+            new SpeciesInfo { id = SpeciesId.Flamingo, key = "sp_flamingo", latin = "Phoenicopterus ruber", color = new Color(0.98f, 0.5f, 0.45f) },
+            new SpeciesInfo { id = SpeciesId.Stingray, key = "sp_stingray", latin = "Hypanus americanus", color = new Color(0.55f, 0.5f, 0.4f) },
+            new SpeciesInfo { id = SpeciesId.Archerfish, key = "sp_archerfish", latin = "Toxotes jaculatrix", color = new Color(0.85f, 0.85f, 0.8f) },
+            new SpeciesInfo { id = SpeciesId.Manatee, key = "sp_manatee", latin = "Trichechus manatus", color = new Color(0.55f, 0.55f, 0.52f) },
+            new SpeciesInfo { id = SpeciesId.LemonShark, key = "sp_lemon_shark", latin = "Negaprion brevirostris", color = new Color(0.85f, 0.8f, 0.55f) },
+            new SpeciesInfo { id = SpeciesId.UpsideDownJellyfish, key = "sp_upside_down_jellyfish", latin = "Cassiopea xamachana", color = new Color(0.6f, 0.75f, 0.85f) },
+            new SpeciesInfo { id = SpeciesId.ProboscisMonkey, key = "sp_proboscis_monkey", latin = "Nasalis larvatus", color = new Color(0.8f, 0.5f, 0.3f) },
+            new SpeciesInfo { id = SpeciesId.CollaredKingfisher, key = "sp_collared_kingfisher", latin = "Todiramphus chloris", color = new Color(0.2f, 0.6f, 0.7f) },
+            new SpeciesInfo { id = SpeciesId.FruitBat, key = "sp_fruit_bat", latin = "Pteropus vampyrus", color = new Color(0.35f, 0.25f, 0.18f) },
+            new SpeciesInfo { id = SpeciesId.GreenIguana, key = "sp_green_iguana", latin = "Iguana iguana", color = new Color(0.35f, 0.65f, 0.3f) },
+            new SpeciesInfo { id = SpeciesId.LanternCrab, key = "sp_lantern_crab", latin = "Lucicarcinus loomae (espèce imaginaire)", color = new Color(0.3f, 0.7f, 1.0f) },
+            new SpeciesInfo { id = SpeciesId.SaltwaterCrocodile, key = "sp_saltwater_crocodile", latin = "Crocodylus porosus", color = new Color(0.35f, 0.38f, 0.28f) },
+            new SpeciesInfo { id = SpeciesId.SmallClawedOtter, key = "sp_small_clawed_otter", latin = "Aonyx cinereus", color = new Color(0.5f, 0.38f, 0.28f) },
+            new SpeciesInfo { id = SpeciesId.BrownFishOwl, key = "sp_brown_fish_owl", latin = "Ketupa zeylonensis", color = new Color(0.5f, 0.38f, 0.25f) },
             new SpeciesInfo { id = SpeciesId.CrystalFish, key = "sp_crystal_fish", latin = "Crystallichthys loomae (espèce imaginaire)", color = new Color(0.55f, 0.95f, 1f) },
             new SpeciesInfo { id = SpeciesId.GrassSnake, key = "sp_grass_snake", latin = "Natrix helvetica", color = new Color(0.4f, 0.48f, 0.25f) },
             new SpeciesInfo { id = SpeciesId.WallLizard, key = "sp_wall_lizard", latin = "Podarcis muralis", color = new Color(0.55f, 0.48f, 0.32f) },

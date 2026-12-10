@@ -1,0 +1,234 @@
+{
+    "id": "mangrove_world_02",
+    "universe": "mangrove_world",
+    "universeName": {
+        "fr": "MANGROVE WORLD",
+        "en": "MANGROVE WORLD",
+        "es": "MUNDO MANGLAR"
+    },
+    "title": {
+        "fr": "02 — Mudflat Drums",
+        "en": "02 — Mudflat Drums",
+        "es": "02 — Mudflat Drums"
+    },
+    "completeText": {
+        "fr": "Tu as découvert toutes les espèces de Mudflat Drums.",
+        "en": "You discovered every species of Mudflat Drums.",
+        "es": "Descubriste todas las especies de Mudflat Drums."
+    },
+    "mainDiscovery": {
+        "fr": "Tapote la vase en rythme : les périophtalmes sautent hors de l'eau.",
+        "en": "Tap the mud in rhythm: the mudskippers hop out of the water.",
+        "es": "Golpea el barro con ritmo: los saltafangos saltan fuera del agua."
+    },
+    "number": 2,
+    "scene": "MangroveWorld_02_MudflatDrums",
+    "levelKey": "",
+    "completeKey": "",
+    "nextScene": "MangroveWorld_03_PinkLagoon",
+    "streamPath": [
+        {
+            "x": -9.0,
+            "y": 9.0
+        },
+        {
+            "x": -7.0,
+            "y": 7.599999904632568
+        },
+        {
+            "x": -5.599999904632568,
+            "y": 5.800000190734863
+        },
+        {
+            "x": -4.400000095367432,
+            "y": 4.0
+        }
+    ],
+    "widthStart": 0.800000011920929,
+    "widthEnd": 1.0,
+    "bedDepth": 0.44999998807907104,
+    "streamSpeed": 0.44999998807907104,
+    "rapids": [],
+    "fordSegment": 1,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 0.800000011920929,
+        "y": -0.800000011920929
+    },
+    "poolRadii": {
+        "x": 6.199999809265137,
+        "y": 4.599999904632568
+    },
+    "poolDepth": 1.0,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -11.0,
+        "y": -6.800000190734863,
+        "width": 19.600000381469727,
+        "height": 17.799999237060547
+    },
+    "fallHeight": 0.8999999761581421,
+    "logA": {
+        "x": 6.199999809265137,
+        "y": 0.0,
+        "z": 5.0
+    },
+    "logB": {
+        "x": 8.600000381469727,
+        "y": 0.0,
+        "z": 3.0
+    },
+    "camTarget": {
+        "x": 0.6000000238418579,
+        "y": 0.0,
+        "z": -0.800000011920929
+    },
+    "camYaw": -14.0,
+    "camDistance": 13.0,
+    "panMin": {
+        "x": -7.5,
+        "y": -6.0
+    },
+    "panMax": {
+        "x": 7.5,
+        "y": 7.5
+    },
+    "species": [
+        "Mudskipper",
+        "RedMangroveCrab",
+        "Redshank",
+        "MangrovePeriwinkle"
+    ],
+    "minnows": 0,
+    "trout": 0,
+    "dragonflies": 0,
+    "butterflies": 0,
+    "kingfishers": 0,
+    "lilyPads": 0,
+    "reeds": 26,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 0,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0,
+    "waterDamping": 0.9860000014305115,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 1.0,
+            "g": 0.88,
+            "b": 0.68,
+            "a": 1.0
+        },
+        "sunIntensity": 1.35,
+        "shadowStrength": 0.65,
+        "ambientSky": {
+            "r": 0.62,
+            "g": 0.72,
+            "b": 0.75,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.55,
+            "g": 0.55,
+            "b": 0.48,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.35,
+            "g": 0.28,
+            "b": 0.2,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.9,
+            "g": 0.86,
+            "b": 0.76,
+            "a": 1.0
+        },
+        "fogStart": 24.0,
+        "fogEnd": 75.0,
+        "background": {
+            "r": 0.95,
+            "g": 0.9,
+            "b": 0.8,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.7,
+            "g": 0.68,
+            "b": 0.45,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.55,
+            "g": 0.65,
+            "b": 0.5,
+            "a": 0.35
+        },
+        "waterDeep": {
+            "r": 0.2,
+            "g": 0.3,
+            "b": 0.25,
+            "a": 0.85
+        }
+    },
+    "ambient": [
+        {
+            "look": "mudskipper",
+            "count": 6,
+            "groups": 3,
+            "discover": "Mudskipper"
+        },
+        {
+            "look": "red_mangrove_crab",
+            "count": 4,
+            "groups": 2,
+            "discover": "RedMangroveCrab"
+        },
+        {
+            "look": "redshank",
+            "count": 2,
+            "groups": 1,
+            "discover": "Redshank"
+        },
+        {
+            "look": "mangrove_periwinkle",
+            "count": 6,
+            "groups": 2,
+            "discover": "MangrovePeriwinkle"
+        },
+        {
+            "look": "fiddler_crab",
+            "count": 6,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "little_egret",
+            "count": 1,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "minnow",
+            "count": 16,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "goby",
+            "count": 4,
+            "groups": 2,
+            "discover": ""
+        }
+    ],
+    "petals": 0,
+    "crystals": 0,
+    "troutLeap": false,
+    "statut": "concept_review ; fiche docs/design/mangrove_world_niveaux_prompts_v1.md ; marée pas encore jouable (prévue)"
+}

@@ -276,3 +276,18 @@
 - **Mesures :** 01 19,1 ms, 02 21,4, 03 17,6, 04 19,2, 05 17,8, 06 18,3 ms (≥ 47 images/s).
 - **Limites :** le sol n'est pas encore enneigé (texture d'herbe teintée) ; pas d'aurore boréale dans le ciel ;
   grands mammifères (renne, bœuf musqué, ours) en silhouettes très simples, à remplacer en priorité.
+
+## 2026-12-10 — Écran Test tactile + Mangrove World 01 à 06 (branche `dev`, concept_review)
+
+- **Écran Test (versions de test) :** il n'y a plus de défilement. Une rangée d'onglets d'univers, puis les 6 niveaux de l'univers
+  choisi en 2 rangées de 3 gros boutons (≥ 44 points). Tout tient sur un écran paysage de 844×390 (iPhone). Version web v0.4.1 sur `webgl-test`.
+- **Mangrove World, d'après la fiche** `docs/design/mangrove_world_niveaux_prompts_v1.md` (noms, espèces et quêtes tels quels) :
+  01 Root Gate, 02 Mudflat Drums, 03 Pink Lagoon, 04 High Tide Meadow, 05 Canopy Roots, 06 Moon Tide (nuit).
+- **20 nouvelles espèces** (FR/EN/ES) : crabe violoniste, périophtalme, crabe rouge des palétuviers, chevalier gambette,
+  littorine, spatule rosée, flamant rose, raie pastenague, poisson-archer, lamantin, bébé requin citron, méduse à l'envers,
+  nasique, martin-chasseur à collier, roussette, iguane vert, crabe-lanterne (imaginaire), crocodile marin (au loin, calme),
+  loutre cendrée, kétoupa brun. Reprises : bernard-l'ermite, aigrette garzette, ibis rouge, tortue verte.
+- **Décor :** palétuviers sur racines échasses en arceaux, plantés au bord de l'eau, avec un houppier dense et bas.
+- **Mesures :** 01 16,1 ms, 02 15,2, 03 16,4, 04 15,6, 05 16,3, 06 14,9 ms (≥ 61 images/s).
+- **Limites :** la marée (basse ou haute toutes les 2 min, pouvoir de Tegra) n'est pas encore jouable ; pas encore de vasière
+  ni de plage de sable ; pas encore de plancton lumineux la nuit ; nasique, lamantin et crocodile en formes très simples.

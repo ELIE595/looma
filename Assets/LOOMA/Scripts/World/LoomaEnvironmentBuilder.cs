@@ -118,9 +118,11 @@ namespace Looma
             bool glade = LoomaLayout.Current.shadedGlade; // sous-bois : canopée dense autour de l'étang
             bool reef = LoomaLayout.Current.universe == "coral_kingdom"; // île de lagon : peu d'arbres, des cocotiers à la place
             bool frozen = LoomaLayout.Current.universe == "frozen_highlands"; // hautes terres : épicéas enneigés à la place des feuillus
-            BuildTrees(reef || frozen ? 5 : glade ? 30 : 20);
+            bool mangrove = LoomaLayout.Current.universe == "mangrove_world"; // palétuviers sur racines échasses au bord de l'eau
+            BuildTrees(reef || frozen || mangrove ? 5 : glade ? 30 : 20);
             BuildEdgeTrees(reef || frozen ? 6 : glade ? 16 : 10);
             if (frozen) BuildSpruceAndIce();
+            if (mangrove) BuildMangroves(22);
             if (LoomaLayout.Current.universe == "dimerss") BuildBlossoms();
             if (LoomaLayout.Current.universe == "wild_jungle") BuildJungle();
             if (LoomaLayout.Current.universe == "coral_kingdom") BuildCoralAndPalms(); // coraux sous l'eau, cocotiers // lianes, grandes feuilles, héliconias // Dimerss : houppiers de cerisiers en fleurs
@@ -520,6 +522,51 @@ namespace Looma
             _treeSpots.Add(new Vector4(p.x, p.z, h * 0.5f, 0f));
             Occupy(p);
             return true;
+        }
+
+        // ------------------------------------------------------------------ Mangrove World (formes provisoires)
+
+        /// <summary>Palétuviers : tronc court, racines échasses en arceaux qui plongent dans l'eau, houppier dense.</summary>
+        void BuildMangroves(int count)
+        {
+            Color bark = new Color(0.42f, 0.34f, 0.26f, 0f), barkL = new Color(0.55f, 0.46f, 0.36f, 0f);
+            Color leaf = new Color(0.12f, 0.32f, 0.16f, 0.3f), leafL = new Color(0.22f, 0.45f, 0.22f, 0.3f);
+            float wl = LoomaTerrainShape.WaterLevel;
+            for (int i = 0, tries = 0; i < count && tries < 900; tries++)
+            {
+                float x = R(-LoomaTerrainShape.HalfSize, LoomaTerrainShape.HalfSize), z = R(-LoomaTerrainShape.HalfSize, LoomaTerrainShape.HalfSize);
+                float dep = LoomaTerrainShape.WaterDepth(x, z);
+                if (dep > 0.45f || dep < -0.6f || !LoomaTerrainShape.InsideIsland(x, z, 1f) || !Free(x, z, 1.6f)) continue; // au bord de l'eau, pied dans l'eau ou juste à côté
+                float g = Mathf.Max(LoomaTerrainShape.Height(x, z), wl - 0.05f);
+                float lift = R(0.4f, 0.7f), h = R(1.5f, 2.3f);
+                var hub = new Vector3(x, g + lift, z);
+                _props.AddTube(hub, hub + Vector3.up * h * 0.55f, 0.1f, 0.07f, 7, bark, barkL);
+                int roots = 6 + (int)(R() * 3f);
+                for (int k = 0; k < roots; k++)
+                {
+                    float a = k / (float)roots * Mathf.PI * 2f + R(-0.2f, 0.2f);
+                    Vector3 d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                    float reach = R(0.7f, 1.2f);
+                    Vector3 prev = hub + Vector3.up * R(0f, 0.25f);
+                    for (int sgm = 1; sgm <= 4; sgm++)
+                    {
+                        float f = sgm / 4f;
+                        Vector3 q = hub + d * reach * f;
+                        float gy = Mathf.Min(LoomaTerrainShape.Height(q.x, q.z), wl) - 0.15f;
+                        q.y = Mathf.Lerp(prev.y, gy, f) + Mathf.Sin(f * Mathf.PI) * 0.25f;
+                        _props.AddTube(prev, q, 0.035f, 0.03f, 5, bark, barkL);
+                        prev = q;
+                    }
+                }
+                Vector3 top = hub + Vector3.up * h * 0.55f;
+                for (int k = 0; k < 6; k++)
+                {
+                    Vector3 c = top + new Vector3(R(-0.55f, 0.55f), R(0.0f, 0.4f), R(-0.55f, 0.55f));
+                    _foliage.AddBlob(Matrix4x4.TRS(c, Quaternion.Euler(0f, R() * 360f, 0f), new Vector3(1f, 0.55f, 1f) * R(0.32f, 0.5f)), 1, 0.45f, 4f, (int)(R() * 1000f), false, (dd, nn) => dd.y > 0.2f ? leafL : leaf);
+                }
+                _treeSpots.Add(new Vector4(x, z, 1.2f, 0f));
+                Occupy(hub); i++;
+            }
         }
 
         // ------------------------------------------------------------------ Frozen Highlands (formes provisoires)
