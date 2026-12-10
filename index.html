@@ -30,25 +30,35 @@
   // Safari : pas de zoom à deux doigts, de double-toucher ni de rebond de page pendant le jeu.
   ["gesturestart", "gesturechange", "gestureend", "dblclick"].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
   document.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
-  function showError(m) { var e = document.getElementById("err"); e.textContent = m; e.style.display = "block"; }
+  function showError(m) {
+    var e = document.getElementById("err"); e.textContent = m + " — ";
+    var b = document.createElement("button"); b.textContent = "Réessayer"; b.style.cssText = "font:inherit;padding:6px 14px;margin-top:8px;border-radius:8px;border:0;background:#3fd6b0;color:#06262a";
+    b.onclick = function () { location.reload(); }; e.appendChild(b); e.style.display = "block";
+  }
+  // Taille totale du jeu (Mo), écrite au moment de la mise en ligne ; sinon seul le pourcentage s'affiche.
+  var TOTAL_MO = parseFloat("43.6") || 0;
+  function fr(x) { return x.toFixed(1).replace(".", ","); }
   var config = {
-    dataUrl: "Build/webgl.data.unityweb",
-    frameworkUrl: "Build/webgl.framework.js.unityweb",
-    codeUrl: "Build/webgl.wasm.unityweb",
+    dataUrl: "Build/59c7e23bf2039a6afe9b1da1f55cda83.data",
+    frameworkUrl: "Build/d9eb03cf0318a5dce1ae8e9d36bb01eb.framework.js",
+    codeUrl: "Build/645c660e21e7f4cb6fe1cb39a1650888.wasm",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "Stony AI",
     productName: "LOOMA",
-    productVersion: "0.8.2",
+    productVersion: "0.9",
     matchWebGLToCanvasSize: true,
     devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), // texte net ; la 3D est rendue à 70 % (profil navigateur)
     showBanner: function (msg, type) { if (type === "error") showError(msg); }
   };
   var script = document.createElement("script");
-  script.src = "Build/webgl.loader.js";
+  script.src = "Build/c0850653a64e15cf07dad78d8c08c5b0.loader.js";
   script.onload = function () {
     createUnityInstance(canvas, config, function (p) {
       document.getElementById("fill").style.width = (100 * p) + "%";
-      document.getElementById("pct").textContent = Math.round(100 * p) + " %";
+      // Le chargeur Unity donne 0 → 0,9 pendant le téléchargement, puis 0,9 → 1 pendant la préparation.
+      var d = Math.min(1, p / 0.9), t = document.getElementById("pct");
+      if (p >= 0.9) t.textContent = "Préparation du jeu…";
+      else t.textContent = (TOTAL_MO ? fr(d * TOTAL_MO) + " Mo sur " + fr(TOTAL_MO) + " Mo · " : "") + Math.round(100 * d) + " %";
     }).then(function (inst) { window.unityInstance = inst; document.getElementById("loading").style.display = "none"; })
       .catch(function (m) { showError("Le jeu n'a pas pu démarrer : " + m); });
   };
