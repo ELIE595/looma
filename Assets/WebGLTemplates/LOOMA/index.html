@@ -27,6 +27,37 @@
 <div id="err"></div>
 <script>
   var canvas = document.querySelector("#unity-canvas");
+  // ---- Son sur iPhone (v0.9.1) ----
+  // 1) iOS 17+ : la page joue comme un lecteur de musique, donc le son sort même avec le bouton silencieux activé.
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+  // 2) On garde la trace des contextes audio créés par Unity pour les relancer au premier toucher.
+  var loomaAudioContexts = [];
+  ["AudioContext", "webkitAudioContext"].forEach(function (n) {
+    var C = window[n]; if (!C) return;
+    var W = function (o) { var c = o === undefined ? new C() : new C(o); loomaAudioContexts.push(c); return c; };
+    W.prototype = C.prototype; window[n] = W;
+  });
+  // 3) Secours pour les iPhone plus anciens : un son HTML silencieux en boucle, lancé au premier toucher,
+  //    fait passer la page en « lecture média » (le son ne dépend plus du bouton silencieux).
+  function silentWav() {
+    var n = 8000, b = new ArrayBuffer(44 + n), v = new DataView(b), w = function (o, s) { for (var i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, "RIFF"); v.setUint32(4, 36 + n, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, "data"); v.setUint32(40, n, true);
+    for (var i = 0; i < n; i++) v.setUint8(44 + i, 128);
+    return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
+  }
+  var loomaSilent = null;
+  function unlockAudio() {
+    loomaAudioContexts.forEach(function (c) { if (c.state !== "running" && c.resume) c.resume(); });
+    if (!loomaSilent) {
+      loomaSilent = document.createElement("audio");
+      loomaSilent.setAttribute("playsinline", ""); loomaSilent.loop = true; loomaSilent.volume = 0.01; loomaSilent.src = silentWav();
+      var pr = loomaSilent.play(); if (pr && pr.catch) pr.catch(function () {});
+    }
+    window.loomaAudioState = loomaAudioContexts.map(function (c) { return c.state; }).join(",");
+  }
+  ["touchstart", "touchend", "mousedown", "keydown"].forEach(function (t) { document.addEventListener(t, unlockAudio, { capture: true, passive: true }); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) unlockAudio(); });
   // Safari : pas de zoom à deux doigts, de double-toucher ni de rebond de page pendant le jeu.
   ["gesturestart", "gesturechange", "gestureend", "dblclick"].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
   document.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });

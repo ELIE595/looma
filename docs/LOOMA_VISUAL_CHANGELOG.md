@@ -1,5 +1,17 @@
 # LOOMA — journal des changements visuels
 
+## v0.9.1 — 10/12/2026 — Carte au doigt, monde réactif, 60 i/s, son sur iPhone (concept_review)
+
+Demande d'Elie après essai sur iPhone : « je veux que tout bouge comme sur une vraie map », un seul doigt, que chaque mouvement fasse réagir le monde, plus fluide, et la musique ne sortait pas.
+
+- **Carte au doigt (niveaux)** : glisser un doigt déplace la vue, et le point touché reste sous le doigt (aucun lissage pendant le geste). Élan au lâcher, bords souples avec léger rebond, double-toucher pour recentrer, pincer à deux doigts pour zoomer (facultatif, plus aucun geste obligatoire à deux doigts).
+- **Le monde réagit au doigt** : en glissant, une traînée d'ondulations suit le doigt sur l'eau, le courant dévie un peu, les roseaux et l'herbe se couchent puis se redressent, les animaux proches s'écartent puis reviennent (nouvel événement `LoomaEvents.Brushed`). Toucher l'eau : éclaboussure et ondes. Toucher un animal : il réagit (inchangé).
+- **Fluidité web** : 60 i/s visés au lieu de 30, avec qualité adaptative : si la moyenne passe sous 50 i/s pendant 2 s, la 3D est rendue à 85 %, puis 70 %, puis 60 % de l'écran ; elle remonte quand il y a de la marge. L'interface reste nette.
+- **Mesure (WebKit profil iPhone 13, 390×844, rendu logiciel sans carte graphique, donc à comparer entre eux seulement)** : v0.9 au repos 11,4 i/s (87,6 ms par image), en glissant 4,8 i/s (209 ms, pire 969 ms). v0.9.1 au repos 12,1 i/s (82,7 ms), en glissant 12,5 i/s (80,3 ms, pire 91 ms) : le glisser ne fait plus chuter l'image.
+- **Son sur iPhone** : la page se déclare lecteur de musique (`navigator.audioSession.type = "playback"`, iOS 17+), donc le son sort même avec le bouton silencieux ; en secours, un son HTML silencieux en boucle démarre au premier toucher ; le contexte audio de Unity est relancé au premier toucher et au retour sur la page. Vérifié dans Chrome : musiques téléchargées (200), contexte audio « running » après un toucher, aucune erreur de décodage. Le WebKit de test sous Windows n'a pas de Web Audio : l'essai final doit se faire sur le vrai iPhone.
+- Pouvoirs : déclenchés par boutons, aucun ne dépendait du glisser, rien à déplacer. Aucun fichier HUD ni notification modifié.
+- Fichiers : Input/LoomaGestures.cs, Camera/LoomaCameraRig.cs, Core/LoomaWebProfile.cs (LoomaAdaptiveQuality), Core/LoomaEvents.cs, Creatures/LoomaAmbientFauna.cs, World/LoomaReed.cs, WebGLTemplates/LOOMA/index.html.
+
 ## 2026-12-09 — Prototype jouable Stony 01 « The Green Entrance » (v0.1.0)
 
 - **Quoi :** premier niveau jouable, entièrement construit par le code (aucun modèle 3D importé).
