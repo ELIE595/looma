@@ -18,6 +18,28 @@ namespace Looma
         public Vector2 panMax = new Vector2(7f, 7.5f);
         public float breathing = 0.12f;
 
+        /// <summary>Champ vertical : 38° en paysage ; en portrait (le jeu se joue à la verticale) on l'ouvre et on recule
+        /// pour garder le bassin entier en largeur, et la caméra plonge un peu plus pour montrer le diorama de haut en bas.</summary>
+        public float landscapeFov = 38f;
+        public float portraitFov = 58f;
+        public float portraitPitchBonus = 7f;
+
+        float Aspect => _cam != null && _cam.aspect > 0.01f ? _cam.aspect : (float)Screen.width / Mathf.Max(1, Screen.height);
+        bool Portrait => Aspect < 1f;
+        float Fov => Portrait ? portraitFov : landscapeFov;
+
+        /// <summary>Recul supplémentaire pour voir la même largeur qu'en paysage (borné pour rester proche des animaux).</summary>
+        float DistanceScale
+        {
+            get
+            {
+                if (!Portrait) return 1f;
+                float wantHalf = Mathf.Tan(landscapeFov * 0.5f * Mathf.Deg2Rad) * 1.6f;          // largeur de référence (format ~16:10)
+                float haveHalf = Mathf.Tan(Fov * 0.5f * Mathf.Deg2Rad) * Aspect;
+                return Mathf.Clamp(wantHalf / Mathf.Max(haveHalf, 0.01f), 1f, 1.9f);
+            }
+        }
+
         Camera _cam;
         Vector3 _targetSmooth;
         float _distSmooth;
@@ -41,7 +63,7 @@ namespace Looma
         public void PanScreen(Vector2 screenDelta)
         {
             if (_cam == null) return;
-            float worldPerPixel = 2f * distance * Mathf.Tan(_cam.fieldOfView * 0.5f * Mathf.Deg2Rad) / Mathf.Max(Screen.height, 1);
+            float worldPerPixel = 2f * distance * DistanceScale * Mathf.Tan(_cam.fieldOfView * 0.5f * Mathf.Deg2Rad) / Mathf.Max(Screen.height, 1);
             Quaternion yawRot = Quaternion.Euler(0f, yaw, 0f);
             Vector3 right = yawRot * Vector3.right;
             Vector3 forward = yawRot * Vector3.forward;
@@ -68,9 +90,11 @@ namespace Looma
             // Plus on zoome, plus la caméra se redresse un peu (vue plus « à hauteur d'animal »)
             float zoom01 = Mathf.InverseLerp(minDistance, maxDistance, _distSmooth);
             p = Mathf.Lerp(p - 8f, p + 6f, zoom01);
+            if (Portrait) p += portraitPitchBonus;
+            _cam.fieldOfView = Fov;
 
             Quaternion rot = Quaternion.Euler(p, y, 0f);
-            Vector3 pos = _targetSmooth + Vector3.up * 0.4f - rot * Vector3.forward * _distSmooth;
+            Vector3 pos = _targetSmooth + Vector3.up * 0.4f - rot * Vector3.forward * (_distSmooth * DistanceScale);
             _cam.transform.SetPositionAndRotation(pos, rot);
         }
     }

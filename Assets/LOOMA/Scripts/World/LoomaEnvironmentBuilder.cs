@@ -141,7 +141,7 @@ namespace Looma
             BuildPebbles(110);
             BuildWaterPlants(28);
             BuildRapids();
-            BuildGrass(_m.Terrain != null ? 520 : 1100); // le sol texturé porte déjà le détail de l'herbe
+            BuildGrass(Mathf.RoundToInt((_m.Terrain != null ? 520 : 1100) * LoomaWebProfile.GrassFactor)); // le sol texturé porte déjà le détail de l'herbe
             CollectReedPoints(LoomaLayout.Current.reeds);
             CollectLilyAnchors(LoomaLayout.Current.lilyPads);
             BuildTerrain(); // en dernier : la terre sous les arbres dépend de leur position

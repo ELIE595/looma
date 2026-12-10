@@ -11,7 +11,7 @@ Elle contient l'écran **Test**, qui permet d'ouvrir n'importe quel niveau, de v
    activer **Autoriser depuis cette source**, puis revenir en arrière.
 4. Toucher **Installer**. Si Google Play Protect prévient que l'app est inconnue, toucher **Installer quand même** :
    c'est normal pour une version test qui ne vient pas du Play Store.
-5. Ouvrir **LOOMA**, tourner le téléphone en paysage et choisir un niveau dans l'écran Test.
+5. Ouvrir **LOOMA**, tenir le téléphone à la verticale (le jeu se joue en portrait) et choisir un niveau dans l'écran Test.
 
 Pour une nouvelle version, installer le nouvel APK par-dessus : la progression est gardée.
 Téléphone requis : Android 7.1 ou plus récent, processeur 64 bits (tous les téléphones récents).
@@ -34,7 +34,7 @@ Téléphone : Android 7.1 ou plus récent, processeur 64 bits (tous les téléph
 ## 2. Préparer Unity (une seule fois)
 
 1. Menu **LOOMA → Appliquer les réglages mobiles (Android et iPhone)**
-   (nom LOOMA, identifiant `com.stonyai.looma`, paysage, IL2CPP ARM64).
+   (nom LOOMA, identifiant `com.stonyai.looma`, portrait, IL2CPP ARM64).
 2. Menu **File → Build Profiles** → choisir **Android** → **Switch Platform** (quelques minutes la première fois).
 3. Vérifier que la scène `Stony_01_TheGreenEntrance` est cochée dans la liste des scènes.
 

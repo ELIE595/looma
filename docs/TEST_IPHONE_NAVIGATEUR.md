@@ -14,7 +14,7 @@ Elle sert à vérifier les niveaux, les animaux et les sensations au toucher.
 
 1. Ouvrir le lien dans **Safari** (pas dans l'aperçu d'une autre app).
 2. Attendre la barre de chargement LOOMA, environ 20 s à 1 min la première fois.
-3. **Tourner le téléphone en paysage.**
+3. **Tenir le téléphone à la verticale** (le jeu se joue en portrait).
 4. L'écran **Test** s'affiche. Toucher un niveau (Stony 01 à 04) : ils sont tous ouverts dans la version test.
    - « Mode 30 i/s » : à garder sur OUI pour un iPhone ancien.
    - « Réinitialiser la progression » : repartir de zéro.
@@ -48,6 +48,6 @@ Réglages appliqués par ce menu :
 - pas de cache de données ;
 - textures ASTC, lisibles par l'iPhone ;
 - mémoire maximale de 1 Go ;
-- modèle de page `Assets/WebGLTemplates/LOOMA` : plein écran, invitation à tourner en paysage.
+- modèle de page `Assets/WebGLTemplates/LOOMA` : plein écran, jeu en portrait, message « tiens ton téléphone à la verticale » si le téléphone est couché.
 
 Pour l'essayer sur le PC : servir le dossier avec un petit serveur web, par exemple `python -m http.server` lancé dans le dossier, puis ouvrir http://localhost:8000. Un double-clic sur index.html ne suffit pas.

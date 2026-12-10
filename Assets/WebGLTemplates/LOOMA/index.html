@@ -8,23 +8,28 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>LOOMA — version test</title>
 <style>
-  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b2b26; touch-action: none; -webkit-user-select: none; user-select: none; }
-  #unity-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; background: #0b2b26; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; position: fixed; -webkit-touch-callout: none; background: #0b2b26; touch-action: none; -webkit-user-select: none; user-select: none; }
+  #unity-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: 100vw; display: block; background: #0b2b26; touch-action: none; }
   #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #d8fff0; font: 600 18px system-ui, sans-serif; gap: 14px; }
   #bar { width: 60vw; max-width: 360px; height: 10px; border-radius: 5px; background: #134a40; overflow: hidden; }
   #fill { width: 0; height: 100%; background: #3fd6b0; }
   #rotate { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; background: #0b2b26; color: #d8fff0; font: 600 20px system-ui, sans-serif; z-index: 10; }
-  @media (orientation: portrait) and (max-width: 900px) { #rotate { display: flex; } }
+  @media (orientation: landscape) and (max-height: 600px) { #rotate { display: flex; } }
   #err { position: fixed; left: 8px; right: 8px; bottom: 8px; color: #fff; background: #a33; padding: 10px; font: 14px system-ui; display: none; z-index: 11; border-radius: 6px; }
+  /* Ordinateur : on montre le jeu dans un cadre de téléphone vertical (9:19,5). */
+  @media (min-width: 700px) and (min-height: 600px) { #unity-canvas { left: 50%; transform: translateX(-50%); width: calc(100dvh * 0.4615); height: 100dvh; } }
 </style>
 </head>
 <body>
 <canvas id="unity-canvas" tabindex="-1"></canvas>
 <div id="loading"><div>LOOMA — chargement…</div><div id="bar"><div id="fill"></div></div><div id="pct" style="font-weight:400;font-size:14px">0 %</div></div>
-<div id="rotate">Tourne ton téléphone en mode paysage 🔄</div>
+<div id="rotate">Tiens ton téléphone à la verticale 📱<br><span style="font-weight:400;font-size:15px">LOOMA se joue en mode portrait.</span></div>
 <div id="err"></div>
 <script>
   var canvas = document.querySelector("#unity-canvas");
+  // Safari : pas de zoom à deux doigts, de double-toucher ni de rebond de page pendant le jeu.
+  ["gesturestart", "gesturechange", "gestureend", "dblclick"].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
+  document.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
   function showError(m) { var e = document.getElementById("err"); e.textContent = m; e.style.display = "block"; }
   var config = {
     dataUrl: "Build/{{{ DATA_FILENAME }}}",
@@ -41,7 +46,7 @@
     productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
     productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
     matchWebGLToCanvasSize: true,
-    devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+    devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), // texte net ; la 3D est rendue à 70 % (profil navigateur)
     showBanner: function (msg, type) { if (type === "error") showError(msg); }
   };
   var script = document.createElement("script");
@@ -50,7 +55,7 @@
     createUnityInstance(canvas, config, function (p) {
       document.getElementById("fill").style.width = (100 * p) + "%";
       document.getElementById("pct").textContent = Math.round(100 * p) + " %";
-    }).then(function () { document.getElementById("loading").style.display = "none"; })
+    }).then(function (inst) { window.unityInstance = inst; document.getElementById("loading").style.display = "none"; })
       .catch(function (m) { showError("Le jeu n'a pas pu démarrer : " + m); });
   };
   document.body.appendChild(script);

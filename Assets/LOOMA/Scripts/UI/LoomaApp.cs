@@ -9,7 +9,8 @@ namespace Looma
     /// Application LOOMA (scène LOOMA_App, première scène du jeu) : écran d'ouverture Stony AI Production, menu principal,
     /// carte du monde isométrique (11 îles, une par univers), fiche d'univers (6 niveaux), carnet des espèces, réglages, crédits.
     /// Formes et textes provisoires (concept_review) : la carte est construite par code en attendant les vrais décors.
-    /// Interface pensée pour un téléphone tenu à l'horizontale (référence 844 × 390), boutons d'au moins 44 points.
+    /// Interface pensée pour un téléphone tenu à la verticale (référence 390 × 844, décision d'Elie du 10/12/2026),
+    /// qui reste utilisable en paysage ; boutons d'au moins 44 points, zones sûres (encoche, barre du bas) respectées.
     /// </summary>
     public class LoomaApp : MonoBehaviour
     {
@@ -31,6 +32,12 @@ namespace Looma
         Camera _cam;
         readonly Dictionary<string, Vector3> _islands = new Dictionary<string, Vector3>();
         float _camX, _camXTarget, _minX, _maxX;
+        // Axe de défilement de la carte sur le sol : vers la droite en paysage, vers le haut de l'écran en portrait.
+        Vector3 _axis = Vector3.right, _side = Vector3.forward;
+        bool _mapPortrait;
+        const float MapPitch = 32f;
+        static bool ScreenPortrait => UnityEngine.Screen.height > UnityEngine.Screen.width;
+        bool P => _safe.height > _safe.width;
         Vector2 _dragStart; bool _dragging; float _dragCamX; bool _dragMoved;
         float k = 1f;
         Rect _safe;
@@ -94,6 +101,8 @@ namespace Looma
         {
             LoomaContentSync.StartOnce();  // mises à jour de l'espace admin (désactivé tant qu'aucun serveur n'est en ligne)
             Application.targetFrameRate = PlayerPrefs.GetInt("looma_quality_30fps", 0) == 1 ? 30 : 60;
+            LoomaWebProfile.Apply(); // navigateur : profil allégé, 30 i/s
+            LoomaWebProfile.SetShadowDistance(90f); // carte : ombres sur toute la vue
             _white = new Texture2D(1, 1); _white.SetPixel(0, 0, Color.white); _white.Apply();
             if (LoomaAudio.Instance == null) gameObject.AddComponent<LoomaAudio>().Init();
             BuildMap();
@@ -101,7 +110,7 @@ namespace Looma
             {
                 _screen = Page.Map;
                 _universe = OpenUniverse;
-                if (_universe != null && _islands.TryGetValue(_universe, out var p)) _camX = _camXTarget = Vector3.Dot(p, _cam.transform.right) + _cam.orthographicSize * _cam.aspect * 0.4f;
+                if (_universe != null && _islands.TryGetValue(_universe, out var p)) _camX = _camXTarget = FocusFor(p);
                 OpenOnMap = false; OpenUniverse = null;
             }
             if (!LoomaSplash.Active) LoomaMusic.PlayMainTheme();
@@ -126,11 +135,14 @@ namespace Looma
 
             _cam = new GameObject("MapCamera").AddComponent<Camera>();
             _cam.orthographic = true;
-            _cam.orthographicSize = 6f;
+            _mapPortrait = ScreenPortrait;
+            _cam.orthographicSize = _mapPortrait ? 7.5f : 6f;
             _cam.clearFlags = CameraClearFlags.SolidColor;
             _cam.backgroundColor = new Color(0.55f, 0.78f, 0.88f);
             _cam.nearClipPlane = 0.1f; _cam.farClipPlane = 200f;
-            _cam.transform.rotation = Quaternion.Euler(32f, 45f, 0f);
+            _cam.transform.rotation = Quaternion.Euler(MapPitch, 45f, 0f);
+            _axis = Quaternion.Euler(0f, 45f, 0f) * (_mapPortrait ? Vector3.forward : Vector3.right);
+            _side = Quaternion.Euler(0f, 45f, 0f) * (_mapPortrait ? Vector3.right : Vector3.forward);
 
             if (litShader == null) { Debug.LogWarning("[LOOMA] Carte : shader manquant, carte non construite."); return; }
             var mat = new Material(litShader) { name = "LOOMA_Map" };
@@ -144,7 +156,7 @@ namespace Looma
             // Mer
             var sea = new MeshBuilder();
             Color seaC = new Color(0.18f, 0.55f, 0.68f, 0f), seaE = new Color(0.25f, 0.65f, 0.75f, 0f);
-            sea.AddDisc(Matrix4x4.TRS(Quaternion.Euler(0f, 45f, 0f) * new Vector3(18f, -0.6f, 0f), Quaternion.identity, Vector3.one), 70f, 48, 0f, 0f, seaC, seaE, 0f);
+            sea.AddDisc(Matrix4x4.TRS(_axis * 18f + Vector3.down * 0.6f, Quaternion.identity, Vector3.one), 70f, 48, 0f, 0f, seaC, seaE, 0f);
             AddObject("Sea", sea, mat, false);
 
             var b = new MeshBuilder();
@@ -156,9 +168,9 @@ namespace Looma
             {
                 string u = order[i];
                 var lay = Lay(u, 1);
-                // Les îles suivent un chemin en zigzag de gauche à droite (dans le repère de la caméra isométrique).
-                var p = new Vector3(i * 3.6f, 0f, (i % 2 == 0 ? 1f : -1f) * 2.2f);
-                p = Quaternion.Euler(0f, 45f, 0f) * p;
+                // Les îles suivent un chemin en zigzag : de gauche à droite en paysage, de bas en haut en portrait.
+                var p = _mapPortrait ? _axis * (i * 5.2f) + _side * ((i % 2 == 0 ? -1f : 1f) * 1.25f)
+                                     : _axis * (i * 3.6f) + _side * ((i % 2 == 0 ? 1f : -1f) * 2.2f);
                 _islands[u] = p;
                 bool open = LoomaProgress.IsUnlocked(u, 1);
                 Color grass = lay != null ? lay.palette.grassTint : new Color(0.5f, 0.7f, 0.4f);
@@ -197,13 +209,18 @@ namespace Looma
             AddObject("Islands", b, mat, true);
 
             // Limites du défilement : de la première à la dernière île, sur l'axe droite de la caméra.
-            Vector3 right = _cam.transform.right;
-            _minX = Vector3.Dot(_islands[order[0]], right);
-            _maxX = Vector3.Dot(_islands[order[order.Length - 1]], right);
+            _minX = Vector3.Dot(_islands[order[0]], _axis);
+            _maxX = Vector3.Dot(_islands[order[order.Length - 1]], _axis);
+            if (_mapPortrait)
+            {
+                // Portrait : la première île s'affiche dans le bas de l'écran, la dernière dans le haut (pas de mer vide).
+                float off = _cam.orthographicSize * 0.45f / Mathf.Sin(MapPitch * Mathf.Deg2Rad);
+                _minX += off; _maxX = Mathf.Max(_minX, _maxX - off);
+            }
             // On ouvre la carte sur l'univers le plus avancé débloqué.
             string last = order[0];
             foreach (var u in order) if (LoomaProgress.IsUnlocked(u, 1)) last = u;
-            _camX = _camXTarget = Mathf.Clamp(Vector3.Dot(_islands[last], right), _minX, _maxX);
+            _camX = _camXTarget = Mathf.Clamp(Vector3.Dot(_islands[last], _axis), _minX, _maxX);
             PlaceCamera();
         }
 
@@ -218,7 +235,16 @@ namespace Looma
                 target = u;
                 if (!LoomaProgress.IsComplete(u, LoomaProgress.LevelsPerUniverse)) break;
             }
-            _camXTarget = Mathf.Clamp(Vector3.Dot(_islands[target], _cam.transform.right), _minX, _maxX);
+            _camXTarget = Mathf.Clamp(Vector3.Dot(_islands[target], _axis), _minX, _maxX);
+        }
+
+        /// <summary>Position de la caméra pour voir une île à côté du panneau des niveaux (à gauche en paysage, en haut en portrait).</summary>
+        float FocusFor(Vector3 island)
+        {
+            float d = Vector3.Dot(island, _axis);
+            if (_cam == null) return d;
+            return _mapPortrait ? d - _cam.orthographicSize * 0.5f / Mathf.Sin(MapPitch * Mathf.Deg2Rad)
+                                : d + _cam.orthographicSize * _cam.aspect * 0.4f;
         }
 
         void AddObject(string name, MeshBuilder b, Material m, bool shadows)
@@ -233,13 +259,13 @@ namespace Looma
         void PlaceCamera()
         {
             if (_cam == null) return;
-            Vector3 right = _cam.transform.right; right.y = 0f; right.Normalize();
-            Vector3 focus = right * _camX;
+            Vector3 focus = _axis * _camX;
             _cam.transform.position = focus - _cam.transform.forward * 40f;
         }
 
         void Update()
         {
+            if (_cam != null && ScreenPortrait != _mapPortrait) BuildMapAgain(); // le téléphone a tourné
             _camX = Mathf.Lerp(_camX, _camXTarget, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 8f));
             if (_screen == Page.Home || _screen == Page.Credits) _camXTarget = Mathf.Lerp(_minX, _maxX, Mathf.SmoothStep(0f, 1f, Mathf.PingPong(Time.unscaledTime * 0.025f, 1f)));
             PlaceCamera();
@@ -249,7 +275,7 @@ namespace Looma
 
         void Styles()
         {
-            float nk = Mathf.Min(_safe.height / 390f, _safe.width / 844f);
+            float nk = P ? Mathf.Min(_safe.width / 390f, _safe.height / 844f) : Mathf.Min(_safe.height / 390f, _safe.width / 844f);
             if (_btn != null && Mathf.Abs(nk - k) < 0.01f) return;
             k = nk;
             int F(float s) => Mathf.RoundToInt(s * k);
@@ -305,12 +331,16 @@ namespace Looma
 
         float Pad => 12 * k;
         float H44 => 44 * k;
+        /// <summary>Haut de la zone de contenu, sous la barre (et sous le titre en portrait).</summary>
+        float ContentTop => _safe.y + Pad + H44 + 8 * k + (P ? 34 * k : 0f);
 
         bool TopBar(string title, string backKey = "menu")
         {
             float x = _safe.x + Pad, y = _safe.y + Pad;
             bool back = Btn(new Rect(x, y, 110 * k, H44), L(backKey), _btn);
-            Shadow(new Rect(x + 124 * k, y, 500 * k, H44), title, _title);
+            // Portrait : le titre passe sous la barre, sur toute la largeur.
+            if (P) Shadow(new Rect(x, y + H44 + 2 * k, _safe.width - 2 * Pad, 32 * k), title, new GUIStyle(_title) { fontSize = Mathf.RoundToInt(22 * k) });
+            else Shadow(new Rect(x + 124 * k, y, 500 * k, H44), title, _title);
             var shards = new Rect(_safe.xMax - Pad - 150 * k, y, 150 * k, H44);
             Panel(shards, 0.45f);
             GUI.Label(shards, LoomaProgress.Shards + " " + L("shards"), new GUIStyle(_label) { alignment = TextAnchor.MiddleCenter });
@@ -324,20 +354,25 @@ namespace Looma
         {
             float cx = _safe.center.x;
             var t = new GUIStyle(_title) { fontSize = Mathf.RoundToInt(64 * k), alignment = TextAnchor.MiddleCenter };
-            Shadow(new Rect(_safe.x, _safe.y + 24 * k, _safe.width, 80 * k), "LOOMA", t);
-            Shadow(new Rect(_safe.x, _safe.y + 100 * k, _safe.width, 28 * k), L("tagline"), new GUIStyle(_label) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(17 * k) });
+            float ty = P ? _safe.y + _safe.height * 0.1f : _safe.y + 24 * k;
+            Shadow(new Rect(_safe.x, ty, _safe.width, 80 * k), "LOOMA", t);
+            Shadow(new Rect(_safe.x + Pad, ty + 76 * k, _safe.width - 2 * Pad, 50 * k), L("tagline"), new GUIStyle(_label) { alignment = TextAnchor.UpperCenter, fontSize = Mathf.RoundToInt(17 * k) });
 
-            float bw = 420 * k, bh = 56 * k, y = _safe.y + 146 * k;
+            // Portrait : les boutons sont en bas, à portée de pouce ; la carte reste visible au milieu.
+            float bw = P ? _safe.width - 2 * Pad : 420 * k, bh = 56 * k, gap = 10 * k;
+            float y = P ? _safe.yMax - 40 * k - bh - 2 * (H44 + gap) - gap : _safe.y + 146 * k;
             if (Btn(new Rect(cx - bw * 0.5f, y, bw, bh), L("play"), _big)) { _screen = Page.Map; FocusCurrent(); }
             y += bh + 12 * k;
-            float sw = (bw - 3 * 10 * k) / 4f, sx = cx - bw * 0.5f;
-            if (Btn(new Rect(sx, y, sw, H44), L("notebook"), _btn)) { _screen = Page.Notebook; _noteUniverse = _noteUniverse ?? FirstUniverse(); }
-            if (Btn(new Rect(sx + (sw + 10 * k), y, sw, H44), L("missions"), _btn)) { _screen = Page.Missions; _noteUniverse = _noteUniverse ?? FirstUniverse(); }
-            if (Btn(new Rect(sx + 2 * (sw + 10 * k), y, sw, H44), L("settings"), _btn)) { _screen = Page.Settings; _confirmReset = false; }
-            if (Btn(new Rect(sx + 3 * (sw + 10 * k), y, sw, H44), L("credits"), _btn)) _screen = Page.Credits;
+            int cols = P ? 2 : 4;
+            float sw = (bw - (cols - 1) * gap) / cols, sx = cx - bw * 0.5f;
+            Rect Cell(int i) => new Rect(sx + (i % cols) * (sw + gap), y + (i / cols) * (H44 + gap), sw, H44);
+            if (Btn(Cell(0), L("notebook"), _btn)) { _screen = Page.Notebook; _noteUniverse = _noteUniverse ?? FirstUniverse(); }
+            if (Btn(Cell(1), L("missions"), _btn)) { _screen = Page.Missions; _noteUniverse = _noteUniverse ?? FirstUniverse(); }
+            if (Btn(Cell(2), L("settings"), _btn)) { _screen = Page.Settings; _confirmReset = false; }
+            if (Btn(Cell(3), L("credits"), _btn)) _screen = Page.Credits;
 
             if (Btn(new Rect(_safe.xMax - Pad - 70 * k, _safe.y + Pad, 70 * k, H44), LoomaLoc.LangLabel, _btn)) LoomaLoc.Next();
-            Shadow(new Rect(_safe.x + Pad, _safe.yMax - 26 * k, _safe.width, 22 * k), "Stony AI Production  ·  " + L("provisional"), _small);
+            Shadow(new Rect(_safe.x + Pad, _safe.yMax - (P ? 34 : 26) * k, _safe.width - 2 * Pad, (P ? 32 : 22) * k), "Stony AI Production  ·  " + L("provisional"), _small);
         }
 
         static string FirstUniverse()
@@ -359,10 +394,22 @@ namespace Looma
             { _dragging = true; _dragMoved = false; _dragStart = e.mousePosition; _dragCamX = _camXTarget; }
             else if (e.type == EventType.MouseDrag && _dragging)
             {
-                float dx = e.mousePosition.x - _dragStart.x;
-                if (Mathf.Abs(dx) > 8 * k) _dragMoved = true;
                 float worldPerPixel = _cam != null ? _cam.orthographicSize * 2f / UnityEngine.Screen.height : 0.02f;
-                _camXTarget = Mathf.Clamp(_dragCamX - dx * worldPerPixel, _minX - 2f, _maxX + 2f);
+                float delta;
+                if (_mapPortrait)
+                {
+                    // Glisser vers le bas fait descendre la carte (on remonte vers les univers suivants).
+                    float dy = e.mousePosition.y - _dragStart.y;
+                    if (Mathf.Abs(dy) > 8 * k) _dragMoved = true;
+                    delta = dy * worldPerPixel / Mathf.Sin(MapPitch * Mathf.Deg2Rad);
+                }
+                else
+                {
+                    float dx = e.mousePosition.x - _dragStart.x;
+                    if (Mathf.Abs(dx) > 8 * k) _dragMoved = true;
+                    delta = -dx * worldPerPixel;
+                }
+                _camXTarget = Mathf.Clamp(_dragCamX + delta, _minX - 2f, _maxX + 2f);
             }
             else if (e.type == EventType.MouseUp) { _dragging = false; if (_universe == null) _camXTarget = Mathf.Clamp(_camXTarget, _minX, _maxX); }
 
@@ -379,14 +426,14 @@ namespace Looma
                     int stars = 0; for (int n = 1; n <= LoomaProgress.LevelsPerUniverse; n++) stars += LoomaProgress.Stars(u, n);
                     string name = lay != null ? lay.UniverseName : u;
                     var lr = new Rect(gp.x - 85 * k, gp.y + 34 * k, 170 * k, 46 * k);
-                    if (lr.xMax < 0 || lr.x > UnityEngine.Screen.width) continue;
+                    if (lr.xMax < 0 || lr.x > UnityEngine.Screen.width || lr.yMax < 0 || lr.y > UnityEngine.Screen.height) continue;
                     if (_universe != null && lr.Overlaps(panelRect)) continue; // pas d'étiquette sous le panneau des niveaux
                     bool sel = u == _universe;
                     if (GUI.Button(lr, name + "\n" + (open ? stars + "/" + LoomaProgress.LevelsPerUniverse * 3 + " " + L("stars") : "(" + L("locked") + ")"), sel ? _btn : _tab) && !_dragMoved)
                     {
                         LoomaAudio.Play("ui_click", 0.8f, 0.03f);
                         _universe = sel ? null : u;
-                        if (_universe != null) _camXTarget = Vector3.Dot(p, _cam.transform.right) + _cam.orthographicSize * _cam.aspect * 0.4f; // île à gauche du panneau
+                        if (_universe != null) _camXTarget = FocusFor(p); // île à côté du panneau
                     }
                 }
 
@@ -394,7 +441,11 @@ namespace Looma
             else Shadow(new Rect(_safe.x + Pad, _safe.yMax - 30 * k, _safe.width, 26 * k), L("tap_island"), _label);
         }
 
-        Rect UniversePanelRect() => new Rect(_safe.xMax - Pad - 330 * k, _safe.y + Pad + H44 + 8 * k, 330 * k, _safe.height - 2 * Pad - H44 - 8 * k);
+        Rect UniversePanelRect()
+        {
+            if (P) { float h = Mathf.Min(_safe.height * 0.52f, 440 * k); return new Rect(_safe.x + Pad, _safe.yMax - Pad - h, _safe.width - 2 * Pad, h); }
+            return new Rect(_safe.xMax - Pad - 330 * k, _safe.y + Pad + H44 + 8 * k, 330 * k, _safe.height - 2 * Pad - H44 - 8 * k);
+        }
 
         void DrawUniversePanel()
         {
@@ -453,10 +504,10 @@ namespace Looma
             foreach (var u in LoomaLayout.UniverseOrder) foreach (var id in SpeciesOf(u)) { total++; if (LoomaProgress.HasSpecies(id)) found++; }
             if (TopBar(L("notebook") + $"  ·  {found}/{total} {L("species")}")) { _screen = Page.Home; _noteCard = null; return; }
 
-            float x = _safe.x + Pad, w = _safe.width - 2 * Pad, y = _safe.y + Pad + H44 + 8 * k, gap = 5 * k;
+            float x = _safe.x + Pad, w = _safe.width - 2 * Pad, y = ContentTop, gap = 5 * k;
             var unis = new List<string>();
             foreach (var u in LoomaLayout.UniverseOrder) if (Lay(u, 1) != null) unis.Add(u);
-            int perRow = Mathf.Min(6, Mathf.Max(1, unis.Count));
+            int perRow = Mathf.Min(P ? 3 : 6, Mathf.Max(1, unis.Count));
             float tw = (w - (perRow - 1) * gap) / perRow, th = 40 * k;
             for (int i = 0; i < unis.Count; i++)
             {
@@ -469,9 +520,9 @@ namespace Looma
             y += ((unis.Count + perRow - 1) / perRow) * (th + gap) + 4 * k;
 
             var list = SpeciesOf(_noteUniverse);
-            int cols = 8; float cw = (w - (cols - 1) * gap) / cols;
+            int cols = P ? 4 : 8; float cw = (w - (cols - 1) * gap) / cols;
             int rows = Mathf.Max(1, (list.Count + cols - 1) / cols);
-            float ch = Mathf.Min(64 * k, (_safe.yMax - Pad - y - (rows - 1) * gap) / rows);
+            float ch = Mathf.Min((P ? 72 : 64) * k, (_safe.yMax - Pad - y - (rows - 1) * gap) / rows);
             for (int i = 0; i < list.Count; i++)
             {
                 var info = LoomaDiscovery.Info(list[i]);
@@ -489,14 +540,15 @@ namespace Looma
         void DrawSpeciesCard(SpeciesInfo info)
         {
             bool has = LoomaProgress.HasSpecies(info.id);
-            var r = new Rect(_safe.center.x - 260 * k, _safe.center.y - 90 * k, 520 * k, 180 * k);
+            float cwid = Mathf.Min(520 * k, _safe.width - 2 * Pad), chgt = P ? 260 * k : 180 * k;
+            var r = new Rect(_safe.center.x - cwid * 0.5f, _safe.center.y - chgt * 0.5f, cwid, chgt);
             Panel(r, 0.93f);
             var c = GUI.color; GUI.color = has ? info.color : Color.gray;
             GUI.DrawTexture(new Rect(r.x + 14 * k, r.y + 14 * k, 70 * k, 70 * k), _white);
             GUI.color = c;
             GUI.Label(new Rect(r.x + 98 * k, r.y + 10 * k, r.width - 150 * k, 30 * k), has ? LoomaLoc.Get(info.key) : "?", new GUIStyle(_title) { fontSize = Mathf.RoundToInt(20 * k) });
             GUI.Label(new Rect(r.x + 98 * k, r.y + 40 * k, r.width - 110 * k, 22 * k), has ? info.latin : L("unknown"), new GUIStyle(_small) { fontStyle = FontStyle.Italic });
-            if (has) GUI.Label(new Rect(r.x + 98 * k, r.y + 66 * k, r.width - 110 * k, 100 * k), LoomaLoc.Get(info.key + "_fact"), _label);
+            if (has) GUI.Label(new Rect(r.x + 98 * k, r.y + 66 * k, r.width - 110 * k, r.height - 74 * k), LoomaLoc.Get(info.key + "_fact"), _label);
             if (Btn(new Rect(r.xMax - 50 * k, r.y + 8 * k, 44 * k, 40 * k), "X", _btn)) _noteCard = null;
         }
 
@@ -505,10 +557,11 @@ namespace Looma
         void DrawMissions()
         {
             if (TopBar(L("missions"))) { _screen = Page.Home; return; }
-            float x = _safe.x + Pad, w = _safe.width - 2 * Pad, y = _safe.y + Pad + H44 + 8 * k, gap = 5 * k;
+            float x = _safe.x + Pad, w = _safe.width - 2 * Pad, y = ContentTop, gap = 5 * k;
             if (!LoomaMissions.Available)
             {
-                var r0 = new Rect(_safe.center.x - 280 * k, _safe.center.y - 40 * k, 560 * k, 80 * k);
+                float w0 = Mathf.Min(560 * k, w);
+                var r0 = new Rect(_safe.center.x - w0 * 0.5f, _safe.center.y - 50 * k, w0, 100 * k);
                 Panel(r0, 0.7f);
                 GUI.Label(new Rect(r0.x + 16 * k, r0.y, r0.width - 32 * k, r0.height), L("no_chars"), new GUIStyle(_label) { alignment = TextAnchor.MiddleCenter });
                 return;
@@ -517,8 +570,8 @@ namespace Looma
             foreach (var u in LoomaLayout.UniverseOrder) if (LoomaMissions.ForUniverse(u).Count > 0) unis.Add(u);
             if (LoomaMissions.ForUniverse("all").Count > 0) unis.Add("all");
             if (!unis.Contains(_noteUniverse)) _noteUniverse = unis.Count > 0 ? unis[0] : null;
-            int perRow = Mathf.Min(6, Mathf.Max(1, unis.Count));
-            float tw = (w - (perRow - 1) * gap) / perRow, th = 38 * k;
+            int perRow = Mathf.Min(P ? 3 : 6, Mathf.Max(1, unis.Count));
+            float tw = (w - (perRow - 1) * gap) / perRow, th = 44 * k;
             for (int i = 0; i < unis.Count; i++)
             {
                 var r = new Rect(x + (i % perRow) * (tw + gap), y + (i / perRow) * (th + gap), tw, th);
@@ -530,13 +583,16 @@ namespace Looma
             if (_noteUniverse == null) return;
 
             var chars = LoomaMissions.ForUniverse(_noteUniverse);
-            float cw = (w - (chars.Count - 1) * 8 * k) / Mathf.Max(1, chars.Count), ch = _safe.yMax - Pad - y;
+            // Paysage : les fiches côte à côte ; portrait : les unes sous les autres.
+            int nc = Mathf.Max(1, chars.Count);
+            float cw = P ? w : (w - (nc - 1) * 8 * k) / nc;
+            float ch = P ? (_safe.yMax - Pad - y - (nc - 1) * 8 * k) / nc : _safe.yMax - Pad - y;
             for (int i = 0; i < chars.Count; i++)
             {
                 var c = chars[i];
-                var r = new Rect(x + i * (cw + 8 * k), y, cw, ch);
+                var r = P ? new Rect(x, y + i * (ch + 8 * k), cw, ch) : new Rect(x + i * (cw + 8 * k), y, cw, ch);
                 Panel(r, 0.8f);
-                float pw = Mathf.Min(ch * 0.62f, cw * 0.32f);
+                float pw = P ? Mathf.Min(ch * 0.75f, cw * 0.3f) : Mathf.Min(ch * 0.62f, cw * 0.32f);
                 var tex = string.IsNullOrEmpty(c.portrait) ? null : Resources.Load<Texture2D>(c.portrait);
                 if (tex != null) GUI.DrawTexture(new Rect(r.x + 4 * k, r.y + 4 * k, pw, ch - 8 * k), tex, ScaleMode.ScaleToFit);
                 float tx = r.x + pw + 10 * k, tw2 = r.xMax - tx - 8 * k, ty = r.y + 4 * k;
@@ -568,11 +624,11 @@ namespace Looma
         void DrawSettings()
         {
             if (TopBar(L("settings"))) { _screen = Page.Home; return; }
-            float w = 520 * k, x = _safe.center.x - w * 0.5f, y = _safe.y + Pad + H44 + 16 * k, rowH = H44, gap = 10 * k, lw = 200 * k;
+            float w = Mathf.Min(520 * k, _safe.width - 2 * Pad - 24 * k), x = _safe.center.x - w * 0.5f, y = ContentTop + 8 * k, rowH = H44, gap = 10 * k, lw = (P ? 96 : 200) * k;
             Panel(new Rect(x - 12 * k, y - 10 * k, w + 24 * k, 5 * (rowH + gap) + 14 * k), 0.6f);
 
             GUI.Label(new Rect(x, y, lw, rowH), L("language"), new GUIStyle(_label) { alignment = TextAnchor.MiddleLeft });
-            string[] langs = { "Français", "English", "Español" };
+            string[] langs = P ? new[] { "FR", "EN", "ES" } : new[] { "Français", "English", "Español" };
             float lbw = (w - lw - 2 * gap) / 3f;
             for (int i = 0; i < 3; i++)
                 if (Btn(new Rect(x + lw + i * (lbw + gap * 0.5f), y, lbw, rowH), ((int)LoomaLoc.Current == i ? "> " : "") + langs[i], _btn)) LoomaLoc.Current = (LoomaLang)i;
@@ -604,9 +660,11 @@ namespace Looma
             }
             else
             {
-                GUI.Label(new Rect(x, y - 4 * k, w - 230 * k, rowH + 8 * k), L("reset_q"), _small);
-                if (Btn(new Rect(x + w - 220 * k, y, 105 * k, rowH), L("yes"), _btn)) { LoomaProgress.ResetAll(); _confirmReset = false; BuildMapAgain(); }
-                if (Btn(new Rect(x + w - 105 * k, y, 105 * k, rowH), L("no"), _btn)) _confirmReset = false;
+                // Portrait : la question au-dessus, les deux boutons en dessous.
+                float qy = P ? y : y - 4 * k, by = P ? y + rowH + 8 * k : y;
+                GUI.Label(new Rect(x, qy, P ? w : w - 230 * k, rowH + 8 * k), L("reset_q"), _small);
+                if (Btn(new Rect(x + w - 220 * k, by, 105 * k, rowH), L("yes"), _btn)) { LoomaProgress.ResetAll(); _confirmReset = false; BuildMapAgain(); }
+                if (Btn(new Rect(x + w - 105 * k, by, 105 * k, rowH), L("no"), _btn)) _confirmReset = false;
             }
         }
 
@@ -642,14 +700,21 @@ namespace Looma
         void DrawCredits()
         {
             if (TopBar(L("credits"))) { _screen = Page.Home; return; }
-            var r = new Rect(_safe.center.x - 300 * k, _safe.y + Pad + H44 + 14 * k, 600 * k, _safe.height - 2 * Pad - H44 - 20 * k);
+            float rw = Mathf.Min(600 * k, _safe.width - 2 * Pad), rtop = ContentTop + 6 * k;
+            var r = new Rect(_safe.center.x - rw * 0.5f, rtop, rw, Mathf.Min(_safe.yMax - Pad - rtop, P ? 380 * k : 9999f));
             Panel(r, 0.65f);
             var c = new GUIStyle(_label) { alignment = TextAnchor.MiddleCenter };
             var big = new GUIStyle(_title) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(30 * k) };
             float y = r.y + 10 * k;
             GUI.Label(new Rect(r.x, y, r.width, 40 * k), "LOOMA", big); y += 44 * k;
             GUI.Label(new Rect(r.x, y, r.width, 24 * k), L("designed"), c); y += 26 * k;
-            GUI.Label(new Rect(r.x, y, r.width, 28 * k), "Elie Stone (Stony AI CEO)  ·  DK Dimercia", new GUIStyle(c) { fontStyle = FontStyle.Bold, fontSize = Mathf.RoundToInt(18 * k) }); y += 36 * k;
+            var names = new GUIStyle(c) { fontStyle = FontStyle.Bold, fontSize = Mathf.RoundToInt(18 * k) };
+            if (P)
+            {
+                GUI.Label(new Rect(r.x, y, r.width, 26 * k), "Elie Stone (Stony AI CEO)", names); y += 26 * k;
+                GUI.Label(new Rect(r.x, y, r.width, 26 * k), "DK Dimercia", names); y += 34 * k;
+            }
+            else { GUI.Label(new Rect(r.x, y, r.width, 28 * k), "Elie Stone (Stony AI CEO)  ·  DK Dimercia", names); y += 36 * k; }
             GUI.Label(new Rect(r.x, y, r.width, 26 * k), "Stony AI Production", new GUIStyle(c) { fontStyle = FontStyle.Bold }); y += 30 * k;
             GUI.Label(new Rect(r.x, y, r.width, 24 * k), L("music_by"), c); y += 26 * k;
             GUI.Label(new Rect(r.x, y, r.width, 24 * k), L("made_with"), c); y += 30 * k;

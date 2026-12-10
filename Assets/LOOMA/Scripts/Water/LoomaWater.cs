@@ -14,6 +14,8 @@ namespace Looma
 
         [Header("Simulation")]
         public float cellSize = 0.2f;
+        /// <summary>Pas de la simulation (1/60 s ; 1/30 s dans le profil navigateur allégé).</summary>
+        public float simStep = 1f / 60f;
         public float waveSpeed = 2.2f;         // m/s
         [Range(0.9f, 1f)] public float damping = 0.986f;
         public float maxHeight = 0.55f;
@@ -97,7 +99,7 @@ namespace Looma
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mr.receiveShadows = true;
 
-            float dt = 1f / 60f;
+            float dt = simStep;
             float c = waveSpeed * dt / cellSize;
             _k = Mathf.Min(c * c, 0.45f);
             _ready = true;
@@ -114,7 +116,7 @@ namespace Looma
             AmbientLife(Time.deltaTime);
 
             _accum += Mathf.Min(Time.deltaTime, 0.1f);
-            const float step = 1f / 60f;
+            float step = simStep;
             int steps = 0;
             while (_accum >= step && steps < 2)
             {

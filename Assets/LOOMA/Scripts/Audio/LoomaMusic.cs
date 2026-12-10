@@ -116,7 +116,10 @@ namespace Looma
             _currentId = id;
             AudioClip clip = null;
             yield return LoadClip(id, c => clip = c);
+            // Morceau absent (ex. version web allégée) : on garde le thème principal plutôt que le silence.
+            if (clip == null && id != MainTheme) yield return LoadClip(MainTheme, c => clip = c);
             if (_currentId != id) yield break; // un autre morceau a été demandé entre-temps
+            if (clip != null && _a.clip == clip && _a.isPlaying) yield break; // déjà en cours (repli sur le même thème)
             if (_fade != null) StopCoroutine(_fade);
             _fade = StartCoroutine(Crossfade(clip, fade));
         }
@@ -161,6 +164,16 @@ namespace Looma
         {
             if (_fade == null && _a != null) _a.volume = Target;
         }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // Navigateur : le son n'est autorisé qu'après un premier toucher ; on relance alors la musique si elle s'est arrêtée.
+        void OnGUI()
+        {
+            var e = Event.current;
+            if ((e.type == EventType.MouseDown || e.type == EventType.TouchDown) && _fade == null && _a != null && _a.clip != null && !_a.isPlaying)
+            { _a.volume = Target; _a.Play(); }
+        }
+#endif
 
         void Update()
         {

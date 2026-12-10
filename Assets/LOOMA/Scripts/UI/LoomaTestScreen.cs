@@ -50,13 +50,14 @@ namespace Looma
             _label = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(11 * k), normal = { textColor = new Color(0.85f, 1f, 0.92f) } };
         }
 
-        /// <summary>Mise en page sans défilement, pensée pour un écran paysage de 844×390 points (iPhone) :
-        /// une rangée d'onglets d'univers, puis les 6 niveaux de l'univers choisi en gros boutons (≥ 44 points).</summary>
+        /// <summary>Mise en page sans défilement, pensée pour un écran portrait de 390×844 points (iPhone ; le jeu se joue
+        /// à la verticale) et qui reste lisible en paysage : onglets d'univers, puis les 6 niveaux en gros boutons (≥ 44 points).</summary>
         void OnGUI()
         {
             if (LoomaSplash.Active) return; // l'écran d'ouverture Stony AI passe d'abord
             Rect safe = Screen.safeArea;
-            float k = Mathf.Max(0.5f, Mathf.Min(safe.height / 390f, safe.width / 844f));
+            bool portrait = Screen.height >= Screen.width;
+            float k = portrait ? Mathf.Max(0.5f, Mathf.Min(safe.width / 390f, safe.height / 844f)) : Mathf.Max(0.5f, Mathf.Min(safe.height / 390f, safe.width / 844f));
             Styles(k);
             GUI.depth = -100;
             float top = Screen.height - safe.yMax;
@@ -72,12 +73,21 @@ namespace Looma
             float pad = 10 * k, gap = 6 * k;
             float x = safe.xMin + pad, y = top + 6 * k, w = safe.width - 2 * pad;
 
-            GUI.Label(new Rect(x, y, w * 0.5f, 24 * k), "LOOMA - écran Test", _title);
-            GUI.Label(new Rect(x + w * 0.42f, y + 4 * k, w * 0.58f, 20 * k), $"{Mathf.RoundToInt(_fps)} images/s  ·  Éclats : {LoomaProgress.Shards}  ·  {SystemInfo.deviceModel}", _label);
-            y += 26 * k;
+            string info = $"{Mathf.RoundToInt(_fps)} images/s  ·  Éclats : {LoomaProgress.Shards}  ·  {SystemInfo.deviceModel}";
+            if (portrait)
+            {
+                GUI.Label(new Rect(x, y, w, 24 * k), "LOOMA - écran Test", _title); y += 24 * k;
+                GUI.Label(new Rect(x, y, w, 20 * k), info, _label); y += 22 * k;
+            }
+            else
+            {
+                GUI.Label(new Rect(x, y, w * 0.5f, 24 * k), "LOOMA - écran Test", _title);
+                GUI.Label(new Rect(x + w * 0.42f, y + 4 * k, w * 0.58f, 20 * k), info, _label);
+                y += 26 * k;
+            }
 
             float bw = (w - 2 * gap) / 3f, bh = 44 * k;
-            if (GUI.Button(new Rect(x, y, bw, bh), "▶ Jouer normalement", _btn)) _open = false;
+            if (GUI.Button(new Rect(x, y, bw, bh), "Jouer normalement", _btn)) _open = false;
             if (GUI.Button(new Rect(x + bw + gap, y, bw, bh), "Réinitialiser la progression", _btn)) LoomaProgress.ResetAll();
             bool low = LoomaAmbientFauna.QualityScale < 1f;
             if (GUI.Button(new Rect(x + 2 * (bw + gap), y, bw, bh), low ? "Mode 30 i/s : OUI" : "Mode 30 i/s : non", _btn))
@@ -102,7 +112,7 @@ namespace Looma
             var unis = _unis;
             if (unis.Count == 0) return;
             if (_universe == null || !unis.Contains(_universe)) _universe = unis[0];
-            int perRow = Mathf.Min(unis.Count, 6), tabRows = (unis.Count + perRow - 1) / perRow;
+            int perRow = Mathf.Min(unis.Count, portrait ? 3 : 6), tabRows = (unis.Count + perRow - 1) / perRow;
             float tw = (w - (perRow - 1) * gap) / perRow, th = 44 * k;
             for (int i = 0; i < unis.Count; i++)
             {
@@ -110,18 +120,19 @@ namespace Looma
                 bool sel = unis[i] == _universe;
                 GUI.backgroundColor = sel ? new Color(0.35f, 0.95f, 0.7f) : Color.white;
                 var l0 = FirstLevel(unis[i]);
-                if (GUI.Button(r, (sel ? "● " : "") + (l0 != null ? l0.UniverseName : unis[i]), _tab)) _universe = unis[i];
+                if (GUI.Button(r, (sel ? "> " : "") + (l0 != null ? l0.UniverseName : unis[i]), _tab)) _universe = unis[i];
             }
             GUI.backgroundColor = Color.white;
             y += tabRows * (th + gap) + gap;
 
             // Les 6 niveaux de l'univers choisi : 2 rangées de 3 gros boutons, occupant la place restante.
             float bottom = Screen.height - safe.yMin - pad; // bas de la zone sûre (repère IMGUI : y vers le bas)
-            float lh = Mathf.Max(48 * k, (bottom - y - gap) / 2f);
-            float lw = (w - 2 * gap) / 3f;
+            int cols = portrait ? 2 : 3, rows = 6 / cols;
+            float lh = Mathf.Max(48 * k, (bottom - y - (rows - 1) * gap) / rows);
+            float lw = (w - (cols - 1) * gap) / cols;
             for (int n = 1; n <= LoomaProgress.LevelsPerUniverse; n++)
             {
-                var r = new Rect(x + ((n - 1) % 3) * (lw + gap), y + ((n - 1) / 3) * (lh + gap), lw, lh);
+                var r = new Rect(x + ((n - 1) % cols) * (lw + gap), y + ((n - 1) / cols) * (lh + gap), lw, lh);
                 if (!_exists.TryGetValue(_universe + n, out bool exists) || !exists) { GUI.enabled = false; GUI.Button(r, $"0{n} — à venir", _btn); GUI.enabled = true; continue; }
                 var l = Cached(_universe, n);
                 int stars = LoomaProgress.Stars(_universe, n);

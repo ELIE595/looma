@@ -115,7 +115,8 @@ namespace Looma
         void OnGUI()
         {
             if (_powers == null || LoomaSplash.Active) return;
-            float s = Mathf.Max(0.5f, Screen.height / 720f);
+            bool portrait = Screen.height > Screen.width;
+            float s = Mathf.Max(0.5f, portrait ? Screen.width / 420f : Screen.height / 720f);
             if (_btn == null || Mathf.Abs(s - _styleScale) > 0.01f)
             {
                 _styleScale = s;
@@ -143,10 +144,12 @@ namespace Looma
             Rect safe = Screen.safeArea;
             float bw = 210f * s, bh = 62f * s, gap = 10f * s;
             float x = safe.xMax - 16f * s - bw, y = Screen.height - safe.yMin - 16f * s - bh;
+            // Portrait : les boutons se partagent le bas de l'écran, côte à côte, à portée de pouce.
+            if (portrait) bw = Mathf.Min(210f * s, (safe.width - 32f * s - gap * (_powers.Length - 1)) / _powers.Length);
             LoomaHud.ExternalRects.Clear();
             for (int i = _powers.Length - 1; i >= 0; i--)
             {
-                var r = new Rect(x, y, bw, bh);
+                var r = portrait ? new Rect(safe.xMax - 16f * s - (_powers.Length - i) * bw - (_powers.Length - 1 - i) * gap, y, bw, bh) : new Rect(x, y, bw, bh);
                 LoomaHud.ExternalRects.Add(r);
                 float left = _ready[i] - Time.time;
                 bool ok = left <= 0f;
@@ -154,7 +157,7 @@ namespace Looma
                 string label = _powers[i].character + "\n" + _powers[i].name[(int)LoomaLoc.Current] + (ok ? "" : $"  ({Mathf.CeilToInt(left)} s)");
                 if (GUI.Button(r, label, _btn)) Use(i);
                 GUI.enabled = true;
-                y -= bh + gap;
+                if (!portrait) y -= bh + gap;
             }
         }
     }

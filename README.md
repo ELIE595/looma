@@ -41,7 +41,7 @@ Assets/LOOMA/
   Scripts/Core/       LoomaLevel (construit le niveau), forme du terrain, palette, générateur de maillages
   Scripts/Water/      LoomaWater (simulation des vagues), LoomaFlow (courants)
   Scripts/Input/      LoomaGestures (toucher, appui long, glisser, deux doigts)
-  Scripts/Camera/     LoomaCameraRig (caméra rapprochée)
+  Scripts/Camera/     LoomaCameraRig (caméra rapprochée, cadrage adapté au portrait)
   Scripts/World/      décor procédural, feuilles et nénuphars flottants, roseaux, vent
   Scripts/Creatures/  poissons, grenouille, libellules, papillons, escargot
   Scripts/Gameplay/   découverte des espèces, textes FR/EN/ES
@@ -68,3 +68,10 @@ Le compteur d'images par seconde s'affiche en bas à gauche pendant les tests.
 2. Remplacer les placeholders par les assets approuvés (Art Bible → Blender → Unity).
 3. Serveur de contenu pour l'espace admin (mises à jour en direct sans republier sur les stores).
 4. Carte du monde isométrique et les 10 autres univers.
+
+## Format
+
+LOOMA se joue **en portrait** (téléphone à la verticale), sur Android, iPhone et dans la version web.
+Les règles de caméra et d'interface sont dans `docs/LOOMA_ART_BIBLE.md`. Dans le navigateur, le jeu utilise un profil de rendu allégé
+(`Scripts/Core/LoomaWebProfile.cs`) ; les applications gardent la haute qualité.
+

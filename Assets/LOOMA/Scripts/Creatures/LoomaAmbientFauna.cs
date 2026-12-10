@@ -57,6 +57,7 @@ namespace Looma
         public static float QualityScale => PlayerPrefs.GetInt("looma_quality_30fps", Application.platform == RuntimePlatform.WebGLPlayer ? 1 : 0) == 1 ? 0.5f : 1f; // navigateur : 30 i/s et ambiance réduite par défaut
 
         readonly List<Group> _groups = new List<Group>();
+        int _ambientUsed;
         Material _mat;
         LoomaEnvironmentResult _env;
         Camera _cam;
@@ -105,6 +106,13 @@ namespace Looma
         {
             var g = new Group { entry = e, size = 1f, speed = 1f };
             int count = Mathf.Max(1, Mathf.RoundToInt(e.count * (string.IsNullOrEmpty(e.discover) ? QualityScale : 1f)));
+            // Profil navigateur : 25 animaux d'ambiance au plus (les espèces à découvrir sont toujours présentes).
+            if (LoomaWebProfile.Light && string.IsNullOrEmpty(e.discover))
+            {
+                count = Mathf.Min(count, LoomaWebProfile.MaxAmbientAnimals - _ambientUsed);
+                if (count <= 0) return null;
+            }
+            if (string.IsNullOrEmpty(e.discover)) _ambientUsed += count;
             int groups = Mathf.Clamp(e.groups, 1, count);
             if (!string.IsNullOrEmpty(e.discover) && System.Enum.TryParse(e.discover, out SpeciesId sp)) { g.discoverable = true; g.species = sp; }
             switch (e.look)
