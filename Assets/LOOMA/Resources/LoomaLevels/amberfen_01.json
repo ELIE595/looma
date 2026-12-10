@@ -1,0 +1,252 @@
+{
+    "id": "amberfen_01",
+    "universe": "amberfen",
+    "universeName": {
+        "fr": "AMBERFEN",
+        "en": "AMBERFEN",
+        "es": "AMBERFEN"
+    },
+    "title": {
+        "fr": "01 — Amber Gate",
+        "en": "01 — Amber Gate",
+        "es": "01 — Amber Gate"
+    },
+    "completeText": {
+        "fr": "Tu as découvert toutes les espèces de Amber Gate.",
+        "en": "You discovered every species of Amber Gate.",
+        "es": "Descubriste todas las especies de Amber Gate."
+    },
+    "mainDiscovery": {
+        "fr": "Fais couler l'eau couleur thé le long des planches : les agrions s'envolent.",
+        "en": "Guide the tea-coloured water along the boardwalk: the damselflies take off.",
+        "es": "Lleva el agua color té junto a las pasarelas: los caballitos del diablo alzan el vuelo."
+    },
+    "scene": "Amberfen_01_AmberGate",
+    "number": 1,
+    "levelKey": "",
+    "completeKey": "",
+    "nextScene": "Amberfen_02_SunStumpPond",
+    "streamPath": [
+        {
+            "x": -8.600000381469727,
+            "y": 9.0
+        },
+        {
+            "x": -6.599999904632568,
+            "y": 7.300000190734863
+        },
+        {
+            "x": -4.599999904632568,
+            "y": 7.5
+        },
+        {
+            "x": -2.700000047683716,
+            "y": 5.699999809265137
+        },
+        {
+            "x": -1.5,
+            "y": 3.4000000953674316
+        },
+        {
+            "x": -0.30000001192092896,
+            "y": 1.600000023841858
+        },
+        {
+            "x": 1.0,
+            "y": 0.20000000298023224
+        }
+    ],
+    "widthStart": 0.699999988079071,
+    "widthEnd": 1.100000023841858,
+    "bedDepth": 0.41999998688697815,
+    "streamSpeed": 0.550000011920929,
+    "rapids": [],
+    "fordSegment": 3,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 1.2000000476837158,
+        "y": -1.600000023841858
+    },
+    "poolRadii": {
+        "x": 4.400000095367432,
+        "y": 3.4000000953674316
+    },
+    "poolDepth": 1.4500000476837158,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -10.800000190734863,
+        "y": -6.599999904632568,
+        "width": 18.200000762939453,
+        "height": 17.799999237060547
+    },
+    "fallHeight": 1.2999999523162842,
+    "logA": {
+        "x": 5.599999904632568,
+        "y": 0.0,
+        "z": 2.200000047683716
+    },
+    "logB": {
+        "x": 8.399999618530273,
+        "y": 0.0,
+        "z": 0.4000000059604645
+    },
+    "camTarget": {
+        "x": 0.6000000238418579,
+        "y": 0.0,
+        "z": -0.800000011920929
+    },
+    "camYaw": -18.0,
+    "camDistance": 11.0,
+    "panMin": {
+        "x": -7.0,
+        "y": -5.5
+    },
+    "panMax": {
+        "x": 7.0,
+        "y": 7.5
+    },
+    "species": [
+        "AzureDamselfly",
+        "GrassFrog",
+        "Curlew",
+        "ViviparousLizard"
+    ],
+    "minnows": 0,
+    "trout": 0,
+    "dragonflies": 0,
+    "butterflies": 0,
+    "kingfishers": 0,
+    "lilyPads": 0,
+    "reeds": 24,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 0,
+    "waterDamping": 0.9860000014305115,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 1.0,
+            "g": 0.8,
+            "b": 0.5,
+            "a": 1.0
+        },
+        "sunIntensity": 1.25,
+        "shadowStrength": 0.7,
+        "ambientSky": {
+            "r": 0.68,
+            "g": 0.6,
+            "b": 0.5,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.58,
+            "g": 0.48,
+            "b": 0.34,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.3,
+            "g": 0.22,
+            "b": 0.14,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.92,
+            "g": 0.8,
+            "b": 0.6,
+            "a": 1.0
+        },
+        "fogStart": 22.0,
+        "fogEnd": 70.0,
+        "background": {
+            "r": 0.96,
+            "g": 0.86,
+            "b": 0.66,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.62,
+            "g": 0.62,
+            "b": 0.32,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.72,
+            "g": 0.55,
+            "b": 0.3,
+            "a": 0.4
+        },
+        "waterDeep": {
+            "r": 0.3,
+            "g": 0.16,
+            "b": 0.06,
+            "a": 0.9
+        }
+    },
+    "ambient": [
+        {
+            "look": "azure_damselfly",
+            "count": 6,
+            "groups": 2,
+            "discover": "AzureDamselfly"
+        },
+        {
+            "look": "grass_frog",
+            "count": 4,
+            "groups": 2,
+            "discover": "GrassFrog"
+        },
+        {
+            "look": "curlew",
+            "count": 1,
+            "groups": 1,
+            "discover": "Curlew"
+        },
+        {
+            "look": "viviparous_lizard",
+            "count": 3,
+            "groups": 2,
+            "discover": "ViviparousLizard"
+        },
+        {
+            "look": "bee",
+            "count": 6,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "blue_butterfly",
+            "count": 4,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "great_tit",
+            "count": 2,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "stickleback",
+            "count": 14,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "strider",
+            "count": 6,
+            "groups": 2,
+            "discover": ""
+        }
+    ],
+    "petals": 0,
+    "crystals": 0,
+    "troutLeap": false,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0,
+    "statut": "concept_review ; fiche docs/design/amberfen_niveaux_prompts_v1.md ; eau qui s'éclaircit (Filtre d'ambre) et fossiles pas encore jouables"
+}

@@ -1,0 +1,512 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!29 &1
+OcclusionCullingSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_OcclusionBakeSettings:
+    smallestOccluder: 5
+    smallestHole: 0.25
+    backfaceThreshold: 100
+  m_SceneGUID: 00000000000000000000000000000000
+  m_OcclusionCullingData: {fileID: 0}
+--- !u!104 &2
+RenderSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 10
+  m_Fog: 0
+  m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  m_FogMode: 3
+  m_FogDensity: 0.01
+  m_LinearFogStart: 0
+  m_LinearFogEnd: 300
+  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
+  m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
+  m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+  m_AmbientIntensity: 1
+  m_AmbientMode: 0
+  m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
+  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_HaloStrength: 0.5
+  m_FlareStrength: 1
+  m_FlareFadeSpeed: 3
+  m_HaloTexture: {fileID: 0}
+  m_SpotCookie: {fileID: 10001, guid: 0000000000000000e000000000000000, type: 0}
+  m_DefaultReflectionMode: 0
+  m_DefaultReflectionResolution: 128
+  m_ReflectionBounces: 1
+  m_ReflectionIntensity: 1
+  m_CustomReflection: {fileID: 0}
+  m_Sun: {fileID: 0}
+  m_UseRadianceAmbientProbe: 0
+--- !u!157 &3
+LightmapSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 13
+  m_BakeOnSceneLoad: 0
+  m_GISettings:
+    serializedVersion: 2
+    m_BounceScale: 1
+    m_IndirectOutputScale: 1
+    m_AlbedoBoost: 1
+    m_EnvironmentLightingMode: 0
+    m_EnableBakedLightmaps: 1
+    m_EnableRealtimeLightmaps: 0
+  m_LightmapEditorSettings:
+    serializedVersion: 12
+    m_Resolution: 2
+    m_BakeResolution: 40
+    m_AtlasSize: 1024
+    m_AO: 0
+    m_AOMaxDistance: 1
+    m_CompAOExponent: 1
+    m_CompAOExponentDirect: 0
+    m_ExtractAmbientOcclusion: 0
+    m_Padding: 2
+    m_LightmapParameters: {fileID: 0}
+    m_LightmapsBakeMode: 1
+    m_TextureCompression: 1
+    m_ReflectionCompression: 2
+    m_MixedBakeMode: 2
+    m_BakeBackend: 2
+    m_PVRSampling: 1
+    m_PVRDirectSampleCount: 32
+    m_PVRSampleCount: 512
+    m_PVRBounces: 2
+    m_PVREnvironmentSampleCount: 256
+    m_PVREnvironmentReferencePointCount: 2048
+    m_PVRFilteringMode: 1
+    m_PVRDenoiserTypeDirect: 1
+    m_PVRDenoiserTypeIndirect: 1
+    m_PVRDenoiserTypeAO: 1
+    m_PVRFilterTypeDirect: 0
+    m_PVRFilterTypeIndirect: 0
+    m_PVRFilterTypeAO: 0
+    m_PVREnvironmentMIS: 1
+    m_PVRCulling: 1
+    m_PVRFilteringGaussRadiusDirect: 1
+    m_PVRFilteringGaussRadiusIndirect: 1
+    m_PVRFilteringGaussRadiusAO: 1
+    m_PVRFilteringAtrousPositionSigmaDirect: 0.5
+    m_PVRFilteringAtrousPositionSigmaIndirect: 2
+    m_PVRFilteringAtrousPositionSigmaAO: 1
+    m_ExportTrainingData: 0
+    m_TrainingDataDestination: TrainingData
+    m_LightProbeSampleCountMultiplier: 4
+  m_LightingDataAsset: {fileID: 20201, guid: 0000000000000000f000000000000000, type: 0}
+  m_LightingSettings: {fileID: 0}
+--- !u!196 &4
+NavMeshSettings:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_BuildSettings:
+    serializedVersion: 3
+    agentTypeID: 0
+    agentRadius: 0.5
+    agentHeight: 2
+    agentSlope: 45
+    agentClimb: 0.4
+    ledgeDropHeight: 0
+    maxJumpAcrossDistance: 0
+    minRegionArea: 2
+    manualCellSize: 0
+    cellSize: 0.16666667
+    manualTileSize: 0
+    tileSize: 256
+    buildHeightMesh: 0
+    maxJobWorkers: 0
+    preserveTilesOutsideBounds: 0
+    debug:
+      m_Flags: 0
+  m_NavMeshData: {fileID: 0}
+--- !u!1 &206811363
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 206811365}
+  - component: {fileID: 206811364}
+  m_Layer: 0
+  m_Name: LOOMA_Level
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &206811364
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 206811363}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b34331603f426942bff1b12601cacf7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Looma.LoomaLevel
+  litShader: {fileID: 4800000, guid: 67ad5f709e4ca81449aff48f566f9086, type: 3}
+  waterShader: {fileID: 4800000, guid: 66da024fc1b040148be99a643644d7e2, type: 3}
+  unlitShader: {fileID: 4800000, guid: 5819fc9c88204114a8b60dd7b83191ca, type: 3}
+  terrainShader: {fileID: 4800000, guid: 2693e42ddfbc3a44dbc4a6ab391ba9e1, type: 3}
+  waterfallShader: {fileID: 4800000, guid: 4e0f75fa12f860e4c95160c7a778397c, type: 3}
+  particleShader: {fileID: 4800000, guid: f470c878d3bbdb541bc6c2c12fa9942e, type: 3}
+  groundLayers:
+  - {fileID: 2800000, guid: d9e5ef1d6e427064dbbef112cdd32cc0, type: 3}
+  - {fileID: 2800000, guid: 6a24339e5b0534b42a74e940c9302ba7, type: 3}
+  - {fileID: 2800000, guid: d7bd1a15f70aac34a94849989315c095, type: 3}
+  - {fileID: 2800000, guid: 9577af033cce4ce4584b3f59d9b7c726, type: 3}
+  - {fileID: 2800000, guid: cac40f2455deafc478e5d80150638e6b, type: 3}
+  nature:
+  - id: Branches_A
+    role: 14
+    mesh: {fileID: 3911517426957975065, guid: b5e23083ef2c7fc4b9ebb28a14e32ff2, type: 3}
+    lod1: {fileID: 3911517426957975065, guid: c6f8364b851b2414aaf78f89c079dc00, type: 3}
+    material: {fileID: 2100000, guid: 6b74bf34ffaac8841b0db1f0e8ee926a, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Branches_B
+    role: 14
+    mesh: {fileID: 2643797060547149132, guid: f45ccd21852723a44a8ab2b8b36ebdc7, type: 3}
+    lod1: {fileID: 2643797060547149132, guid: 58b441e1160843e43938dfb55a9eb88a, type: 3}
+    material: {fileID: 2100000, guid: 6b74bf34ffaac8841b0db1f0e8ee926a, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Branches_C
+    role: 14
+    mesh: {fileID: 3146292537800799480, guid: ac7dcf63ce9a5234a9b248b8bed41ff3, type: 3}
+    lod1: {fileID: 3146292537800799480, guid: 689f8b62c6969d1488bec61987fd1658, type: 3}
+    material: {fileID: 2100000, guid: 6b74bf34ffaac8841b0db1f0e8ee926a, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Dead_Trunk
+    role: 2
+    mesh: {fileID: 7901781921109505916, guid: c712ec1bd0f996945aac6246c3a36e5f, type: 3}
+    lod1: {fileID: 7901781921109505916, guid: 936356e535029d64da3bdd4c9cc3c8b7, type: 3}
+    material: {fileID: 2100000, guid: 9b62529dfa76bb14aa37da5c4f8d96c2, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Dead_Trunk_02
+    role: 2
+    mesh: {fileID: -9199084951226869516, guid: 00d4342f66105324fb28f0f2827a496a, type: 3}
+    lod1: {fileID: -9199084951226869516, guid: 7724f3f75b52b064b8086bab74a92993, type: 3}
+    material: {fileID: 2100000, guid: b7d9335fada76234fa89e25f749e115c, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Fern_A
+    role: 4
+    mesh: {fileID: 253913410481717946, guid: 1e700693c5f9ff246b144b6e9fd33227, type: 3}
+    lod1: {fileID: 253913410481717946, guid: 3ab1017592f08ea45abbcef41a3a9f8a, type: 3}
+    material: {fileID: 2100000, guid: 19c2c790b22c6a54baa8076d79e09119, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Fern_B
+    role: 4
+    mesh: {fileID: -502839478152747178, guid: 2de6f8ac41bc6184b9be230e5be45851, type: 3}
+    lod1: {fileID: -502839478152747178, guid: 40a6b922e8b795540be4d6634da13d68, type: 3}
+    material: {fileID: 2100000, guid: 19c2c790b22c6a54baa8076d79e09119, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Fern_C
+    role: 4
+    mesh: {fileID: 374854278960500380, guid: 9677766d50b952a4b8af8b35087d8a28, type: 3}
+    lod1: {fileID: 374854278960500380, guid: 0a18950c95e23f8408a778ec54e92658, type: 3}
+    material: {fileID: 2100000, guid: 19c2c790b22c6a54baa8076d79e09119, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Fern_D
+    role: 4
+    mesh: {fileID: -6744977326665079779, guid: 02a775812f0fda845a51cf9b9b512ead, type: 3}
+    lod1: {fileID: -6744977326665079779, guid: f0425efaa25aa3c42b171cf9c706766b, type: 3}
+    material: {fileID: 2100000, guid: 19c2c790b22c6a54baa8076d79e09119, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Moss_Clump
+    role: 8
+    mesh: {fileID: 8125551769850734013, guid: 88e57b708aaa5b4448c716cac3e9176f, type: 3}
+    lod1: {fileID: 8125551769850734013, guid: b1d121d10c9db0b43ae7c897e75bcdfc, type: 3}
+    material: {fileID: 2100000, guid: 37e235e26f7cf0b4ba3c346b2c91f421, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Rock_Moss_01
+    role: 0
+    mesh: {fileID: -4848386093989682798, guid: b134cdff2988b4443aa1d6355aad5047, type: 3}
+    lod1: {fileID: -4848386093989682798, guid: 6f37d2ec41aa71443b67369348ef0c2f, type: 3}
+    material: {fileID: 2100000, guid: d1c0b0a1961cc5042b4fadd5beae165e, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Rock_Moss_02
+    role: 0
+    mesh: {fileID: 5402921073967312529, guid: e6043c1e434e81847a19aeca681640da, type: 3}
+    lod1: {fileID: 5402921073967312529, guid: 077ff3ea8793c1b42866d5e3908d430d, type: 3}
+    material: {fileID: 2100000, guid: d1c0b0a1961cc5042b4fadd5beae165e, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Rock_Moss_03
+    role: 0
+    mesh: {fileID: 8398521489452520622, guid: 637be52da0e684144a071bb98d1dce08, type: 3}
+    lod1: {fileID: 8398521489452520622, guid: 2d285bde9646d3f40804cd7f97d2a83b, type: 3}
+    material: {fileID: 2100000, guid: d1c0b0a1961cc5042b4fadd5beae165e, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Rock_Moss_04
+    role: 0
+    mesh: {fileID: -1760120882514712490, guid: ba5f6ad306019794ea7a0cbfca2799ce, type: 3}
+    lod1: {fileID: -1760120882514712490, guid: afb328b72fab2914092e299461613a32, type: 3}
+    material: {fileID: 2100000, guid: d1c0b0a1961cc5042b4fadd5beae165e, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Rock_Moss_05
+    role: 0
+    mesh: {fileID: 1155397995247216502, guid: 893ee6876377655468f50a6e3c7efd77, type: 3}
+    lod1: {fileID: 1155397995247216502, guid: 69d723ffe64c21d45af927da38d2f0a7, type: 3}
+    material: {fileID: 2100000, guid: d1c0b0a1961cc5042b4fadd5beae165e, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Rock_Moss_06
+    role: 0
+    mesh: {fileID: -4727982064446251677, guid: ee7355b88041f974e8ce45a1866962c2, type: 3}
+    lod1: {fileID: -4727982064446251677, guid: ae350403dcab41f47826cb4c646f323e, type: 3}
+    material: {fileID: 2100000, guid: d1c0b0a1961cc5042b4fadd5beae165e, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Rock_Moss_07
+    role: 0
+    mesh: {fileID: 4151648090684866742, guid: d02142307e9f4c24fa7cea2f95bc309a, type: 3}
+    lod1: {fileID: 4151648090684866742, guid: dda02a720eea0fe4a8e3a6aae3e74285, type: 3}
+    material: {fileID: 2100000, guid: 8d256edb742ff2d479af5e776d2a848f, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Rock_Moss_08
+    role: 0
+    mesh: {fileID: 9223098342618962211, guid: dabc46bb15f3f5e409de937d932cb986, type: 3}
+    lod1: {fileID: 9223098342618962211, guid: 1e3bbcafabf763743ba0135b734b5d89, type: 3}
+    material: {fileID: 2100000, guid: 8d256edb742ff2d479af5e776d2a848f, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Rock_Moss_09
+    role: 0
+    mesh: {fileID: 2345640363868180907, guid: 3ac949d433fc2404a932cb72eec92fac, type: 3}
+    lod1: {fileID: 2345640363868180907, guid: dc9a88e0bf98a8e41908fe4a7650671e, type: 3}
+    material: {fileID: 2100000, guid: 8d256edb742ff2d479af5e776d2a848f, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Rock_Moss_10
+    role: 0
+    mesh: {fileID: -1267859791996097220, guid: 25a30d684d71341478db1a8ebd625f57, type: 3}
+    lod1: {fileID: -1267859791996097220, guid: 63acbc0d9ab1d764b803b7c90f645248, type: 3}
+    material: {fileID: 2100000, guid: 8d256edb742ff2d479af5e776d2a848f, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Rock_Moss_11
+    role: 0
+    mesh: {fileID: 6249987949728894040, guid: 7220fbf88fc585e43a4d1e643e689d9d, type: 3}
+    lod1: {fileID: 6249987949728894040, guid: 4528a2c401f6c2d4d8d467c160b8664a, type: 3}
+    material: {fileID: 2100000, guid: 8d256edb742ff2d479af5e776d2a848f, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Rock_Moss_12
+    role: 0
+    mesh: {fileID: 5091283317262193037, guid: 953b3c12474ed7147ad76ba1c4fbf334, type: 3}
+    lod1: {fileID: 5091283317262193037, guid: 9a1e9ac821d249d40a6c2862971cff7a, type: 3}
+    material: {fileID: 2100000, guid: 8d256edb742ff2d479af5e776d2a848f, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Rock_Moss_13
+    role: 0
+    mesh: {fileID: 342408501666758129, guid: c45b38c034f940f45a1c926955758cfc, type: 3}
+    lod1: {fileID: 342408501666758129, guid: 724af8c617d1cf944a90b003a6666a7d, type: 3}
+    material: {fileID: 2100000, guid: 8d256edb742ff2d479af5e776d2a848f, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Root_Cluster
+    role: 3
+    mesh: {fileID: 602554683174512954, guid: 594bdb62a85f5374eb9e2e7fff6c6a35, type: 3}
+    lod1: {fileID: 602554683174512954, guid: 4ff278fa7f69bcc46b5c47900f99c80e, type: 3}
+    material: {fileID: 2100000, guid: 2a7845b7413616c4f9da7b787f749096, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Shrub_Broad_A
+    role: 5
+    mesh: {fileID: -2923084864270251801, guid: f313de351527f99469eb04eb2fd7d93d, type: 3}
+    lod1: {fileID: -2923084864270251801, guid: dd5801af17d9923449e21f28551de93f, type: 3}
+    material: {fileID: 2100000, guid: 55cc6a6695268e842b228e45ae002f42, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Shrub_Broad_B
+    role: 5
+    mesh: {fileID: 7652405562790300713, guid: 050347ce4a4e3eb4b8a23887905cf0f6, type: 3}
+    lod1: {fileID: 7652405562790300713, guid: f7ecf684b050a4e4f98f57b4e96ccd16, type: 3}
+    material: {fileID: 2100000, guid: 55cc6a6695268e842b228e45ae002f42, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Shrub_Broad_C
+    role: 5
+    mesh: {fileID: 8415292176232934020, guid: a208100b55e22a14f9378ff40451fe94, type: 3}
+    lod1: {fileID: 8415292176232934020, guid: 833eeeb74eadca24d97b1c2d8fd4d8f3, type: 3}
+    material: {fileID: 2100000, guid: 55cc6a6695268e842b228e45ae002f42, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Shrub_Broad_D
+    role: 5
+    mesh: {fileID: -3647207724231661736, guid: ca22975ec98a313459af2cc13d97cc04, type: 3}
+    lod1: {fileID: -3647207724231661736, guid: 8788a3967107ee141968cb557b02ebec, type: 3}
+    material: {fileID: 2100000, guid: 55cc6a6695268e842b228e45ae002f42, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Shrub_Low
+    role: 7
+    mesh: {fileID: -4777739491718859028, guid: 2906ec0d059846b4f9690be9e5742c9c, type: 3}
+    lod1: {fileID: -4777739491718859028, guid: 8456cefae34025b44b3d0ceccf0753ec, type: 3}
+    material: {fileID: 2100000, guid: 6e613d17f86ee854e8607266402ec4bf, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Shrub_Small_A
+    role: 6
+    mesh: {fileID: -7282079957157916322, guid: 336f844c42a76e14a90dc25add24243f, type: 3}
+    lod1: {fileID: -7282079957157916322, guid: f51d9d44d1da1dd49ba3a28b97194633, type: 3}
+    material: {fileID: 2100000, guid: a1fa692f0ab437f44badc42511bcefe2, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Shrub_Small_B
+    role: 6
+    mesh: {fileID: 7550592072437138592, guid: 135ef26f33325b44bb7d96ecb2b3e49a, type: 3}
+    lod1: {fileID: 7550592072437138592, guid: 81d89a7e0cbc89c48ba06be7fbeaeafa, type: 3}
+    material: {fileID: 2100000, guid: a1fa692f0ab437f44badc42511bcefe2, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Shrub_Small_C
+    role: 6
+    mesh: {fileID: 8512123824881073753, guid: f46c605e15ca9d64aa595af5f588aba4, type: 3}
+    lod1: {fileID: 8512123824881073753, guid: 3899b62d59787064294212668bb6dcc3, type: 3}
+    material: {fileID: 2100000, guid: a1fa692f0ab437f44badc42511bcefe2, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Shrub_Small_D
+    role: 6
+    mesh: {fileID: 829541927638533584, guid: bbed7163085487a42ba86b4707689455, type: 3}
+    lod1: {fileID: 829541927638533584, guid: 4f232ebe4c3505145b074eff5fdc12a6, type: 3}
+    material: {fileID: 2100000, guid: a1fa692f0ab437f44badc42511bcefe2, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Stump_01
+    role: 1
+    mesh: {fileID: -4041660393761372786, guid: 225c52444288a244aaa7e0dffa66c7a4, type: 3}
+    lod1: {fileID: -4041660393761372786, guid: c0ec2f3a44f3e994893ee3234bc8002b, type: 3}
+    material: {fileID: 2100000, guid: ebfdd418c26f15043ba4939e92a2b268, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Stump_02
+    role: 1
+    mesh: {fileID: -187964366920933637, guid: ef20cceedd3601c42aaf157ce637acd7, type: 3}
+    lod1: {fileID: -187964366920933637, guid: 140ce732dc2da784f8fdb00420685563, type: 3}
+    material: {fileID: 2100000, guid: cf592c3857bfd5b4187e2b40e2225486, type: 2}
+    leafMaterial: {fileID: 0}
+    leafSubmesh: -1
+    leafSubmeshLod1: -1
+  - id: Tree_Alder
+    role: 12
+    mesh: {fileID: 5554876008092713418, guid: 5ed7f338a8bcdcb47a7301db64b523bd, type: 3}
+    lod1: {fileID: -2666153323484081614, guid: 6a8681d8ab458b141b7894e12aef5ccb, type: 3}
+    material: {fileID: 2100000, guid: f4a53922a4a529e4ba0721d17efcf4fd, type: 2}
+    leafMaterial: {fileID: 2100000, guid: a482f3e2b00fab84386e0a401a9ad2bc, type: 2}
+    leafSubmesh: 1
+    leafSubmeshLod1: 1
+  - id: Tree_Birch
+    role: 11
+    mesh: {fileID: -4564189257950046731, guid: bcef2402dc628a646ad22d28c3c9c7b2, type: 3}
+    lod1: {fileID: -7840957432360447463, guid: c5b377e79b622994fbfe0813cf5447f6, type: 3}
+    material: {fileID: 2100000, guid: 508438a27a112824aaf60cecb4febfa9, type: 2}
+    leafMaterial: {fileID: 2100000, guid: 64eee0e2604371e47b17e87dbb0bedab, type: 2}
+    leafSubmesh: 1
+    leafSubmeshLod1: 1
+  - id: Tree_Oak
+    role: 9
+    mesh: {fileID: -4393053823562129747, guid: db906afb8a597d54e8fb8a8bebf4356c, type: 3}
+    lod1: {fileID: -6304949081935153236, guid: 90b6e62f259136841bdfa3a6b3d74c83, type: 3}
+    material: {fileID: 2100000, guid: 16cad0103fbee9742b15fc77d660593d, type: 2}
+    leafMaterial: {fileID: 2100000, guid: 1cd8b63cee5e8da4d8b118f865e715dc, type: 2}
+    leafSubmesh: 1
+    leafSubmeshLod1: 1
+  - id: Tree_Willow
+    role: 10
+    mesh: {fileID: 4428982843083193122, guid: 23be25cbdcab9ae43975312d06b1f867, type: 3}
+    lod1: {fileID: -5753391838641214239, guid: c18eedf5c8d113440859651bc97efadc, type: 3}
+    material: {fileID: 2100000, guid: 3763573de9b224343877784a295d487a, type: 2}
+    leafMaterial: {fileID: 2100000, guid: 3cc84b107ce7d3e4282d1ae45f07fa86, type: 2}
+    leafSubmesh: 1
+    leafSubmeshLod1: 1
+  - id: Tree_Young
+    role: 13
+    mesh: {fileID: 2686649908507712401, guid: 6d372cded04542641afacae661792255, type: 3}
+    lod1: {fileID: -179648522911225445, guid: f4e10509127cedb48bf590be605395b5, type: 3}
+    material: {fileID: 2100000, guid: 54e1d48c3e130914e9ec347fd77c7a77, type: 2}
+    leafMaterial: {fileID: 2100000, guid: 4e23dd3f9c53da7439d787038c4e8045, type: 2}
+    leafSubmesh: 1
+    leafSubmeshLod1: 1
+  universe: amberfen
+  levelNumber: 2
+  seed: 641
+  postProcessing: 1
+  minnows: 7
+  trout: 2
+  dragonflies: 2
+  butterflies: 3
+  floatingLeaves: 22
+--- !u!4 &206811365
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 206811363}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1660057539 &9223372036854775807
+SceneRoots:
+  m_ObjectHideFlags: 0
+  m_Roots:
+  - {fileID: 206811365}

@@ -113,6 +113,24 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/LOOMA/Scenes/mangrove_world/MangroveWorld_06_MoonTide.unity
     guid: cdb6348713f8648498160a9d77226707
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/amberfen/Amberfen_01_AmberGate.unity
+    guid: b2271345a2bd6c147b5784aa3bf42713
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/amberfen/Amberfen_02_SunStumpPond.unity
+    guid: d2dad3dddc56e4d428653113c7f9debf
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/amberfen/Amberfen_03_ReedMaze.unity
+    guid: 93ec449acb9f5c540ad336750f5abcaf
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/amberfen/Amberfen_04_ClearCanals.unity
+    guid: 29609a6301ece814fbcac34904069bf3
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/amberfen/Amberfen_05_FossilBog.unity
+    guid: 307ccba20002d1e428de6901ee3034ae
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/amberfen/Amberfen_06_AmberHeart.unity
+    guid: 5aa15f4634218714a9551e3c946976b5
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

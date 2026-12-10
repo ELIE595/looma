@@ -291,3 +291,20 @@
 - **Mesures :** 01 16,1 ms, 02 15,2, 03 16,4, 04 15,6, 05 16,3, 06 14,9 ms (≥ 61 images/s).
 - **Limites :** la marée (basse ou haute toutes les 2 min, pouvoir de Tegra) n'est pas encore jouable ; pas encore de vasière
   ni de plage de sable ; pas encore de plancton lumineux la nuit ; nasique, lamantin et crocodile en formes très simples.
+
+## 2026-12-10 — Amberfen 01 à 06 (branche `dev`, concept_review)
+
+- **D'après la fiche** `docs/design/amberfen_niveaux_prompts_v1.md` : 01 Amber Gate, 02 Sun Stump Pond (nénuphars),
+  03 Reed Maze (45 roseaux), 04 Clear Canals (eau claire turquoise), 05 Fossil Bog, 06 Amber Heart (pierres d'ambre à allumer).
+- **Eau couleur thé** dans les niveaux 01-03, 05 et 06 ; eau claire au 04 (comme si le Filtre d'ambre de Berry était passé).
+- **22 nouvelles espèces** (FR/EN/ES) : agrion jouvencelle, grenouille rousse, courlis cendré, lézard vivipare, dytique,
+  rousserolle effarvatte, butor étoilé, busard des roseaux, panure à moustaches, campagnol amphibie, axolotl, triton crêté,
+  épinoche, gerris, grue cendrée, bécassine des marais, azuré des mouillères, sympétrum strié, scarabée d'ambre (imaginaire),
+  hibou des marais, vison d'Europe, cigogne noire.
+- **Reprises :** la cistude et la couleuvre à collier existaient déjà (un seul modèle, une seule fiche, comme le demande la fiche).
+  Le sympétrum de la fiche est le **sympétrum strié** (Sympetrum striolatum), distinct de la libellule rouge de Dimerss.
+- **Cristaux :** couleur ambre dans Amberfen, bleu glace dans Frozen Highlands.
+- **Mesures :** de 16,7 à 17,8 ms par image (≥ 56 images/s).
+- **Limites :** l'eau qui s'éclaircit (Filtre d'ambre), les fossiles (Mémoire d'ambre) et la danse des grues ne sont pas encore
+  jouables ; pas encore de chemin de planches, de bouleaux, de bruyère ni de droséras ; les pierres d'ambre restent grises tant
+  qu'on ne les touche pas.

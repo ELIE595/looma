@@ -22,12 +22,22 @@ namespace Looma
         {
             new Color(0.45f, 0.95f, 1f), new Color(0.7f, 0.55f, 1f), new Color(0.55f, 1f, 0.85f), new Color(0.95f, 0.6f, 1f),
         };
+        static readonly Color[] AmberTints = // Amberfen : pierres d'ambre (provisoire)
+        {
+            new Color(1f, 0.7f, 0.2f), new Color(1f, 0.55f, 0.15f), new Color(1f, 0.82f, 0.4f), new Color(0.95f, 0.5f, 0.2f),
+        };
+        static readonly Color[] IceTints = // Frozen Highlands : cristaux de glace (provisoire)
+        {
+            new Color(0.75f, 0.92f, 1f), new Color(0.6f, 0.85f, 1f), new Color(0.88f, 0.97f, 1f), new Color(0.65f, 0.8f, 0.95f),
+        };
         static readonly Color Dim = new Color(0.32f, 0.36f, 0.46f, 0.78f), Lit = new Color(1f, 1f, 1f, 0.95f);
 
         public void Init(Material unlit, int count, int seed = 606)
         {
             LitCount = 0;
             var rnd = new System.Random(seed);
+            string uni = LoomaLayout.Current != null ? LoomaLayout.Current.universe : "";
+            Color[] tints = uni == "amberfen" ? AmberTints : uni == "frozen_highlands" ? IceTints : Tints;
             float R() => (float)rnd.NextDouble();
             Rect r = LoomaTerrainShape.WaterRect;
             int placed = 0, tries = 0;
@@ -42,7 +52,7 @@ namespace Looma
                 foreach (var c in _clusters) if ((c.pos - new Vector3(x, 0f, z)).sqrMagnitude < 4f) { far = false; break; }
                 if (!far) continue;
                 float y = LoomaTerrainShape.Height(x, z);
-                Build(unlit, new Vector3(x, y - 0.05f, z), Tints[placed % Tints.Length], rnd);
+                Build(unlit, new Vector3(x, y - 0.05f, z), tints[placed % tints.Length], rnd);
                 placed++;
             }
             LoomaEvents.Tapped += OnTap;
