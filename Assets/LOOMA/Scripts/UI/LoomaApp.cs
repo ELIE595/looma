@@ -92,6 +92,7 @@ namespace Looma
 
         void Start()
         {
+            LoomaContentSync.StartOnce();  // mises à jour de l'espace admin (désactivé tant qu'aucun serveur n'est en ligne)
             Application.targetFrameRate = PlayerPrefs.GetInt("looma_quality_30fps", 0) == 1 ? 30 : 60;
             _white = new Texture2D(1, 1); _white.SetPixel(0, 0, Color.white); _white.Apply();
             if (LoomaAudio.Instance == null) gameObject.AddComponent<LoomaAudio>().Init();
