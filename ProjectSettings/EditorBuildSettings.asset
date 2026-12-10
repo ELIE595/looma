@@ -185,6 +185,24 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/LOOMA/Scenes/forgotten_waters/ForgottenWaters_06_GuardiansHall.unity
     guid: e9af7f3144f079143960a279e856ea43
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/skyfall_springs/SkyfallSprings_01_CloudMeadow.unity
+    guid: cedbcc34b9f383145b31f8850d32752b
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/skyfall_springs/SkyfallSprings_02_RisingSprings.unity
+    guid: 6a0ccf62382c4974fa728485ac8ccd77
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/skyfall_springs/SkyfallSprings_03_IbexCliffs.unity
+    guid: 1a5009dc4291e4a44bb97e927884dacc
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/skyfall_springs/SkyfallSprings_04_FloatingIsles.unity
+    guid: 2d69b28b465eb3b48ae86a644e54e32d
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/skyfall_springs/SkyfallSprings_05_RainbowMist.unity
+    guid: 09b1c28af6cd9b04aac601fae29b674c
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/skyfall_springs/SkyfallSprings_06_SkySource.unity
+    guid: 8fc5e3272dcb65748b15e23540fc9505
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

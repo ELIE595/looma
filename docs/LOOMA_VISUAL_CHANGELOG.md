@@ -359,3 +359,17 @@
 - **Mesures :** de 16,6 à 18,5 ms par image (≥ 54 images/s).
 - **Limites :** colonnes encore très simples et trop pâles ; pas de porte de pierre, de roues à eau, de temple, d'étagères ni de
   statue du Gardien ; les états avant/après, Échos du passé (Emile) et Réparation (Benji) ne sont pas encore jouables.
+
+## 2026-12-10 — Skyfall Springs 01 à 06 (branche `dev`, concept_review) — les 11 univers sont posés
+
+- **D'après la fiche** `docs/design/skyfall_springs_niveaux_prompts_v1.md` : 01 Cloud Meadow, 02 Rising Springs (gouttes qui montent),
+  03 Ibex Cliffs, 04 Floating Isles, 05 Rainbow Mist (brume), 06 Sky Source (pollen doré). Le ciel s'éclaircit en montant.
+- **20 nouvelles espèces** (FR/EN/ES) : marmotte, apollon, accenteur alpin, salamandre noire, hirondelle de rochers, bouquetin,
+  gypaète barbu, chamois, martinet des nuées (imaginaire), martinet alpin, niverolle, poisson-nuage (imaginaire), merle à plastron,
+  cordulégastre, vautour fauve, colibri arc-en-ciel (imaginaire), faucon pèlerin, grand tétras, chouette de Tengmalm, cerf élaphe.
+- **Reprises :** cincle plongeur (fiche européenne de Frozen Highlands), triton alpestre, aigle royal, bourdon des montagnes.
+- **Décor :** 9 îlots flottants provisoires (roche en cône renversé coiffée d'herbe) autour de l'île ; ils ne se voient que de loin,
+  pas dans la vue rapprochée.
+- **Mesures :** de 55 à 59 images/s (rendu réaliste) sur le PC d'Elie.
+- **Limites :** pas de mer de nuages, de cascades vers le haut ni de ponts de lianes ; bouquetin, chamois, cerf et marmotte ont encore
+  une silhouette provisoire de petit mammifère ; Courant ascendant (Van) et Pluie fine (Leya) pas encore jouables.

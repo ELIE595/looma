@@ -15,7 +15,8 @@ namespace Looma
         AzureDamselfly, GrassFrog, Curlew, ViviparousLizard, GreatDivingBeetle, ReedWarbler, Bittern, MarshHarrier, BeardedReedling, WaterVole, Axolotl, CrestedNewt, Stickleback, PondSkater, CommonCrane, Snipe, AlconBlue, Darter, AmberBeetle, ShortEaredOwl, EuropeanMink, BlackStork,
         NightHeron, CommonToad, Muskrat, GreatCrestedGrebe, Firefly, GlowWorm, HawkMoth, EuropeanTreeFrog, Beaver, Pike, Raccoon, WaterShrew, BarnOwl, Pipistrelle, Badger, LanternJelly, WelsCatfish, Eel, MoonStag, EagleOwl, Nightjar, MirrorCarp,
         Dolphin, FlyingFish, Leatherback, Gannet, Sunfish, WhaleShark, GoldenJelly, ReefShark, Nautilus, Barracuda, Sailfish, Squid, Hatchetfish, CrownJelly, DumboOctopus, Anglerfish, VampireSquid, Viperfish, DeepGlowShrimp, HumpbackWhale, SpermWhale, PilotWhale, SingingJelly,
-        Triops, MidwifeToad, LittleOwl, Sculpin, Dormouse, ViperineSnake, HorseshoeCrab, Sturgeon, Lungfish, Bichir, Olm, CaveShrimp, HorseshoeBat, Coelacanth, Chimaera, GiantIsopod, SeaLily, Meganeura, WaterWatcher }
+        Triops, MidwifeToad, LittleOwl, Sculpin, Dormouse, ViperineSnake, HorseshoeCrab, Sturgeon, Lungfish, Bichir, Olm, CaveShrimp, HorseshoeBat, Coelacanth, Chimaera, GiantIsopod, SeaLily, Meganeura, WaterWatcher,
+        Marmot, Apollo, AlpineAccentor, AlpineSalamander, CragMartin, Ibex, BeardedVulture, Chamois, CloudSwift, AlpineSwift, Snowfinch, CloudFish, RingOuzel, GoldenringedDragonfly, GriffonVulture, RainbowHummingbird, PeregrineFalcon, Capercaillie, TengmalmsOwl, RedDeer }
 
     /// <summary>Fiche courte d'une espèce pour le prototype (la fiche complète vit dans LOOMA_WORLD_DATABASE.json).</summary>
     public struct SpeciesInfo
@@ -250,6 +251,26 @@ namespace Looma
             new SpeciesInfo { id = SpeciesId.SeaLily, key = "sp_sea_lily", latin = "Metacrinus rotundus", color = new Color(0.95f, 0.75f, 0.45f) },
             new SpeciesInfo { id = SpeciesId.Meganeura, key = "sp_meganeura", latin = "Meganeura monyi (écho, espèce imaginaire)", color = new Color(0.4f, 0.7f, 0.6f) },
             new SpeciesInfo { id = SpeciesId.WaterWatcher, key = "sp_water_watcher", latin = "Custos aquarum (légendaire, imaginaire)", color = new Color(0.55f, 0.95f, 0.9f) },
+            new SpeciesInfo { id = SpeciesId.Marmot, key = "sp_marmot", latin = "Marmota marmota", color = new Color(0.6f, 0.48f, 0.32f) },
+            new SpeciesInfo { id = SpeciesId.Apollo, key = "sp_apollo", latin = "Parnassius apollo", color = new Color(0.97f, 0.97f, 0.95f) },
+            new SpeciesInfo { id = SpeciesId.AlpineAccentor, key = "sp_alpine_accentor", latin = "Prunella collaris", color = new Color(0.55f, 0.52f, 0.5f) },
+            new SpeciesInfo { id = SpeciesId.AlpineSalamander, key = "sp_alpine_salamander", latin = "Salamandra atra", color = new Color(0.08f, 0.08f, 0.08f) },
+            new SpeciesInfo { id = SpeciesId.CragMartin, key = "sp_crag_martin", latin = "Ptyonoprogne rupestris", color = new Color(0.5f, 0.42f, 0.35f) },
+            new SpeciesInfo { id = SpeciesId.Ibex, key = "sp_ibex", latin = "Capra ibex", color = new Color(0.55f, 0.48f, 0.38f) },
+            new SpeciesInfo { id = SpeciesId.BeardedVulture, key = "sp_bearded_vulture", latin = "Gypaetus barbatus", color = new Color(0.85f, 0.55f, 0.3f) },
+            new SpeciesInfo { id = SpeciesId.Chamois, key = "sp_chamois", latin = "Rupicapra rupicapra", color = new Color(0.6f, 0.45f, 0.3f) },
+            new SpeciesInfo { id = SpeciesId.CloudSwift, key = "sp_cloud_swift", latin = "Nubapus loomae (espèce imaginaire)", color = new Color(0.85f, 0.92f, 1.0f) },
+            new SpeciesInfo { id = SpeciesId.AlpineSwift, key = "sp_alpine_swift", latin = "Tachymarptis melba", color = new Color(0.5f, 0.42f, 0.35f) },
+            new SpeciesInfo { id = SpeciesId.Snowfinch, key = "sp_snowfinch", latin = "Montifringilla nivalis", color = new Color(0.6f, 0.58f, 0.55f) },
+            new SpeciesInfo { id = SpeciesId.CloudFish, key = "sp_cloud_fish", latin = "Nubichthys loomae (espèce imaginaire)", color = new Color(0.8f, 0.92f, 1.0f) },
+            new SpeciesInfo { id = SpeciesId.RingOuzel, key = "sp_ring_ouzel", latin = "Turdus torquatus", color = new Color(0.12f, 0.12f, 0.12f) },
+            new SpeciesInfo { id = SpeciesId.GoldenringedDragonfly, key = "sp_goldenringed_dragonfly", latin = "Cordulegaster boltonii", color = new Color(0.12f, 0.12f, 0.1f) },
+            new SpeciesInfo { id = SpeciesId.GriffonVulture, key = "sp_griffon_vulture", latin = "Gyps fulvus", color = new Color(0.75f, 0.62f, 0.45f) },
+            new SpeciesInfo { id = SpeciesId.RainbowHummingbird, key = "sp_rainbow_hummingbird", latin = "Iridotrochilus loomae (espèce imaginaire)", color = new Color(0.4f, 0.85f, 0.7f) },
+            new SpeciesInfo { id = SpeciesId.PeregrineFalcon, key = "sp_peregrine_falcon", latin = "Falco peregrinus", color = new Color(0.4f, 0.45f, 0.55f) },
+            new SpeciesInfo { id = SpeciesId.Capercaillie, key = "sp_capercaillie", latin = "Tetrao urogallus", color = new Color(0.15f, 0.15f, 0.18f) },
+            new SpeciesInfo { id = SpeciesId.TengmalmsOwl, key = "sp_tengmalms_owl", latin = "Aegolius funereus", color = new Color(0.5f, 0.4f, 0.3f) },
+            new SpeciesInfo { id = SpeciesId.RedDeer, key = "sp_red_deer", latin = "Cervus elaphus", color = new Color(0.62f, 0.4f, 0.25f) },
             new SpeciesInfo { id = SpeciesId.CrystalFish, key = "sp_crystal_fish", latin = "Crystallichthys loomae (espèce imaginaire)", color = new Color(0.55f, 0.95f, 1f) },
             new SpeciesInfo { id = SpeciesId.GrassSnake, key = "sp_grass_snake", latin = "Natrix helvetica", color = new Color(0.4f, 0.48f, 0.25f) },
             new SpeciesInfo { id = SpeciesId.WallLizard, key = "sp_wall_lizard", latin = "Podarcis muralis", color = new Color(0.55f, 0.48f, 0.32f) },

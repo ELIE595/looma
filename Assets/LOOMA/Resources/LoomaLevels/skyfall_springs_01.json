@@ -1,0 +1,252 @@
+{
+    "id": "skyfall_springs_01",
+    "universe": "skyfall_springs",
+    "universeName": {
+        "fr": "SKYFALL SPRINGS",
+        "en": "SKYFALL SPRINGS",
+        "es": "MANANTIALES DEL CIELO"
+    },
+    "title": {
+        "fr": "01 — Cloud Meadow",
+        "en": "01 — Cloud Meadow",
+        "es": "01 — Cloud Meadow"
+    },
+    "completeText": {
+        "fr": "Tu as découvert toutes les espèces de Cloud Meadow.",
+        "en": "You discovered every species of Cloud Meadow.",
+        "es": "Descubriste todas las especies de Cloud Meadow."
+    },
+    "mainDiscovery": {
+        "fr": "Fais une onde dans le ruisseau : la marmotte siffle depuis son rocher.",
+        "en": "Make a ripple in the stream: the marmot whistles from its rock.",
+        "es": "Haz una onda en el arroyo: la marmota silba desde su roca."
+    },
+    "scene": "SkyfallSprings_01_CloudMeadow",
+    "number": 1,
+    "levelKey": "",
+    "completeKey": "",
+    "nextScene": "SkyfallSprings_02_RisingSprings",
+    "streamPath": [
+        {
+            "x": -8.600000381469727,
+            "y": 9.0
+        },
+        {
+            "x": -6.599999904632568,
+            "y": 7.300000190734863
+        },
+        {
+            "x": -4.599999904632568,
+            "y": 7.5
+        },
+        {
+            "x": -2.700000047683716,
+            "y": 5.699999809265137
+        },
+        {
+            "x": -1.5,
+            "y": 3.4000000953674316
+        },
+        {
+            "x": -0.30000001192092896,
+            "y": 1.600000023841858
+        },
+        {
+            "x": 1.0,
+            "y": 0.20000000298023224
+        }
+    ],
+    "widthStart": 0.699999988079071,
+    "widthEnd": 1.100000023841858,
+    "bedDepth": 0.41999998688697815,
+    "streamSpeed": 0.550000011920929,
+    "rapids": [],
+    "fordSegment": 3,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 1.2000000476837158,
+        "y": -1.600000023841858
+    },
+    "poolRadii": {
+        "x": 4.400000095367432,
+        "y": 3.4000000953674316
+    },
+    "poolDepth": 1.4500000476837158,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -10.800000190734863,
+        "y": -6.599999904632568,
+        "width": 18.200000762939453,
+        "height": 17.799999237060547
+    },
+    "fallHeight": 1.2999999523162842,
+    "logA": {
+        "x": 5.599999904632568,
+        "y": 0.0,
+        "z": 2.200000047683716
+    },
+    "logB": {
+        "x": 8.399999618530273,
+        "y": 0.0,
+        "z": 0.4000000059604645
+    },
+    "camTarget": {
+        "x": 0.6000000238418579,
+        "y": 0.0,
+        "z": -0.800000011920929
+    },
+    "camYaw": -18.0,
+    "camDistance": 11.0,
+    "panMin": {
+        "x": -7.0,
+        "y": -5.5
+    },
+    "panMax": {
+        "x": 7.0,
+        "y": 7.5
+    },
+    "species": [
+        "Marmot",
+        "Apollo",
+        "AlpineAccentor",
+        "AlpineBumblebee"
+    ],
+    "minnows": 0,
+    "trout": 0,
+    "dragonflies": 0,
+    "butterflies": 0,
+    "kingfishers": 0,
+    "lilyPads": 0,
+    "reeds": 24,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 0,
+    "waterDamping": 0.9860000014305115,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 1.0,
+            "g": 0.95,
+            "b": 0.82,
+            "a": 1.0
+        },
+        "sunIntensity": 1.3,
+        "shadowStrength": 0.65,
+        "ambientSky": {
+            "r": 0.62,
+            "g": 0.74,
+            "b": 0.9,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.6,
+            "g": 0.66,
+            "b": 0.7,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.3,
+            "g": 0.32,
+            "b": 0.28,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.86,
+            "g": 0.92,
+            "b": 0.98,
+            "a": 1.0
+        },
+        "fogStart": 24.0,
+        "fogEnd": 80.0,
+        "background": {
+            "r": 0.72,
+            "g": 0.84,
+            "b": 0.98,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.48,
+            "g": 0.68,
+            "b": 0.36,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.35,
+            "g": 0.82,
+            "b": 0.85,
+            "a": 0.28
+        },
+        "waterDeep": {
+            "r": 0.04,
+            "g": 0.38,
+            "b": 0.5,
+            "a": 0.86
+        }
+    },
+    "ambient": [
+        {
+            "look": "marmot",
+            "count": 2,
+            "groups": 2,
+            "discover": "Marmot"
+        },
+        {
+            "look": "apollo",
+            "count": 3,
+            "groups": 2,
+            "discover": "Apollo"
+        },
+        {
+            "look": "alpine_accentor",
+            "count": 2,
+            "groups": 1,
+            "discover": "AlpineAccentor"
+        },
+        {
+            "look": "alpine_bumblebee",
+            "count": 4,
+            "groups": 2,
+            "discover": "AlpineBumblebee"
+        },
+        {
+            "look": "blue_butterfly",
+            "count": 4,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "grasshopper",
+            "count": 6,
+            "groups": 3,
+            "discover": ""
+        },
+        {
+            "look": "alpine_chough",
+            "count": 3,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "common_frog",
+            "count": 2,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "bee",
+            "count": 4,
+            "groups": 2,
+            "discover": ""
+        }
+    ],
+    "petals": 0,
+    "crystals": 0,
+    "troutLeap": false,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0,
+    "statut": "concept_review ; fiche docs/design/skyfall_springs_niveaux_prompts_v1.md ; îles flottantes, mer de nuages et cascades vers le haut pas encore modélisées ; Courant ascendant (Van) et Pluie fine (Leya) pas encore jouables"
+}

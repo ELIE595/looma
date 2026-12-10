@@ -112,6 +112,7 @@ namespace Looma
             if (LoomaLayout.Current.universe == "dimerss") BuildDimerssProps(); // avant le reste : il réserve sa place
             BuildRocks(46);
             BuildStreamStones(26);
+            if (LoomaLayout.Current.universe == "skyfall_springs") BuildFloatingIslets(9); // îlots flottants autour de l'île
             if (LoomaLayout.Current.universe == "forgotten_waters") BuildRuins(28); // ruines oubliées : colonnes brisées, linteaux, marches
             BuildSteppingStones();
             BuildBankWood();
@@ -524,6 +525,29 @@ namespace Looma
             _treeSpots.Add(new Vector4(p.x, p.z, h * 0.5f, 0f));
             Occupy(p);
             return true;
+        }
+
+        // ------------------------------------------------------------------ Skyfall Springs (formes provisoires)
+
+        /// <summary>Îlots flottants : cône de roche renversé coiffé d'herbe, suspendus autour de l'île à différentes hauteurs.</summary>
+        void BuildFloatingIslets(int count)
+        {
+            Color rock = new Color(0.62f, 0.6f, 0.56f, 0f), rockD = new Color(0.42f, 0.4f, 0.38f, 0f), grass = new Color(0.45f, 0.66f, 0.32f, 0f);
+            float H = LoomaTerrainShape.HalfSize;
+            for (int i = 0; i < count; i++)
+            {
+                float ang = (i + R(-0.3f, 0.3f)) / count * Mathf.PI * 2f, dist = H * R(1.05f, 1.35f);
+                var c = new Vector3(Mathf.Cos(ang) * dist, R(1.5f, 4.5f), Mathf.Sin(ang) * dist);
+                float r = R(0.7f, 1.6f);
+                _props.AddTube(c - Vector3.up * r * R(1.3f, 1.9f), c, r * 0.12f, r, 9, rockD, rock, false); // roche
+                _props.AddTube(c, c + Vector3.up * 0.12f, r * 1.02f, r * 0.95f, 9, grass, grass, true); // herbe
+                if (R() < 0.6f) // petit arbre ou rocher dessus
+                {
+                    Vector3 t = c + new Vector3(R(-0.3f, 0.3f) * r, 0.1f, R(-0.3f, 0.3f) * r);
+                    _props.AddTube(t, t + Vector3.up * 0.5f, 0.05f, 0.04f, 5, rockD, rockD);
+                    _props.AddTube(t + Vector3.up * 0.3f, t + Vector3.up * 1.1f, 0.32f, 0.02f, 7, grass * 0.8f, grass, false);
+                }
+            }
         }
 
         // ------------------------------------------------------------------ The Forgotten Waters (formes provisoires)
