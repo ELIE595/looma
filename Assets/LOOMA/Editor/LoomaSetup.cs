@@ -124,6 +124,20 @@ namespace Looma.EditorTools
         /// <summary>Crée la scène d'un niveau d'après sa définition JSON.</summary>
         public static void CreateLevelScene(LoomaLayout l) => CreateLevelScene(ScenePathFor(l), l.number, l.universe);
 
+        /// <summary>Scène de l'application (ouverture, menu, carte du monde, carnet, réglages, crédits), première du jeu.</summary>
+        public static void CreateAppScene()
+        {
+            string path = ExtraScenesBefore[0];
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var go = new GameObject("LOOMA_App");
+            var app = go.AddComponent<LoomaApp>();
+            app.litShader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderDir + "LoomaStylizedLit.shader");
+            go.AddComponent<LoomaSplash>();
+            EditorSceneManager.SaveScene(scene, path);
+            Debug.Log("[LOOMA] Scène prête : " + path);
+        }
+
         /// <summary>Ligne de commande : crée les scènes manquantes (ou celles de -loomaLevels id1,id2 même si elles existent).</summary>
         public static void BatchCreateScenes()
         {
@@ -131,6 +145,7 @@ namespace Looma.EditorTools
             string only = null;
             for (int i = 0; i < args.Length - 1; i++) if (args[i] == "-loomaLevels") only = args[i + 1];
             var ids = only != null ? new System.Collections.Generic.HashSet<string>(only.Split(',')) : null;
+            if (!File.Exists(ExtraScenesBefore[0]) || System.Array.IndexOf(args, "-loomaApp") >= 0) CreateAppScene();
             foreach (var l in AllLevels())
             {
                 bool want = ids != null ? ids.Contains(l.id) : !File.Exists(ScenePathFor(l));

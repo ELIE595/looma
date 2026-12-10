@@ -41,6 +41,7 @@ namespace Looma
             { "discoveries_count", new[] { "Découvertes {0}/{1}", "Discoveries {0}/{1}", "Descubrimientos {0}/{1}" } },
             { "rare_count", new[] { "Rares {0}/{1}", "Rare {0}/{1}", "Raras {0}/{1}" } },
             { "tasks", new[] { "Tâches", "Tasks", "Tareas" } },
+            { "map_button", new[] { "Carte", "Map", "Mapa" } },
             { "task_find", new[] { "Trouver : {0}", "Find: {0}", "Encontrar: {0}" } },
             { "rare_unknown", new[] { "Espèce rare cachée…", "Hidden rare species…", "Especie rara escondida…" } },
             { "rare_label", new[] { "Espèce rare !", "Rare species!", "¡Especie rara!" } },

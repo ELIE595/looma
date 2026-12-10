@@ -137,6 +137,20 @@ namespace Looma
             Register(langRect);
             if (Btn(langRect, LoomaLoc.LangLabel, _button)) LoomaLoc.Next();
 
+            // Retour à la carte du monde (scène LOOMA_App), seulement si elle est dans le jeu
+            if (Application.CanStreamedLevelBeLoaded(LoomaApp.SceneName))
+            {
+                var mapRect = new Rect(right - 84 - 10 - 120, top, 120, 44);
+                Register(mapRect);
+                if (Btn(mapRect, "< " + LoomaLoc.Get("map_button"), _button))
+                {
+                    LoomaApp.OpenUniverse = LoomaLayout.Current.universe;
+                    LoomaApp.OpenOnMap = true;
+                    LoomaDiscovery.Reset();
+                    SceneManager.LoadScene(LoomaApp.SceneName);
+                }
+            }
+
             // Conseils
             DrawHint(w, h);
 

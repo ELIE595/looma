@@ -15,6 +15,14 @@ namespace Looma
         public static LoomaAudio Instance { get; private set; }
 
         public float sfxVolume = 0.8f;
+
+        /// <summary>Volume des sons (réglages du menu), enregistré sur l'appareil.</summary>
+        public const string SfxVolumeKey = "looma_sfx_volume";
+        public static float SfxVolume
+        {
+            get => PlayerPrefs.GetFloat(SfxVolumeKey, 0.8f);
+            set { PlayerPrefs.SetFloat(SfxVolumeKey, Mathf.Clamp01(value)); if (Instance != null) Instance.sfxVolume = Mathf.Clamp01(value); }
+        }
         public float ambienceVolume = 0.6f;
         public float musicVolume = 0.45f;
 
@@ -24,6 +32,7 @@ namespace Looma
 
         public void Init()
         {
+            sfxVolume = PlayerPrefs.GetFloat(SfxVolumeKey, sfxVolume); // réglage « Sons » du menu
             Instance = this;
             _oneShot = gameObject.AddComponent<AudioSource>();
             _oneShot.playOnAwake = false;

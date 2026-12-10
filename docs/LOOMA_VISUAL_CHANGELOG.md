@@ -373,3 +373,18 @@
 - **Mesures :** de 55 à 59 images/s (rendu réaliste) sur le PC d'Elie.
 - **Limites :** pas de mer de nuages, de cascades vers le haut ni de ponts de lianes ; bouquetin, chamois, cerf et marmotte ont encore
   une silhouette provisoire de petit mammifère ; Courant ascendant (Van) et Pluie fine (Leya) pas encore jouables.
+
+## 2026-12-10 — Application : menu, carte du monde, carnet, réglages, crédits (branche `dev`, concept_review)
+
+- **Nouvelle première scène** `Assets/LOOMA/Scenes/App/LOOMA_App.unity` (script `Scripts/UI/LoomaApp.cs`) : écran d'ouverture
+  « Stony AI Production », puis le menu principal (Jouer, Carnet, Réglages, Crédits, langue).
+- **Carte du monde isométrique** : 11 îles provisoires (une par univers, couleurs tirées de la palette du niveau 01), reliées par des
+  pierres ; les univers bloqués sont grisés. On fait glisser la carte ; toucher une île ouvre la liste de ses 6 niveaux (étoiles, cadenas).
+  La carte s'ouvre sur l'univers en cours.
+- **Bouton « Carte »** dans chaque niveau : retour à la carte, centrée sur l'univers du niveau.
+- **Carnet** : 11 onglets, toutes les espèces de chaque univers (? tant qu'elle n'est pas découverte), fiche avec nom latin et anecdote.
+- **Réglages** : langue (FR/EN/ES), volume de la musique, volume des sons (nouveau réglage enregistré), économie de batterie 30 i/s,
+  effacement de la progression avec confirmation.
+- **Crédits** : Elie Stone (Stony AI CEO) et DK Dimercia, Stony AI Production, musique et sons de l'équipe LOOMA.
+- **Limites :** îles très simples (cône de roche, disque d'herbe, petits arbres) en attendant les vrais modèles ; pas encore de
+  missions des personnages ; les symboles ★ et ‹ ne sont pas dans la police par défaut, d'où des textes simples (« 2/3 étoiles »).
