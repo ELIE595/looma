@@ -88,6 +88,7 @@ namespace Looma
             LoomaEvents.Tapped += OnTap;
             LoomaEvents.WaveReleased += OnWave;
             LoomaEvents.Dragged += OnDrag;
+            LoomaEvents.Brushed += OnBrush;
             // quelques secondes de simulation pour que tout soit déjà en place
             for (int i = 0; i < 60; i++) Step(1f / 30f, true);
         }
@@ -97,6 +98,7 @@ namespace Looma
             LoomaEvents.Tapped -= OnTap;
             LoomaEvents.WaveReleased -= OnWave;
             LoomaEvents.Dragged -= OnDrag;
+            LoomaEvents.Brushed -= OnBrush;
             if (Instance == this) Instance = null;
         }
 
@@ -620,6 +622,7 @@ namespace Looma
         // ------------------------------------------------------------------ Réactions
 
         void OnTap(Vector3 p, bool onWater) => Disturb(p, onWater ? 1f : 0.7f, true);
+        void OnBrush(Vector3 p, float s) => Disturb(p, 0.45f + 0.4f * s, false); // le doigt passe : on s'écarte, puis on revient
         void OnWave(Vector3 p, float s, bool onWater) => Disturb(p, 1f + s * 1.5f, false);
 
         void Disturb(Vector3 p, float strength, bool tap)

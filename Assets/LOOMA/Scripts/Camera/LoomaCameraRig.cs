@@ -44,6 +44,16 @@ namespace Looma
         Vector3 _targetSmooth;
         float _distSmooth;
 
+        // Carte « au doigt » : le point saisi reste sous le doigt, élan au lâcher, bords souples, double-toucher = recentrer.
+        Vector3 _home; float _homeDist;
+        Vector3 _vel;                 // élan (m/s)
+        bool _held;                   // un doigt tient la carte
+        bool _recentering;            // seul cas encore lissé (retour au centre)
+        public float inertiaDamping = 4.5f;   // plus grand = l'élan s'arrête plus vite
+        public float rubber = 0.35f;          // hors des bords, la carte ne suit plus qu'à 35 %
+        public Vector3 Velocity => _vel;
+        public bool Held => _held;
+
         public Camera Camera => _cam;
 
         public void Init(Camera cam)
@@ -51,12 +61,64 @@ namespace Looma
             _cam = cam;
             _targetSmooth = target;
             _distSmooth = distance;
+            _home = target; _homeDist = distance;
             Apply(0f);
         }
 
-        public void Zoom(float factor)
+        public void Zoom(float factor, bool immediate = false)
         {
             distance = Mathf.Clamp(distance * factor, minDistance, maxDistance);
+            if (immediate) _distSmooth = distance; // pincer : la vue suit les doigts sans retard
+        }
+
+        /// <summary>Point du sol (plan horizontal de hauteur h) sous un point de l'écran, avec la caméra telle qu'elle est affichée.</summary>
+        public bool GroundPoint(Vector2 screen, float h, out Vector3 p)
+        {
+            p = default;
+            if (_cam == null) return false;
+            Ray r = _cam.ScreenPointToRay(screen);
+            if (Mathf.Abs(r.direction.y) < 1e-4f) return false;
+            float t = (h - r.origin.y) / r.direction.y;
+            if (t <= 0f) return false;
+            p = r.origin + r.direction * t;
+            return true;
+        }
+
+        public void BeginGrab() { _held = true; _recentering = false; _vel = Vector3.zero; }
+
+        /// <summary>Déplace la carte pour ramener le point saisi sous le doigt (delta = point saisi − point sous le doigt).</summary>
+        public void GrabMove(Vector3 delta, float dt)
+        {
+            delta.y = 0f;
+            Vector3 t = target + delta;
+            t.x = Rubber(target.x, t.x, panMin.x, panMax.x);
+            t.z = Rubber(target.z, t.z, panMin.y, panMax.y);
+            Vector3 v = (t - target) / Mathf.Max(dt, 1e-3f);
+            _vel = Vector3.Lerp(_vel, v, 0.6f);   // vitesse du doigt (pour l'élan au lâcher)
+            target = t;
+            _targetSmooth = target;               // aucun retard pendant que le doigt tient la carte
+        }
+
+        public void EndGrab()
+        {
+            _held = false;
+            if (_vel.magnitude > 30f) _vel = _vel.normalized * 30f;
+        }
+
+        public void Recenter()
+        {
+            target = _home; distance = _homeDist; _vel = Vector3.zero; _recentering = true;
+        }
+
+        float Rubber(float from, float to, float min, float max)
+        {
+            if (to >= min && to <= max) return to;
+            float edge = to < min ? min : max;
+            float inside = Mathf.Clamp(from, min, max);
+            float beyondFrom = from - inside, beyondTo = to - edge;
+            // hors limite : le mouvement vers l'extérieur ne compte qu'à 35 %, avec 1,5 m au plus de dépassement
+            float b = Mathf.Clamp(beyondFrom + (beyondTo - beyondFrom) * rubber, -1.5f, 1.5f);
+            return edge + b;
         }
 
         /// <summary>Déplace la vue d'un décalage écran (pixels), comme si on faisait glisser la maquette.</summary>
@@ -70,18 +132,36 @@ namespace Looma
             target -= (right * screenDelta.x + forward * screenDelta.y / Mathf.Sin(pitch * Mathf.Deg2Rad)) * worldPerPixel;
             target.x = Mathf.Clamp(target.x, panMin.x, panMax.x);
             target.z = Mathf.Clamp(target.z, panMin.y, panMax.y);
+            _targetSmooth = target;
         }
 
         void LateUpdate()
         {
-            Apply(Time.deltaTime);
+            float dt = Time.unscaledDeltaTime;
+            if (!_held)
+            {
+                // élan puis retour souple dans les limites (léger rebond)
+                target += _vel * dt;
+                _vel *= Mathf.Exp(-inertiaDamping * dt);
+                if (_vel.sqrMagnitude < 0.0004f) _vel = Vector3.zero;
+                float k = 1f - Mathf.Exp(-dt * 9f);
+                Vector3 c = new Vector3(Mathf.Clamp(target.x, panMin.x, panMax.x), target.y, Mathf.Clamp(target.z, panMin.y, panMax.y));
+                if (c.x != target.x) { _vel.x *= Mathf.Exp(-12f * dt); target.x = Mathf.Lerp(target.x, c.x, k); }
+                if (c.z != target.z) { _vel.z *= Mathf.Exp(-12f * dt); target.z = Mathf.Lerp(target.z, c.z, k); }
+                if (!_recentering) _targetSmooth = target;
+            }
+            Apply(dt);
         }
 
         void Apply(float dt)
         {
             if (_cam == null) return;
-            float k = dt <= 0f ? 1f : 1f - Mathf.Exp(-dt * 6f);
-            _targetSmooth = Vector3.Lerp(_targetSmooth, target, k);
+            float k = dt <= 0f ? 1f : 1f - Mathf.Exp(-dt * 8f);
+            if (_recentering)
+            {
+                _targetSmooth = Vector3.Lerp(_targetSmooth, target, k);
+                if ((_targetSmooth - target).sqrMagnitude < 0.0001f) _recentering = false;
+            }
             _distSmooth = Mathf.Lerp(_distSmooth, distance, k);
 
             float t = Time.time;

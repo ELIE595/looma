@@ -7,10 +7,45 @@ namespace Looma
     /// <summary>
     /// Deux profils de qualité : haute qualité dans les applications Android / iPhone, profil allégé dans le navigateur
     /// (version test iPhone, Safari limite fortement la mémoire et le processeur des pages web).
-    /// Allégé = 30 i/s, rendu à 70 % de la résolution, pas d'anticrénelage, ombres courtes, pas de bloom ni de vignette,
+    /// Allégé = 60 i/s visés avec qualité adaptative (rendu de 85 % à 60 % de la résolution selon la vitesse réelle), pas d'anticrénelage, ombres courtes, pas de bloom ni de vignette,
     /// 25 animaux d'ambiance au plus, herbe divisée par deux, eau calculée à 30 Hz sur une grille de 0,3 m.
     /// Les couleurs, la brume, l'eau turquoise et la lumière chaude sont gardées.
     /// </summary>
+    /// <summary>
+    /// Navigateur : garde le jeu fluide. Si la moyenne passe sous 50 i/s pendant 2 s, la 3D est rendue un cran plus petite
+    /// (85 % → 70 % → 60 % de l'écran) ; si elle reste au-dessus de 58 i/s pendant 5 s, elle remonte d'un cran.
+    /// L'interface (textes, boutons) reste toujours nette : seul le rendu 3D change de résolution.
+    /// </summary>
+    public class LoomaAdaptiveQuality : MonoBehaviour
+    {
+        public static readonly float[] Steps = { 0.85f, 0.7f, 0.6f };
+        public static int Step { get; private set; }
+        public static float AverageFps { get; private set; } = 60f;
+        float _acc; int _frames; float _low, _high, _cool;
+
+        void Update()
+        {
+            float dt = Time.unscaledDeltaTime;
+            if (dt <= 0f || dt > 0.5f) return;              // retour d'arrière-plan, chargement de scène
+            _acc += dt; _frames++;
+            if (_acc < 0.5f) return;                        // moyenne sur une demi-seconde
+            AverageFps = _frames / _acc;
+            float window = _acc; _acc = 0f; _frames = 0;
+            _cool -= window;
+            if (AverageFps < 50f) { _low += window; _high = 0f; } else if (AverageFps > 58f) { _high += window; _low = 0f; } else { _low = _high = 0f; }
+            if (_cool > 0f) return;
+            if (_low >= 2f && Step < Steps.Length - 1) Set(Step + 1);
+            else if (_high >= 5f && Step > 0) Set(Step - 1);
+        }
+
+        void Set(int s)
+        {
+            Step = s; _low = _high = 0f; _cool = 2f;
+            if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp) urp.renderScale = Steps[s];
+            Debug.Log($"[LOOMA] Qualité adaptative : rendu à {Mathf.RoundToInt(Steps[s] * 100)} % ({AverageFps:0} i/s)");
+        }
+    }
+
     public static class LoomaWebProfile
     {
         /// <summary>Vrai dans le navigateur (ou en forçant « looma_light_profile » à 1 pour tester ailleurs).</summary>
@@ -33,19 +68,22 @@ namespace Looma
         public static void Apply()
         {
             if (!Light) return;
-            Application.targetFrameRate = 30; // à chaque scène (d'autres réglages peuvent l'avoir changé)
+            Application.targetFrameRate = 60; // à chaque scène (d'autres réglages peuvent l'avoir changé)
             SetShadowDistance(22f);
             if (_applied) return;
             _applied = true;
             QualitySettings.vSyncCount = 0;
             if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)
             {
-                urp.renderScale = 0.7f;
+                urp.renderScale = LoomaAdaptiveQuality.Steps[0];
                 urp.msaaSampleCount = 1;
                 urp.supportsHDR = false;
                 urp.shadowDistance = 22f;
                 urp.shadowCascadeCount = 1;
             }
+            var go = new GameObject("LOOMA_AdaptiveQuality");
+            Object.DontDestroyOnLoad(go);
+            go.AddComponent<LoomaAdaptiveQuality>();
         }
     }
 }

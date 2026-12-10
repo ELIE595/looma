@@ -9,11 +9,15 @@ using ETouch = UnityEngine.InputSystem.EnhancedTouch.Touch;
 namespace Looma
 {
     /// <summary>
-    /// Gestes LOOMA (un doigt) :
-    ///   toucher bref      → ondulation
+    /// Gestes LOOMA, tout se fait avec un seul doigt (v0.9.1, demande d'Elie : « comme une vraie carte ») :
+    ///   glisser           → la carte suit le doigt (le point touché reste sous le doigt), élan au lâcher, bords souples ;
+    ///                       en passant, le doigt fait réagir le monde : traînée d'ondulations, courant qui dévie,
+    ///                       plantes qui se couchent, animaux proches qui s'écartent puis reviennent
+    ///   toucher bref      → éclaboussure et ondulations sur l'eau ; un animal touché réagit
+    ///   double-toucher    → recentrer la vue
     ///   appui long        → vague (plus l'appui dure, plus la vague est forte)
-    ///   glisser           → courant dans la direction du doigt
-    /// Deux doigts : zoom (pincer) et déplacement de la caméra. Souris : clic gauche = doigt, molette = zoom.
+    /// Deux doigts (facultatif) : pincer pour zoomer. Souris : clic gauche = doigt, molette = zoom.
+    /// Les touches sont lues à chaque image (Update), sans lissage qui ajouterait du retard.
     /// Fonctionne avec le nouveau Input System (par défaut dans Unity 6) ou l'ancien Input Manager.
     /// </summary>
     public class LoomaGestures : MonoBehaviour
@@ -47,6 +51,13 @@ namespace Looma
         // Pincer / déplacer
         float _pinchDist;
         Vector2 _pinchMid;
+
+        // Carte saisie au doigt
+        Vector3 _grab;            // point du monde saisi (reste sous le doigt)
+        bool _grabOnWater, _grabValid;
+        float _brushTimer, _trailTimer;
+        float _lastTapTime = -1f;
+        Vector2 _lastTapPos;
 
         // Plantes qui s'écartent sous le doigt
         Vector3 _touchPos;
@@ -145,7 +156,7 @@ namespace Looma
             }
             else if (_state == State.Multi || _state == State.Blocked)
             {
-                if (count == 0) _state = State.None;
+                if (count == 0) { if (_state == State.Multi) _rig?.EndGrab(); _state = State.None; }
             }
             else if (count == 1)
             {
@@ -195,29 +206,15 @@ namespace Looma
 
             if (_state == State.Pending)
             {
-                if ((p - _start).magnitude > DragThreshold) _state = State.Drag;
+                if ((p - _start).magnitude > DragThreshold) BeginDrag();
                 else if (held > longPressDelay) _state = State.Long;
             }
 
-            if (_state == State.Drag && hit)
+            if (_state == State.Drag)
             {
-                if (_lastWorldValid)
-                {
-                    float dt = Mathf.Max(Time.deltaTime, 1e-3f);
-                    Vector3 vel = (world - _lastWorld) / dt;
-                    vel.y = 0f;
-                    if (vel.magnitude > 6f) vel = vel.normalized * 6f;
-                    if (onWater)
-                    {
-                        _flow?.AddCurrent(world, vel * 0.5f, 1.3f);
-                        float speed = Mathf.Min(vel.magnitude, 3f);
-                        _water?.Disturb(world, 0.25f, -0.01f * speed);
-                    }
-                    LoomaEvents.RaiseDrag(world, vel, onWater);
-                    UsedDrag = true;
-                }
-                _touchPos = world;
-                _touchTarget = 1f;
+                UpdateDrag(p);
+                _last = p;
+                return;
             }
             else if (_state == State.Long && hit)
             {
@@ -239,8 +236,69 @@ namespace Looma
         {
             var state = _state;
             _state = State.None;
-            if (state == State.Pending) DoTap(_last);
+            if (state == State.Pending)
+            {
+                // double-toucher : recentrer la vue (le toucher garde aussi son effet sur l'eau)
+                if (Time.unscaledTime - _lastTapTime < 0.32f && (_last - _lastTapPos).magnitude < DragThreshold * 3f)
+                {
+                    _rig?.Recenter();
+                    _lastTapTime = -1f;
+                }
+                else { _lastTapTime = Time.unscaledTime; _lastTapPos = _last; }
+                DoTap(_last);
+            }
             else if (state == State.Long) DoWave();
+            else if (state == State.Drag) _rig?.EndGrab();
+        }
+
+        // ------------------------------------------------------------------ Glisser : la carte suit le doigt
+
+        void BeginDrag()
+        {
+            _state = State.Drag;
+            UsedDrag = UsedCamera = true;
+            // point saisi : le sol (ou l'eau) sous le doigt au début du geste ; sinon le plan du bassin
+            _grabValid = WorldPoint(_start, out _grab, out _grabOnWater);
+            if (!_grabValid && _rig != null) _grabValid = _rig.GroundPoint(_start, 0f, out _grab);
+            _rig?.BeginGrab();
+            _brushTimer = _trailTimer = 0f;
+        }
+
+        void UpdateDrag(Vector2 p)
+        {
+            if (_rig == null || !_grabValid) return;
+            float dt = Mathf.Max(Time.unscaledDeltaTime, 1e-3f);
+            // le point saisi doit revenir sous le doigt : on déplace la carte de l'écart, sans lissage
+            if (_rig.GroundPoint(p, _grab.y, out Vector3 under)) _rig.GrabMove(_grab - under, dt);
+
+            // Le monde réagit au passage du doigt. Le doigt « avance » sur le monde dans le sens où il glisse sur l'écran,
+            // c'est-à-dire à l'opposé du mouvement de la caméra.
+            Vector3 vel = -_rig.Velocity; vel.y = 0f;
+            float speed = vel.magnitude;
+            if (speed > 6f) vel = vel / speed * 6f;
+            Vector3 dir = speed > 0.01f ? vel / speed : Vector3.zero;
+            if (_grabOnWater && speed > 0.15f)
+            {
+                _flow?.AddCurrent(_grab, vel * 0.3f, 1.1f);                    // le courant dévie un peu
+                _trailTimer -= dt;
+                if (_trailTimer <= 0f)
+                {
+                    _trailTimer = 0.05f;
+                    // traînée : de petites ondes juste derrière le doigt
+                    float back = Random.Range(0.15f, 0.7f);
+                    Vector3 q = _grab - dir * back + Vector3.Cross(Vector3.up, dir) * Random.Range(-0.15f, 0.15f);
+                    _water?.Disturb(q, 0.22f, -0.012f * Mathf.Min(speed, 3f));
+                }
+            }
+            LoomaEvents.RaiseDrag(_grab, vel, _grabOnWater);
+            _brushTimer -= dt;
+            if (_brushTimer <= 0f && speed > 0.3f)
+            {
+                _brushTimer = 0.25f;
+                LoomaEvents.RaiseBrush(_grab, Mathf.Clamp01(speed / 4f));      // plantes et animaux proches
+            }
+            _touchPos = _grab;                                                  // l'herbe se couche sous le doigt
+            _touchTarget = Mathf.Clamp01(0.4f + speed / 4f);
         }
 
         void DoTap(Vector2 screen)
@@ -288,9 +346,12 @@ namespace Looma
         void BeginMulti()
         {
             if (_state == State.Long) _ringFade = 0f;
+            if (_state == State.Drag) _rig?.EndGrab();
             _state = State.Multi;
             _pinchDist = Vector2.Distance(_pointers[0].pos, _pointers[1].pos);
             _pinchMid = (_pointers[0].pos + _pointers[1].pos) * 0.5f;
+            _grabValid = _rig != null && _rig.GroundPoint(_pinchMid, 0f, out _grab);
+            _rig?.BeginGrab();
         }
 
         void UpdateMulti()
@@ -299,8 +360,8 @@ namespace Looma
             Vector2 mid = (_pointers[0].pos + _pointers[1].pos) * 0.5f;
             if (_rig != null)
             {
-                if (_pinchDist > 1f && d > 1f) _rig.Zoom(_pinchDist / d);
-                _rig.PanScreen(mid - _pinchMid);
+                if (_pinchDist > 1f && d > 1f) _rig.Zoom(_pinchDist / d, true);
+                if (_grabValid && _rig.GroundPoint(mid, _grab.y, out Vector3 under)) _rig.GrabMove(_grab - under, Mathf.Max(Time.unscaledDeltaTime, 1e-3f));
             }
             _pinchDist = d;
             _pinchMid = mid;

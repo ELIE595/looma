@@ -20,8 +20,17 @@ namespace Looma
 
         public Vector3 TipPosition => transform.position + transform.rotation * (Vector3.up * height * 0.95f);
 
-        void OnEnable() { All.Add(this); LoomaEvents.WaveReleased += OnWave; LoomaEvents.Tapped += OnTap; }
-        void OnDisable() { All.Remove(this); LoomaEvents.WaveReleased -= OnWave; LoomaEvents.Tapped -= OnTap; }
+        void OnEnable() { All.Add(this); LoomaEvents.WaveReleased += OnWave; LoomaEvents.Tapped += OnTap; LoomaEvents.Brushed += OnBrush; }
+        void OnDisable() { All.Remove(this); LoomaEvents.WaveReleased -= OnWave; LoomaEvents.Tapped -= OnTap; LoomaEvents.Brushed -= OnBrush; }
+
+        // le doigt passe près des roseaux en faisant glisser la carte : ils se couchent un peu puis se redressent
+        void OnBrush(Vector3 p, float s)
+        {
+            Vector3 d = transform.position - p; d.y = 0f;
+            float dist = d.magnitude;
+            if (dist > 1.8f || dist < 0.001f) return;
+            _tiltVel += new Vector2(d.x, d.z) / dist * (1f - dist / 1.8f) * (0.5f + 0.9f * s);
+        }
 
         void Start() { _phase = Random.Range(0f, 10f); }
 
