@@ -87,3 +87,15 @@ Barre d'onglets en bas, toujours visible : **Accueil · Mondes · Équipe · Car
 - **Meilleur score** = Éclats de la meilleure partie du niveau (déjà sauvegardés par `LoomaProgress`).
 - **Pas de classement ni de boutique** : non pris en charge (jeu gratuit, sans compte en ligne pour l'instant).
 - Une vraie illustration de monde déposée dans `Resources/UI/Worlds/<univers>` remplace automatiquement l'illustration générée.
+
+## 7. Références du design n°3 (maquettes Gemini d'Elie, 10/12/2026)
+
+Rangées dans les fichiers du projet : `looma/design/interface/references_design3/` (accueil, niveaux, HUD, victoire,
+nouveau personnage). Statut concept_review. L'interface en reprend la composition :
+accueil (avatar + niveau, Éclats, réglages, logo à pousse et goutte, monde visible, JOUER doré, « Ton équipe » avec « + »,
+onglets à trait lumineux), niveaux (barre de titre centrée, chemin, « Nouveau », fiche à tuiles, JOUER doré), HUD
+(retour cerclé turquoise, titre, découvertes à barre, score à cristal, pouvoirs en portraits à badge, conseil en bas),
+victoire (grandes étoiles sur la carte, « Bravo ! » doré, score + trophée, record, tuiles, bouton à cheval, trois ronds),
+nouveau personnage (titre orné, personnage en pied sur anneaux, carte nom + pouvoir, « Génial ! »).
+Adaptations : vrais personnages (planches CHR, jamais les visages inventés par Gemini), vraies valeurs du jeu,
+pas d'écran de défaite. La maquette des mondes (prompt 2/6) n'a pas encore été fournie.

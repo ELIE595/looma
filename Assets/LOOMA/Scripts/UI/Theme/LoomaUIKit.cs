@@ -324,11 +324,11 @@ namespace Looma
         }
 
         /// <summary>Bouton rond à icône (réglages, pause, accueil). Pastille de notification optionnelle.</summary>
-        public static bool IconButton(Rect r, Icon icon, string key, bool badge = false, Surface surface = Surface.Glass, Color? tint = null)
+        public static bool IconButton(Rect r, Icon icon, string key, bool badge = false, Surface surface = Surface.Glass, Color? tint = null, float radiusPts = -1f)
         {
             bool click = ButtonLogic(r, key, out float p);
             var rr = Scale(r, 1f - 0.08f * p);
-            float rad = r.height * 0.5f / LoomaTheme.K;
+            float rad = radiusPts > 0f ? radiusPts : r.height * 0.5f / LoomaTheme.K;
             Panel(rr, surface, rad, surface != Surface.GlassLite);
             IconAt(Scale(rr, 0.5f), icon, tint ?? (surface == Surface.Primary ? Color.white : LoomaTheme.Text));
             if (badge)

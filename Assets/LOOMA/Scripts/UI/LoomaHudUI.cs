@@ -53,6 +53,7 @@ namespace Looma
             { "rewards", new[] { "Récompenses", "Rewards", "Recompensas" } },
             { "language", new[] { "Langue", "Language", "Idioma" } },
             { "shards", new[] { "Éclats", "Shards", "Fragmentos" } },
+            { "map_short", new[] { "Carte", "Map", "Mapa" } },
         };
         static string L(string key) => Tx.TryGetValue(key, out var a) ? a[(int)LoomaLoc.Current] : LoomaLoc.Get(key);
 
@@ -122,13 +123,14 @@ namespace Looma
 
             float m = T.U(12f);
             float top = safe.y + T.U(8f), left = safe.x + m, right = safe.xMax - m;
-            float bh = T.U(44f);
+            float bh = T.U(52f);
 
             // --- Haut gauche : retour à la carte
             float x = left;
             if (MapAvailable)
             {
                 var br = new Rect(x, top, bh, bh); Reg(br);
+                K.Tex(K.Grow(br, T.U(2f)), LoomaUITextures.Ring(1f, 128, 0.05f), T.A(T.Secondary, 0.9f));
                 if (!overlay && K.IconButton(br, Icon.Back, "hud_map", false, K.Surface.GlassLite)) GoToMap();
                 x += bh + T.U(8f);
             }
@@ -139,34 +141,38 @@ namespace Looma
             // --- Titre du niveau (centre haut), très léger
             var lay = LoomaLayout.Current;
             float tw = pr.x - x - T.U(8f);
-            K.Text(new Rect(x, top - T.U(1f), tw, T.U(18f)), lay.UniverseName.ToUpperInvariant(), T.SizeCaption - 1f, K.Weight.Bold, T.SecondaryLight, TextAnchor.MiddleLeft, true);
-            K.Text(new Rect(x, top + T.U(15f), tw, T.U(24f)), StripNumber(lay.Title), T.SizeHeading - 1f, K.Weight.Bold, T.Text, TextAnchor.MiddleLeft, true);
+            K.Text(new Rect(x, top + T.U(2f), tw, T.U(18f)), lay.UniverseName.ToUpperInvariant(), T.SizeCaption + 1f, K.Weight.SemiBold, T.A(T.Text, 0.75f), TextAnchor.MiddleLeft, true);
+            K.Text(new Rect(x, top + T.U(20f), tw, T.U(28f)), StripNumber(lay.Title), T.SizeTitle - 2f, K.Weight.Bold, T.Text, TextAnchor.MiddleLeft, true);
 
             // --- Ligne 2 : découvertes (touchable → liste) + score
             float y2 = top + bh + T.U(10f);
-            float dw = Mathf.Min(T.U(220f), (right - left) * 0.6f), ph = T.U(40f);
+            float dw = Mathf.Min(T.U(230f), (right - left) * 0.6f), ph = T.U(56f);
             var dr = new Rect(left, y2, dw, ph); Reg(dr);
             float dp = 0f; bool tap = !overlay && K.ButtonLogic(dr, "hud_disc", out dp);
             if (tap) _tasksOpen = !_tasksOpen;
             var drr = K.Scale(dr, 1f - 0.03f * dp);
-            K.Panel(drr, K.Surface.GlassLite, ph * 0.5f / T.K, false);
-            float isz = T.U(20f);
-            K.IconAt(new Rect(drr.x + T.U(12f), drr.center.y - isz * 0.5f, isz, isz), Icon.Leaf, T.SecondaryLight);
-            string cnt = LoomaDiscovery.Count + "/" + LoomaDiscovery.Total;
-            K.Text(new Rect(drr.x + T.U(38f), drr.y, T.U(50f), drr.height), cnt, 16f, K.Weight.Bold, T.Text);
-            var bar = new Rect(drr.x + T.U(88f), drr.center.y - T.U(3f), drr.width - T.U(88f) - T.U(16f) - (LoomaDiscovery.RareTotal > 0 ? T.U(20f) * LoomaDiscovery.RareTotal : 0f), T.U(6f));
-            if (bar.width > T.U(20f)) K.Progress(bar, LoomaDiscovery.Total > 0 ? LoomaDiscovery.Count / (float)LoomaDiscovery.Total : 0f, "hud_bar");
+            K.Panel(drr, K.Surface.GlassLite, 14f, false);
+            float isz = T.U(30f);
+            K.IconAt(new Rect(drr.x + T.U(12f), drr.center.y - isz * 0.5f, isz, isz), Icon.Leaf, Color.Lerp(T.Primary, Color.white, 0.35f));
+            float bx = drr.x + T.U(52f);
+            K.Text(new Rect(bx, drr.y + T.U(6f), T.U(80f), T.U(22f)), LoomaDiscovery.Count + "/" + LoomaDiscovery.Total, 17f, K.Weight.Bold, T.Text);
+            var bar = new Rect(bx, drr.y + T.U(34f), drr.xMax - bx - T.U(14f), T.U(9f));
+            K.Progress(bar, LoomaDiscovery.Total > 0 ? LoomaDiscovery.Count / (float)LoomaDiscovery.Total : 0f, "hud_bar");
             float sx = drr.xMax - T.U(12f) - T.U(20f) * LoomaDiscovery.RareTotal;
-            foreach (var s in LoomaDiscovery.Rare)
+            foreach (var s2 in LoomaDiscovery.Rare)
             {
-                bool f = LoomaDiscovery.IsRareFound(s.id);
-                K.IconAt(new Rect(sx, drr.center.y - T.U(8f), T.U(16f), T.U(16f)), Icon.Sparkle, f ? T.Accent : new Color(1f, 1f, 1f, 0.3f));
+                bool f = LoomaDiscovery.IsRareFound(s2.id);
+                K.IconAt(new Rect(sx, drr.y + T.U(8f), T.U(18f), T.U(18f)), Icon.Sparkle, f ? T.Accent : new Color(1f, 1f, 1f, 0.3f));
                 sx += T.U(20f);
             }
             string score = RunScore.ToString("N0");
-            float sw = Mathf.Max(T.U(80f), K.TextWidth(score, 16f, K.Weight.Bold) + T.U(50f));
+            float sw = Mathf.Max(T.U(110f), K.TextWidth(score, 22f, K.Weight.Bold) + T.U(66f));
             var scr = new Rect(right - sw, y2, sw, ph); Reg(scr);
-            K.Pill(scr, Icon.Shard, T.SecondaryLight, score, K.Surface.GlassLite);
+            K.Panel(scr, K.Surface.GlassLite, 14f, false);
+            var gem = new Rect(scr.x + T.U(12f), scr.center.y - T.U(15f), T.U(30f), T.U(30f));
+            K.Tex(K.Scale(gem, 1.6f), LoomaUITextures.SoftDot(), T.A(T.Secondary, 0.35f));
+            K.IconAt(gem, Icon.Shard, T.SecondaryLight);
+            K.Text(new Rect(gem.xMax + T.U(8f), scr.y, scr.xMax - gem.xMax - T.U(12f), scr.height), score, 22f, K.Weight.Bold, T.Text);
 
             // --- Marée (Mangrove World)
             float y3 = y2 + ph + T.U(8f);
@@ -246,7 +252,7 @@ namespace Looma
             var r = new Rect(col.center.x - w * 0.5f, T.Safe.yMax - T.U(96f) + (1f - a) * T.U(10f), w, T.U(48f));
             var c = GUI.color; GUI.color = new Color(c.r, c.g, c.b, c.a * a);
             K.Panel(r, K.Surface.GlassLite, 24f, false);
-            Icon ic = key == "hint_animal" ? Icon.Leaf : key == "hint_camera" ? Icon.Worlds : Icon.Sparkle;
+            Icon ic = key == "hint_animal" ? Icon.Leaf : key == "hint_camera" ? Icon.Compass : Icon.Drop;
             float pulse = 1f + 0.12f * Mathf.Sin(Time.unscaledTime * 5f);
             K.IconAt(K.Scale(new Rect(r.x + T.U(14f), r.center.y - T.U(11f), T.U(22f), T.U(22f)), pulse), ic, T.SecondaryLight);
             K.Text(new Rect(r.x + T.U(46f), r.y, r.width - T.U(56f), r.height), text, T.SizeBody, K.Weight.SemiBold, T.Text);
@@ -322,47 +328,83 @@ namespace Looma
         {
             float t = K.Age("newchar");
             float a = K.EaseOutCubic(t / 0.35f);
-            K.Dim(0.82f * a);
+            K.Dim(0.88f * a);
             Color acc = T.Secondary;
             if (!string.IsNullOrEmpty(c.accent_color)) ColorUtility.TryParseHtmlString(c.accent_color, out acc);
             var col = T.Column();
-            var center = new Vector2(col.center.x, col.y + col.height * 0.36f);
-            // rayons et gerbe
+            var gc = GUI.color; GUI.color = new Color(gc.r, gc.g, gc.b, gc.a * a);
+
+            // Titre doré avec ornement (pousse et filets)
+            float ty = col.y + T.U(20f);
+            float orn = T.U(26f);
+            K.IconAt(new Rect(col.center.x - orn * 0.5f, ty, orn, orn), Icon.Sprout, T.Accent);
+            float lw = col.width * 0.3f;
+            K.Tex(new Rect(col.center.x - orn - lw, ty + orn * 0.7f, lw, T.U(1.5f)), Texture2D.whiteTexture, T.A(T.Accent, 0.6f));
+            K.Tex(new Rect(col.center.x + orn, ty + orn * 0.7f, lw, T.U(1.5f)), Texture2D.whiteTexture, T.A(T.Accent, 0.6f));
+            ty += orn + T.U(4f);
+            K.Text(new Rect(col.x, ty + T.U(2f), col.width, T.U(44f)), L("new_char"), T.SizeTitle + 6f, K.Weight.Bold, T.A(T.Accent, 0.9f), TextAnchor.MiddleCenter);
+            K.Text(new Rect(col.x, ty, col.width, T.U(44f)), L("new_char"), T.SizeTitle + 6f, K.Weight.Bold, T.Sun, TextAnchor.MiddleCenter, true);
+
+            // Le personnage en pied (planche CHR officielle), sur un halo et un anneau de lumière
+            var tex = Resources.Load<Texture2D>(c.portrait ?? "");
+            float cardH = T.U(250f);
+            float top = ty + T.U(56f), bottom = col.yMax - cardH - T.U(20f);
+            float ph = bottom - top, pw = tex != null ? ph * tex.width / (float)tex.height : ph * 0.35f;
+            var center = new Vector2(col.center.x, top + ph * 0.42f);
             var m = GUI.matrix;
-            GUIUtility.RotateAroundPivot(Time.unscaledTime * 12f, center);
-            float rs = T.U(520f) * K.EaseOutBack(Mathf.Clamp01(t / 0.6f));
-            K.Tex(new Rect(center.x - rs * 0.5f, center.y - rs * 0.5f, rs, rs), LoomaUITextures.Rays(), T.A(acc, 0.45f * a));
+            GUIUtility.RotateAroundPivot(Time.unscaledTime * 10f, center);
+            float rs = T.U(560f) * K.EaseOutBack(Mathf.Clamp01(t / 0.6f));
+            K.Tex(new Rect(center.x - rs * 0.5f, center.y - rs * 0.5f, rs, rs), LoomaUITextures.Rays(), T.A(T.Sun, 0.5f * a));
             GUI.matrix = m;
             K.Burst(center, t - 0.15f, 30, 190f);
-
-            var gc = GUI.color; GUI.color = new Color(gc.r, gc.g, gc.b, gc.a * a);
-            K.Text(new Rect(col.x, col.y + T.U(16f), col.width, T.U(36f)), L("new_char"), T.SizeTitle + 2f, K.Weight.Bold, T.Sun, TextAnchor.MiddleCenter, true);
-            // portrait en pied qui monte
-            var tex = Resources.Load<Texture2D>(c.portrait ?? "");
-            float ph = col.height * 0.5f, pw = tex != null ? ph * tex.width / (float)tex.height : ph * 0.35f;
-            float rise = (1f - K.EaseOutBack(Mathf.Clamp01((t - 0.1f) / 0.55f))) * T.U(60f);
-            var pr = new Rect(center.x - pw * 0.5f, center.y - ph * 0.5f + rise, pw, ph);
-            K.Tex(K.Scale(pr, 1.25f), LoomaUITextures.SoftDot(), T.A(acc, 0.45f));
+            float rise = (1f - K.EaseOutBack(Mathf.Clamp01((t - 0.1f) / 0.55f))) * T.U(50f);
+            var pr = new Rect(center.x - pw * 0.5f, top + rise, pw, ph);
+            // anneaux au sol
+            float feet = pr.yMax - ph * 0.02f;
+            for (int i = 0; i < 3; i++)
+            {
+                float k2 = Mathf.Repeat(Time.unscaledTime * 0.4f + i / 3f, 1f);
+                float rw = Mathf.Lerp(pw * 0.9f, pw * 1.9f, k2), rh = rw * 0.2f;
+                K.Tex(new Rect(center.x - rw * 0.5f, feet - rh * 0.5f, rw, rh), LoomaUITextures.Ring(1f, 128, 0.04f), T.A(T.SecondaryLight, 0.7f * (1f - k2)));
+            }
+            K.Tex(new Rect(center.x - pw * 0.7f, feet - pw * 0.12f, pw * 1.4f, pw * 0.24f), LoomaUITextures.SoftDot(), T.A(T.Secondary, 0.45f));
+            K.Tex(K.Scale(pr, 1.1f), LoomaUITextures.SoftDot(), T.A(acc, 0.25f));
             if (tex != null) K.Tex(pr, tex, Color.white, ScaleMode.ScaleToFit);
 
-            var card = new Rect(col.x, pr.yMax + T.U(10f), col.width, col.yMax - pr.yMax - T.U(10f));
+            // Carte : nom, phrase, pouvoir ; bouton « Génial ! » à cheval sur le bord bas
+            var card = new Rect(col.x, col.yMax - cardH - T.U(14f), col.width, cardH - T.U(14f));
+            K.Glow(card, T.A(T.Secondary, 0.25f), T.Radius + 4f, 14f);
             K.Panel(card, K.Surface.Glass, T.Radius + 4f);
-            float y = card.y + T.U(14f);
-            K.Text(new Rect(card.x, y, card.width, T.U(34f)), c.name, T.SizeTitle + 4f, K.Weight.Bold, T.Text, TextAnchor.MiddleCenter);
-            y += T.U(36f);
-            K.Text(new Rect(card.x + T.U(16f), y, card.width - T.U(32f), T.U(40f)), string.Format(L("joins"), c.name), T.SizeBody - 1f, K.Weight.Regular, T.TextMuted, TextAnchor.UpperCenter, false, true);
-            y += T.U(44f);
+            float y = card.y + T.U(12f);
+            float nsz = T.SizeDisplay - 10f;
+            K.Text(new Rect(card.x, y, card.width, T.U(48f)), c.name, nsz, K.Weight.Bold, Color.Lerp(Color.white, T.Sun, 0.4f), TextAnchor.MiddleCenter, true);
+            float nw = K.TextWidth(c.name, nsz, K.Weight.Bold);
+            K.IconAt(new Rect(card.center.x + nw * 0.5f + T.U(2f), y + T.U(2f), T.U(20f), T.U(20f)), Icon.Sprout, T.Accent);
+            y += T.U(50f);
+            K.Text(new Rect(card.x + T.U(14f), y, card.width - T.U(28f), T.U(36f)), string.Format(L("joins"), c.name), T.SizeBody, K.Weight.Regular, T.A(T.Text, 0.8f), TextAnchor.UpperCenter, false, true);
+            y += T.U(38f);
             if (c.helper_power != null)
             {
-                var pb = new Rect(card.x + T.U(16f), y, card.width - T.U(32f), T.U(62f));
-                int rp = T.Px(14f);
-                K.Slice(pb, LoomaUITextures.Panel(rp, T.A(acc, 0.25f), T.A(acc, 0.08f), T.A(acc, 0.6f), 1.2f * T.K, 0f), rp + 2);
-                K.IconAt(new Rect(pb.x + T.U(12f), pb.y + T.U(10f), T.U(16f), T.U(16f)), Icon.Sparkle, T.Accent);
-                K.Text(new Rect(pb.x + T.U(34f), pb.y + T.U(8f), pb.width, T.U(20f)), L("power") + " : " + c.helper_power.name, T.SizeBody, K.Weight.Bold, T.Text);
-                K.Text(new Rect(pb.x + T.U(12f), pb.y + T.U(30f), pb.width - T.U(24f), T.U(30f)), c.helper_power.effect, T.SizeCaption, K.Weight.Regular, T.TextMuted, TextAnchor.UpperLeft, false, true);
+                var pb = new Rect(card.x + T.U(16f), y, card.width - T.U(32f), T.U(76f));
+                K.Panel(pb, K.Surface.GlassLite, 14f, false);
+                var sp = new Rect(pb.x + T.U(14f), pb.center.y - T.U(18f), T.U(36f), T.U(36f));
+                K.Tex(K.Scale(sp, 1.6f), LoomaUITextures.SoftDot(), T.A(T.Accent, 0.35f));
+                K.IconAt(sp, Icon.Sparkle, T.Accent);
+                float px = sp.xMax + T.U(12f), pw2 = pb.xMax - px - T.U(10f);
+                string lab = L("power") + " : ";
+                float lw2 = K.TextWidth(lab, T.SizeBody, K.Weight.SemiBold);
+                K.Text(new Rect(px, pb.y + T.U(8f), lw2 + T.U(2f), T.U(22f)), lab, T.SizeBody, K.Weight.SemiBold, Color.Lerp(T.Primary, Color.white, 0.4f));
+                K.Text(new Rect(px + lw2, pb.y + T.U(8f), pw2 - lw2, T.U(22f)), c.helper_power.name, T.SizeBody, K.Weight.Bold, T.Accent);
+                K.Text(new Rect(px, pb.y + T.U(30f), pw2, T.U(42f)), c.helper_power.effect, T.SizeCaption + 1f, K.Weight.Regular, T.TextMuted, TextAnchor.UpperLeft, false, true);
             }
-            var br = new Rect(card.x + T.U(16f), card.yMax - T.U(66f), card.width - T.U(32f), T.U(52f));
-            if (t > 0.6f && K.PrimaryButton(br, L("great"), Icon.Check, key: "nc_ok")) { _newChars.Dequeue(); K.ResetAge("newchar"); }
+            float bw = Mathf.Min(card.width * 0.6f, T.U(240f)), bh = T.U(56f);
+            var br = new Rect(card.center.x - bw * 0.5f, card.yMax - bh * 0.5f, bw, bh);
+            if (t > 0.6f)
+            {
+                int prad = K.Rad(bh * 0.5f / T.K + 3f);
+                K.Slice(K.Grow(br, T.U(3f)), LoomaUITextures.Panel(prad, T.Sun, Color.Lerp(T.Accent, T.Sun, 0.3f), Color.clear, 0f, 0f), prad + 2);
+                if (K.PrimaryButton(br, L("great"), null, key: "nc_ok")) { _newChars.Dequeue(); K.ResetAge("newchar"); }
+            }
             GUI.color = gc;
         }
 
@@ -377,78 +419,97 @@ namespace Looma
             }
             float t = Time.unscaledTime - _victoryTime;
             float a = K.EaseOutCubic(t / 0.35f);
-            K.Dim(0.72f * a);
+            K.Dim(0.45f * a);
             var col = T.Column();
             string next = LoomaLayout.Current.nextScene;
             bool hasNext = !string.IsNullOrEmpty(next) && Application.CanStreamedLevelBeLoaded(next);
             int stars = LoomaDiscovery.Stars;
-            float h = Mathf.Min(T.U(560f), col.height - T.U(20f));
-            var r = new Rect(col.x + T.U(4f), col.center.y - h * 0.5f + T.U(20f), col.width - T.U(8f), h);
-            r = K.Scale(r, 0.9f + 0.1f * K.EaseOutBack(Mathf.Clamp01(t / 0.45f)));
 
-            // rayons tournants + gerbe de particules derrière les étoiles
-            var center = new Vector2(r.center.x, r.y + T.U(70f));
+            // Carte centrale (le bouton principal chevauche son bord bas, les boutons ronds sont dessous).
+            float h = Mathf.Min(T.U(470f), col.height * 0.6f);
+            var r = new Rect(col.x + T.U(4f), col.y + col.height * 0.24f, col.width - T.U(8f), h);
+            r = K.Scale(r, 0.92f + 0.08f * K.EaseOutBack(Mathf.Clamp01(t / 0.45f)));
+            var center = new Vector2(r.center.x, r.y);
+
             var m = GUI.matrix;
             GUIUtility.RotateAroundPivot(Time.unscaledTime * 10f, center);
-            float rs = T.U(560f);
-            K.Tex(new Rect(center.x - rs * 0.5f, center.y - rs * 0.5f, rs, rs), LoomaUITextures.Rays(), T.A(T.Sun, 0.35f * a));
+            float rs = T.U(620f);
+            K.Tex(new Rect(center.x - rs * 0.5f, center.y - rs * 0.5f, rs, rs), LoomaUITextures.Rays(), T.A(T.Sun, 0.45f * a));
             GUI.matrix = m;
 
             var gc = GUI.color; GUI.color = new Color(gc.r, gc.g, gc.b, gc.a * a);
-            K.Glow(r, T.A(T.Secondary, 0.3f), T.Radius + 4f, 22f);
             K.Panel(r, K.Surface.Glass, T.Radius + 4f);
 
-            // étoiles qui éclatent une à une
-            var sr = new Rect(r.center.x - T.U(130f), r.y - T.U(40f), T.U(260f), T.U(96f));
+            // trois grandes étoiles qui chevauchent le haut de la carte, une à une
+            var sr = new Rect(r.center.x - T.U(160f), r.y - T.U(70f), T.U(320f), T.U(120f));
             K.Stars(sr, stars, 3, "vic_stars", 0.28f, true);
-            K.Burst(center + new Vector2(0f, -T.U(30f)), t - 0.3f, 32, 200f);
+            K.Burst(center + new Vector2(0f, -T.U(10f)), t - 0.3f, 32, 210f);
 
-            float y = sr.yMax + T.U(6f);
-            K.Text(new Rect(r.x, y, r.width, T.U(38f)), LoomaLoc.Get("complete_title"), T.SizeTitle + 6f, K.Weight.Bold, T.Text, TextAnchor.MiddleCenter, true);
-            y += T.U(38f);
-            K.Text(new Rect(r.x + T.U(20f), y, r.width - T.U(40f), T.U(40f)), LoomaLayout.Current.CompleteText, T.SizeBody - 1f, K.Weight.Regular, T.TextMuted, TextAnchor.UpperCenter, false, true);
-            y += T.U(46f);
+            float y = sr.yMax + T.U(8f);
+            // « Bravo ! » doré (dégradé simulé : ombre ambrée + texte soleil)
+            K.Text(new Rect(r.x, y + T.U(2f), r.width, T.U(52f)), LoomaLoc.Get("complete_title"), T.SizeTitle + 18f, K.Weight.Bold, T.A(T.Accent, 0.9f), TextAnchor.MiddleCenter);
+            K.Text(new Rect(r.x, y, r.width, T.U(52f)), LoomaLoc.Get("complete_title"), T.SizeTitle + 18f, K.Weight.Bold, T.Sun, TextAnchor.MiddleCenter, true);
+            y += T.U(54f);
+            K.Text(new Rect(r.x + T.U(20f), y, r.width - T.U(40f), T.U(40f)), LoomaLayout.Current.CompleteText, T.SizeBody, K.Weight.Regular, T.A(T.Text, 0.8f), TextAnchor.UpperCenter, false, true);
+            y += T.U(44f);
 
-            // score qui défile + record
+            // SCORE avec filets décoratifs
+            float lw = r.width * 0.26f;
+            K.Text(new Rect(r.x, y, r.width, T.U(18f)), L("score").ToUpperInvariant(), T.SizeBody - 1f, K.Weight.SemiBold, T.TextMuted, TextAnchor.MiddleCenter);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float lx = side < 0 ? r.center.x - T.U(40f) - lw : r.center.x + T.U(40f);
+                var lr = new Rect(lx, y + T.U(8f), lw, T.U(2f));
+                K.Tex(lr, Texture2D.whiteTexture, T.A(T.Secondary, 0.35f));
+                float dd = T.U(7f);
+                K.Tex(new Rect(side < 0 ? lr.xMax - dd * 0.5f : lr.x - dd * 0.5f, lr.center.y - dd * 0.5f, dd, dd), LoomaUITextures.Disc(), T.Secondary);
+            }
+            y += T.U(20f);
             int score = RunScore;
             int best = LoomaProgress.BestShards(LoomaLayout.Current.universe, LoomaLayout.Current.number);
             int shown = K.CountUp("vic_score", score, 1.0f, 0.5f);
-            K.Text(new Rect(r.x, y, r.width, T.U(16f)), L("score").ToUpperInvariant(), T.SizeCaption - 1f, K.Weight.Bold, T.SecondaryLight, TextAnchor.MiddleCenter);
-            K.Text(new Rect(r.x, y + T.U(14f), r.width, T.U(48f)), shown.ToString("N0"), T.SizeDisplay - 8f, K.Weight.Bold, T.Sun, TextAnchor.MiddleCenter, true);
+            string ss = shown.ToString("N0");
+            float scoreSize = T.SizeDisplay;
+            float sw = K.TextWidth(ss, scoreSize, K.Weight.Bold), troph = T.U(40f);
+            float sx = r.center.x - (sw + troph + T.U(10f)) * 0.5f;
+            K.Text(new Rect(sx, y, sw + T.U(4f), T.U(60f)), ss, scoreSize, K.Weight.Bold, T.Sun, TextAnchor.MiddleLeft, true);
+            K.IconAt(new Rect(sx + sw + T.U(10f), y + T.U(10f), troph, troph), Icon.Trophy, T.Accent);
             y += T.U(64f);
             if (LoomaLevel.ShardsGainedThisRun > 0 && score >= best && K.Age("vic_score") > 1.5f)
             {
-                float cw = K.ChipWidth(L("record"), T.U(24f), true);
+                float cw = K.ChipWidth(L("record"), T.U(28f), true) + T.U(10f);
                 float pop = K.EaseOutBack(Mathf.Clamp01((K.Age("vic_score") - 1.5f) / 0.3f));
-                K.Chip(K.Scale(new Rect(r.center.x - cw * 0.5f, y - T.U(4f), cw, T.U(24f)), pop), L("record"), T.Accent, T.TextDark, Icon.Trophy);
+                var cr = K.Scale(new Rect(r.center.x - cw * 0.5f, y, cw, T.U(28f)), pop);
+                K.Glow(cr, T.A(T.Accent, 0.3f), 14f, 8f);
+                K.Chip(cr, L("record"), new Color(0.45f, 0.36f, 0.12f, 0.9f), T.Sun, Icon.Trophy);
             }
-            y += T.U(28f);
+            y += T.U(42f);
 
-            // récompenses
-            float tw = (r.width - T.U(42f)) / 3f;
+            // récompenses : icône à gauche, valeur et libellé à droite
+            float tw = (r.width - T.U(44f)) / 3f;
             float tA = K.EaseOutBack(Mathf.Clamp01((t - 1.2f) / 0.35f));
-            RewardTile(K.Scale(new Rect(r.x + T.U(16f), y, tw, T.U(64f)), tA), Icon.Shard, "+" + K.CountUp("vic_gain", LoomaLevel.ShardsGainedThisRun, 0.8f, 1.2f), L("shards"));
-            RewardTile(K.Scale(new Rect(r.x + T.U(21f) + tw, y, tw, T.U(64f)), tA), Icon.Leaf, LoomaDiscovery.Count + "/" + LoomaDiscovery.Total, L("species"));
-            RewardTile(K.Scale(new Rect(r.x + T.U(26f) + 2f * tw, y, tw, T.U(64f)), tA), Icon.Clock, FormatTime(Time.timeSinceLevelLoad), L("time"));
-            y += T.U(74f);
-            if (stars < 3) { K.Text(new Rect(r.x + T.U(16f), y, r.width - T.U(32f), T.U(32f)), LoomaLoc.Get("stars_hint"), T.SizeCaption, K.Weight.Regular, T.TextMuted, TextAnchor.UpperCenter, false, true); }
+            RewardTile(K.Scale(new Rect(r.x + T.U(14f), y, tw, T.U(60f)), tA), Icon.Shard, "+" + K.CountUp("vic_gain", LoomaLevel.ShardsGainedThisRun, 0.8f, 1.2f), L("shards"));
+            RewardTile(K.Scale(new Rect(r.x + T.U(22f) + tw, y, tw, T.U(60f)), tA), Icon.Leaf, LoomaDiscovery.Count + "/" + LoomaDiscovery.Total, L("species").ToLowerInvariant());
+            RewardTile(K.Scale(new Rect(r.x + T.U(30f) + 2f * tw, y, tw, T.U(60f)), tA), Icon.Clock, FormatTime(Time.timeSinceLevelLoad), L("time").ToLowerInvariant());
 
-            // boutons
-            float bw = r.width - T.U(32f);
-            float by = r.yMax - T.U(16f) - T.U(50f);
-            float hw = (bw - T.U(20f)) / 3f;
-            if (K.GlassButton(new Rect(r.x + T.U(16f), by, hw, T.U(50f)), "", Icon.Replay, key: "v_replay")) LoadScene(SceneManager.GetActiveScene().name);
-            if (K.GlassButton(new Rect(r.x + T.U(26f) + hw, by, hw, T.U(50f)), "", Icon.Leaf, key: "v_explore")) CompleteDismissed = true;
-            if (MapAvailable && K.GlassButton(new Rect(r.x + T.U(36f) + 2f * hw, by, hw, T.U(50f)), "", Icon.Home, key: "v_map")) GoToMap();
-            K.Text(new Rect(r.x + T.U(16f), by + T.U(50f), hw, T.U(14f)), LoomaLoc.Get("replay"), T.SizeCaption - 2f, K.Weight.Regular, T.TextMuted, TextAnchor.MiddleCenter);
-            K.Text(new Rect(r.x + T.U(26f) + hw, by + T.U(50f), hw, T.U(14f)), LoomaLoc.Get("continue"), T.SizeCaption - 2f, K.Weight.Regular, T.TextMuted, TextAnchor.MiddleCenter);
-            if (MapAvailable) K.Text(new Rect(r.x + T.U(36f) + 2f * hw, by + T.U(50f), hw, T.U(14f)), L("map"), T.SizeCaption - 2f, K.Weight.Regular, T.TextMuted, TextAnchor.MiddleCenter);
-            by -= T.U(70f);
-            if (hasNext)
-            {
-                if (K.PrimaryButton(new Rect(r.x + T.U(16f), by, bw, T.U(58f)), LoomaLoc.Get("next_level"), Icon.Next, key: "v_next")) LoadScene(next);
-            }
-            else if (MapAvailable && K.PrimaryButton(new Rect(r.x + T.U(16f), by, bw, T.U(58f)), L("map"), Icon.Worlds, key: "v_next")) GoToMap();
+            // bouton principal à cheval sur le bas de la carte
+            float bw = Mathf.Min(r.width * 0.72f, T.U(280f)), bh = T.U(62f);
+            var nb = new Rect(r.center.x - bw * 0.5f, r.yMax - bh * 0.5f, bw, bh);
+            int prad = K.Rad(bh * 0.5f / T.K + 3f);
+            K.Slice(K.Grow(nb, T.U(3f)), LoomaUITextures.Panel(prad, T.Sun, Color.Lerp(T.Accent, T.Sun, 0.3f), Color.clear, 0f, 0f), prad + 2);
+            if (hasNext) { if (K.PrimaryButton(nb, LoomaLoc.Get("next_level"), Icon.Next, key: "v_next")) LoadScene(next); }
+            else if (MapAvailable) { if (K.PrimaryButton(nb, L("map"), Icon.Worlds, key: "v_next")) GoToMap(); }
+
+            // trois boutons ronds sous la carte
+            float rd = T.U(60f), rg = T.U(26f), rx = r.center.x - (3f * rd + 2f * rg) * 0.5f, ry = nb.yMax + T.U(26f);
+            if (K.IconButton(new Rect(rx, ry, rd, rd), Icon.Replay, "v_replay")) LoadScene(SceneManager.GetActiveScene().name);
+            if (K.IconButton(new Rect(rx + rd + rg, ry, rd, rd), Icon.Leaf, "v_explore")) CompleteDismissed = true;
+            bool map = MapAvailable;
+            if (map && K.IconButton(new Rect(rx + 2f * (rd + rg), ry, rd, rd), Icon.Worlds, "v_map")) GoToMap();
+            float lyy = ry + rd + T.U(4f);
+            K.Text(new Rect(rx - T.U(10f), lyy, rd + T.U(20f), T.U(36f)), LoomaLoc.Get("replay"), T.SizeCaption + 1f, K.Weight.Regular, T.Text, TextAnchor.UpperCenter, true, true);
+            K.Text(new Rect(rx + rd + rg - T.U(16f), lyy, rd + T.U(32f), T.U(36f)), LoomaLoc.Get("continue"), T.SizeCaption + 1f, K.Weight.Regular, T.Text, TextAnchor.UpperCenter, true, true);
+            if (map) K.Text(new Rect(rx + 2f * (rd + rg) - T.U(10f), lyy, rd + T.U(20f), T.U(36f)), L("map_short"), T.SizeCaption + 1f, K.Weight.Regular, T.Text, TextAnchor.UpperCenter, true, true);
             GUI.color = gc;
         }
 
@@ -456,10 +517,13 @@ namespace Looma
         {
             if (r.width < 4f) return;
             K.Panel(r, K.Surface.GlassLite, 14f, false);
-            float isz = T.U(22f);
-            K.IconAt(new Rect(r.center.x - isz * 0.5f, r.y + T.U(8f), isz, isz), icon, icon == Icon.Shard ? T.SecondaryLight : icon == Icon.Leaf ? Color.Lerp(T.Primary, Color.white, 0.4f) : T.Sun);
-            K.Text(new Rect(r.x, r.y + T.U(30f), r.width, T.U(20f)), value, T.SizeBody, K.Weight.Bold, T.Text, TextAnchor.MiddleCenter);
-            K.Text(new Rect(r.x, r.y + T.U(48f), r.width, T.U(14f)), label, T.SizeCaption - 2f, K.Weight.Regular, T.TextMuted, TextAnchor.MiddleCenter);
+            float isz = T.U(28f);
+            var ir = new Rect(r.x + T.U(10f), r.center.y - isz * 0.5f, isz, isz);
+            if (icon == Icon.Shard) K.Tex(K.Scale(ir, 1.5f), LoomaUITextures.SoftDot(), T.A(T.Secondary, 0.35f));
+            K.IconAt(ir, icon, icon == Icon.Shard ? T.SecondaryLight : icon == Icon.Leaf ? Color.Lerp(T.Primary, Color.white, 0.4f) : T.Sun);
+            float tx = ir.xMax + T.U(6f), tw = r.xMax - tx - T.U(4f);
+            K.Text(new Rect(tx, r.y + T.U(9f), tw, T.U(22f)), value, T.SizeBody + 1f, K.Weight.Bold, T.Text);
+            K.Text(new Rect(tx, r.y + T.U(31f), tw, T.U(16f)), label, T.SizeCaption, K.Weight.Regular, T.TextMuted);
         }
     }
 }

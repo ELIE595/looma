@@ -278,7 +278,7 @@ namespace Looma
 
         // ------------------------------------------------------------------ Icônes
 
-        public enum Icon { Play, Pause, Home, Replay, Next, Back, Close, Gear, Worlds, Book, Flag, Profile, Shard, Leaf, Star, Sparkle, Lock, Check, Trophy, Clock, Info, Sound, Music, Medal, List }
+        public enum Icon { Play, Pause, Home, Replay, Next, Back, Close, Gear, Worlds, Book, Flag, Profile, Shard, Leaf, Star, Sparkle, Lock, Check, Trophy, Clock, Info, Sound, Music, Medal, List, Sprout, Drop, Compass, People, ProfileCircle }
 
         /// <summary>Icône blanche (128 px, mipmaps), dessinée par champ de distance. À teinter avec GUI.color.</summary>
         public static Texture2D IconTex(Icon icon)
@@ -470,6 +470,36 @@ namespace Looma
                 case Icon.List:
                     return p => U(U(Seg(p, V(-0.25f, 0.45f), V(0.65f, 0.45f), 0.08f), Seg(p, V(-0.25f, 0f), V(0.65f, 0f), 0.08f)),
                                   U(Seg(p, V(-0.25f, -0.45f), V(0.65f, -0.45f), 0.08f), U(Circle(p, V(-0.6f, 0.45f), 0.1f), U(Circle(p, V(-0.6f, 0f), 0.1f), Circle(p, V(-0.6f, -0.45f), 0.1f)))));
+                case Icon.Sprout:
+                    return p =>
+                    {
+                        float stem = Seg(p, V(0f, -0.85f), V(0f, 0.05f), 0.08f);
+                        var l = Rot(p - V(-0.36f, 0.32f), 35f);
+                        float leftLeaf = I(Circle(l, V(0f, -0.3f), 0.45f), Circle(l, V(0f, 0.3f), 0.45f));
+                        var r = Rot(p - V(0.38f, 0.42f), -35f);
+                        float rightLeaf = I(Circle(r, V(0f, -0.34f), 0.5f), Circle(r, V(0f, 0.34f), 0.5f));
+                        return U(stem, U(leftLeaf, rightLeaf));
+                    };
+                case Icon.Drop:
+                    {
+                        var tip = new[] { V(0f, 0.9f), V(-0.42f, 0f), V(0.42f, 0f) };
+                        return p => U(Circle(p, V(0f, -0.22f), 0.5f), Poly(p, tip) - 0.02f);
+                    }
+                case Icon.Compass:
+                    {
+                        var needle = new[] { V(0.42f, 0.42f), V(0.1f, -0.1f), V(-0.42f, -0.42f), V(-0.1f, 0.1f) };
+                        return p => U(Ring(p, Vector2.zero, 0.72f, 0.09f), Poly(p, needle) - 0.02f);
+                    }
+                case Icon.People:
+                    return p =>
+                    {
+                        float front = U(Circle(p, V(0.18f, 0.28f), 0.26f), I(Circle(p, V(0.18f, -0.62f), 0.56f), Box(p, V(0.18f, -0.4f), V(0.7f, 0.36f))));
+                        float back = U(Circle(p, V(-0.36f, 0.4f), 0.21f), I(Circle(p, V(-0.36f, -0.36f), 0.46f), Box(p, V(-0.36f, -0.16f), V(0.6f, 0.3f))));
+                        back = Sub(back, front - 0.09f);
+                        return U(front, back);
+                    };
+                case Icon.ProfileCircle:
+                    return p => U(Ring(p, Vector2.zero, 0.8f, 0.08f), I(U(Circle(p, V(0f, 0.2f), 0.26f), Circle(p, V(0f, -0.72f), 0.5f)), Circle(p, Vector2.zero, 0.74f)));
             }
             return p => 1f;
         }

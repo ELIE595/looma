@@ -167,6 +167,12 @@ namespace Looma
                 if (!ok) GUI.color = new Color(c.r * 0.6f, c.g * 0.6f, c.b * 0.6f, c.a);
                 LoomaUIKit.Avatar(rr, PortraitOf(_powers[i].character), _powers[i].character.Substring(0, 1));
                 GUI.color = c;
+                // petit badge « pouvoir » en bas à droite du portrait
+                float bd = pd * 0.3f;
+                var badge = new Rect(rr.xMax - bd * 0.85f, rr.yMax - bd * 0.95f, bd, bd);
+                LoomaUIKit.Tex(LoomaUIKit.Grow(badge, LoomaTheme.U(2f)), LoomaUITextures.Disc(), LoomaTheme.Background);
+                LoomaUIKit.Tex(badge, LoomaUITextures.Disc(), ok ? LoomaTheme.Accent : LoomaTheme.Stone);
+                LoomaUIKit.IconAt(LoomaUIKit.Scale(badge, 0.6f), LoomaUITextures.Icon.Sparkle, LoomaTheme.TextDark);
                 if (!ok)
                 {
                     LoomaUIKit.Tex(LoomaUIKit.Grow(rr, LoomaTheme.U(4f)), LoomaUITextures.Ring(1f - left / Mathf.Max(0.01f, _powers[i].cooldown), 128, 0.08f), LoomaTheme.Accent);
