@@ -1,0 +1,252 @@
+{
+    "id": "moonlit_lake_01",
+    "universe": "moonlit_lake",
+    "universeName": {
+        "fr": "MOONLIT LAKE",
+        "en": "MOONLIT LAKE",
+        "es": "LAGO DE LUNA"
+    },
+    "title": {
+        "fr": "01 — Silver Shore",
+        "en": "01 — Silver Shore",
+        "es": "01 — Silver Shore"
+    },
+    "completeText": {
+        "fr": "Tu as découvert toutes les espèces de Silver Shore.",
+        "en": "You discovered every species of Silver Shore.",
+        "es": "Descubriste todas las especies de Silver Shore."
+    },
+    "mainDiscovery": {
+        "fr": "Au crépuscule, guide l'eau le long de la rive : le bihoreau commence sa pêche.",
+        "en": "At dusk, guide the water along the shore: the night heron starts fishing.",
+        "es": "Al anochecer, guía el agua por la orilla: el martinete empieza a pescar."
+    },
+    "scene": "MoonlitLake_01_SilverShore",
+    "number": 1,
+    "levelKey": "",
+    "completeKey": "",
+    "nextScene": "MoonlitLake_02_FireflyCove",
+    "streamPath": [
+        {
+            "x": -8.600000381469727,
+            "y": 9.0
+        },
+        {
+            "x": -6.599999904632568,
+            "y": 7.300000190734863
+        },
+        {
+            "x": -4.599999904632568,
+            "y": 7.5
+        },
+        {
+            "x": -2.700000047683716,
+            "y": 5.699999809265137
+        },
+        {
+            "x": -1.5,
+            "y": 3.4000000953674316
+        },
+        {
+            "x": -0.30000001192092896,
+            "y": 1.600000023841858
+        },
+        {
+            "x": 1.0,
+            "y": 0.20000000298023224
+        }
+    ],
+    "widthStart": 0.699999988079071,
+    "widthEnd": 1.100000023841858,
+    "bedDepth": 0.41999998688697815,
+    "streamSpeed": 0.550000011920929,
+    "rapids": [],
+    "fordSegment": 3,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 1.2000000476837158,
+        "y": -1.600000023841858
+    },
+    "poolRadii": {
+        "x": 4.400000095367432,
+        "y": 3.4000000953674316
+    },
+    "poolDepth": 1.4500000476837158,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -10.800000190734863,
+        "y": -6.599999904632568,
+        "width": 18.200000762939453,
+        "height": 17.799999237060547
+    },
+    "fallHeight": 1.2999999523162842,
+    "logA": {
+        "x": 5.599999904632568,
+        "y": 0.0,
+        "z": 2.200000047683716
+    },
+    "logB": {
+        "x": 8.399999618530273,
+        "y": 0.0,
+        "z": 0.4000000059604645
+    },
+    "camTarget": {
+        "x": 0.6000000238418579,
+        "y": 0.0,
+        "z": -0.800000011920929
+    },
+    "camYaw": -18.0,
+    "camDistance": 11.0,
+    "panMin": {
+        "x": -7.0,
+        "y": -5.5
+    },
+    "panMax": {
+        "x": 7.0,
+        "y": 7.5
+    },
+    "species": [
+        "NightHeron",
+        "CommonToad",
+        "Muskrat",
+        "GreatCrestedGrebe"
+    ],
+    "minnows": 0,
+    "trout": 0,
+    "dragonflies": 0,
+    "butterflies": 0,
+    "kingfishers": 0,
+    "lilyPads": 0,
+    "reeds": 24,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 0,
+    "waterDamping": 0.9860000014305115,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 1.0,
+            "g": 0.62,
+            "b": 0.45,
+            "a": 1.0
+        },
+        "sunIntensity": 0.95,
+        "shadowStrength": 0.6,
+        "ambientSky": {
+            "r": 0.5,
+            "g": 0.42,
+            "b": 0.55,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.42,
+            "g": 0.36,
+            "b": 0.42,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.2,
+            "g": 0.16,
+            "b": 0.18,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.55,
+            "g": 0.42,
+            "b": 0.55,
+            "a": 1.0
+        },
+        "fogStart": 18.0,
+        "fogEnd": 62.0,
+        "background": {
+            "r": 0.6,
+            "g": 0.45,
+            "b": 0.58,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.45,
+            "g": 0.55,
+            "b": 0.4,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.3,
+            "g": 0.55,
+            "b": 0.62,
+            "a": 0.35
+        },
+        "waterDeep": {
+            "r": 0.03,
+            "g": 0.12,
+            "b": 0.24,
+            "a": 0.9
+        }
+    },
+    "ambient": [
+        {
+            "look": "night_heron",
+            "count": 1,
+            "groups": 1,
+            "discover": "NightHeron"
+        },
+        {
+            "look": "common_toad",
+            "count": 3,
+            "groups": 2,
+            "discover": "CommonToad"
+        },
+        {
+            "look": "muskrat",
+            "count": 2,
+            "groups": 1,
+            "discover": "Muskrat"
+        },
+        {
+            "look": "great_crested_grebe",
+            "count": 2,
+            "groups": 1,
+            "discover": "GreatCrestedGrebe"
+        },
+        {
+            "look": "mallard",
+            "count": 3,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "coot",
+            "count": 3,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "red_dragonfly",
+            "count": 3,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "roach",
+            "count": 14,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "bat",
+            "count": 3,
+            "groups": 1,
+            "discover": ""
+        }
+    ],
+    "petals": 0,
+    "crystals": 0,
+    "troutLeap": false,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0,
+    "statut": "concept_review ; fiche docs/design/moonlit_lake_niveaux_prompts_v1.md ; Vision de lune et Reflet de lune pas encore jouables"
+}

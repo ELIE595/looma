@@ -1,0 +1,269 @@
+{
+    "id": "wild_jungle_02",
+    "universe": "wild_jungle",
+    "universeName": {
+        "fr": "WILD JUNGLE",
+        "en": "WILD JUNGLE",
+        "es": "SELVA SALVAJE"
+    },
+    "title": {
+        "fr": "02 — Tea River",
+        "en": "02 — Tea River",
+        "es": "02 — Tea River"
+    },
+    "completeText": {
+        "fr": "Tu as découvert toutes les espèces de Tea River.",
+        "en": "You discovered every species of Tea River.",
+        "es": "Descubriste todas las especies de Tea River."
+    },
+    "mainDiscovery": {
+        "fr": "Dans le fleuve couleur thé, fais une vague : le dauphin rose remonte respirer.",
+        "en": "In the tea-coloured river, make a wave: the pink dolphin comes up to breathe.",
+        "es": "En el río color té, haz una ola: el delfín rosado sube a respirar."
+    },
+    "scene": "WildJungle_02_TeaRiver",
+    "number": 2,
+    "levelKey": "",
+    "completeKey": "",
+    "nextScene": "WildJungle_03_LilyLagoon",
+    "streamPath": [
+        {
+            "x": -9.800000190734863,
+            "y": 9.600000381469727
+        },
+        {
+            "x": -7.199999809265137,
+            "y": 8.199999809265137
+        },
+        {
+            "x": -4.400000095367432,
+            "y": 9.0
+        },
+        {
+            "x": -1.600000023841858,
+            "y": 8.0
+        },
+        {
+            "x": -0.4000000059604645,
+            "y": 5.599999904632568
+        },
+        {
+            "x": -2.200000047683716,
+            "y": 3.200000047683716
+        },
+        {
+            "x": -4.599999904632568,
+            "y": 1.600000023841858
+        },
+        {
+            "x": -5.0,
+            "y": -1.0
+        },
+        {
+            "x": -3.0,
+            "y": -3.0
+        },
+        {
+            "x": 0.20000000298023224,
+            "y": -3.200000047683716
+        },
+        {
+            "x": 2.799999952316284,
+            "y": -2.0
+        },
+        {
+            "x": 4.599999904632568,
+            "y": -3.0
+        }
+    ],
+    "widthStart": 1.25,
+    "widthEnd": 1.7000000476837158,
+    "bedDepth": 0.6000000238418579,
+    "streamSpeed": 0.949999988079071,
+    "rapids": [
+        0.30000001192092896,
+        0.6600000262260437
+    ],
+    "fordSegment": 5,
+    "fordStones": 4,
+    "poolCenter": {
+        "x": 6.599999904632568,
+        "y": -4.400000095367432
+    },
+    "poolRadii": {
+        "x": 3.0,
+        "y": 2.5
+    },
+    "poolDepth": 1.350000023841858,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -12.0,
+        "y": -7.599999904632568,
+        "width": 22.399999618530273,
+        "height": 19.200000762939453
+    },
+    "fallHeight": 1.0,
+    "logA": {
+        "x": 3.200000047683716,
+        "y": 0.0,
+        "z": 3.5999999046325684
+    },
+    "logB": {
+        "x": 6.0,
+        "y": 0.0,
+        "z": 2.200000047683716
+    },
+    "camTarget": {
+        "x": -0.800000011920929,
+        "y": 0.0,
+        "z": 0.4000000059604645
+    },
+    "camYaw": -12.0,
+    "camDistance": 13.0,
+    "panMin": {
+        "x": -8.0,
+        "y": -6.0
+    },
+    "panMax": {
+        "x": 8.0,
+        "y": 8.0
+    },
+    "species": [
+        "PinkDolphin",
+        "Hoatzin",
+        "GiantOtter",
+        "RiverTurtle"
+    ],
+    "minnows": 0,
+    "trout": 0,
+    "dragonflies": 0,
+    "butterflies": 0,
+    "kingfishers": 0,
+    "lilyPads": 0,
+    "reeds": 30,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 0,
+    "waterDamping": 0.9860000014305115,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 1.0,
+            "g": 0.9,
+            "b": 0.72,
+            "a": 1.0
+        },
+        "sunIntensity": 1.15,
+        "shadowStrength": 0.75,
+        "ambientSky": {
+            "r": 0.55,
+            "g": 0.62,
+            "b": 0.55,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.45,
+            "g": 0.48,
+            "b": 0.36,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.22,
+            "g": 0.2,
+            "b": 0.14,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.75,
+            "g": 0.76,
+            "b": 0.66,
+            "a": 1.0
+        },
+        "fogStart": 20.0,
+        "fogEnd": 62.0,
+        "background": {
+            "r": 0.78,
+            "g": 0.8,
+            "b": 0.7,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.45,
+            "g": 0.7,
+            "b": 0.3,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.72,
+            "g": 0.55,
+            "b": 0.3,
+            "a": 0.4
+        },
+        "waterDeep": {
+            "r": 0.3,
+            "g": 0.16,
+            "b": 0.06,
+            "a": 0.9
+        }
+    },
+    "ambient": [
+        {
+            "look": "pink_dolphin",
+            "count": 2,
+            "groups": 1,
+            "discover": "PinkDolphin"
+        },
+        {
+            "look": "hoatzin",
+            "count": 3,
+            "groups": 2,
+            "discover": "Hoatzin"
+        },
+        {
+            "look": "giant_otter",
+            "count": 2,
+            "groups": 1,
+            "discover": "GiantOtter"
+        },
+        {
+            "look": "river_turtle",
+            "count": 3,
+            "groups": 2,
+            "discover": "RiverTurtle"
+        },
+        {
+            "look": "heliconius",
+            "count": 6,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "little_egret",
+            "count": 2,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "neon_tetra",
+            "count": 30,
+            "groups": 3,
+            "discover": ""
+        },
+        {
+            "look": "strider",
+            "count": 8,
+            "groups": 2,
+            "discover": ""
+        }
+    ],
+    "petals": 0,
+    "crystals": 0,
+    "troutLeap": false,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0,
+    "statut": "concept_review"
+}

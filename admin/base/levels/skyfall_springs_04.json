@@ -1,0 +1,240 @@
+{
+    "id": "skyfall_springs_04",
+    "universe": "skyfall_springs",
+    "universeName": {
+        "fr": "SKYFALL SPRINGS",
+        "en": "SKYFALL SPRINGS",
+        "es": "MANANTIALES DEL CIELO"
+    },
+    "title": {
+        "fr": "04 — Floating Isles",
+        "en": "04 — Floating Isles",
+        "es": "04 — Floating Isles"
+    },
+    "completeText": {
+        "fr": "Tu as découvert toutes les espèces de Floating Isles.",
+        "en": "You discovered every species of Floating Isles.",
+        "es": "Descubriste todas las especies de Floating Isles."
+    },
+    "mainDiscovery": {
+        "fr": "Fais une ondulation sur les trois bassins : les martinets des nuées tournent autour de toi.",
+        "en": "Ripple the three pools: the cloud swifts circle around you.",
+        "es": "Ondula las tres pozas: los vencejos de las nubes giran a tu alrededor."
+    },
+    "number": 4,
+    "scene": "SkyfallSprings_04_FloatingIsles",
+    "levelKey": "",
+    "completeKey": "",
+    "nextScene": "SkyfallSprings_05_RainbowMist",
+    "streamPath": [
+        {
+            "x": -9.0,
+            "y": 9.0
+        },
+        {
+            "x": -7.0,
+            "y": 7.599999904632568
+        },
+        {
+            "x": -5.599999904632568,
+            "y": 5.800000190734863
+        },
+        {
+            "x": -4.400000095367432,
+            "y": 4.0
+        }
+    ],
+    "widthStart": 0.800000011920929,
+    "widthEnd": 1.0,
+    "bedDepth": 0.44999998807907104,
+    "streamSpeed": 0.44999998807907104,
+    "rapids": [],
+    "fordSegment": 1,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 0.800000011920929,
+        "y": -0.800000011920929
+    },
+    "poolRadii": {
+        "x": 6.199999809265137,
+        "y": 4.599999904632568
+    },
+    "poolDepth": 1.0,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -11.0,
+        "y": -6.800000190734863,
+        "width": 19.600000381469727,
+        "height": 17.799999237060547
+    },
+    "fallHeight": 0.8999999761581421,
+    "logA": {
+        "x": 6.199999809265137,
+        "y": 0.0,
+        "z": 5.0
+    },
+    "logB": {
+        "x": 8.600000381469727,
+        "y": 0.0,
+        "z": 3.0
+    },
+    "camTarget": {
+        "x": 0.6000000238418579,
+        "y": 0.0,
+        "z": -0.800000011920929
+    },
+    "camYaw": -14.0,
+    "camDistance": 13.0,
+    "panMin": {
+        "x": -7.5,
+        "y": -6.0
+    },
+    "panMax": {
+        "x": 7.5,
+        "y": 7.5
+    },
+    "species": [
+        "CloudSwift",
+        "AlpineSwift",
+        "Snowfinch",
+        "CloudFish"
+    ],
+    "minnows": 0,
+    "trout": 0,
+    "dragonflies": 0,
+    "butterflies": 0,
+    "kingfishers": 0,
+    "lilyPads": 4,
+    "reeds": 26,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 0,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0,
+    "waterDamping": 0.9860000014305115,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 1.0,
+            "g": 0.8899999999999999,
+            "b": 0.73,
+            "a": 1.0
+        },
+        "sunIntensity": 1.3,
+        "shadowStrength": 0.65,
+        "ambientSky": {
+            "r": 0.62,
+            "g": 0.74,
+            "b": 0.9,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.6,
+            "g": 0.66,
+            "b": 0.7,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.3,
+            "g": 0.32,
+            "b": 0.28,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.86,
+            "g": 0.92,
+            "b": 0.98,
+            "a": 1.0
+        },
+        "fogStart": 24.0,
+        "fogEnd": 80.0,
+        "background": {
+            "r": 0.63,
+            "g": 0.78,
+            "b": 0.98,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.48,
+            "g": 0.68,
+            "b": 0.36,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.35,
+            "g": 0.82,
+            "b": 0.85,
+            "a": 0.28
+        },
+        "waterDeep": {
+            "r": 0.04,
+            "g": 0.38,
+            "b": 0.5,
+            "a": 0.86
+        }
+    },
+    "ambient": [
+        {
+            "look": "cloud_swift",
+            "count": 3,
+            "groups": 1,
+            "discover": "CloudSwift"
+        },
+        {
+            "look": "alpine_swift",
+            "count": 4,
+            "groups": 1,
+            "discover": "AlpineSwift"
+        },
+        {
+            "look": "snowfinch",
+            "count": 2,
+            "groups": 1,
+            "discover": "Snowfinch"
+        },
+        {
+            "look": "cloud_fish",
+            "count": 8,
+            "groups": 2,
+            "discover": "CloudFish"
+        },
+        {
+            "look": "blue_butterfly",
+            "count": 3,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "red_dragonfly",
+            "count": 3,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "crag_martin",
+            "count": 3,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "common_frog",
+            "count": 2,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "rising_drops",
+            "count": 14,
+            "groups": 3,
+            "discover": ""
+        }
+    ],
+    "petals": 0,
+    "crystals": 0,
+    "troutLeap": false,
+    "statut": "concept_review ; fiche docs/design/skyfall_springs_niveaux_prompts_v1.md ; îles flottantes, mer de nuages et cascades vers le haut pas encore modélisées ; Courant ascendant (Van) et Pluie fine (Leya) pas encore jouables"
+}

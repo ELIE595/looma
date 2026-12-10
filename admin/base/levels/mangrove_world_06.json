@@ -1,0 +1,238 @@
+{
+    "id": "mangrove_world_06",
+    "universe": "mangrove_world",
+    "universeName": {
+        "fr": "MANGROVE WORLD",
+        "en": "MANGROVE WORLD",
+        "es": "MUNDO MANGLAR"
+    },
+    "title": {
+        "fr": "06 — Moon Tide",
+        "en": "06 — Moon Tide",
+        "es": "06 — Moon Tide"
+    },
+    "completeText": {
+        "fr": "Tu as découvert toutes les espèces de Moon Tide.",
+        "en": "You discovered every species of Moon Tide.",
+        "es": "Descubriste todas las especies de Moon Tide."
+    },
+    "mainDiscovery": {
+        "fr": "Une vague douce la nuit fait briller le plancton : les crabes-lanternes s'allument.",
+        "en": "A gentle wave at night makes the plankton glow: the lantern crabs light up.",
+        "es": "Una ola suave de noche hace brillar el plancton: los cangrejos linterna se encienden."
+    },
+    "scene": "MangroveWorld_06_MoonTide",
+    "number": 6,
+    "levelKey": "",
+    "completeKey": "",
+    "nextScene": "Amberfen_01_AmberGate",
+    "streamPath": [
+        {
+            "x": -8.199999809265137,
+            "y": 9.199999809265137
+        },
+        {
+            "x": -6.400000095367432,
+            "y": 7.599999904632568
+        },
+        {
+            "x": -4.599999904632568,
+            "y": 6.400000095367432
+        },
+        {
+            "x": -3.0,
+            "y": 4.599999904632568
+        },
+        {
+            "x": -1.7999999523162842,
+            "y": 3.0
+        }
+    ],
+    "widthStart": 0.6000000238418579,
+    "widthEnd": 0.8999999761581421,
+    "bedDepth": 0.3499999940395355,
+    "streamSpeed": 0.25,
+    "rapids": [],
+    "fordSegment": 1,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 0.6000000238418579,
+        "y": -0.4000000059604645
+    },
+    "poolRadii": {
+        "x": 5.400000095367432,
+        "y": 4.300000190734863
+    },
+    "poolDepth": 1.600000023841858,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -11.0,
+        "y": -6.599999904632568,
+        "width": 18.799999237060547,
+        "height": 17.600000381469727
+    },
+    "fallHeight": 0.699999988079071,
+    "logA": {
+        "x": 4.599999904632568,
+        "y": 0.0,
+        "z": 4.599999904632568
+    },
+    "logB": {
+        "x": 7.199999809265137,
+        "y": 0.0,
+        "z": 2.799999952316284
+    },
+    "camTarget": {
+        "x": 0.4000000059604645,
+        "y": 0.0,
+        "z": -0.6000000238418579
+    },
+    "camYaw": -14.0,
+    "camDistance": 12.5,
+    "panMin": {
+        "x": -7.0,
+        "y": -6.0
+    },
+    "panMax": {
+        "x": 7.0,
+        "y": 7.5
+    },
+    "species": [
+        "LanternCrab",
+        "SaltwaterCrocodile",
+        "SmallClawedOtter",
+        "BrownFishOwl"
+    ],
+    "minnows": 0,
+    "trout": 0,
+    "dragonflies": 0,
+    "butterflies": 0,
+    "kingfishers": 0,
+    "lilyPads": 0,
+    "reeds": 36,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 2,
+    "waterDamping": 0.9940000176429749,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 0.65,
+            "g": 0.75,
+            "b": 1.0,
+            "a": 1.0
+        },
+        "sunIntensity": 0.55,
+        "shadowStrength": 0.65,
+        "ambientSky": {
+            "r": 0.2,
+            "g": 0.3,
+            "b": 0.45,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.15,
+            "g": 0.22,
+            "b": 0.3,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.08,
+            "g": 0.1,
+            "b": 0.14,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.1,
+            "g": 0.15,
+            "b": 0.25,
+            "a": 1.0
+        },
+        "fogStart": 16.0,
+        "fogEnd": 50.0,
+        "background": {
+            "r": 0.04,
+            "g": 0.08,
+            "b": 0.16,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.5,
+            "g": 0.6,
+            "b": 0.5,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.2,
+            "g": 0.65,
+            "b": 0.85,
+            "a": 0.4
+        },
+        "waterDeep": {
+            "r": 0.02,
+            "g": 0.12,
+            "b": 0.25,
+            "a": 0.9
+        }
+    },
+    "ambient": [
+        {
+            "look": "lantern_crab",
+            "count": 6,
+            "groups": 3,
+            "discover": "LanternCrab"
+        },
+        {
+            "look": "saltwater_croc",
+            "count": 1,
+            "groups": 1,
+            "discover": "SaltwaterCrocodile"
+        },
+        {
+            "look": "small_clawed_otter",
+            "count": 3,
+            "groups": 1,
+            "discover": "SmallClawedOtter"
+        },
+        {
+            "look": "brown_fish_owl",
+            "count": 1,
+            "groups": 1,
+            "discover": "BrownFishOwl"
+        },
+        {
+            "look": "genji_firefly",
+            "count": 14,
+            "groups": 3,
+            "discover": ""
+        },
+        {
+            "look": "glow_shrimp",
+            "count": 8,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "minnow",
+            "count": 14,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "fruit_bat",
+            "count": 2,
+            "groups": 1,
+            "discover": ""
+        }
+    ],
+    "petals": 0,
+    "crystals": 6,
+    "troutLeap": false,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0,
+    "statut": "concept_review ; fiche docs/design/mangrove_world_niveaux_prompts_v1.md ; marée pas encore jouable (prévue)"
+}

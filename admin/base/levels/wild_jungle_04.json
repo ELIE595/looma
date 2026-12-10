@@ -1,0 +1,236 @@
+{
+    "id": "wild_jungle_04",
+    "universe": "wild_jungle",
+    "universeName": {
+        "fr": "WILD JUNGLE",
+        "en": "WILD JUNGLE",
+        "es": "SELVA SALVAJE"
+    },
+    "title": {
+        "fr": "04 — Bromeliad Falls",
+        "en": "04 — Bromeliad Falls",
+        "es": "04 — Bromeliad Falls"
+    },
+    "completeText": {
+        "fr": "Tu as découvert toutes les espèces de Bromeliad Falls.",
+        "en": "You discovered every species of Bromeliad Falls.",
+        "es": "Descubriste todas las especies de Bromeliad Falls."
+    },
+    "mainDiscovery": {
+        "fr": "Remonte le courant des cascades étagées jusqu'aux broméliacées : les dendrobates y gardent leurs têtards.",
+        "en": "Follow the current up the stepped falls to the bromeliads: the dart frogs keep their tadpoles there.",
+        "es": "Sube la corriente de las cascadas escalonadas hasta las bromelias: las ranas dardo guardan allí sus renacuajos."
+    },
+    "scene": "WildJungle_04_BromeliadFalls",
+    "number": 4,
+    "levelKey": "",
+    "completeKey": "",
+    "nextScene": "WildJungle_05_CanopyStream",
+    "streamPath": [
+        {
+            "x": -8.4,
+            "y": 8.6
+        },
+        {
+            "x": -6.6,
+            "y": 6.8
+        },
+        {
+            "x": -5.0,
+            "y": 4.8
+        },
+        {
+            "x": -3.4,
+            "y": 3.0
+        }
+    ],
+    "widthStart": 1.1,
+    "widthEnd": 1.4,
+    "bedDepth": 0.55,
+    "streamSpeed": 0.6,
+    "rapids": [
+        0.5
+    ],
+    "fordSegment": 2,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 1.2,
+        "y": -0.4
+    },
+    "poolRadii": {
+        "x": 5.6,
+        "y": 4.2
+    },
+    "poolDepth": 1.5,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -11.0,
+        "y": -6.0,
+        "width": 19.0,
+        "height": 17.0
+    },
+    "fallHeight": 2.4,
+    "logA": {
+        "x": 5.599999904632568,
+        "y": 0.0,
+        "z": 2.200000047683716
+    },
+    "logB": {
+        "x": 8.399999618530273,
+        "y": 0.0,
+        "z": 0.4000000059604645
+    },
+    "camTarget": {
+        "x": -1.6,
+        "y": 0.6,
+        "z": 1.6
+    },
+    "camYaw": -10.0,
+    "camDistance": 13.5,
+    "panMin": {
+        "x": -7.5,
+        "y": -5.5
+    },
+    "panMax": {
+        "x": 7.0,
+        "y": 8.0
+    },
+    "species": [
+        "DartFrog",
+        "StrawberryFrog",
+        "AmazonKingfisher",
+        "Glasswing"
+    ],
+    "minnows": 0,
+    "trout": 0,
+    "dragonflies": 0,
+    "butterflies": 0,
+    "kingfishers": 0,
+    "lilyPads": 3,
+    "reeds": 24,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 2,
+    "waterDamping": 0.982,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 1.0,
+            "g": 0.93,
+            "b": 0.78,
+            "a": 1.0
+        },
+        "sunIntensity": 1.2,
+        "shadowStrength": 0.75,
+        "ambientSky": {
+            "r": 0.55,
+            "g": 0.66,
+            "b": 0.6,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.42,
+            "g": 0.5,
+            "b": 0.4,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.2,
+            "g": 0.24,
+            "b": 0.16,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.7,
+            "g": 0.8,
+            "b": 0.72,
+            "a": 1.0
+        },
+        "fogStart": 20.0,
+        "fogEnd": 62.0,
+        "background": {
+            "r": 0.72,
+            "g": 0.84,
+            "b": 0.76,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.42,
+            "g": 0.72,
+            "b": 0.32,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.4,
+            "g": 0.85,
+            "b": 0.7,
+            "a": 0.35
+        },
+        "waterDeep": {
+            "r": 0.04,
+            "g": 0.32,
+            "b": 0.3,
+            "a": 0.85
+        }
+    },
+    "ambient": [
+        {
+            "look": "dart_frog",
+            "count": 4,
+            "groups": 2,
+            "discover": "DartFrog"
+        },
+        {
+            "look": "strawberry_frog",
+            "count": 4,
+            "groups": 2,
+            "discover": "StrawberryFrog"
+        },
+        {
+            "look": "amazon_kingfisher",
+            "count": 2,
+            "groups": 1,
+            "discover": "AmazonKingfisher"
+        },
+        {
+            "look": "glasswing",
+            "count": 6,
+            "groups": 2,
+            "discover": "Glasswing"
+        },
+        {
+            "look": "hummingbird",
+            "count": 3,
+            "groups": 2,
+            "discover": "Hummingbird"
+        },
+        {
+            "look": "neon_tetra",
+            "count": 24,
+            "groups": 3,
+            "discover": ""
+        },
+        {
+            "look": "glass_shrimp",
+            "count": 10,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "midges",
+            "count": 30,
+            "groups": 2,
+            "discover": ""
+        }
+    ],
+    "troutLeap": false,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0,
+    "petals": 0,
+    "crystals": 0,
+    "statut": "concept_review ; provisoire — à valider"
+}

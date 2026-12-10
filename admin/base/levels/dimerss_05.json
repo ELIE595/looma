@@ -1,0 +1,229 @@
+{
+    "id": "dimerss_05",
+    "universe": "dimerss",
+    "universeName": {
+        "fr": "DIMERSS",
+        "en": "DIMERSS",
+        "es": "DIMERSS"
+    },
+    "title": {
+        "fr": "05 — Firefly Falls",
+        "en": "05 — Firefly Falls",
+        "es": "05 — Firefly Falls"
+    },
+    "completeText": {
+        "fr": "Tu as découvert toutes les espèces de Firefly Falls.",
+        "en": "You discovered every species of Firefly Falls.",
+        "es": "Descubriste todas las especies de Firefly Falls."
+    },
+    "mainDiscovery": {
+        "fr": "Au crépuscule, touche la cascade : les lucioles s'allument et le petit-duc se trahit.",
+        "en": "At dusk, touch the waterfall: the fireflies light up and the scops owl gives himself away.",
+        "es": "Al anochecer, toca la cascada: las luciérnagas se encienden y el autillo se delata."
+    },
+    "scene": "Dimerss_05_FireflyFalls",
+    "number": 5,
+    "levelKey": "",
+    "completeKey": "",
+    "nextScene": "Dimerss_06_BlossomSummit",
+    "streamPath": [
+        {
+            "x": -8.4,
+            "y": 8.6
+        },
+        {
+            "x": -6.6,
+            "y": 6.8
+        },
+        {
+            "x": -5.0,
+            "y": 4.8
+        },
+        {
+            "x": -3.4,
+            "y": 3.0
+        }
+    ],
+    "widthStart": 1.1,
+    "widthEnd": 1.4,
+    "bedDepth": 0.55,
+    "streamSpeed": 0.6,
+    "rapids": [
+        0.5
+    ],
+    "fordSegment": 2,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 1.2,
+        "y": -0.4
+    },
+    "poolRadii": {
+        "x": 5.6,
+        "y": 4.2
+    },
+    "poolDepth": 1.5,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -11.0,
+        "y": -6.0,
+        "width": 19.0,
+        "height": 17.0
+    },
+    "fallHeight": 2.0,
+    "logA": {
+        "x": 5.599999904632568,
+        "y": 0.0,
+        "z": 2.200000047683716
+    },
+    "logB": {
+        "x": 8.399999618530273,
+        "y": 0.0,
+        "z": 0.4000000059604645
+    },
+    "camTarget": {
+        "x": -1.6,
+        "y": 0.6,
+        "z": 1.6
+    },
+    "camYaw": -10.0,
+    "camDistance": 13.5,
+    "panMin": {
+        "x": -7.5,
+        "y": -5.5
+    },
+    "panMax": {
+        "x": 7.0,
+        "y": 8.0
+    },
+    "species": [
+        "GenjiFirefly",
+        "Dipper",
+        "KajikaFrog",
+        "ScopsOwl"
+    ],
+    "minnows": 0,
+    "trout": 0,
+    "dragonflies": 0,
+    "butterflies": 0,
+    "kingfishers": 0,
+    "lilyPads": 3,
+    "reeds": 24,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 2,
+    "waterDamping": 0.982,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 1.0,
+            "g": 0.62,
+            "b": 0.45,
+            "a": 1.0
+        },
+        "sunIntensity": 0.75,
+        "shadowStrength": 0.7,
+        "ambientSky": {
+            "r": 0.32,
+            "g": 0.32,
+            "b": 0.5,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.4,
+            "g": 0.3,
+            "b": 0.36,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.16,
+            "g": 0.14,
+            "b": 0.16,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.36,
+            "g": 0.3,
+            "b": 0.42,
+            "a": 1.0
+        },
+        "fogStart": 18.0,
+        "fogEnd": 55.0,
+        "background": {
+            "r": 0.24,
+            "g": 0.2,
+            "b": 0.32,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.45,
+            "g": 0.62,
+            "b": 0.42,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.45,
+            "g": 0.92,
+            "b": 0.88,
+            "a": 0.3
+        },
+        "waterDeep": {
+            "r": 0.05,
+            "g": 0.42,
+            "b": 0.5,
+            "a": 0.8
+        }
+    },
+    "ambient": [
+        {
+            "look": "genji_firefly",
+            "count": 40,
+            "groups": 4,
+            "discover": "GenjiFirefly"
+        },
+        {
+            "look": "dipper",
+            "count": 2,
+            "groups": 1,
+            "discover": "Dipper"
+        },
+        {
+            "look": "kajika_frog",
+            "count": 3,
+            "groups": 2,
+            "discover": "KajikaFrog"
+        },
+        {
+            "look": "scops_owl",
+            "count": 1,
+            "groups": 1,
+            "discover": "ScopsOwl"
+        },
+        {
+            "look": "ayu",
+            "count": 10,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "moth",
+            "count": 5,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "strider",
+            "count": 8,
+            "groups": 2,
+            "discover": ""
+        }
+    ],
+    "troutLeap": false,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0,
+    "petals": 60,
+    "crystals": 0
+}

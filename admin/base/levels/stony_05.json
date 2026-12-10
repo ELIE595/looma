@@ -1,0 +1,251 @@
+{
+    "id": "stony_05",
+    "universe": "stony",
+    "universeName": {
+        "fr": "STONY",
+        "en": "STONY",
+        "es": "STONY"
+    },
+    "title": {
+        "fr": "05 — The Great Waterfall",
+        "en": "05 — The Great Waterfall",
+        "es": "05 — The Great Waterfall"
+    },
+    "completeText": {
+        "fr": "Tu as aidé les truites à remonter la grande cascade.",
+        "en": "You helped the trout climb the great waterfall.",
+        "es": "Ayudaste a las truchas a remontar la gran cascada."
+    },
+    "mainDiscovery": {
+        "fr": "Appuie longtemps au pied de la cascade : ta vague aide les truites à sauter jusqu'en haut.",
+        "en": "Press and hold at the foot of the waterfall: your wave helps the trout leap to the top.",
+        "es": "Mantén pulsado al pie de la cascada: tu ola ayuda a las truchas a saltar hasta arriba."
+    },
+    "scene": "Stony_05_TheGreatWaterfall",
+    "number": 5,
+    "levelKey": "level_05",
+    "completeKey": "complete_body_05",
+    "nextScene": "Stony_06_CrystalCave",
+    "streamPath": [
+        {
+            "x": -8.4,
+            "y": 8.6
+        },
+        {
+            "x": -6.6,
+            "y": 6.8
+        },
+        {
+            "x": -5.0,
+            "y": 4.8
+        },
+        {
+            "x": -3.4,
+            "y": 3.0
+        }
+    ],
+    "widthStart": 1.1,
+    "widthEnd": 1.4,
+    "bedDepth": 0.55,
+    "streamSpeed": 0.6,
+    "rapids": [
+        0.5
+    ],
+    "fordSegment": 2,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 1.2,
+        "y": -0.4
+    },
+    "poolRadii": {
+        "x": 5.6,
+        "y": 4.2
+    },
+    "poolDepth": 1.5,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -11.0,
+        "y": -6.0,
+        "width": 19.0,
+        "height": 17.0
+    },
+    "fallHeight": 2.6,
+    "logA": {
+        "x": 5.599999904632568,
+        "y": 0.0,
+        "z": 2.200000047683716
+    },
+    "logB": {
+        "x": 8.399999618530273,
+        "y": 0.0,
+        "z": 0.4000000059604645
+    },
+    "camTarget": {
+        "x": -1.6,
+        "y": 0.6,
+        "z": 1.6
+    },
+    "camYaw": -10.0,
+    "camDistance": 13.5,
+    "panMin": {
+        "x": -7.5,
+        "y": -5.5
+    },
+    "panMax": {
+        "x": 7.0,
+        "y": 8.0
+    },
+    "species": [
+        "Trout",
+        "Heron",
+        "Butterfly",
+        "Minnow"
+    ],
+    "minnows": 8,
+    "trout": 5,
+    "dragonflies": 1,
+    "butterflies": 3,
+    "kingfishers": 0,
+    "lilyPads": 3,
+    "reeds": 24,
+    "frog": false,
+    "turtles": 0,
+    "herons": 1,
+    "salamanders": 0,
+    "baskingRocks": 2,
+    "waterDamping": 0.982,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 1.0,
+            "g": 0.9100000262260437,
+            "b": 0.7599999904632568,
+            "a": 1.0
+        },
+        "sunIntensity": 1.2999999523162842,
+        "shadowStrength": 0.75,
+        "ambientSky": {
+            "r": 0.5600000023841858,
+            "g": 0.699999988079071,
+            "b": 0.7200000286102295,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.4300000071525574,
+            "g": 0.5,
+            "b": 0.46000000834465027,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.30000001192092896,
+            "g": 0.30000001192092896,
+            "b": 0.20000000298023224,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.7400000095367432,
+            "g": 0.8600000143051147,
+            "b": 0.8199999928474426,
+            "a": 1.0
+        },
+        "fogStart": 24.0,
+        "fogEnd": 70.0,
+        "background": {
+            "r": 0.800000011920929,
+            "g": 0.8999999761581421,
+            "b": 0.8600000143051147,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.6000000238418579,
+            "g": 0.8799999952316284,
+            "b": 0.5199999809265137,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.4000000059604645,
+            "g": 0.9300000071525574,
+            "b": 0.8600000143051147,
+            "a": 0.30000001192092896
+        },
+        "waterDeep": {
+            "r": 0.03999999910593033,
+            "g": 0.46000000834465027,
+            "b": 0.5,
+            "a": 0.800000011920929
+        }
+    },
+    "ambient": [
+        {
+            "look": "minnow",
+            "count": 30,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "bullhead",
+            "count": 4,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "strider",
+            "count": 10,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "damselfly",
+            "count": 10,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "swift",
+            "count": 6,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "crag_martin",
+            "count": 4,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "brimstone",
+            "count": 5,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "peacock",
+            "count": 4,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "midges",
+            "count": 30,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "grass_snake",
+            "count": 1,
+            "groups": 1,
+            "discover": "GrassSnake"
+        },
+        {
+            "look": "wall_lizard",
+            "count": 2,
+            "groups": 1,
+            "discover": "WallLizard"
+        }
+    ],
+    "troutLeap": true,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0
+}

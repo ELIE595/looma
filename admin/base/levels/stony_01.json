@@ -1,0 +1,264 @@
+{
+    "id": "stony_01",
+    "universe": "stony",
+    "universeName": {
+        "fr": "STONY",
+        "en": "STONY",
+        "es": "STONY"
+    },
+    "title": {
+        "fr": "01 — The Green Entrance",
+        "en": "01 — The Green Entrance",
+        "es": "01 — The Green Entrance"
+    },
+    "completeText": {
+        "fr": "Tu as découvert toutes les espèces de The Green Entrance.",
+        "en": "You discovered every species in The Green Entrance.",
+        "es": "Descubriste todas las especies de The Green Entrance."
+    },
+    "mainDiscovery": {
+        "fr": "Toucher l'eau fait naître des vagues qui réveillent la vie du bassin.",
+        "en": "Touching the water makes waves that wake up the life of the pool.",
+        "es": "Tocar el agua crea olas que despiertan la vida del estanque."
+    },
+    "scene": "Stony_01_TheGreenEntrance",
+    "number": 1,
+    "levelKey": "level",
+    "completeKey": "complete_body",
+    "nextScene": "Stony_02_LittleRiver",
+    "streamPath": [
+        {
+            "x": -8.600000381469727,
+            "y": 9.0
+        },
+        {
+            "x": -6.599999904632568,
+            "y": 7.300000190734863
+        },
+        {
+            "x": -4.599999904632568,
+            "y": 7.5
+        },
+        {
+            "x": -2.700000047683716,
+            "y": 5.699999809265137
+        },
+        {
+            "x": -1.5,
+            "y": 3.4000000953674316
+        },
+        {
+            "x": -0.30000001192092896,
+            "y": 1.600000023841858
+        },
+        {
+            "x": 1.0,
+            "y": 0.20000000298023224
+        }
+    ],
+    "widthStart": 0.699999988079071,
+    "widthEnd": 1.100000023841858,
+    "bedDepth": 0.41999998688697815,
+    "streamSpeed": 0.550000011920929,
+    "rapids": [],
+    "fordSegment": 3,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 1.2000000476837158,
+        "y": -1.600000023841858
+    },
+    "poolRadii": {
+        "x": 4.400000095367432,
+        "y": 3.4000000953674316
+    },
+    "poolDepth": 1.4500000476837158,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -10.800000190734863,
+        "y": -6.599999904632568,
+        "width": 18.200000762939453,
+        "height": 17.799999237060547
+    },
+    "fallHeight": 1.2999999523162842,
+    "logA": {
+        "x": 5.599999904632568,
+        "y": 0.0,
+        "z": 2.200000047683716
+    },
+    "logB": {
+        "x": 8.399999618530273,
+        "y": 0.0,
+        "z": 0.4000000059604645
+    },
+    "camTarget": {
+        "x": 0.6000000238418579,
+        "y": 0.0,
+        "z": -0.800000011920929
+    },
+    "camYaw": -18.0,
+    "camDistance": 11.0,
+    "panMin": {
+        "x": -7.0,
+        "y": -5.5
+    },
+    "panMax": {
+        "x": 7.0,
+        "y": 7.5
+    },
+    "species": [
+        "Frog",
+        "Minnow",
+        "Trout",
+        "Dragonfly",
+        "Butterfly",
+        "Snail"
+    ],
+    "minnows": 7,
+    "trout": 2,
+    "dragonflies": 2,
+    "butterflies": 3,
+    "kingfishers": 0,
+    "lilyPads": 11,
+    "reeds": 24,
+    "frog": true,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 0,
+    "waterDamping": 0.9860000014305115,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 1.0,
+            "g": 0.9100000262260437,
+            "b": 0.7599999904632568,
+            "a": 1.0
+        },
+        "sunIntensity": 1.2999999523162842,
+        "shadowStrength": 0.75,
+        "ambientSky": {
+            "r": 0.5600000023841858,
+            "g": 0.699999988079071,
+            "b": 0.7200000286102295,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.4300000071525574,
+            "g": 0.5,
+            "b": 0.46000000834465027,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.30000001192092896,
+            "g": 0.30000001192092896,
+            "b": 0.20000000298023224,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.7400000095367432,
+            "g": 0.8600000143051147,
+            "b": 0.8199999928474426,
+            "a": 1.0
+        },
+        "fogStart": 24.0,
+        "fogEnd": 70.0,
+        "background": {
+            "r": 0.800000011920929,
+            "g": 0.8999999761581421,
+            "b": 0.8600000143051147,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.6000000238418579,
+            "g": 0.8799999952316284,
+            "b": 0.5199999809265137,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.4000000059604645,
+            "g": 0.9300000071525574,
+            "b": 0.8600000143051147,
+            "a": 0.30000001192092896
+        },
+        "waterDeep": {
+            "r": 0.03999999910593033,
+            "g": 0.46000000834465027,
+            "b": 0.5,
+            "a": 0.800000011920929
+        }
+    },
+    "ambient": [
+        {
+            "look": "minnow",
+            "count": 30,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "strider",
+            "count": 14,
+            "groups": 3,
+            "discover": ""
+        },
+        {
+            "look": "tadpole",
+            "count": 20,
+            "groups": 3,
+            "discover": ""
+        },
+        {
+            "look": "midges",
+            "count": 40,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "ladybird",
+            "count": 8,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "bee",
+            "count": 8,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "bumblebee",
+            "count": 5,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "brimstone",
+            "count": 6,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "cabbage_white",
+            "count": 5,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "great_tit",
+            "count": 4,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "robin",
+            "count": 1,
+            "groups": 1,
+            "discover": "Robin"
+        },
+        {
+            "look": "hedgehog",
+            "count": 1,
+            "groups": 1,
+            "discover": "Hedgehog"
+        }
+    ]
+}

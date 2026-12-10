@@ -1,0 +1,238 @@
+{
+    "id": "moonlit_lake_05",
+    "universe": "moonlit_lake",
+    "universeName": {
+        "fr": "MOONLIT LAKE",
+        "en": "MOONLIT LAKE",
+        "es": "LAGO DE LUNA"
+    },
+    "title": {
+        "fr": "05 — Lantern Depths",
+        "en": "05 — Lantern Depths",
+        "es": "05 — Lantern Depths"
+    },
+    "completeText": {
+        "fr": "Tu as découvert toutes les espèces de Lantern Depths.",
+        "en": "You discovered every species of Lantern Depths.",
+        "es": "Descubriste todas las especies de Lantern Depths."
+    },
+    "mainDiscovery": {
+        "fr": "Fais descendre une lueur de méduse jusqu'au fond du lac.",
+        "en": "Send a jellyfish glow down to the bottom of the lake.",
+        "es": "Haz bajar el brillo de una medusa hasta el fondo del lago."
+    },
+    "scene": "MoonlitLake_05_LanternDepths",
+    "number": 5,
+    "levelKey": "",
+    "completeKey": "",
+    "nextScene": "MoonlitLake_06_MidnightMirror",
+    "streamPath": [
+        {
+            "x": -8.199999809265137,
+            "y": 9.199999809265137
+        },
+        {
+            "x": -6.400000095367432,
+            "y": 7.599999904632568
+        },
+        {
+            "x": -4.599999904632568,
+            "y": 6.400000095367432
+        },
+        {
+            "x": -3.0,
+            "y": 4.599999904632568
+        },
+        {
+            "x": -1.7999999523162842,
+            "y": 3.0
+        }
+    ],
+    "widthStart": 0.6000000238418579,
+    "widthEnd": 0.8999999761581421,
+    "bedDepth": 0.3499999940395355,
+    "streamSpeed": 0.25,
+    "rapids": [],
+    "fordSegment": 1,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 0.6000000238418579,
+        "y": -0.4000000059604645
+    },
+    "poolRadii": {
+        "x": 5.400000095367432,
+        "y": 4.300000190734863
+    },
+    "poolDepth": 1.600000023841858,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -11.0,
+        "y": -6.599999904632568,
+        "width": 18.799999237060547,
+        "height": 17.600000381469727
+    },
+    "fallHeight": 0.699999988079071,
+    "logA": {
+        "x": 4.599999904632568,
+        "y": 0.0,
+        "z": 4.599999904632568
+    },
+    "logB": {
+        "x": 7.199999809265137,
+        "y": 0.0,
+        "z": 2.799999952316284
+    },
+    "camTarget": {
+        "x": 0.4000000059604645,
+        "y": 0.0,
+        "z": -0.6000000238418579
+    },
+    "camYaw": -14.0,
+    "camDistance": 12.5,
+    "panMin": {
+        "x": -7.0,
+        "y": -6.0
+    },
+    "panMax": {
+        "x": 7.0,
+        "y": 7.5
+    },
+    "species": [
+        "LanternJelly",
+        "WelsCatfish",
+        "Crayfish",
+        "Eel"
+    ],
+    "minnows": 0,
+    "trout": 0,
+    "dragonflies": 0,
+    "butterflies": 0,
+    "kingfishers": 0,
+    "lilyPads": 0,
+    "reeds": 36,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 2,
+    "waterDamping": 0.9940000176429749,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 0.696,
+            "g": 0.7,
+            "b": 0.89,
+            "a": 1.0
+        },
+        "sunIntensity": 0.67,
+        "shadowStrength": 0.6,
+        "ambientSky": {
+            "r": 0.3,
+            "g": 0.34,
+            "b": 0.51,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.228,
+            "g": 0.264,
+            "b": 0.356,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.104,
+            "g": 0.112,
+            "b": 0.164,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.19,
+            "g": 0.196,
+            "b": 0.334,
+            "a": 1.0
+        },
+        "fogStart": 18.0,
+        "fogEnd": 54.0,
+        "background": {
+            "r": 0.16,
+            "g": 0.154,
+            "b": 0.26,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.41,
+            "g": 0.51,
+            "b": 0.44,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.3,
+            "g": 0.55,
+            "b": 0.62,
+            "a": 0.35
+        },
+        "waterDeep": {
+            "r": 0.03,
+            "g": 0.12,
+            "b": 0.24,
+            "a": 0.9
+        }
+    },
+    "ambient": [
+        {
+            "look": "lantern_jelly",
+            "count": 8,
+            "groups": 3,
+            "discover": "LanternJelly"
+        },
+        {
+            "look": "wels_catfish",
+            "count": 1,
+            "groups": 1,
+            "discover": "WelsCatfish"
+        },
+        {
+            "look": "crayfish",
+            "count": 3,
+            "groups": 2,
+            "discover": "Crayfish"
+        },
+        {
+            "look": "eel",
+            "count": 1,
+            "groups": 1,
+            "discover": "Eel"
+        },
+        {
+            "look": "roach",
+            "count": 16,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "perch",
+            "count": 10,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "glow_shrimp",
+            "count": 8,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "tadpole",
+            "count": 10,
+            "groups": 2,
+            "discover": ""
+        }
+    ],
+    "petals": 0,
+    "crystals": 5,
+    "troutLeap": false,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0,
+    "statut": "concept_review ; fiche docs/design/moonlit_lake_niveaux_prompts_v1.md ; Vision de lune et Reflet de lune pas encore jouables"
+}

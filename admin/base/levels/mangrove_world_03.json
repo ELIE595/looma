@@ -1,0 +1,238 @@
+{
+    "id": "mangrove_world_03",
+    "universe": "mangrove_world",
+    "universeName": {
+        "fr": "MANGROVE WORLD",
+        "en": "MANGROVE WORLD",
+        "es": "MUNDO MANGLAR"
+    },
+    "title": {
+        "fr": "03 — Pink Lagoon",
+        "en": "03 — Pink Lagoon",
+        "es": "03 — Pink Lagoon"
+    },
+    "completeText": {
+        "fr": "Tu as découvert toutes les espèces de Pink Lagoon.",
+        "en": "You discovered every species of Pink Lagoon.",
+        "es": "Descubriste todas las especies de Pink Lagoon."
+    },
+    "mainDiscovery": {
+        "fr": "Calme l'eau du lagon : les spatules et les flamants se mettent à défiler.",
+        "en": "Calm the lagoon: the spoonbills and flamingos start to parade.",
+        "es": "Calma el agua de la laguna: las espátulas y los flamencos desfilan."
+    },
+    "scene": "MangroveWorld_03_PinkLagoon",
+    "number": 3,
+    "levelKey": "",
+    "completeKey": "",
+    "nextScene": "MangroveWorld_04_HighTideMeadow",
+    "streamPath": [
+        {
+            "x": -8.199999809265137,
+            "y": 9.199999809265137
+        },
+        {
+            "x": -6.400000095367432,
+            "y": 7.599999904632568
+        },
+        {
+            "x": -4.599999904632568,
+            "y": 6.400000095367432
+        },
+        {
+            "x": -3.0,
+            "y": 4.599999904632568
+        },
+        {
+            "x": -1.7999999523162842,
+            "y": 3.0
+        }
+    ],
+    "widthStart": 0.6000000238418579,
+    "widthEnd": 0.8999999761581421,
+    "bedDepth": 0.3499999940395355,
+    "streamSpeed": 0.25,
+    "rapids": [],
+    "fordSegment": 1,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 0.6000000238418579,
+        "y": -0.4000000059604645
+    },
+    "poolRadii": {
+        "x": 5.400000095367432,
+        "y": 4.300000190734863
+    },
+    "poolDepth": 1.600000023841858,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -11.0,
+        "y": -6.599999904632568,
+        "width": 18.799999237060547,
+        "height": 17.600000381469727
+    },
+    "fallHeight": 0.699999988079071,
+    "logA": {
+        "x": 4.599999904632568,
+        "y": 0.0,
+        "z": 4.599999904632568
+    },
+    "logB": {
+        "x": 7.199999809265137,
+        "y": 0.0,
+        "z": 2.799999952316284
+    },
+    "camTarget": {
+        "x": 0.4000000059604645,
+        "y": 0.0,
+        "z": -0.6000000238418579
+    },
+    "camYaw": -14.0,
+    "camDistance": 12.5,
+    "panMin": {
+        "x": -7.0,
+        "y": -6.0
+    },
+    "panMax": {
+        "x": 7.0,
+        "y": 7.5
+    },
+    "species": [
+        "RoseateSpoonbill",
+        "Flamingo",
+        "Stingray",
+        "Archerfish"
+    ],
+    "minnows": 0,
+    "trout": 0,
+    "dragonflies": 0,
+    "butterflies": 0,
+    "kingfishers": 0,
+    "lilyPads": 0,
+    "reeds": 36,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 2,
+    "waterDamping": 0.9940000176429749,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 1.0,
+            "g": 0.86,
+            "b": 0.75,
+            "a": 1.0
+        },
+        "sunIntensity": 1.35,
+        "shadowStrength": 0.65,
+        "ambientSky": {
+            "r": 0.75,
+            "g": 0.7,
+            "b": 0.78,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.62,
+            "g": 0.55,
+            "b": 0.55,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.35,
+            "g": 0.28,
+            "b": 0.25,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.96,
+            "g": 0.86,
+            "b": 0.84,
+            "a": 1.0
+        },
+        "fogStart": 24.0,
+        "fogEnd": 75.0,
+        "background": {
+            "r": 0.98,
+            "g": 0.9,
+            "b": 0.88,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.72,
+            "g": 0.76,
+            "b": 0.5,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.6,
+            "g": 0.85,
+            "b": 0.82,
+            "a": 0.3
+        },
+        "waterDeep": {
+            "r": 0.12,
+            "g": 0.42,
+            "b": 0.45,
+            "a": 0.85
+        }
+    },
+    "ambient": [
+        {
+            "look": "roseate_spoonbill",
+            "count": 3,
+            "groups": 1,
+            "discover": "RoseateSpoonbill"
+        },
+        {
+            "look": "flamingo",
+            "count": 4,
+            "groups": 1,
+            "discover": "Flamingo"
+        },
+        {
+            "look": "stingray",
+            "count": 1,
+            "groups": 1,
+            "discover": "Stingray"
+        },
+        {
+            "look": "archerfish",
+            "count": 5,
+            "groups": 2,
+            "discover": "Archerfish"
+        },
+        {
+            "look": "little_egret",
+            "count": 1,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "minnow",
+            "count": 20,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "cleaner_shrimp",
+            "count": 4,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "fiddler_crab",
+            "count": 4,
+            "groups": 2,
+            "discover": ""
+        }
+    ],
+    "petals": 0,
+    "crystals": 0,
+    "troutLeap": false,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0,
+    "statut": "concept_review ; fiche docs/design/mangrove_world_niveaux_prompts_v1.md ; marée pas encore jouable (prévue)"
+}

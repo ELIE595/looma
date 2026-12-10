@@ -1,0 +1,242 @@
+{
+    "id": "moonlit_lake_03",
+    "universe": "moonlit_lake",
+    "universeName": {
+        "fr": "MOONLIT LAKE",
+        "en": "MOONLIT LAKE",
+        "es": "LAGO DE LUNA"
+    },
+    "title": {
+        "fr": "03 — Beaver Dam",
+        "en": "03 — Beaver Dam",
+        "es": "03 — Beaver Dam"
+    },
+    "completeText": {
+        "fr": "Tu as découvert toutes les espèces de Beaver Dam.",
+        "en": "You discovered every species of Beaver Dam.",
+        "es": "Descubriste todas las especies de Beaver Dam."
+    },
+    "mainDiscovery": {
+        "fr": "Fais monter l'eau derrière le barrage : le castor sort de sa hutte.",
+        "en": "Raise the water behind the dam: the beaver comes out of its lodge.",
+        "es": "Haz subir el agua tras la presa: el castor sale de su madriguera."
+    },
+    "scene": "MoonlitLake_03_BeaverDam",
+    "number": 3,
+    "levelKey": "",
+    "completeKey": "",
+    "nextScene": "MoonlitLake_04_OwlWillows",
+    "streamPath": [
+        {
+            "x": -8.4,
+            "y": 8.6
+        },
+        {
+            "x": -6.6,
+            "y": 6.8
+        },
+        {
+            "x": -5.0,
+            "y": 4.8
+        },
+        {
+            "x": -3.4,
+            "y": 3.0
+        }
+    ],
+    "widthStart": 1.1,
+    "widthEnd": 1.4,
+    "bedDepth": 0.55,
+    "streamSpeed": 0.6,
+    "rapids": [
+        0.5
+    ],
+    "fordSegment": 2,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 1.2,
+        "y": -0.4
+    },
+    "poolRadii": {
+        "x": 5.6,
+        "y": 4.2
+    },
+    "poolDepth": 1.5,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -11.0,
+        "y": -6.0,
+        "width": 19.0,
+        "height": 17.0
+    },
+    "fallHeight": 1.4,
+    "logA": {
+        "x": 5.599999904632568,
+        "y": 0.0,
+        "z": 2.200000047683716
+    },
+    "logB": {
+        "x": 8.399999618530273,
+        "y": 0.0,
+        "z": 0.4000000059604645
+    },
+    "camTarget": {
+        "x": -1.6,
+        "y": 0.6,
+        "z": 1.6
+    },
+    "camYaw": -10.0,
+    "camDistance": 13.5,
+    "panMin": {
+        "x": -7.5,
+        "y": -5.5
+    },
+    "panMax": {
+        "x": 7.0,
+        "y": 8.0
+    },
+    "species": [
+        "Beaver",
+        "Pike",
+        "Raccoon",
+        "WaterShrew"
+    ],
+    "minnows": 0,
+    "trout": 0,
+    "dragonflies": 0,
+    "butterflies": 0,
+    "kingfishers": 0,
+    "lilyPads": 0,
+    "reeds": 24,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 2,
+    "waterDamping": 0.982,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 0.848,
+            "g": 0.66,
+            "b": 0.67,
+            "a": 1.0
+        },
+        "sunIntensity": 0.81,
+        "shadowStrength": 0.6,
+        "ambientSky": {
+            "r": 0.4,
+            "g": 0.38,
+            "b": 0.53,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.324,
+            "g": 0.312,
+            "b": 0.388,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.152,
+            "g": 0.136,
+            "b": 0.172,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.37,
+            "g": 0.308,
+            "b": 0.442,
+            "a": 1.0
+        },
+        "fogStart": 18.0,
+        "fogEnd": 58.0,
+        "background": {
+            "r": 0.38,
+            "g": 0.302,
+            "b": 0.42,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.43,
+            "g": 0.53,
+            "b": 0.42,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.3,
+            "g": 0.55,
+            "b": 0.62,
+            "a": 0.35
+        },
+        "waterDeep": {
+            "r": 0.03,
+            "g": 0.12,
+            "b": 0.24,
+            "a": 0.9
+        }
+    },
+    "ambient": [
+        {
+            "look": "beaver",
+            "count": 1,
+            "groups": 1,
+            "discover": "Beaver"
+        },
+        {
+            "look": "pike",
+            "count": 1,
+            "groups": 1,
+            "discover": "Pike"
+        },
+        {
+            "look": "raccoon",
+            "count": 1,
+            "groups": 1,
+            "discover": "Raccoon"
+        },
+        {
+            "look": "water_shrew",
+            "count": 2,
+            "groups": 2,
+            "discover": "WaterShrew"
+        },
+        {
+            "look": "mallard",
+            "count": 2,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "perch",
+            "count": 12,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "european_tree_frog",
+            "count": 3,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "mayfly",
+            "count": 8,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "firefly",
+            "count": 8,
+            "groups": 2,
+            "discover": ""
+        }
+    ],
+    "troutLeap": false,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0,
+    "petals": 0,
+    "crystals": 0,
+    "statut": "concept_review ; fiche docs/design/moonlit_lake_niveaux_prompts_v1.md ; Vision de lune et Reflet de lune pas encore jouables"
+}
