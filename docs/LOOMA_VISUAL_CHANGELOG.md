@@ -419,3 +419,15 @@
   historique, mot de passe obligatoire pour publier, vérification des niveaux avant publication). Voir `LISEZMOI.md`.
 - `Scripts/Core/LoomaContentSync.cs` : le jeu télécharge les changements publiés au lancement, désactivé tant
   qu'aucun serveur n'est en ligne. Aucun visuel modifié. Rien n'est déployé et aucun compte n'a été créé.
+
+## 2026-12-10 — Interface premium v1 (design system, parcours, HUD)
+
+- **Quoi :** nouveau design system d'interface (`Assets/LOOMA/Scripts/UI/Theme/`), toutes les pages refaites :
+  accueil, mondes, niveaux, équipe (23 personnages et fiches de mission), carnet, profil, réglages, crédits ; HUD,
+  pause, présentation d'un personnage retrouvé, victoire animée, boutons de pouvoirs. Police Outfit (OFL).
+- **Pourquoi :** demande d'Elie (« interface premium », design n°3 + identité LOOMA, personnages visibles, parcours clair).
+- **Cohérence :** couleurs reprises de `LoomaPalette` et du HUD d'origine, aucune nouvelle palette ; décor 3D et
+  assets inchangés. Statut **concept_review**. Détails : `docs/LOOMA_UI_DESIGN_SYSTEM.md`.
+- **Fichiers :** `UI/Theme/*`, `UI/LoomaAppUI.cs`, `UI/LoomaHudUI.cs`, `UI/LoomaApp.cs`, `UI/LoomaHud.cs`,
+  `Gameplay/LoomaPowers.cs` (boutons), `Gameplay/LoomaProgress.cs` (lecture du meilleur score et des étoiles totales),
+  `Resources/Fonts/*`.
