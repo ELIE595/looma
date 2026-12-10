@@ -112,6 +112,14 @@ namespace Looma
             }
         }
 
+        static readonly Dictionary<string, Texture2D> _portraits = new Dictionary<string, Texture2D>();
+        static Texture2D PortraitOf(string name)
+        {
+            if (_portraits.TryGetValue(name, out var t)) return t;
+            foreach (var ch in LoomaMissions.All) if (ch.name == name && !string.IsNullOrEmpty(ch.portrait)) { t = Resources.Load<Texture2D>(ch.portrait); break; }
+            return _portraits[name] = t;
+        }
+
         void OnGUI()
         {
             if (_powers == null || LoomaSplash.Active) return;
@@ -140,24 +148,41 @@ namespace Looma
                 GUI.color = c;
             }
 
-            // Boutons de pouvoirs (en bas à droite, au-dessus de la zone sûre)
-            Rect safe = Screen.safeArea;
-            float bw = 210f * s, bh = 62f * s, gap = 10f * s;
-            float x = safe.xMax - 16f * s - bw, y = Screen.height - safe.yMin - 16f * s - bh;
-            // Portrait : les boutons se partagent le bas de l'écran, côte à côte, à portée de pouce.
-            if (portrait) bw = Mathf.Min(210f * s, (safe.width - 32f * s - gap * (_powers.Length - 1)) / _powers.Length);
+            // Boutons de pouvoirs (en bas à droite) : portrait du personnage qui aide, anneau de recharge.
+            LoomaTheme.UpdateScale();
+            var safeR = LoomaTheme.Safe;
+            float pd = LoomaTheme.U(64f), gap = LoomaTheme.U(30f);
+            float x = safeR.xMax - LoomaTheme.U(14f) - pd, y = safeR.yMax - LoomaTheme.U(40f) - pd;
             LoomaHud.ExternalRects.Clear();
+            if (LoomaHud.ModalOpen) return;
             for (int i = _powers.Length - 1; i >= 0; i--)
             {
-                var r = portrait ? new Rect(safe.xMax - 16f * s - (_powers.Length - i) * bw - (_powers.Length - 1 - i) * gap, y, bw, bh) : new Rect(x, y, bw, bh);
-                LoomaHud.ExternalRects.Add(r);
+                var r = new Rect(x, y, pd, pd);
+                LoomaHud.ExternalRects.Add(new Rect(r.x - LoomaTheme.U(10f), r.y, r.width + LoomaTheme.U(20f), r.height + LoomaTheme.U(24f)));
                 float left = _ready[i] - Time.time;
                 bool ok = left <= 0f;
-                GUI.enabled = ok;
-                string label = _powers[i].character + "\n" + _powers[i].name[(int)LoomaLoc.Current] + (ok ? "" : $"  ({Mathf.CeilToInt(left)} s)");
-                if (GUI.Button(r, label, _btn)) Use(i);
-                GUI.enabled = true;
-                if (!portrait) y -= bh + gap;
+                if (LoomaUIKit.ButtonLogic(r, "power" + i, out float p, ok)) Use(i);
+                var rr = LoomaUIKit.Scale(r, 1f - 0.08f * p);
+                if (ok) LoomaUIKit.Glow(rr, LoomaTheme.A(LoomaTheme.Accent, 0.3f + 0.15f * Mathf.Sin(Time.unscaledTime * 3f)), pd * 0.5f / LoomaTheme.K, 12f);
+                var c = GUI.color;
+                if (!ok) GUI.color = new Color(c.r * 0.6f, c.g * 0.6f, c.b * 0.6f, c.a);
+                LoomaUIKit.Avatar(rr, PortraitOf(_powers[i].character), _powers[i].character.Substring(0, 1));
+                GUI.color = c;
+                // petit badge « pouvoir » en bas à droite du portrait
+                float bd = pd * 0.3f;
+                var badge = new Rect(rr.xMax - bd * 0.85f, rr.yMax - bd * 0.95f, bd, bd);
+                LoomaUIKit.Tex(LoomaUIKit.Grow(badge, LoomaTheme.U(2f)), LoomaUITextures.Disc(), LoomaTheme.Background);
+                LoomaUIKit.Tex(badge, LoomaUITextures.Disc(), ok ? LoomaTheme.Accent : LoomaTheme.Stone);
+                LoomaUIKit.IconAt(LoomaUIKit.Scale(badge, 0.6f), LoomaUITextures.Icon.Sparkle, LoomaTheme.TextDark);
+                if (!ok)
+                {
+                    LoomaUIKit.Tex(LoomaUIKit.Grow(rr, LoomaTheme.U(4f)), LoomaUITextures.Ring(1f - left / Mathf.Max(0.01f, _powers[i].cooldown), 128, 0.08f), LoomaTheme.Accent);
+                    LoomaUIKit.Text(rr, Mathf.CeilToInt(left).ToString(), 20f, LoomaUIKit.Weight.Bold, Color.white, TextAnchor.MiddleCenter, true);
+                }
+                string label = _powers[i].name[(int)LoomaLoc.Current];
+                float cw = Mathf.Max(pd, LoomaUIKit.ChipWidth(label, LoomaTheme.U(20f)));
+                LoomaUIKit.Chip(new Rect(r.center.x - cw * 0.5f, r.yMax + LoomaTheme.U(2f), cw, LoomaTheme.U(20f)), label, LoomaTheme.A(LoomaTheme.Background, 0.75f), ok ? LoomaTheme.Text : LoomaTheme.TextMuted);
+                y -= pd + gap;
             }
         }
     }

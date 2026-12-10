@@ -59,6 +59,11 @@ namespace Looma
         public static bool IsComplete(string universe, int number) => Record(LoomaLayout.IdFor(universe, number), false)?.stars > 0;
         public static int Stars(string universe, int number) => Record(LoomaLayout.IdFor(universe, number), false)?.stars ?? 0;
         public static bool HasSpecies(SpeciesId id) => Data.species.Contains(id.ToString());
+        /// <summary>Meilleur score d'un niveau (Éclats de la meilleure partie), 0 s'il n'a jamais été réussi.</summary>
+        public static int BestShards(string universe, int number) => Record(LoomaLayout.IdFor(universe, number), false)?.shards ?? 0;
+        /// <summary>Total des étoiles gagnées dans tout le jeu (sert au niveau du joueur affiché sur l'accueil).</summary>
+        public static int TotalStars { get { int n = 0; foreach (var r in Data.levels) n += r.stars; return n; } }
+        public static int SpeciesCount => Data.species.Count;
 
         public static bool IsUnlocked(string universe, int number)
         {

@@ -441,3 +441,30 @@ Demandes d'Elie après l'essai sur iPhone : « pas de chanson, un bruit bizarre 
   Les applications Android / iPhone gardent la haute qualité.
 - **Toucher** : un toucher court commencé et fini entre deux images (fréquent à 30 i/s) n'est plus perdu.
   La page bloque le zoom à deux doigts, le double-toucher et le rebond de Safari.
+
+## 2026-12-10 — Interface premium v1 (design system, parcours, HUD)
+
+- **Quoi :** nouveau design system d'interface (`Assets/LOOMA/Scripts/UI/Theme/`), toutes les pages refaites :
+  accueil, mondes, niveaux, équipe (23 personnages et fiches de mission), carnet, profil, réglages, crédits ; HUD,
+  pause, présentation d'un personnage retrouvé, victoire animée, boutons de pouvoirs. Police Outfit (OFL).
+- **Pourquoi :** demande d'Elie (« interface premium », design n°3 + identité LOOMA, personnages visibles, parcours clair).
+- **Cohérence :** couleurs reprises de `LoomaPalette` et du HUD d'origine, aucune nouvelle palette ; décor 3D et
+  assets inchangés. Statut **concept_review**. Détails : `docs/LOOMA_UI_DESIGN_SYSTEM.md`.
+- **Fichiers :** `UI/Theme/*`, `UI/LoomaAppUI.cs`, `UI/LoomaHudUI.cs`, `UI/LoomaApp.cs`, `UI/LoomaHud.cs`,
+  `Gameplay/LoomaPowers.cs` (boutons), `Gameplay/LoomaProgress.cs` (lecture du meilleur score et des étoiles totales),
+  `Resources/Fonts/*`.
+- **Fusion avec la v0.8.1 :** la carte du monde garde la version portrait (axe vertical, reconstruction quand le
+  téléphone tourne) et le profil navigateur allégé (`LoomaWebProfile.Apply()` au démarrage). L'interface et le HUD
+  du design system remplacent les retouches portrait de l'ancien menu et de l'ancien HUD ; ils s'adaptent déjà à la verticale.
+
+## 2026-12-10 — Interface premium : corrections après le premier test Unity (portrait 780×1688)
+
+- **Bloquant corrigé :** `LoomaApp.cs.meta` n'était pas dans le dépôt. Une copie neuve donnait un autre identifiant
+  au script, et la scène LOOMA_App restait noire après l'écran Stony AI. Le .meta est ajouté avec l'identifiant attendu
+  par la scène (d972c02f…). Les .meta des nouveaux scripts d'interface, du dossier Theme et des polices Outfit sont ajoutés aussi.
+- Reflet des boutons principaux : il formait un carré blanc opaque. C'est maintenant un reflet doux et transparent.
+- Textes sur une ligne : la taille baisse jusqu'à 70 % si le texte dépasse, puis il est raccourci avec « … ».
+  Cela corrige le titre du HUD qui passait sous le bouton pause, « 0/2 personnages » (Mondes) et « Meilleur score » (Niveaux).
+- Victoire : la carte est calée sur son contenu (plus de grand vide) et se place pour que les boutons ronds tiennent à l'écran.
+  L'astuce du bas et le compteur d'i/s sont masqués derrière les fenêtres.
+- Accueil et profil : sans avatar choisi, une icône d'explorateur remplace la lettre « L ».
