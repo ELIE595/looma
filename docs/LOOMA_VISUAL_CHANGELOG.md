@@ -468,3 +468,16 @@ Demandes d'Elie après l'essai sur iPhone : « pas de chanson, un bruit bizarre 
 - Victoire : la carte est calée sur son contenu (plus de grand vide) et se place pour que les boutons ronds tiennent à l'écran.
   L'astuce du bas et le compteur d'i/s sont masqués derrière les fenêtres.
 - Accueil et profil : sans avatar choisi, une icône d'explorateur remplace la lettre « L ».
+
+## 2026-12-10 — v0.9 web : nouvelle interface + chargement rapide (branche `dev`, concept_review)
+
+Elie : « il traîne trop en chargement », puis l'iPhone s'arrêtait à 38 % (« both async and sync fetching of the wasm failed »).
+Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à télécharger d'un coup, puis à décompresser en JavaScript dans Safari.
+
+- Plus de compression Unity : GitHub Pages compresse lui-même à l'envoi (gzip), le navigateur décompresse nativement.
+- Cache navigateur activé (2e ouverture sans retéléchargement) ; noms de fichiers uniques par version (jamais de mélange avec une ancienne copie).
+- Version navigateur seulement : textures plafonnées à 512 px (portraits 256 px, logo Stony AI 1024 px), stripping High, code moteur inutilisé retiré,
+  écran Unity retiré (l'ouverture Stony AI Production reste). Les applications Android / iPhone gardent la pleine qualité.
+- Musiques retirées du téléchargement de départ : lues depuis le dossier `music/` du site au moment voulu (chaque univers a sa musique sur le web).
+- Page de chargement : « X Mo sur Y Mo », « Préparation du jeu… », bouton « Réessayer » en cas d'échec.
+- Mesures (Chrome, 4G simulée 9 Mbit/s, 170 ms) : transfert 36,9 → 20,0 Mo ; démarrage 76,5 s → 32 s (cache vide), 10,5 s à la 2e ouverture.
