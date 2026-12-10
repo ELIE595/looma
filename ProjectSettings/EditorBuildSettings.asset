@@ -77,6 +77,24 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/LOOMA/Scenes/coral_kingdom/CoralKingdom_06_CrownReef.unity
     guid: 269f06aeaec24ee44bd608db5a6165d2
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/frozen_highlands/FrozenHighlands_01_HighlandSpring.unity
+    guid: 1fb276e86e12ae845a0a48241e2fd3ba
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/frozen_highlands/FrozenHighlands_02_CharLake.unity
+    guid: 712336218849a9b4180619077f67f9ea
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/frozen_highlands/FrozenHighlands_03_SalmonLeap.unity
+    guid: f031578a70e577f4791eed493859e7d5
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/frozen_highlands/FrozenHighlands_04_FrozenFalls.unity
+    guid: 76b3850e4e0365e4e9a4deacfbf98915
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/frozen_highlands/FrozenHighlands_05_ReindeerMeadow.unity
+    guid: c0792368eb560ce4ab29ff9af8418b2b
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/frozen_highlands/FrozenHighlands_06_AuroraTarn.unity
+    guid: 41d983f1646d655488746a80a1eb8775
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

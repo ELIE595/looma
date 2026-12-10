@@ -117,8 +117,10 @@ namespace Looma
             BuildSecondTrunk();
             bool glade = LoomaLayout.Current.shadedGlade; // sous-bois : canopée dense autour de l'étang
             bool reef = LoomaLayout.Current.universe == "coral_kingdom"; // île de lagon : peu d'arbres, des cocotiers à la place
-            BuildTrees(reef ? 5 : glade ? 30 : 20);
-            BuildEdgeTrees(reef ? 6 : glade ? 16 : 10);
+            bool frozen = LoomaLayout.Current.universe == "frozen_highlands"; // hautes terres : épicéas enneigés à la place des feuillus
+            BuildTrees(reef || frozen ? 5 : glade ? 30 : 20);
+            BuildEdgeTrees(reef || frozen ? 6 : glade ? 16 : 10);
+            if (frozen) BuildSpruceAndIce();
             if (LoomaLayout.Current.universe == "dimerss") BuildBlossoms();
             if (LoomaLayout.Current.universe == "wild_jungle") BuildJungle();
             if (LoomaLayout.Current.universe == "coral_kingdom") BuildCoralAndPalms(); // coraux sous l'eau, cocotiers // lianes, grandes feuilles, héliconias // Dimerss : houppiers de cerisiers en fleurs
@@ -518,6 +520,45 @@ namespace Looma
             _treeSpots.Add(new Vector4(p.x, p.z, h * 0.5f, 0f));
             Occupy(p);
             return true;
+        }
+
+        // ------------------------------------------------------------------ Frozen Highlands (formes provisoires)
+
+        void BuildSpruceAndIce()
+        {
+            Color needle = new Color(0.12f, 0.26f, 0.2f, 0.1f), needleL = new Color(0.2f, 0.36f, 0.28f, 0.2f), snow = new Color(0.95f, 0.97f, 1f, 0.05f);
+            Color bark = new Color(0.32f, 0.24f, 0.18f, 0f);
+            for (int i = 0, tries = 0; i < 26 && tries < 600; tries++)
+            {
+                float x = R(-LoomaTerrainShape.HalfSize, LoomaTerrainShape.HalfSize), z = R(-LoomaTerrainShape.HalfSize, LoomaTerrainShape.HalfSize);
+                if (!LoomaTerrainShape.InsideIsland(x, z, 0.8f) || LoomaTerrainShape.IsWater(x, z, -0.3f) || !Free(x, z, 1.8f)) continue;
+                var p = new Vector3(x, LoomaTerrainShape.Height(x, z), z);
+                float h = R(2.4f, 4.4f), w = h * 0.3f;
+                _props.AddTube(p - Vector3.up * 0.1f, p + Vector3.up * h * 0.25f, w * 0.12f, w * 0.1f, 6, bark, bark);
+                int tiers = 5;
+                for (int k = 0; k < tiers; k++)
+                {
+                    float f = k / (float)tiers;
+                    Vector3 b0 = p + Vector3.up * (h * (0.18f + f * 0.72f)), b1 = b0 + Vector3.up * h * 0.26f;
+                    float rr = w * (1f - f * 0.8f);
+                    _foliage.AddTube(b0, b1, rr, 0.02f, 8, needle, needleL, true);
+                    _foliage.AddTube(b0 + Vector3.up * h * 0.12f, b1 + Vector3.up * 0.015f, rr * 0.6f, 0.02f, 8, snow, snow, true); // neige posée
+                }
+                _treeSpots.Add(new Vector4(p.x, p.z, w, 0f));
+                Occupy(p); i++;
+            }
+            // plaques de glace qui flottent au bord de l'eau
+            float wl = LoomaTerrainShape.WaterLevel;
+            Rect r = LoomaTerrainShape.WaterRect;
+            Color ice = new Color(0.88f, 0.95f, 1f, 0f), iceE = new Color(0.7f, 0.85f, 0.95f, 0f);
+            for (int i = 0, tries = 0; i < 18 && tries < 500; tries++)
+            {
+                float x = Mathf.Lerp(r.xMin, r.xMax, R()), z = Mathf.Lerp(r.yMin, r.yMax, R());
+                float dep = LoomaTerrainShape.WaterDepth(x, z);
+                if (dep < 0.05f || dep > 0.35f || !Free(x, z, 0.8f)) continue;
+                _props.AddBlob(Matrix4x4.TRS(new Vector3(x, wl + 0.01f, z), Quaternion.Euler(0f, R() * 360f, 0f), new Vector3(R(0.35f, 0.7f), 0.05f, R(0.3f, 0.6f))), 1, 0.15f, 3f, (int)(R() * 1000f), true, (d, n) => d.y > 0f ? ice : iceE);
+                Occupy(new Vector3(x, 0f, z)); i++;
+            }
         }
 
         // ------------------------------------------------------------------ Coral Kingdom (formes provisoires)

@@ -1,0 +1,238 @@
+{
+    "id": "frozen_highlands_02",
+    "universe": "frozen_highlands",
+    "universeName": {
+        "fr": "FROZEN HIGHLANDS",
+        "en": "FROZEN HIGHLANDS",
+        "es": "TIERRAS HELADAS"
+    },
+    "title": {
+        "fr": "02 — Char Lake",
+        "en": "02 — Char Lake",
+        "es": "02 — Char Lake"
+    },
+    "completeText": {
+        "fr": "Tu as découvert toutes les espèces de Char Lake.",
+        "en": "You discovered every species of Char Lake.",
+        "es": "Descubriste todas las especies de Char Lake."
+    },
+    "mainDiscovery": {
+        "fr": "Pousse les plaques de glace sur le lac : sous elles, les ombres apparaissent.",
+        "en": "Push the ice floes across the lake: the graylings appear beneath them.",
+        "es": "Empuja las placas de hielo del lago: debajo aparecen los tímalos."
+    },
+    "scene": "FrozenHighlands_02_CharLake",
+    "number": 2,
+    "levelKey": "",
+    "completeKey": "",
+    "nextScene": "FrozenHighlands_03_SalmonLeap",
+    "streamPath": [
+        {
+            "x": -8.199999809265137,
+            "y": 9.199999809265137
+        },
+        {
+            "x": -6.400000095367432,
+            "y": 7.599999904632568
+        },
+        {
+            "x": -4.599999904632568,
+            "y": 6.400000095367432
+        },
+        {
+            "x": -3.0,
+            "y": 4.599999904632568
+        },
+        {
+            "x": -1.7999999523162842,
+            "y": 3.0
+        }
+    ],
+    "widthStart": 0.6000000238418579,
+    "widthEnd": 0.8999999761581421,
+    "bedDepth": 0.3499999940395355,
+    "streamSpeed": 0.25,
+    "rapids": [],
+    "fordSegment": 1,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 0.6000000238418579,
+        "y": -0.4000000059604645
+    },
+    "poolRadii": {
+        "x": 5.400000095367432,
+        "y": 4.300000190734863
+    },
+    "poolDepth": 1.600000023841858,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -11.0,
+        "y": -6.599999904632568,
+        "width": 18.799999237060547,
+        "height": 17.600000381469727
+    },
+    "fallHeight": 0.699999988079071,
+    "logA": {
+        "x": 4.599999904632568,
+        "y": 0.0,
+        "z": 4.599999904632568
+    },
+    "logB": {
+        "x": 7.199999809265137,
+        "y": 0.0,
+        "z": 2.799999952316284
+    },
+    "camTarget": {
+        "x": 0.4000000059604645,
+        "y": 0.0,
+        "z": -0.6000000238418579
+    },
+    "camYaw": -14.0,
+    "camDistance": 12.5,
+    "panMin": {
+        "x": -7.0,
+        "y": -6.0
+    },
+    "panMax": {
+        "x": 7.0,
+        "y": 7.5
+    },
+    "species": [
+        "Grayling",
+        "Lemming",
+        "SnowBunting",
+        "ArcticTern"
+    ],
+    "minnows": 0,
+    "trout": 0,
+    "dragonflies": 0,
+    "butterflies": 0,
+    "kingfishers": 0,
+    "lilyPads": 0,
+    "reeds": 36,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 2,
+    "waterDamping": 0.9940000176429749,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 1.0,
+            "g": 0.96,
+            "b": 0.92,
+            "a": 1.0
+        },
+        "sunIntensity": 1.25,
+        "shadowStrength": 0.65,
+        "ambientSky": {
+            "r": 0.72,
+            "g": 0.8,
+            "b": 0.9,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.62,
+            "g": 0.66,
+            "b": 0.72,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.4,
+            "g": 0.42,
+            "b": 0.46,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.86,
+            "g": 0.9,
+            "b": 0.96,
+            "a": 1.0
+        },
+        "fogStart": 24.0,
+        "fogEnd": 75.0,
+        "background": {
+            "r": 0.85,
+            "g": 0.9,
+            "b": 0.97,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.82,
+            "g": 0.88,
+            "b": 0.82,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.55,
+            "g": 0.85,
+            "b": 0.92,
+            "a": 0.3
+        },
+        "waterDeep": {
+            "r": 0.06,
+            "g": 0.3,
+            "b": 0.45,
+            "a": 0.85
+        }
+    },
+    "ambient": [
+        {
+            "look": "grayling",
+            "count": 6,
+            "groups": 2,
+            "discover": "Grayling"
+        },
+        {
+            "look": "lemming",
+            "count": 4,
+            "groups": 3,
+            "discover": "Lemming"
+        },
+        {
+            "look": "snow_bunting",
+            "count": 8,
+            "groups": 2,
+            "discover": "SnowBunting"
+        },
+        {
+            "look": "arctic_tern",
+            "count": 3,
+            "groups": 2,
+            "discover": "ArcticTern"
+        },
+        {
+            "look": "arctic_char",
+            "count": 8,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "stonefly",
+            "count": 6,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "minnow",
+            "count": 20,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "ptarmigan",
+            "count": 2,
+            "groups": 1,
+            "discover": ""
+        }
+    ],
+    "petals": 0,
+    "crystals": 0,
+    "troutLeap": false,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0,
+    "statut": "concept_review ; provisoire — à valider (pas encore de fiche Frozen Highlands)"
+}

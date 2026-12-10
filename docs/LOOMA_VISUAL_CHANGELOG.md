@@ -263,3 +263,16 @@
 - **Mesures :** 01 21,3 ms, 02 17,8, 03 17,7, 04 20,2, 05 17,9, 06 18,4 ms (≥ 47 images/s).
 - **Limites :** l'île garde le sol herbeux de Stony teinté sable ; pas encore de vraie plage ni d'eau salée profonde.
 - Wild Jungle 02 : le dauphin rose nage maintenant en surface (silhouette provisoire).
+
+## 2026-12-10 — Frozen Highlands 01 à 06 (branche `dev`, provisoire — à valider)
+
+- **Pas encore de fiche :** noms et espèces provisoires, tirés du dossier (omble chevalier, cincle plongeur, saumon…).
+  01 Highland Spring, 02 Char Lake, 03 Salmon Leap, 04 Frozen Falls (cristaux de glace à allumer), 05 Reindeer Meadow,
+  06 Aurora Tarn (nuit).
+- **24 espèces** (FR/EN/ES) : omble chevalier, cincle plongeur, lagopède, lièvre variable, ombre, lemming, plectrophane,
+  sterne arctique, saumon atlantique, ours brun (au loin), balbuzard, perle, hermine, tichodrome, arlequin plongeur,
+  triton alpestre, renne, renard polaire, aigle royal, bourdon alpin, harfang, bœuf musqué (au loin), cygne chanteur, plongeon catmarin.
+- **Décor :** épicéas à étages avec neige posée (à la place des feuillus), plaques de glace au bord de l'eau.
+- **Mesures :** 01 19,1 ms, 02 21,4, 03 17,6, 04 19,2, 05 17,8, 06 18,3 ms (≥ 47 images/s).
+- **Limites :** le sol n'est pas encore enneigé (texture d'herbe teintée) ; pas d'aurore boréale dans le ciel ;
+  grands mammifères (renne, bœuf musqué, ours) en silhouettes très simples, à remplacer en priorité.
