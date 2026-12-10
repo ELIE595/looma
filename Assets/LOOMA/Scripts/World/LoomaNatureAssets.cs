@@ -90,7 +90,9 @@ namespace Looma
         /// <param name="small">Petit exemplaire : on affiche directement la version allégée (LOD1).</param>
         public GameObject Place(LoomaNatureAsset a, Vector3 pos, Quaternion rot, Vector3 scale, bool shadows, bool small = false)
         {
-            bool lowOnly = small && a.lod1 != null;
+            // Profil navigateur : toujours la version allégée (LOD1) quand elle existe, et ombres réservées aux grands objets.
+            bool lowOnly = (small || LoomaWebProfile.Light) && a.lod1 != null;
+            if (LoomaWebProfile.Light && small) shadows = false;
             Mesh mesh = lowOnly ? a.lod1 : a.mesh;
             var go = new GameObject(a.id);
             go.transform.SetParent(_root, false);

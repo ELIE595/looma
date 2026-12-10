@@ -67,7 +67,7 @@ namespace Looma
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), _white);
 
             float s = Mathf.Min(Screen.width, Screen.height);
-            float size = s * 0.42f;
+            float size = s * (Screen.height > Screen.width ? 0.62f : 0.42f); // portrait : logo plus grand
             float scale = 0.94f + 0.06f * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(_t / (fadeIn + hold)));
             float sz = size * scale;
             var logoRect = new Rect((Screen.width - sz) * 0.5f, Screen.height * 0.43f - sz * 0.5f, sz, sz);

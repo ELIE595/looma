@@ -198,12 +198,12 @@ namespace Looma.EditorTools
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, "com.stonyai.looma");
             PlayerSettings.bundleVersion = "0.1.0";
 
-            // Paysage uniquement (diorama large)
-            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
-            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
-            PlayerSettings.allowedAutorotateToLandscapeRight = true;
-            PlayerSettings.allowedAutorotateToPortrait = false;
+            // Portrait uniquement (décision d'Elie, 10/12/2026)
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+            PlayerSettings.allowedAutorotateToPortrait = true;
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = false;
+            PlayerSettings.allowedAutorotateToLandscapeRight = false;
 
             // Android : IL2CPP + ARM64 (exigé par Google Play, compatible avec tous les téléphones récents)
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
@@ -213,7 +213,7 @@ namespace Looma.EditorTools
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.iOS, ScriptingImplementation.IL2CPP);
 
             AssetDatabase.SaveAssets();
-            Debug.Log("[LOOMA] Réglages mobiles appliqués (LOOMA, com.stonyai.looma, paysage, IL2CPP ARM64).");
+            Debug.Log("[LOOMA] Réglages mobiles appliqués (LOOMA, com.stonyai.looma, portrait, IL2CPP ARM64).");
         }
 
         [MenuItem("LOOMA/Réinitialiser la création automatique", priority = 40)]

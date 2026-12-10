@@ -84,7 +84,7 @@ namespace Looma
             _outPos = new Vector3(q.x, LoomaTerrainShape.Height(q.x, q.y), q.y);
             if (_outPos.y < 0.02f) _outPos = _home;
             _yaw = Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg;
-            LoomaAudio.Play("leaves_rustle", 0.6f, 0.1f);
+            LoomaAudio.Play("leaves_rustle", 0.35f, 0.1f);
         }
 
         void Update()

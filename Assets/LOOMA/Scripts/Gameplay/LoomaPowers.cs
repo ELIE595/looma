@@ -123,7 +123,8 @@ namespace Looma
         void OnGUI()
         {
             if (_powers == null || LoomaSplash.Active) return;
-            float s = Mathf.Max(0.5f, Screen.height / 720f);
+            bool portrait = Screen.height > Screen.width;
+            float s = Mathf.Max(0.5f, portrait ? Screen.width / 420f : Screen.height / 720f);
             if (_btn == null || Mathf.Abs(s - _styleScale) > 0.01f)
             {
                 _styleScale = s;

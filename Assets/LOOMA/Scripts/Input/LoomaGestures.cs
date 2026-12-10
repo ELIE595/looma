@@ -37,6 +37,7 @@ namespace Looma
         readonly List<PointerInfo> _pointers = new List<PointerInfo>(4);
         State _state;
         Vector2 _start, _last;
+        Vector2? _quickTap;
         float _t0;
         float _charge;
         Vector3 _lastWorld;
@@ -94,9 +95,12 @@ namespace Looma
             _scroll = 0f;
 #if ENABLE_INPUT_SYSTEM
             if (!EnhancedTouchSupport.enabled) EnhancedTouchSupport.Enable();
+            _quickTap = null;
             foreach (var t in ETouch.activeTouches)
             {
                 var ph = t.phase;
+                // Toucher court commencé et fini dans la même image (fréquent à 30 i/s) : on le garde comme un toucher.
+                if (ph == UnityEngine.InputSystem.TouchPhase.Ended && t.isTap) { _quickTap = t.screenPosition; continue; }
                 if (ph == UnityEngine.InputSystem.TouchPhase.Ended || ph == UnityEngine.InputSystem.TouchPhase.Canceled) continue;
                 _pointers.Add(new PointerInfo { id = t.touchId, pos = t.screenPosition });
             }
@@ -104,6 +108,7 @@ namespace Looma
             if (_pointers.Count == 0 && mouse != null)
             {
                 if (mouse.leftButton.isPressed) _pointers.Add(new PointerInfo { id = -1, pos = mouse.position.ReadValue() });
+                else if (mouse.leftButton.wasPressedThisFrame && mouse.leftButton.wasReleasedThisFrame) _quickTap = mouse.position.ReadValue();
                 float s = mouse.scroll.ReadValue().y;
                 _scroll = Mathf.Abs(s) > 0.01f ? Mathf.Sign(s) : 0f;
             }
@@ -164,6 +169,16 @@ namespace Looma
             }
             else if (count == 0 && _state != State.None)
             {
+                Release();
+            }
+            else if (count == 0 && _quickTap.HasValue && !LoomaHud.IsOverUI(_quickTap.Value))
+            {
+                // toucher perdu entre deux images : on le rejoue comme un toucher normal
+                _state = State.Pending;
+                _start = _last = _quickTap.Value;
+                _t0 = Time.unscaledTime;
+                _lastWorldValid = false;
+                _charge = 0f;
                 Release();
             }
 

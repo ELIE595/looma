@@ -11,6 +11,8 @@ namespace Looma
     /// Formes et textes provisoires (concept_review) : la carte est construite par code en attendant les vrais décors.
     /// L'interface (accueil, mondes, niveaux, équipe, carnet, profil, réglages, crédits) est dessinée par LoomaAppUI,
     /// sur le design system LOOMA (LoomaTheme, LoomaUIKit). Cette classe garde la carte 3D et sa caméra.
+    /// Pensée pour un téléphone tenu à la verticale (décision d'Elie du 10/12/2026), et utilisable en paysage :
+    /// la carte se reconstruit quand le téléphone tourne.
     /// </summary>
     public class LoomaApp : MonoBehaviour, ILoomaMapHost
     {
@@ -24,10 +26,16 @@ namespace Looma
 
         LoomaAppUI _ui;
         bool _drift = true;        // promenade lente de la caméra sur l'accueil
+        string _focusU; float _focusOff; // dernier univers montré (repris si le téléphone tourne)
 
         Camera _cam;
         readonly Dictionary<string, Vector3> _islands = new Dictionary<string, Vector3>();
         float _camX, _camXTarget, _minX, _maxX;
+        // Axe de défilement de la carte sur le sol : vers la droite en paysage, vers le haut de l'écran en portrait.
+        Vector3 _axis = Vector3.right, _side = Vector3.forward;
+        bool _mapPortrait;
+        const float MapPitch = 32f;
+        static bool ScreenPortrait => UnityEngine.Screen.height > UnityEngine.Screen.width;
 
         static readonly Dictionary<string, LoomaLayout> _layCache = new Dictionary<string, LoomaLayout>();
         static LoomaLayout Lay(string u, int n)
@@ -46,6 +54,8 @@ namespace Looma
             LoomaContentSync.StartOnce();  // mises à jour de l'espace admin (désactivé tant qu'aucun serveur n'est en ligne)
             Application.targetFrameRate = PlayerPrefs.GetInt("looma_quality_30fps", 0) == 1 ? 30 : 60;
             Time.timeScale = 1f;           // au cas où l'on revient d'un niveau mis en pause
+            LoomaWebProfile.Apply();               // navigateur : profil allégé, 30 i/s
+            LoomaWebProfile.SetShadowDistance(90f); // carte : ombres sur toute la vue
             if (LoomaAudio.Instance == null) gameObject.AddComponent<LoomaAudio>().Init();
             BuildMap();
             _ui = new LoomaAppUI(this);
@@ -74,11 +84,14 @@ namespace Looma
 
             _cam = new GameObject("MapCamera").AddComponent<Camera>();
             _cam.orthographic = true;
-            _cam.orthographicSize = 6f;
+            _mapPortrait = ScreenPortrait;
+            _cam.orthographicSize = _mapPortrait ? 7.5f : 6f;
             _cam.clearFlags = CameraClearFlags.SolidColor;
             _cam.backgroundColor = new Color(0.55f, 0.78f, 0.88f);
             _cam.nearClipPlane = 0.1f; _cam.farClipPlane = 200f;
-            _cam.transform.rotation = Quaternion.Euler(32f, 45f, 0f);
+            _cam.transform.rotation = Quaternion.Euler(MapPitch, 45f, 0f);
+            _axis = Quaternion.Euler(0f, 45f, 0f) * (_mapPortrait ? Vector3.forward : Vector3.right);
+            _side = Quaternion.Euler(0f, 45f, 0f) * (_mapPortrait ? Vector3.right : Vector3.forward);
 
             if (litShader == null) { Debug.LogWarning("[LOOMA] Carte : shader manquant, carte non construite."); return; }
             var mat = new Material(litShader) { name = "LOOMA_Map" };
@@ -92,7 +105,7 @@ namespace Looma
             // Mer
             var sea = new MeshBuilder();
             Color seaC = new Color(0.18f, 0.55f, 0.68f, 0f), seaE = new Color(0.25f, 0.65f, 0.75f, 0f);
-            sea.AddDisc(Matrix4x4.TRS(Quaternion.Euler(0f, 45f, 0f) * new Vector3(18f, -0.6f, 0f), Quaternion.identity, Vector3.one), 70f, 48, 0f, 0f, seaC, seaE, 0f);
+            sea.AddDisc(Matrix4x4.TRS(_axis * 18f + Vector3.down * 0.6f, Quaternion.identity, Vector3.one), 70f, 48, 0f, 0f, seaC, seaE, 0f);
             AddObject("Sea", sea, mat, false);
 
             var b = new MeshBuilder();
@@ -104,9 +117,9 @@ namespace Looma
             {
                 string u = order[i];
                 var lay = Lay(u, 1);
-                // Les îles suivent un chemin en zigzag de gauche à droite (dans le repère de la caméra isométrique).
-                var p = new Vector3(i * 3.6f, 0f, (i % 2 == 0 ? 1f : -1f) * 2.2f);
-                p = Quaternion.Euler(0f, 45f, 0f) * p;
+                // Les îles suivent un chemin en zigzag : de gauche à droite en paysage, de bas en haut en portrait.
+                var p = _mapPortrait ? _axis * (i * 5.2f) + _side * ((i % 2 == 0 ? -1f : 1f) * 1.25f)
+                                     : _axis * (i * 3.6f) + _side * ((i % 2 == 0 ? 1f : -1f) * 2.2f);
                 _islands[u] = p;
                 bool open = LoomaProgress.IsUnlocked(u, 1);
                 Color grass = lay != null ? lay.palette.grassTint : new Color(0.5f, 0.7f, 0.4f);
@@ -144,14 +157,19 @@ namespace Looma
             }
             AddObject("Islands", b, mat, true);
 
-            // Limites du défilement : de la première à la dernière île, sur l'axe droite de la caméra.
-            Vector3 right = _cam.transform.right;
-            _minX = Vector3.Dot(_islands[order[0]], right);
-            _maxX = Vector3.Dot(_islands[order[order.Length - 1]], right);
+            // Limites du défilement : de la première à la dernière île, sur l'axe de défilement.
+            _minX = Vector3.Dot(_islands[order[0]], _axis);
+            _maxX = Vector3.Dot(_islands[order[order.Length - 1]], _axis);
+            if (_mapPortrait)
+            {
+                // Portrait : la première île s'affiche dans le bas de l'écran, la dernière dans le haut (pas de mer vide).
+                float off = _cam.orthographicSize * 0.45f / Mathf.Sin(MapPitch * Mathf.Deg2Rad);
+                _minX += off; _maxX = Mathf.Max(_minX, _maxX - off);
+            }
             // On ouvre la carte sur l'univers le plus avancé débloqué.
             string last = order[0];
             foreach (var u in order) if (LoomaProgress.IsUnlocked(u, 1)) last = u;
-            _camX = _camXTarget = Mathf.Clamp(Vector3.Dot(_islands[last], right), _minX, _maxX);
+            _camX = _camXTarget = Mathf.Clamp(Vector3.Dot(_islands[last], _axis), _minX, _maxX);
             PlaceCamera();
         }
 
@@ -167,13 +185,13 @@ namespace Looma
         void PlaceCamera()
         {
             if (_cam == null) return;
-            Vector3 right = _cam.transform.right; right.y = 0f; right.Normalize();
-            Vector3 focus = right * _camX;
+            Vector3 focus = _axis * _camX;
             _cam.transform.position = focus - _cam.transform.forward * 40f;
         }
 
         void Update()
         {
+            if (_cam != null && ScreenPortrait != _mapPortrait) BuildMapAgain(); // le téléphone a tourné
             if (_drift) _camXTarget = Mathf.Lerp(_minX, _maxX, Mathf.SmoothStep(0f, 1f, Mathf.PingPong(Time.unscaledTime * 0.025f, 1f)));
             _camX = Mathf.Lerp(_camX, _camXTarget, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 6f));
             PlaceCamera();
@@ -193,10 +211,11 @@ namespace Looma
         public void FocusUniverse(string universe, float screenOffset01 = 0f)
         {
             if (_cam == null) return;
-            if (string.IsNullOrEmpty(universe) || !_islands.TryGetValue(universe, out var p)) { _drift = true; return; }
-            _drift = false;
-            // décalage en fraction de largeur d'écran (négatif = l'île apparaît plus haut/à gauche de la carte centrale)
-            _camXTarget = Vector3.Dot(p, _cam.transform.right) - screenOffset01 * _cam.orthographicSize * _cam.aspect;
+            if (string.IsNullOrEmpty(universe) || !_islands.TryGetValue(universe, out var p)) { _drift = true; _focusU = null; return; }
+            _drift = false; _focusU = universe; _focusOff = screenOffset01;
+            // décalage en fraction de l'étendue visible le long de l'axe de défilement
+            float span = _mapPortrait ? _cam.orthographicSize * 2f / Mathf.Sin(MapPitch * Mathf.Deg2Rad) : _cam.orthographicSize * 2f * _cam.aspect;
+            _camXTarget = Vector3.Dot(p, _axis) - screenOffset01 * span;
         }
 
         public bool IslandScreenPos(string universe, out Vector2 guiPos)
@@ -216,6 +235,7 @@ namespace Looma
             foreach (var n in new[] { "Sea", "Islands", "Sun", "MapCamera" }) { var go = GameObject.Find(n); if (go != null) Destroy(go); }
             _islands.Clear();
             BuildMap();
+            if (!_drift && _focusU != null) { FocusUniverse(_focusU, _focusOff); _camX = _camXTarget; PlaceCamera(); }
         }
     }
 }

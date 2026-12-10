@@ -50,6 +50,7 @@ namespace Looma
         void Awake()
         {
             Application.targetFrameRate = LoomaAmbientFauna.QualityScale < 1f ? 30 : 60;
+            LoomaWebProfile.Apply(); // navigateur : profil allégé (30 i/s, rendu 70 %, ombres courtes…)
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             LoomaLayout.Current = LoomaLayout.Load(string.IsNullOrEmpty(universe) ? "stony" : universe, levelNumber);
             var layout = LoomaLayout.Current;
@@ -96,6 +97,8 @@ namespace Looma
 
             var water = new GameObject("Water").AddComponent<LoomaWater>();
             water.transform.SetParent(transform, false);
+            water.cellSize = LoomaWebProfile.WaterCell;
+            water.simStep = LoomaWebProfile.WaterStep;
             water.Init(_mats.Water);
             water.damping = layout.waterDamping;
             if (layout.universe == "mangrove_world") water.gameObject.AddComponent<LoomaTide>(); // marée (provisoire)
@@ -217,7 +220,7 @@ namespace Looma
             cam.backgroundColor = LoomaLayout.Current.palette.background;
             var data = cam.GetUniversalAdditionalCameraData();
             data.renderPostProcessing = postProcessing;
-            data.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
+            data.antialiasing = LoomaWebProfile.Light ? AntialiasingMode.None : AntialiasingMode.FastApproximateAntialiasing;
             data.renderShadows = true;
             go.AddComponent<AudioListener>();
             rig = go.AddComponent<LoomaCameraRig>();
@@ -236,7 +239,9 @@ namespace Looma
             vol.isGlobal = true;
             vol.priority = 10f;
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            bool light = LoomaWebProfile.Light; // navigateur : seulement tonemapping et étalonnage
             var bloom = profile.Add<Bloom>(true);
+            bloom.active = !light;
             bloom.intensity.Override(0.35f);
             bloom.threshold.Override(1.0f);
             bloom.scatter.Override(0.6f);
@@ -247,6 +252,7 @@ namespace Looma
             ca.contrast.Override(8f);
             ca.postExposure.Override(0.15f);
             var vg = profile.Add<Vignette>(true);
+            vg.active = !light;
             vg.intensity.Override(0.22f);
             vg.smoothness.Override(0.5f);
             vol.sharedProfile = profile;

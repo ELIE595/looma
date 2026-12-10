@@ -420,6 +420,28 @@
 - `Scripts/Core/LoomaContentSync.cs` : le jeu télécharge les changements publiés au lancement, désactivé tant
   qu'aucun serveur n'est en ligne. Aucun visuel modifié. Rien n'est déployé et aucun compte n'a été créé.
 
+## 2026-12-10 — v0.8.1 : son, portrait, profil navigateur allégé (branche `dev`, concept_review)
+
+Demandes d'Elie après l'essai sur iPhone : « pas de chanson, un bruit bizarre », « mon jeu doit se jouer en portrait »,
+« pas fluide, le graphisme a baissé, les doigts répondent mal ».
+
+- **Son** : le « bruit bizarre » venait de deux boucles provisoires que j'avais synthétisées (`water_current`, `waterfall_loop`,
+  du bruit filtré). `water_current` jouait en continu dès le début de chaque niveau, et son volume était réajusté à chaque image
+  (grésillement sur navigateur). Les deux fichiers sont retirés du jeu et rangés dans `docs/audio_retire_2026-12-10/`
+  (récupérables). Le code ne joue une boucle de courant que si l'équipe fournit un vrai son.
+  « Pas de chanson » : la version web n'embarquait que le thème principal, et les niveaux demandaient le thème de leur univers.
+  Désormais, le jeu joue le thème principal quand le morceau manque, la version web inclut aussi la musique de Stony,
+  et la musique se relance au premier toucher (règle des navigateurs). Les musiques sont « Compressed In Memory » sur WebGL.
+- **Portrait** (Android, iPhone, web) : réglages d'orientation, page web (message « tiens ton téléphone à la verticale »
+  si le téléphone est couché), caméra des niveaux (champ 58°, recul jusqu'à ×1,9, +7° de plongée), carte du monde verticale,
+  menu (boutons en bas), carnet, missions, réglages, crédits, écran Test, HUD et boutons de pouvoirs. Voir `docs/LOOMA_ART_BIBLE.md`.
+- **Profil navigateur allégé** (`LoomaWebProfile`) : mémoire max 512 Mo, 30 i/s, 3D à 70 %, pas de MSAA, d'anticrénelage ni de HDR,
+  pas de bloom ni de vignette (tonemapping et étalonnage gardés), ombres sur 22 m (90 m sur la carte), 25 animaux d'ambiance au plus,
+  herbe ÷ 2, versions allégées (LOD1) des plantes et rochers, eau à 30 Hz sur une grille de 0,3 m.
+  Les applications Android / iPhone gardent la haute qualité.
+- **Toucher** : un toucher court commencé et fini entre deux images (fréquent à 30 i/s) n'est plus perdu.
+  La page bloque le zoom à deux doigts, le double-toucher et le rebond de Safari.
+
 ## 2026-12-10 — Interface premium v1 (design system, parcours, HUD)
 
 - **Quoi :** nouveau design system d'interface (`Assets/LOOMA/Scripts/UI/Theme/`), toutes les pages refaites :
@@ -431,3 +453,6 @@
 - **Fichiers :** `UI/Theme/*`, `UI/LoomaAppUI.cs`, `UI/LoomaHudUI.cs`, `UI/LoomaApp.cs`, `UI/LoomaHud.cs`,
   `Gameplay/LoomaPowers.cs` (boutons), `Gameplay/LoomaProgress.cs` (lecture du meilleur score et des étoiles totales),
   `Resources/Fonts/*`.
+- **Fusion avec la v0.8.1 :** la carte du monde garde la version portrait (axe vertical, reconstruction quand le
+  téléphone tourne) et le profil navigateur allégé (`LoomaWebProfile.Apply()` au démarrage). L'interface et le HUD
+  du design system remplacent les retouches portrait de l'ancien menu et de l'ancien HUD ; ils s'adaptent déjà à la verticale.

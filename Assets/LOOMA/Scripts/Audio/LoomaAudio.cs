@@ -40,7 +40,9 @@ namespace Looma
             _ambience = MakeLoop("ambience_stony", ambienceVolume);
             // musique : thème de l'univers du niveau, en fondu enchaîné (lecteur commun à toutes les scènes)
             LoomaMusic.PlayUniverse(LoomaLayout.Current.universe);
+            // Boucle du courant : seulement avec un vrai son fourni par l'équipe (l'ancien bruit provisoire est retiré).
             _current = MakeLoop("water_current", 0f);
+            if (_current != null) _current.Stop();
 
             LoomaEvents.Tapped += OnTap;
             LoomaEvents.WaveReleased += OnWave;
@@ -114,7 +116,10 @@ namespace Looma
         {
             if (_current == null) return;
             _currentTarget = Mathf.MoveTowards(_currentTarget, 0f, Time.deltaTime * 0.8f);
-            _current.volume = Mathf.Lerp(_current.volume, _currentTarget * sfxVolume, Time.deltaTime * 6f);
+            float v = Mathf.Lerp(_current.volume, _currentTarget * sfxVolume * 0.5f, Time.deltaTime * 6f);
+            if (v < 0.005f) { if (_current.isPlaying) _current.Stop(); v = 0f; }
+            else if (!_current.isPlaying) _current.Play();
+            if (Mathf.Abs(v - _current.volume) > 0.01f || v == 0f) _current.volume = v; // pas de micro-réglage à chaque image (grésillement sur navigateur)
         }
 
         void OnTap(Vector3 p, bool onWater) { if (onWater) Play("water_tap", 0.8f, 0.12f); }

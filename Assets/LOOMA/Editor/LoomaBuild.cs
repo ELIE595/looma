@@ -54,7 +54,7 @@ namespace Looma.EditorTools
             PlayerSettings.WebGL.showDiagnostics = false;
             PlayerSettings.WebGL.powerPreference = WebGLPowerPreference.Default;
             PlayerSettings.WebGL.initialMemorySize = 256;
-            PlayerSettings.WebGL.maximumMemorySize = 1024;        // l'iPhone ferme l'onglet au-delà
+            PlayerSettings.WebGL.maximumMemorySize = 512;         // Safari iOS ferme les onglets trop gourmands
             PlayerSettings.SetManagedStrippingLevel(UnityEditor.Build.NamedBuildTarget.WebGL, ManagedStrippingLevel.Medium);
             PlayerSettings.SetIl2CppCodeGeneration(UnityEditor.Build.NamedBuildTarget.WebGL, UnityEditor.Build.Il2CppCodeGeneration.OptimizeSize);
             PlayerSettings.defaultWebScreenWidth = 1280; PlayerSettings.defaultWebScreenHeight = 720;
