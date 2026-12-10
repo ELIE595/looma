@@ -45,17 +45,22 @@ namespace Looma.EditorTools
             string version = Arg("-loomaVersion", "0.1");
             string outDir = Arg("-loomaOut", Path.GetFullPath("Builds/WebGL_test"));
             Common(version);
-            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
-            PlayerSettings.WebGL.decompressionFallback = true;   // marche même si le serveur n'envoie pas les bons en-têtes
-            PlayerSettings.WebGL.dataCaching = false;
+            // v0.8.3 : pas de compression Unity. GitHub Pages compresse lui-même à l'envoi (en-tête Content-Encoding), et
+            // l'iPhone n'a plus à décompresser 35 Mo en JavaScript (cause des chargements très lents ou interrompus).
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
+            PlayerSettings.WebGL.decompressionFallback = false;
+            PlayerSettings.WebGL.dataCaching = true;             // 2e ouverture : le jeu est déjà dans le navigateur
             PlayerSettings.WebGL.template = "PROJECT:LOOMA";
             PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
-            PlayerSettings.WebGL.nameFilesAsHashes = false;
+            PlayerSettings.WebGL.nameFilesAsHashes = true;       // nouveau nom à chaque version : jamais de mélange avec une ancienne copie en cache
             PlayerSettings.WebGL.showDiagnostics = false;
             PlayerSettings.WebGL.powerPreference = WebGLPowerPreference.Default;
             PlayerSettings.WebGL.initialMemorySize = 256;
             PlayerSettings.WebGL.maximumMemorySize = 512;         // Safari iOS ferme les onglets trop gourmands
-            PlayerSettings.SetManagedStrippingLevel(UnityEditor.Build.NamedBuildTarget.WebGL, ManagedStrippingLevel.Medium);
+            PlayerSettings.SetManagedStrippingLevel(UnityEditor.Build.NamedBuildTarget.WebGL, ManagedStrippingLevel.High);
+            PlayerSettings.stripEngineCode = true;
+            PlayerSettings.SplashScreen.show = false;            // l'ouverture Stony AI Production suffit (2,7 Mo de moins)
+            CapWebTextures();
             PlayerSettings.SetIl2CppCodeGeneration(UnityEditor.Build.NamedBuildTarget.WebGL, UnityEditor.Build.Il2CppCodeGeneration.OptimizeSize);
             PlayerSettings.defaultWebScreenWidth = 1280; PlayerSettings.defaultWebScreenHeight = 720;
             EditorUserBuildSettings.webGLBuildSubtarget = WebGLTextureSubtarget.ASTC; // textures comprimées lisibles par l'iPhone
@@ -69,6 +74,31 @@ namespace Looma.EditorTools
                 extraScriptingDefines = new[] { TestDefine },
             };
             Report(BuildPipeline.BuildPlayer(opts), "WebGL (iPhone / navigateur)");
+        }
+
+        /// <summary>
+        /// Version navigateur seulement : plafonne les textures (réglage WebGL des .meta ; Android et iPhone natifs gardent la pleine taille).
+        /// 512 px en général, 256 px pour les portraits (affichés petits), 1024 px pour le logo Stony AI de l'ouverture.
+        /// </summary>
+        static void CapWebTextures()
+        {
+            int changed = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (!(AssetImporter.GetAtPath(path) is TextureImporter ti)) continue;
+                int cap = path.Contains("/Branding/") ? 1024 : path.Contains("/Portraits/") ? 256 : 512;
+                var s = ti.GetPlatformTextureSettings("WebGL");
+                int max = Mathf.Min(ti.maxTextureSize, cap);
+                if (s.overridden && s.maxTextureSize <= max) continue;
+                s.overridden = true;
+                s.maxTextureSize = max;
+                if (s.format == TextureImporterFormat.Automatic) s.format = TextureImporterFormat.ASTC_6x6;
+                ti.SetPlatformTextureSettings(s);
+                ti.SaveAndReimport();
+                changed++;
+            }
+            Debug.Log("[LOOMA] Textures plafonnées pour le navigateur : " + changed);
         }
 
         [MenuItem("LOOMA/Version test/Construire l'APK Android", priority = 61)]

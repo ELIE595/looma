@@ -30,7 +30,14 @@
   // Safari : pas de zoom à deux doigts, de double-toucher ni de rebond de page pendant le jeu.
   ["gesturestart", "gesturechange", "gestureend", "dblclick"].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
   document.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
-  function showError(m) { var e = document.getElementById("err"); e.textContent = m; e.style.display = "block"; }
+  function showError(m) {
+    var e = document.getElementById("err"); e.textContent = m + " — ";
+    var b = document.createElement("button"); b.textContent = "Réessayer"; b.style.cssText = "font:inherit;padding:6px 14px;margin-top:8px;border-radius:8px;border:0;background:#3fd6b0;color:#06262a";
+    b.onclick = function () { location.reload(); }; e.appendChild(b); e.style.display = "block";
+  }
+  // Taille totale du jeu (Mo), écrite au moment de la mise en ligne ; sinon seul le pourcentage s'affiche.
+  var TOTAL_MO = parseFloat("__LOOMA_TOTAL_MO__") || 0;
+  function fr(x) { return x.toFixed(1).replace(".", ","); }
   var config = {
     dataUrl: "Build/{{{ DATA_FILENAME }}}",
     frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
@@ -54,7 +61,10 @@
   script.onload = function () {
     createUnityInstance(canvas, config, function (p) {
       document.getElementById("fill").style.width = (100 * p) + "%";
-      document.getElementById("pct").textContent = Math.round(100 * p) + " %";
+      // Le chargeur Unity donne 0 → 0,9 pendant le téléchargement, puis 0,9 → 1 pendant la préparation.
+      var d = Math.min(1, p / 0.9), t = document.getElementById("pct");
+      if (p >= 0.9) t.textContent = "Préparation du jeu…";
+      else t.textContent = (TOTAL_MO ? fr(d * TOTAL_MO) + " Mo sur " + fr(TOTAL_MO) + " Mo · " : "") + Math.round(100 * d) + " %";
     }).then(function (inst) { window.unityInstance = inst; document.getElementById("loading").style.display = "none"; })
       .catch(function (m) { showError("Le jeu n'a pas pu démarrer : " + m); });
   };

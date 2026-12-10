@@ -216,6 +216,22 @@ namespace Looma
                 yield return rr;
                 clip = rr.asset as AudioClip;
             }
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // Version navigateur : les musiques ne sont pas dans le téléchargement de départ (chargement plus rapide) ;
+            // elles sont publiées à côté du jeu (dossier music/ du site) et lues seulement quand on en a besoin.
+            if (clip == null)
+            {
+                string page = Application.absoluteURL ?? "";
+                int q = page.IndexOfAny(new[] { '?', '#' });
+                if (q >= 0) page = page.Substring(0, q);
+                string webUrl = page.Substring(0, page.LastIndexOf('/') + 1) + "music/" + id + ".mp3";
+                using (var req = UnityWebRequestMultimedia.GetAudioClip(webUrl, AudioType.MPEG))
+                {
+                    yield return req.SendWebRequest();
+                    if (req.result == UnityWebRequest.Result.Success) clip = DownloadHandlerAudioClip.GetContent(req);
+                }
+            }
+#endif
             done(clip); // null = pas encore fourni : silence
         }
 
