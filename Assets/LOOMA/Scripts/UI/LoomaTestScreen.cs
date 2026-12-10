@@ -47,6 +47,7 @@ namespace Looma
 
         void OnGUI()
         {
+            if (LoomaSplash.Active) return; // l'écran d'ouverture Stony AI passe d'abord
             float k = Mathf.Max(1f, Screen.height / 720f);
             Styles(k);
             GUI.depth = -100;
@@ -62,7 +63,7 @@ namespace Looma
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
             GUI.color = Color.white;
             float x = safe.xMin + 24 * k, y = top + 16 * k, w = safe.width - 48 * k;
-            GUI.Label(new Rect(x, y, w, 40 * k), "LOOMA — écran Test (version de développement)", _title);
+            GUI.Label(new Rect(x, y, w, 40 * k), "LOOMA - écran Test (version de test)", _title);
             y += 44 * k;
             GUI.Label(new Rect(x, y, w, 30 * k), $"{Mathf.RoundToInt(_fps)} images/s   ·   Éclats : {LoomaProgress.Shards}   ·   {SystemInfo.deviceModel}", _label);
             y += 38 * k;
@@ -87,10 +88,10 @@ namespace Looma
                     if (!LoomaLayout.Exists(u, n)) continue;
                     var l = LoomaLayout.Load(u, n);
                     int stars = LoomaProgress.Stars(u, n);
-                    string state = LoomaProgress.IsUnlocked(u, n) ? (stars > 0 ? new string('★', stars) : "ouvert") : "bloqué (ouvert ici pour le test)";
+                    string state = LoomaProgress.IsUnlocked(u, n) ? (stars > 0 ? stars + " étoile(s)" : "ouvert") : "bloqué (ouvert ici pour le test)";
                     bool can = !string.IsNullOrEmpty(l.scene) && Application.CanStreamedLevelBeLoaded(l.scene);
                     GUI.enabled = can;
-                    if (GUI.Button(new Rect(0, yy, Mathf.Min(w - 30 * k, 900 * k), 56 * k), $"{l.UniverseName} {n:00} — {l.Title}    [{state}]", _btn))
+                    if (GUI.Button(new Rect(0, yy, Mathf.Min(w - 30 * k, 900 * k), 56 * k), $"{l.UniverseName} : {l.Title.Replace('—', '-')}    [{state}]", _btn))
                     {
                         _open = false;
                         LoomaDiscovery.Reset();

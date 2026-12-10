@@ -22,6 +22,14 @@ namespace Looma.EditorTools
             return i >= 0 && i + 1 < a.Length ? a[i + 1] : fallback;
         }
 
+        static void Common(string version)
+        {
+            PlayerSettings.bundleVersion = version;
+            PlayerSettings.companyName = "Stony AI";
+            PlayerSettings.productName = "LOOMA";
+            PlayerSettings.SplashScreen.show = false; // l'ouverture est celle de Stony AI (LoomaSplash)
+        }
+
         static string[] Scenes() => EditorBuildSettings.scenes.Where(s => s.enabled && File.Exists(s.path)).Select(s => s.path).ToArray();
 
         static void Report(BuildReport r, string what)
@@ -36,7 +44,7 @@ namespace Looma.EditorTools
         {
             string version = Arg("-loomaVersion", "0.1");
             string outDir = Arg("-loomaOut", Path.GetFullPath("Builds/WebGL_test"));
-            PlayerSettings.bundleVersion = version;
+            Common(version);
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true;   // marche même si le serveur n'envoie pas les bons en-têtes
             PlayerSettings.WebGL.dataCaching = false;
@@ -68,7 +76,7 @@ namespace Looma.EditorTools
         {
             string version = Arg("-loomaVersion", "0.1");
             string outPath = Arg("-loomaOut", Path.GetFullPath($"Builds/LOOMA_test_v{version}.apk"));
-            PlayerSettings.bundleVersion = version;
+            Common(version);
             PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             EditorUserBuildSettings.buildAppBundle = false;

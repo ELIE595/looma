@@ -10,9 +10,10 @@ namespace Looma
     public class LoomaSplash : MonoBehaviour
     {
         public static bool Active { get; private set; }
+        static bool _shownThisLaunch; // une seule fois par lancement du jeu, pas à chaque niveau
 
         public float fadeIn = 0.6f;
-        public float hold = 1.8f;
+        public float hold = 2.6f;
         public float fadeOut = 0.7f;
 
         Texture2D _logo, _white;
@@ -21,6 +22,9 @@ namespace Looma
 
         void Awake()
         {
+            if (_shownThisLaunch) { Active = false; Destroy(this); return; }
+            _shownThisLaunch = true;
+            LoomaMusic.PlayMainTheme(); // thème principal pendant l'ouverture
             _logo = Resources.Load<Texture2D>("Branding/stony_ai_logo");
             _white = new Texture2D(1, 1);
             _white.SetPixel(0, 0, Color.white);
@@ -33,7 +37,12 @@ namespace Looma
         void Update()
         {
             _t += Time.unscaledDeltaTime;
-            if (_t > fadeIn + hold + fadeOut) { Active = false; Destroy(this); }
+            if (_t > fadeIn + hold + fadeOut)
+            {
+                Active = false;
+                if (LoomaLayout.Current != null) LoomaMusic.PlayUniverse(LoomaLayout.Current.universe);
+                Destroy(this);
+            }
         }
 
         void OnGUI()
