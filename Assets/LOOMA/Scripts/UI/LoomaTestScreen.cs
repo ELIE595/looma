@@ -6,7 +6,7 @@ namespace Looma
     /// <summary>
     /// Écran « Test » des versions de développement (APK de test) : liste de tous les niveaux, ouverts même s'ils sont
     /// bloqués, réinitialisation de la progression, affichage des images/s (symbole LOOMA_TEST ou Development Build). Il s'ouvre au lancement ; ensuite, un petit
-    /// bouton « Test » en haut à droite le rouvre. Absent des versions publiées (Development Build décoché).
+    /// bouton « Test » discret, en haut au centre du menu (pas dans les niveaux), le rouvre. Absent des versions publiées (Development Build décoché).
     /// </summary>
     public class LoomaTestScreen : MonoBehaviour
     {
@@ -63,8 +63,12 @@ namespace Looma
             float top = Screen.height - safe.yMax;
             if (!_open)
             {
-                var r = new Rect(safe.xMax - 90 * k, top + 56 * k, 80 * k, 44 * k);
-                if (GUI.Button(r, "Test", _btn)) _open = true;
+                // Bouton discret, seulement dans le menu (scène LOOMA_App) : rien de plus sur l'écran de jeu (HUD épuré).
+                if (SceneManager.GetActiveScene().name != LoomaApp.SceneName) return;
+                var r = new Rect(safe.center.x - 28 * k, top + 2 * k, 56 * k, 26 * k);
+                var keep = GUI.color; GUI.color = new Color(1f, 1f, 1f, 0.45f);
+                if (GUI.Button(r, "Test", _tab)) _open = true;
+                GUI.color = keep;
                 return;
             }
             GUI.color = new Color(0.02f, 0.12f, 0.1f, 0.94f);
