@@ -185,11 +185,11 @@ namespace Looma
 
             if (_tasksOpen && !overlay && CardTimer <= 0f) DrawTasks(new Rect(left, y3, Mathf.Min(T.U(320f), right - left), 0f));
 
-            DrawHint();
+            if (!overlay) DrawHint();
             if (CardTimer > 0f) DrawDiscoveryCard();
 
-            // Images par seconde (tests sur téléphone) : discret
-            K.Text(new Rect(left, safe.yMax - T.U(20f), T.U(200f), T.U(16f)), Mathf.RoundToInt(Fps) + " fps · " + LoomaLoc.Get("prototype"), T.SizeCaption - 2f, K.Weight.Regular, T.A(T.TextMuted, 0.7f), TextAnchor.MiddleLeft, true);
+            // Images par seconde (tests sur téléphone) : discret, masqué derrière les fenêtres
+            if (!overlay) K.Text(new Rect(left, safe.yMax - T.U(20f), T.U(200f), T.U(16f)), Mathf.RoundToInt(Fps) + " fps · " + LoomaLoc.Get("prototype"), T.SizeCaption - 2f, K.Weight.Regular, T.A(T.TextMuted, 0.7f), TextAnchor.MiddleLeft, true);
 
             // --- Fenêtres
             if (CompleteShown && !CompleteDismissed && CardTimer <= 1.5f && _newChars.Count == 0) DrawVictory();
@@ -426,8 +426,13 @@ namespace Looma
             int stars = LoomaDiscovery.Stars;
 
             // Carte centrale (le bouton principal chevauche son bord bas, les boutons ronds sont dessous).
-            float h = Mathf.Min(T.U(470f), col.height * 0.6f);
-            var r = new Rect(col.x + T.U(4f), col.y + col.height * 0.24f, col.width - T.U(8f), h);
+            // hauteur calée sur le contenu (étoiles, titre, score, record, tuiles, moitié du bouton) : pas de vide
+            float h = T.U(392f);
+            // sous la carte : moitié du bouton principal, boutons ronds et leurs libellés
+            float below = T.U(31f) + T.U(26f) + T.U(60f) + T.U(44f);
+            float cy = Mathf.Min(col.y + col.height * 0.22f, col.yMax - below - h);
+            cy = Mathf.Max(cy, col.y + T.U(74f)); // place pour les grandes étoiles au-dessus
+            var r = new Rect(col.x + T.U(4f), cy, col.width - T.U(8f), h);
             r = K.Scale(r, 0.92f + 0.08f * K.EaseOutBack(Mathf.Clamp01(t / 0.45f)));
             var center = new Vector2(r.center.x, r.y);
 

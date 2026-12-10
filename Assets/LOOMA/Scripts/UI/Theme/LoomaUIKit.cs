@@ -156,8 +156,36 @@ namespace Looma
             GUI.color = c;
         }
 
+        /// <summary>Texte sur une ligne : si le texte dépasse la largeur, la taille baisse (jusqu'à 70 %), puis le texte est
+        /// raccourci avec « … ». Aucun texte ne déborde de sa zone (titres, tuiles, cartes).</summary>
         public static void Text(Rect r, string text, float sizePts, Weight w, Color color, TextAnchor align = TextAnchor.MiddleLeft, bool shadow = false, bool wrap = false)
-            => Text(r, text, Style(sizePts, w, align, wrap), color, shadow);
+        {
+            if (Event.current.type != EventType.Repaint || string.IsNullOrEmpty(text)) return;
+            if (!wrap && r.width > 1f)
+            {
+                var st0 = Style(sizePts, w, align);
+                float tw = st0.CalcSize(new GUIContent(text)).x;
+                if (tw > r.width)
+                {
+                    float fit = Mathf.Max(0.7f, r.width / tw * 0.98f);
+                    sizePts = Mathf.Floor(sizePts * fit * 2f) * 0.5f; // pas de 0,5 pt : peu de styles différents en cache
+                    var st1 = Style(sizePts, w, align);
+                    if (st1.CalcSize(new GUIContent(text)).x > r.width) text = Ellipsize(text, st1, r.width);
+                }
+            }
+            Text(r, text, Style(sizePts, w, align, wrap), color, shadow);
+        }
+
+        static string Ellipsize(string text, GUIStyle st, float width)
+        {
+            int lo = 0, hi = text.Length;
+            while (lo < hi)
+            {
+                int mid = (lo + hi + 1) / 2;
+                if (st.CalcSize(new GUIContent(text.Substring(0, mid).TrimEnd() + "…")).x <= width) lo = mid; else hi = mid - 1;
+            }
+            return lo <= 0 ? "…" : text.Substring(0, lo).TrimEnd() + "…";
+        }
 
         public static float TextWidth(string text, float sizePts, Weight w) => Style(sizePts, w).CalcSize(new GUIContent(text)).x;
         public static float TextHeight(string text, float sizePts, Weight w, float width) => Style(sizePts, w, TextAnchor.UpperLeft, true).CalcHeight(new GUIContent(text), width);
@@ -298,7 +326,15 @@ namespace Looma
                 {
                     var hl = new Rect(rr.x + rr.width * (sweep * 1.2f - 0.2f), rr.y + U(3f), rr.width * 0.18f, rr.height - U(6f));
                     hl.xMin = Mathf.Max(hl.xMin, rr.x + U(6f)); hl.xMax = Mathf.Min(hl.xMax, rr.xMax - U(6f));
-                    if (hl.width > 0f) Slice(hl, LoomaUITextures.Glow(Rad(8f), Rad(6f)), Rad(8f) + Rad(6f) + 2);
+                    if (hl.width > 0f)
+                    {
+                        // reflet léger : blanc très transparent, qui s'efface aux deux bords du bouton
+                        float fade = Mathf.Sin(Mathf.Clamp01(sweep) * Mathf.PI);
+                        var keep = GUI.color;
+                        GUI.color = new Color(1f, 1f, 1f, keep.a * 0.16f * fade);
+                        GUI.DrawTexture(hl, LoomaUITextures.SoftDot(), ScaleMode.StretchToFill, true);
+                        GUI.color = keep;
+                    }
                 }
             }
             ContentRow(rr, label, icon, rr.height > U(60f) ? LoomaTheme.SizeButton + 6f : LoomaTheme.SizeButton, Weight.Bold, Color.white);
@@ -485,6 +521,7 @@ namespace Looma
                 float uvW = 0.76f, uvH = uvW * portrait.width / Mathf.Max(1f, portrait.height);
                 GUI.DrawTextureWithTexCoords(Scale(r, 0.86f), portrait, new Rect(0.12f, 1f - uvH - 0.004f, uvW, uvH), true);
             }
+            else if (string.IsNullOrEmpty(fallbackLetter)) IconAt(Scale(r, 0.56f), LoomaUITextures.Icon.Profile, LoomaTheme.SecondaryLight); // explorateur sans avatar
             else Text(r, fallbackLetter, r.height * 0.45f / LoomaTheme.K, Weight.Bold, LoomaTheme.Text, TextAnchor.MiddleCenter);
         }
 

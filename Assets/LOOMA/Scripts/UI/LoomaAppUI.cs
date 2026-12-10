@@ -417,7 +417,7 @@ namespace Looma
             K.Text(new Rect(tx, levelPill.y + T.U(4f), tw, T.U(20f)), L("level_short") + " " + PlayerLevel, 16f, K.Weight.Bold, T.Text);
             K.Progress(new Rect(tx, levelPill.y + T.U(27f), tw, T.U(9f)), PlayerXp, "home_xp");
             K.Glow(avr, T.A(T.Secondary, 0.4f), ad * 0.5f / T.K, 10f);
-            K.Avatar(K.Scale(avr, 1f - 0.05f * pp), Portrait(av), "L");
+            K.Avatar(K.Scale(avr, 1f - 0.05f * pp), Portrait(av), null);
             if (profClick) Open(Page.Profile, false);
 
             float gh = T.U(48f);
@@ -1152,7 +1152,7 @@ namespace Looma
             var card = new Rect(col.x, y, col.width, T.U(118f));
             K.Panel(card, K.Surface.Glass, T.Radius);
             var ar = new Rect(card.x + T.U(18f), card.y + T.U(18f), T.U(82f), T.U(82f));
-            K.Avatar(ar, Portrait(av), "L");
+            K.Avatar(ar, Portrait(av), null);
             float tx = ar.xMax + T.U(16f), tw = card.xMax - tx - T.U(16f);
             K.Text(new Rect(tx, card.y + T.U(20f), tw, T.U(28f)), av != null ? av.name : L("explorer"), T.SizeTitle - 2f, K.Weight.Bold, T.Text);
             K.Text(new Rect(tx, card.y + T.U(50f), tw, T.U(18f)), L("level_short") + " " + PlayerLevel + "  ·  " + (LoomaProgress.TotalStars % StarsPerPlayerLevel) + "/" + StarsPerPlayerLevel + " " + L("stars"), T.SizeCaption + 1f, K.Weight.SemiBold, T.SecondaryLight);
