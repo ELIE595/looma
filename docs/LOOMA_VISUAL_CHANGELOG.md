@@ -250,3 +250,16 @@
 - **Limites :** nénuphars géants Victoria, courants verticaux des cascades étagées et broméliacées pas encore faits ;
   animaux en formes simples (le dauphin reprend la silhouette de la loutre, en rose).
 - **Captures :** `docs/captures/WildJungle_0N_*.jpg`.
+
+## 2026-12-10 — Coral Kingdom 01 à 06 (branche `dev`, provisoire — à valider)
+
+- **Pas encore de fiche Coral Kingdom :** noms de niveaux et espèces provisoires, tirés du dossier (poisson-clown,
+  chirurgien, tortue marine, raie, hippocampe). 01 Lagoon Gate, 02 Coral Garden, 03 Turtle Bay, 04 Seahorse Meadow,
+  05 Ray Channel, 06 Crown Reef.
+- **24 espèces** (FR/EN/ES) dont poisson-clown, chirurgien bleu, tortue verte, raie léopard, raie manta, hippocampe,
+  dugong, napoléon, bénitier géant, nudibranche, bernard-l'ermite, gygis blanche ; poissons d'ambiance sergent-major et chromis.
+- **Décor :** coraux branchus, coraux cerveaux et gorgones sous l'eau ; cocotiers penchés vers l'eau ; peu d'arbres.
+  Nouvelles formes : raie, étoile de mer, hippocampe, bénitier.
+- **Mesures :** 01 21,3 ms, 02 17,8, 03 17,7, 04 20,2, 05 17,9, 06 18,4 ms (≥ 47 images/s).
+- **Limites :** l'île garde le sol herbeux de Stony teinté sable ; pas encore de vraie plage ni d'eau salée profonde.
+- Wild Jungle 02 : le dauphin rose nage maintenant en surface (silhouette provisoire).

@@ -116,10 +116,12 @@ namespace Looma
             BuildBankWood();
             BuildSecondTrunk();
             bool glade = LoomaLayout.Current.shadedGlade; // sous-bois : canopée dense autour de l'étang
-            BuildTrees(glade ? 30 : 20);
-            BuildEdgeTrees(glade ? 16 : 10);
+            bool reef = LoomaLayout.Current.universe == "coral_kingdom"; // île de lagon : peu d'arbres, des cocotiers à la place
+            BuildTrees(reef ? 5 : glade ? 30 : 20);
+            BuildEdgeTrees(reef ? 6 : glade ? 16 : 10);
             if (LoomaLayout.Current.universe == "dimerss") BuildBlossoms();
-            if (LoomaLayout.Current.universe == "wild_jungle") BuildJungle(); // lianes, grandes feuilles, héliconias // Dimerss : houppiers de cerisiers en fleurs
+            if (LoomaLayout.Current.universe == "wild_jungle") BuildJungle();
+            if (LoomaLayout.Current.universe == "coral_kingdom") BuildCoralAndPalms(); // coraux sous l'eau, cocotiers // lianes, grandes feuilles, héliconias // Dimerss : houppiers de cerisiers en fleurs
             BuildBushes(glade ? 42 : 36);
             BuildFerns(glade ? 85 : 70);
             BuildTreeUndergrowth(2);
@@ -516,6 +518,76 @@ namespace Looma
             _treeSpots.Add(new Vector4(p.x, p.z, h * 0.5f, 0f));
             Occupy(p);
             return true;
+        }
+
+        // ------------------------------------------------------------------ Coral Kingdom (formes provisoires)
+
+        void BuildCoralAndPalms()
+        {
+            Color[] coral = { new Color(1f, 0.45f, 0.5f), new Color(1f, 0.62f, 0.25f), new Color(0.7f, 0.4f, 0.85f), new Color(0.98f, 0.85f, 0.35f), new Color(0.4f, 0.8f, 0.75f) };
+            float wl = LoomaTerrainShape.WaterLevel;
+            Rect r = LoomaTerrainShape.WaterRect;
+            int placed = 0;
+            for (int tries = 0; tries < 900 && placed < 70; tries++)
+            {
+                float x = Mathf.Lerp(r.xMin, r.xMax, R()), z = Mathf.Lerp(r.yMin, r.yMax, R());
+                float dep = LoomaTerrainShape.WaterDepth(x, z);
+                if (dep < 0.18f || !Free(x, z, 0.45f)) continue;
+                var b = new Vector3(x, wl - dep, z);
+                Color c = coral[(int)(R() * coral.Length) % coral.Length]; c.a = 0f;
+                Color tip = Color.Lerp(c, Color.white, 0.35f); tip.a = 0f;
+                int type = (int)(R() * 3f);
+                float sz = Mathf.Min(dep * 0.8f, R(0.18f, 0.4f));
+                if (type == 0) // corail branchu
+                {
+                    for (int k = 0; k < 6; k++)
+                    {
+                        Vector3 d = new Vector3(R(-0.6f, 0.6f), 1f, R(-0.6f, 0.6f)).normalized;
+                        Vector3 m = b + d * sz * 0.6f;
+                        _props.AddTube(b, m, 0.025f, 0.02f, 4, c, c);
+                        _props.AddTube(m, m + (d + new Vector3(R(-0.5f, 0.5f), 0.3f, R(-0.5f, 0.5f))).normalized * sz * 0.5f, 0.02f, 0.008f, 4, c, tip, true);
+                    }
+                }
+                else if (type == 1) // corail cerveau
+                    _props.AddBlob(Matrix4x4.TRS(b, Quaternion.Euler(0f, R() * 360f, 0f), new Vector3(sz, sz * 0.6f, sz)), 1, 0.12f, 7f, (int)(R() * 1000f), false, (d, n) => d.y > 0.2f ? tip : c);
+                else // gorgone en éventail
+                {
+                    var fan = Quaternion.Euler(-90f + R(-10f, 10f), R() * 360f, 0f);
+                    _foliage.AddDisc(Matrix4x4.TRS(b + Vector3.up * sz * 0.55f, fan, Vector3.one), sz * 0.6f, 9, 0f, 0f, c, tip, 0.3f);
+                    _props.AddTube(b, b + Vector3.up * sz * 0.3f, 0.02f, 0.015f, 4, c, c);
+                }
+                Occupy(b); placed++;
+            }
+            // cocotiers penchés vers l'eau
+            Color trunk = new Color(0.55f, 0.45f, 0.32f, 0f), trunkL = new Color(0.68f, 0.58f, 0.42f, 0f);
+            Color frondB = new Color(0.2f, 0.42f, 0.15f, 0.2f), frondT = new Color(0.45f, 0.7f, 0.25f, 0.8f);
+            for (int i = 0, tries = 0; i < 9 && tries < 400; tries++)
+            {
+                float t = R(0.1f, 1f), side = R() < 0.5f ? -1f : 1f;
+                Vector2 q = LoomaTerrainShape.StreamSide(t, side, LoomaTerrainShape.StreamWidth(t) * 0.5f + R(1.2f, 3f));
+                if (t > 0.9f) { float a = R() * Mathf.PI * 2f; Vector2 pc = LoomaTerrainShape.PoolCenter, pr = LoomaTerrainShape.PoolRadii; q = pc + new Vector2(Mathf.Cos(a) * (pr.x + R(1f, 2.5f)), Mathf.Sin(a) * (pr.y + R(1f, 2.5f))); }
+                if (LoomaTerrainShape.IsWater(q.x, q.y, -0.05f) || !LoomaTerrainShape.InsideIsland(q.x, q.y, 1.5f) || !Free(q.x, q.y, 2.2f)) continue;
+                var p = new Vector3(q.x, LoomaTerrainShape.Height(q.x, q.y), q.y);
+                Vector2 toW = (LoomaTerrainShape.PoolCenter - q).normalized;
+                float h = R(3.2f, 4.6f);
+                Vector3 prev = p, lean = new Vector3(toW.x, 0f, toW.y) * R(0.6f, 1.2f);
+                for (int k = 1; k <= 6; k++)
+                {
+                    float f = k / 6f;
+                    Vector3 nxt = p + Vector3.up * h * f + lean * f * f;
+                    _props.AddTube(prev, nxt, Mathf.Lerp(0.13f, 0.08f, f - 1f / 6f), Mathf.Lerp(0.13f, 0.08f, f), 7, k % 2 == 0 ? trunk : trunkL, k % 2 == 0 ? trunkL : trunk);
+                    prev = nxt;
+                }
+                for (int k = 0; k < 9; k++)
+                {
+                    float ang = k / 9f * Mathf.PI * 2f + R(-0.2f, 0.2f);
+                    Vector3 o = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang));
+                    _foliage.AddBlade(prev, (o + Vector3.up * 0.35f).normalized, Vector3.down * 0.6f, R(1.4f, 1.9f), 0.32f, 6, frondB, frondT, 0.7f, MeshBuilder.LeafProfile);
+                }
+                for (int k = 0; k < 3; k++) _props.AddBlob(Matrix4x4.TRS(prev + new Vector3(R(-0.12f, 0.12f), -0.12f, R(-0.12f, 0.12f)), Quaternion.identity, Vector3.one * 0.1f), 0, 0f, 1f, k, false, (d, n) => new Color(0.4f, 0.3f, 0.15f, 0f));
+                _treeSpots.Add(new Vector4(p.x, p.z, 1.6f, 0f));
+                Occupy(p); i++;
+            }
         }
 
         // ------------------------------------------------------------------ Wild Jungle (formes provisoires)

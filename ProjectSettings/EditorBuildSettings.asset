@@ -59,6 +59,24 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/LOOMA/Scenes/wild_jungle/WildJungle_06_FloodedForest.unity
     guid: 24856a44d1d9b6a4f9ae3c77ccfe02d6
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/coral_kingdom/CoralKingdom_01_LagoonGate.unity
+    guid: ff2b8c24d0e692540891d2695679a4d9
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/coral_kingdom/CoralKingdom_02_CoralGarden.unity
+    guid: 0561708d0381ca742b188df571894409
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/coral_kingdom/CoralKingdom_03_TurtleBay.unity
+    guid: d9aa0e5bb3874004a857d33cd19aabc2
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/coral_kingdom/CoralKingdom_04_SeahorseMeadow.unity
+    guid: 8db15772ab3ef194fafdf60c78d55b5b
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/coral_kingdom/CoralKingdom_05_RayChannel.unity
+    guid: 5cf2ee0d02363a14da9c92b1f5ce201d
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/coral_kingdom/CoralKingdom_06_CrownReef.unity
+    guid: 269f06aeaec24ee44bd608db5a6165d2
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

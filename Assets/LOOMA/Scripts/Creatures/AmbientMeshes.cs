@@ -93,6 +93,50 @@ namespace Looma
             return mb.ToMesh("AMB_Snake");
         }
 
+        /// <summary>Raie : disque aplati en losange, longue queue fine.</summary>
+        public static Mesh Ray(float size, Color back, Color belly)
+        {
+            var mb = new MeshBuilder();
+            mb.AddBlob(M(Vector3.zero, new Vector3(0.5f, 0.06f, 0.32f), size, Quaternion.Euler(0f, 45f, 0f) * Quaternion.identity), 1, 0f, 1f, 31, false, (d, n) => A0(d.y < 0f ? belly : back));
+            mb.AddTube(new Vector3(0f, 0f, -0.25f) * size, new Vector3(0f, 0f, -0.95f) * size, 0.025f * size, 0.004f * size, 4, A0(back), A0(back));
+            return mb.ToMesh("AMB_Ray");
+        }
+
+        /// <summary>Étoile de mer : cinq bras.</summary>
+        public static Mesh Starfish(float size, Color c)
+        {
+            var mb = new MeshBuilder();
+            mb.AddBlob(M(Vector3.zero, new Vector3(0.14f, 0.05f, 0.14f), size), 0, 0f, 1f, 32, false, (d, n) => A0(c));
+            for (int i = 0; i < 5; i++)
+            {
+                float a = i / 5f * Mathf.PI * 2f;
+                var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                mb.AddTube(Vector3.zero, d * 0.5f * size, 0.08f * size, 0.015f * size, 5, A0(c), A0(c * 0.9f), true);
+            }
+            return mb.ToMesh("AMB_Starfish");
+        }
+
+        /// <summary>Hippocampe : corps vertical courbé, tête allongée, queue enroulée.</summary>
+        public static Mesh Seahorse(float size, Color c)
+        {
+            var mb = new MeshBuilder();
+            Vector3 p0 = new Vector3(0f, -0.45f, -0.05f), p1 = new Vector3(0f, -0.2f, 0.05f), p2 = new Vector3(0f, 0.1f, 0.06f), p3 = new Vector3(0f, 0.35f, 0f);
+            mb.AddTube(p0 * size, p1 * size, 0.03f * size, 0.07f * size, 6, A0(c), A0(c));
+            mb.AddTube(p1 * size, p2 * size, 0.07f * size, 0.08f * size, 6, A0(c), A0(c));
+            mb.AddTube(p2 * size, p3 * size, 0.08f * size, 0.06f * size, 6, A0(c), A0(c), true);
+            mb.AddTube(p3 * size, new Vector3(0f, 0.38f, 0.25f) * size, 0.04f * size, 0.02f * size, 5, A0(c), A0(c), true);
+            mb.AddTube(p0 * size, new Vector3(0f, -0.5f, 0.1f) * size, 0.03f * size, 0.01f * size, 4, A0(c), A0(c), true);
+            return mb.ToMesh("AMB_Seahorse");
+        }
+
+        /// <summary>Bénitier : coquille ondulée entrouverte, manteau coloré.</summary>
+        public static Mesh Clam(float size, Color shell, Color mantle)
+        {
+            var mb = new MeshBuilder();
+            mb.AddBlob(M(new Vector3(0f, 0.12f, 0f), new Vector3(0.5f, 0.25f, 0.32f), size), 1, 0.08f, 6f, 33, false, (d, n) => A0(d.y > 0.35f ? mantle : shell));
+            return mb.ToMesh("AMB_Clam");
+        }
+
         /// <summary>Lézard des murailles : corps fin, quatre pattes, longue queue.</summary>
         public static Mesh Lizard(float size, Color c, Color belly)
         {
