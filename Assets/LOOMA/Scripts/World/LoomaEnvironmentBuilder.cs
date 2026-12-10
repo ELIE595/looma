@@ -118,7 +118,8 @@ namespace Looma
             bool glade = LoomaLayout.Current.shadedGlade; // sous-bois : canopée dense autour de l'étang
             BuildTrees(glade ? 30 : 20);
             BuildEdgeTrees(glade ? 16 : 10);
-            if (LoomaLayout.Current.universe == "dimerss") BuildBlossoms(); // Dimerss : houppiers de cerisiers en fleurs
+            if (LoomaLayout.Current.universe == "dimerss") BuildBlossoms();
+            if (LoomaLayout.Current.universe == "wild_jungle") BuildJungle(); // lianes, grandes feuilles, héliconias // Dimerss : houppiers de cerisiers en fleurs
             BuildBushes(glade ? 42 : 36);
             BuildFerns(glade ? 85 : 70);
             BuildTreeUndergrowth(2);
@@ -515,6 +516,64 @@ namespace Looma
             _treeSpots.Add(new Vector4(p.x, p.z, h * 0.5f, 0f));
             Occupy(p);
             return true;
+        }
+
+        // ------------------------------------------------------------------ Wild Jungle (formes provisoires)
+
+        void BuildJungle()
+        {
+            // lianes pendues aux houppiers : elles bougent avec le vent (alpha de sommet)
+            Color vineA = new Color(0.22f, 0.32f, 0.14f, 0.1f), vineB = new Color(0.3f, 0.45f, 0.2f, 0.6f);
+            foreach (var t in _treeSpots)
+            {
+                float h = t.z * 2f; if (h < 2.5f) continue;
+                int n = 2 + (int)(R() * 3f);
+                for (int i = 0; i < n; i++)
+                {
+                    float a = R() * Mathf.PI * 2f, rr = R(0.3f, 0.9f) * t.z;
+                    float x = t.x + Mathf.Cos(a) * rr, z = t.y + Mathf.Sin(a) * rr;
+                    float g = LoomaTerrainShape.Height(x, z);
+                    Vector3 top = new Vector3(x, g + h * R(0.6f, 0.85f), z), prev = top;
+                    float len = (top.y - g) * R(0.45f, 0.85f);
+                    for (int k = 1; k <= 5; k++)
+                    {
+                        float f = k / 5f;
+                        Vector3 nxt = top + new Vector3(Mathf.Sin(f * 3f + a) * 0.12f, -len * f, Mathf.Cos(f * 2.5f + a) * 0.12f);
+                        _foliage.AddTube(prev, nxt, 0.018f, 0.015f, 4, Color.Lerp(vineA, vineB, f - 0.2f), Color.Lerp(vineA, vineB, f));
+                        if (k % 2 == 0) _foliage.AddBlade(nxt, new Vector3(R(-1f, 1f), 0.3f, R(-1f, 1f)).normalized, Vector3.down * 0.04f, 0.14f, 0.07f, 3, vineA, vineB, 0.8f, MeshBuilder.LeafProfile);
+                        prev = nxt;
+                    }
+                }
+            }
+            // grandes feuilles au sol (type alocasia) et héliconias rouges et jaunes près de l'eau
+            Color lb = new Color(0.1f, 0.3f, 0.12f, 0f), lt = new Color(0.25f, 0.55f, 0.22f, 0.5f);
+            for (int i = 0, tries = 0; i < 40 && tries < 400; tries++)
+            {
+                float x = R(-LoomaTerrainShape.HalfSize, LoomaTerrainShape.HalfSize), z = R(-LoomaTerrainShape.HalfSize, LoomaTerrainShape.HalfSize);
+                if (!LoomaTerrainShape.InsideIsland(x, z, 0.8f) || LoomaTerrainShape.IsWater(x, z, -0.08f) || !Free(x, z, 1.1f)) continue;
+                var p = new Vector3(x, LoomaTerrainShape.Height(x, z), z);
+                int leaves = 4 + (int)(R() * 4f);
+                float size = R(0.5f, 0.9f);
+                for (int k = 0; k < leaves; k++)
+                {
+                    float ang = k / (float)leaves * Mathf.PI * 2f + R(-0.3f, 0.3f);
+                    Vector3 o = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang));
+                    _foliage.AddBlade(p, (Vector3.up * 1.3f + o).normalized, o * 0.25f + Vector3.down * 0.1f, size, size * 0.42f, 5, lb, lt, 0.5f, MeshBuilder.LeafProfile);
+                }
+                if (i % 3 == 0)
+                {
+                    Color red = new Color(0.9f, 0.18f, 0.12f, 0.2f), yel = new Color(1f, 0.8f, 0.15f, 0.2f);
+                    Vector3 st = p + new Vector3(R(-0.2f, 0.2f), 0f, R(-0.2f, 0.2f)), tip = st + Vector3.up * size * 1.4f;
+                    _props.AddTube(st, tip, 0.015f, 0.01f, 4, lb, lb);
+                    for (int b = 0; b < 5; b++)
+                    {
+                        float yy = 0.45f + b * 0.11f, ang = b * Mathf.PI;
+                        Vector3 bp = Vector3.Lerp(st, tip, yy), o = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang));
+                        _foliage.AddBlade(bp, (o + Vector3.up * 0.6f).normalized, Vector3.up * 0.03f, 0.12f, 0.035f, 3, red, yel, 0.3f, MeshBuilder.GrassProfile);
+                    }
+                }
+                Occupy(p); i++;
+            }
         }
 
         // ------------------------------------------------------------------ Dimerss (formes provisoires)

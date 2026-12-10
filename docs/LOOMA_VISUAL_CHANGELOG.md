@@ -234,3 +234,19 @@
   à remplacer par des modèles Blender. Mesures : Dimerss 02 19,0 ms, 03 18,9 ms. Captures `docs/captures/*_decor.jpg`.
 - **Correctif :** l'écran Test promettait d'ouvrir les niveaux bloqués mais le jeu renvoyait au dernier niveau débloqué.
   Les versions téléphone v0.1 / v0.2 avaient ce défaut ; corrigé à partir de la v0.3.
+
+## 2026-12-10 — Wild Jungle 01 à 06 (branche `dev`, statut concept_review)
+
+- **Sources :** index de concepts d'Elie (`docs/design/wild_jungle_concepts_index.json`, branche `design-refs`).
+  01 Jungle Gate, 02 Tea River, 03 Lily Lagoon suivent ces concepts. **04 Bromeliad Falls, 05 Canopy Stream,
+  06 Flooded Forest sont inventés : provisoire — à valider.**
+- **27 espèces ajoutées** (noms et faits FR/EN/ES) : toucan, coati, héliconius, rainette aux yeux rouges, tatou,
+  paresseux, capybara, dendrobates (azuré, fraise), tortue de l'Amazone, colibri, néon, dauphin rose, hoazin,
+  loutre géante, jacana, caïman (toujours calme et au loin), ibis rouge, martin-pêcheur d'Amazonie, papillon de verre,
+  ara rouge, morpho bleu, basilic, discus, arowana, jaguar (discret, au loin), ibijau ; crevettes de verre en ambiance.
+- **Décor :** lianes qui bougent au vent sous les houppiers, grandes feuilles au sol, héliconias rouge et jaune.
+  Eau couleur thé pour Tea River, crépuscule pour Flooded Forest.
+- **Mesures (rendu seul, PC d'Elie) :** 01 20,8 ms, 02 19,0, 03 18,5, 04 17,4, 05 19,2, 06 18,6 ms (≥ 48 images/s).
+- **Limites :** nénuphars géants Victoria, courants verticaux des cascades étagées et broméliacées pas encore faits ;
+  animaux en formes simples (le dauphin reprend la silhouette de la loutre, en rose).
+- **Captures :** `docs/captures/WildJungle_0N_*.jpg`.

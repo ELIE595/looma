@@ -41,6 +41,24 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/LOOMA/Scenes/dimerss/Dimerss_06_BlossomSummit.unity
     guid: 6d0b1d66e5ab0954797947409359c313
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/wild_jungle/WildJungle_01_JungleGate.unity
+    guid: 2b833e1865cb15747a75b343c3e0b4fe
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/wild_jungle/WildJungle_02_TeaRiver.unity
+    guid: 8ca275b51756a6842a63c2407805a1cc
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/wild_jungle/WildJungle_03_LilyLagoon.unity
+    guid: 0434142280816104b940498c4279ad57
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/wild_jungle/WildJungle_04_BromeliadFalls.unity
+    guid: 1dd07c021e578c847b9dc5230e3d82b4
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/wild_jungle/WildJungle_05_CanopyStream.unity
+    guid: 60123928642581c4e99daeae5d46321b
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/wild_jungle/WildJungle_06_FloodedForest.unity
+    guid: 24856a44d1d9b6a4f9ae3c77ccfe02d6
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

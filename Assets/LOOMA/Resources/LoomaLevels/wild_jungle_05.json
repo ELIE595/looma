@@ -1,0 +1,246 @@
+{
+    "id": "wild_jungle_05",
+    "universe": "wild_jungle",
+    "universeName": {
+        "fr": "WILD JUNGLE",
+        "en": "WILD JUNGLE",
+        "es": "SELVA SALVAJE"
+    },
+    "title": {
+        "fr": "05 — Canopy Stream",
+        "en": "05 — Canopy Stream",
+        "es": "05 — Canopy Stream"
+    },
+    "completeText": {
+        "fr": "Tu as découvert toutes les espèces de Canopy Stream.",
+        "en": "You discovered every species of Canopy Stream.",
+        "es": "Descubriste todas las especies de Canopy Stream."
+    },
+    "mainDiscovery": {
+        "fr": "Sous la canopée, fais une vague : le basilic s'enfuit en courant sur l'eau.",
+        "en": "Under the canopy, make a wave: the basilisk runs away across the water.",
+        "es": "Bajo el dosel, haz una ola: el basilisco huye corriendo sobre el agua."
+    },
+    "scene": "WildJungle_05_CanopyStream",
+    "number": 5,
+    "levelKey": "",
+    "completeKey": "",
+    "nextScene": "WildJungle_06_FloodedForest",
+    "streamPath": [
+        {
+            "x": -8.600000381469727,
+            "y": 9.0
+        },
+        {
+            "x": -6.599999904632568,
+            "y": 7.300000190734863
+        },
+        {
+            "x": -4.599999904632568,
+            "y": 7.5
+        },
+        {
+            "x": -2.700000047683716,
+            "y": 5.699999809265137
+        },
+        {
+            "x": -1.5,
+            "y": 3.4000000953674316
+        },
+        {
+            "x": -0.30000001192092896,
+            "y": 1.600000023841858
+        },
+        {
+            "x": 1.0,
+            "y": 0.20000000298023224
+        }
+    ],
+    "widthStart": 0.699999988079071,
+    "widthEnd": 1.100000023841858,
+    "bedDepth": 0.41999998688697815,
+    "streamSpeed": 0.550000011920929,
+    "rapids": [],
+    "fordSegment": 3,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 1.2000000476837158,
+        "y": -1.600000023841858
+    },
+    "poolRadii": {
+        "x": 4.400000095367432,
+        "y": 3.4000000953674316
+    },
+    "poolDepth": 1.4500000476837158,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -10.800000190734863,
+        "y": -6.599999904632568,
+        "width": 18.200000762939453,
+        "height": 17.799999237060547
+    },
+    "fallHeight": 1.2999999523162842,
+    "logA": {
+        "x": 5.599999904632568,
+        "y": 0.0,
+        "z": 2.200000047683716
+    },
+    "logB": {
+        "x": 8.399999618530273,
+        "y": 0.0,
+        "z": 0.4000000059604645
+    },
+    "camTarget": {
+        "x": 0.6000000238418579,
+        "y": 0.0,
+        "z": -0.800000011920929
+    },
+    "camYaw": -18.0,
+    "camDistance": 11.0,
+    "panMin": {
+        "x": -7.0,
+        "y": -5.5
+    },
+    "panMax": {
+        "x": 7.0,
+        "y": 7.5
+    },
+    "species": [
+        "Sloth",
+        "ScarletMacaw",
+        "BlueMorpho",
+        "Basilisk"
+    ],
+    "minnows": 0,
+    "trout": 0,
+    "dragonflies": 0,
+    "butterflies": 0,
+    "kingfishers": 0,
+    "lilyPads": 11,
+    "reeds": 24,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 0,
+    "waterDamping": 0.9860000014305115,
+    "shadedGlade": true,
+    "palette": {
+        "sunColor": {
+            "r": 0.95,
+            "g": 0.95,
+            "b": 0.75,
+            "a": 1.0
+        },
+        "sunIntensity": 0.85,
+        "shadowStrength": 0.75,
+        "ambientSky": {
+            "r": 0.4,
+            "g": 0.55,
+            "b": 0.42,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.3,
+            "g": 0.4,
+            "b": 0.28,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.14,
+            "g": 0.18,
+            "b": 0.1,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.45,
+            "g": 0.58,
+            "b": 0.45,
+            "a": 1.0
+        },
+        "fogStart": 16.0,
+        "fogEnd": 50.0,
+        "background": {
+            "r": 0.4,
+            "g": 0.55,
+            "b": 0.42,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.35,
+            "g": 0.62,
+            "b": 0.28,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.4,
+            "g": 0.85,
+            "b": 0.7,
+            "a": 0.35
+        },
+        "waterDeep": {
+            "r": 0.04,
+            "g": 0.32,
+            "b": 0.3,
+            "a": 0.85
+        }
+    },
+    "ambient": [
+        {
+            "look": "sloth",
+            "count": 2,
+            "groups": 2,
+            "discover": "Sloth"
+        },
+        {
+            "look": "scarlet_macaw",
+            "count": 3,
+            "groups": 2,
+            "discover": "ScarletMacaw"
+        },
+        {
+            "look": "blue_morpho",
+            "count": 5,
+            "groups": 2,
+            "discover": "BlueMorpho"
+        },
+        {
+            "look": "basilisk",
+            "count": 2,
+            "groups": 2,
+            "discover": "Basilisk"
+        },
+        {
+            "look": "toucan",
+            "count": 2,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "heliconius",
+            "count": 4,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "neon_tetra",
+            "count": 24,
+            "groups": 3,
+            "discover": ""
+        },
+        {
+            "look": "strider",
+            "count": 8,
+            "groups": 2,
+            "discover": ""
+        }
+    ],
+    "petals": 0,
+    "crystals": 0,
+    "troutLeap": false,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0,
+    "statut": "concept_review ; provisoire — à valider"
+}
