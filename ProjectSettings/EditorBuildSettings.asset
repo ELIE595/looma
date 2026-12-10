@@ -149,6 +149,24 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/LOOMA/Scenes/moonlit_lake/MoonlitLake_06_MidnightMirror.unity
     guid: 0dca66e4c8f5fe04e9db829acb709654
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/deep_blue/DeepBlue_01_OpenSea.unity
+    guid: e191261ac25194147a5a93ea648886f0
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/deep_blue/DeepBlue_02_SunsetBallet.unity
+    guid: 244cfa566e7fd5a43a2efd57c7458018
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/deep_blue/DeepBlue_03_BlueWall.unity
+    guid: 809727f3250624545b3bbb6ba81360d1
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/deep_blue/DeepBlue_04_TwilightZone.unity
+    guid: 5f86bf8e1cb936d438a820f551423b40
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/deep_blue/DeepBlue_05_MidnightAbyss.unity
+    guid: 960353c6a32645a40abf42b845304c3f
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/deep_blue/DeepBlue_06_WhaleSong.unity
+    guid: db3adf42bf6084d43a75dbe0e3fa5b23
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

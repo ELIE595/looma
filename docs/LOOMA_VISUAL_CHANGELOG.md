@@ -325,3 +325,21 @@
 - **Limites :** Vision de lune (Kira) et Reflet de lune (Nima) ne sont pas encore jouables, donc le cerf de lune est visible
   directement ; pas encore de lune dans le ciel, de ponton, de barrage modélisé, de hutte ni de saules creux ;
   castor, blaireau, raton laveur et cerf en formes très simples.
+
+## 2026-12-10 — Deep Blue 01 à 06 (branche `dev`, concept_review)
+
+- **D'après la fiche** `docs/design/deep_blue_niveaux_prompts_v1.md` : 01 Open Sea, 02 Sunset Ballet, 03 Blue Wall (tombant,
+  grande chute), 04 Twilight Zone, 05 Midnight Abyss, 06 Whale Song.
+- **La descente :** la lumière passe du plein soleil (01) au coucher du soleil (02), puis du bleu du tombant aux profondeurs
+  sombres (04-05), avec des lueurs à allumer, et revient au grand bleu (06).
+- **23 nouvelles espèces** (FR/EN/ES) : grand dauphin, poisson volant, tortue luth, fou de Bassan, poisson-lune, requin-baleine,
+  méduse dorée, requin de récif, nautile, barracuda, espadon voilier, calmar, poisson-hachette, méduse couronne, pieuvre dumbo,
+  baudroie abyssale, calmar vampire, poisson-vipère, crevette lumineuse, baleine à bosse, cachalot, globicéphale,
+  méduse chanteuse (imaginaire). La raie manta est reprise de Coral Kingdom (un seul modèle).
+- **Taille des géants :** baleines, cachalot et requin-baleine sont réduits pour tenir dans le bassin ; ils restent les plus grands.
+- **Décor :** îlot du large, presque sans arbres, avec coraux et gorgones sous l'eau.
+- **Mesures :** de 15,5 à 17,0 ms par image (≥ 59 images/s).
+- **Limites importantes :** la fiche demande un **bloc d'océan flottant** (surface en haut, grande coupe d'eau qui s'assombrit
+  vers le fond). Le décor reste pour l'instant une île avec un bassin : c'est le plus gros chantier de cet univers. Carte lumineuse
+  (Keys) et Sonar (Kevin) ne sont pas encore jouables. Dauphins, globicéphales et cachalot ont encore des formes provisoires
+  (silhouette de loutre ou de poisson). Aux abysses, les petites lueurs sont encore peu visibles.

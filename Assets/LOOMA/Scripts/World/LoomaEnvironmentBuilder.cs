@@ -119,13 +119,14 @@ namespace Looma
             bool reef = LoomaLayout.Current.universe == "coral_kingdom"; // île de lagon : peu d'arbres, des cocotiers à la place
             bool frozen = LoomaLayout.Current.universe == "frozen_highlands"; // hautes terres : épicéas enneigés à la place des feuillus
             bool mangrove = LoomaLayout.Current.universe == "mangrove_world"; // palétuviers sur racines échasses au bord de l'eau
-            BuildTrees(reef || frozen || mangrove ? 5 : glade ? 30 : 20);
-            BuildEdgeTrees(reef || frozen ? 6 : glade ? 16 : 10);
+            bool ocean = LoomaLayout.Current.universe == "deep_blue"; // îlot du large : rochers, presque pas d'arbres, coraux et gorgones
+            BuildTrees(ocean ? 0 : reef || frozen || mangrove ? 5 : glade ? 30 : 20);
+            BuildEdgeTrees(ocean ? 2 : reef || frozen ? 6 : glade ? 16 : 10);
             if (frozen) BuildSpruceAndIce();
             if (mangrove) BuildMangroves(22);
             if (LoomaLayout.Current.universe == "dimerss") BuildBlossoms();
             if (LoomaLayout.Current.universe == "wild_jungle") BuildJungle();
-            if (LoomaLayout.Current.universe == "coral_kingdom") BuildCoralAndPalms(); // coraux sous l'eau, cocotiers // lianes, grandes feuilles, héliconias // Dimerss : houppiers de cerisiers en fleurs
+            if (reef || ocean) BuildCoralAndPalms(); // coraux sous l'eau, cocotiers // lianes, grandes feuilles, héliconias // Dimerss : houppiers de cerisiers en fleurs
             BuildBushes(glade ? 42 : 36);
             BuildFerns(glade ? 85 : 70);
             BuildTreeUndergrowth(2);
