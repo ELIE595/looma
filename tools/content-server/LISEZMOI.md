@@ -1,4 +1,4 @@
-# Espace admin et serveur de contenu LOOMA (préparé, pas encore en ligne)
+# Espace admin LOOMA
 
 L'espace admin envoie des changements directement dans le jeu installé, sans republier sur l'App Store ou Google Play.
 
@@ -38,9 +38,41 @@ Résultat : 2 fichiers reçus, le jeu affiche le nouveau titre et la musique rem
 
 ## Mise en ligne (à décider, rien n'est fait)
 
-Le serveur a besoin d'un hébergement Python toujours allumé, avec HTTPS. Exemples d'offres gratuites ou très peu chères : Render, Railway, Fly.io, un petit VPS.
-**Aucun compte n'a été créé et rien n'a été déployé** : c'est à valider avec l'équipe. Une fois en ligne :
+Le ser## En ligne sur GitHub (choix d'Elie, 10/12/2026)
 
-1. Choisir un mot de passe admin long et le mettre dans `LOOMA_ADMIN_TOKEN` sur l'hébergement. Il ne va jamais dans le code.
-2. Prévoir un disque persistant pour `LOOMA_CONTENT_DIR`.
-3. Mettre l'adresse HTTPS dans `LoomaContentSync.DefaultServer`, puis faire une nouvelle version du jeu. C'est la dernière fois qu'il faut passer par les stores pour ce type de changement.
+L'espace admin est une page statique (`pages-admin/index.html`) servie par GitHub Pages à côté du jeu :
+**https://elie595.github.io/looma/admin/**. Elle publie dans le dossier `content/` de la branche `webgl-test`
+(un commit par publication). Le jeu lit `https://elie595.github.io/looma/content/manifest.json` au lancement.
+Le serveur Python `server.py` reste utile pour essayer sur le PC.
+
+### Pas à pas pour Elie
+
+**1. Créer ton jeton GitHub (une seule fois, c'est toi qui le fais)**
+1. Sur github.com, connecté : photo en haut à droite → *Settings* → *Developer settings* → *Personal access tokens* → *Fine-grained tokens* → *Generate new token*.
+2. Nom : « LOOMA admin ». Expiration : 90 jours, par exemple.
+3. *Repository access* : *Only select repositories* → **looma** seulement.
+4. *Permissions* → *Repository permissions* → **Contents : Read and write**. Rien d'autre.
+5. *Generate token*, puis copie le jeton (`github_pat_…`). Ne le donne à personne, ne le colle dans aucun fichier.
+
+**2. Ouvrir l'admin (iPhone ou PC)**
+1. Va sur https://elie595.github.io/looma/admin/
+2. Colle le jeton dans la case en haut et appuie sur **OK**. Le haut de la page doit afficher « jeton valide : publication possible ».
+   Le jeton reste seulement dans ce navigateur. Le bouton **Oublier** l'efface (à faire sur un appareil prêté).
+
+**3. Remplacer une musique**
+1. Onglet **Musiques** → sur la ligne voulue (par ex. `music_stony`), choisis le fichier (mp3, ogg ou wav, 25 Mo au plus).
+2. Appuie sur **Envoyer**. Un message vert confirme la publication et sa version.
+3. Pour revenir à la musique de l'application : bouton **Retirer**.
+
+**4. Vérifier dans le jeu**
+1. Attends environ une minute (le site GitHub se met à jour).
+2. Ferme complètement le jeu, puis relance-le (dans Safari : recharge la page). La nouvelle musique joue.
+3. L'onglet **Historique** liste chaque publication.
+
+### Notes techniques
+- Contrôles avant publication (dans la page) : 3 langues, scène inchangée, limite d'animaux, fichiers de 25 Mo au plus.
+- `build_pages_admin.py <dossier du site>` installe la page et les niveaux d'origine (`admin/base/`). **Il ne touche jamais `content/`.**
+  Avant de pousser une nouvelle version web sur `webgl-test` : `git pull` d'abord (l'admin y ajoute des commits), puis ne supprimer ni `content/` ni `admin/`.
+- `test_mock_github.py` imite l'API GitHub pour tester la page sans vrai jeton (jeton de test : `test-token`).
+  Testé le 10/12/2026 : refus sans jeton et avec un faux jeton, refus d'un titre sans espagnol, publication d'un niveau,
+  d'une musique mp3 puis ogg (l'ancien format est retiré), retour à l'original, historique.

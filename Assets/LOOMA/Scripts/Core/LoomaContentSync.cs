@@ -14,11 +14,14 @@ namespace Looma
     /// persistentDataPath/LoomaContent (niveaux et musiques, déjà lus par LoomaLayout et LoomaMusic) et retire ceux
     /// que l'admin a remis à la version de l'application. Sans adresse de serveur, ne fait rien.
     /// Hors ligne ou serveur absent : le jeu continue avec ce qu'il a déjà, sans erreur visible.
+    /// Le contenu est publié par l'espace admin dans le dossier /content/ du site GitHub Pages du jeu (branche webgl-test).
+    /// Navigateur : on lit le contenu sur le même site que la page du jeu ; les musiques sont lues directement par leur adresse
+    /// (pas de fichier sur disque dans un navigateur), les niveaux sont gardés dans le stockage du navigateur.
     /// </summary>
     public class LoomaContentSync : MonoBehaviour
     {
-        /// <summary>Adresse du serveur de contenu une fois en ligne (vide = désactivé). Préparé, pas encore déployé.</summary>
-        public const string DefaultServer = "";
+        /// <summary>Site où l'espace admin publie le contenu (dossier /content/). Vide = désactivé.</summary>
+        public const string DefaultServer = "https://elie595.github.io/looma";
         public const string ServerKey = "looma_content_server";
         const string VersionKey = "looma_content_version";
 
@@ -27,10 +30,38 @@ namespace Looma
         public static string LastStatus { get; private set; } = "";
         static bool _started;
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+        static readonly bool Web = true;
+#else
+        static readonly bool Web = false;
+#endif
+        static readonly Dictionary<string, string> _webAudio = new Dictionary<string, string>();
+
+        /// <summary>Navigateur : adresse d'une musique publiée par l'espace admin (null si aucune).</summary>
+        public static string WebAudioUrl(string id, out AudioType type)
+        {
+            type = AudioType.UNKNOWN;
+            if (!_webAudio.TryGetValue(id, out var url)) return null;
+            string p = url.Split('?')[0].ToLowerInvariant();
+            type = p.EndsWith(".ogg") ? AudioType.OGGVORBIS : p.EndsWith(".wav") ? AudioType.WAV : AudioType.MPEG;
+            return url;
+        }
+
         public static string Server
         {
             get
             {
+#if UNITY_WEBGL && !UNITY_EDITOR
+                // Navigateur : le contenu est à côté de la page du jeu (même site, donc aussi en test local).
+                string page = Application.absoluteURL;
+                if (!string.IsNullOrEmpty(page))
+                {
+                    int q = page.IndexOfAny(new[] { '?', '#' });
+                    if (q >= 0) page = page.Substring(0, q);
+                    int slash = page.LastIndexOf('/');
+                    if (slash > 8) return page.Substring(0, slash);
+                }
+#endif
                 string s = PlayerPrefs.GetString(ServerKey, DefaultServer);
                 return string.IsNullOrWhiteSpace(s) ? null : s.Trim().TrimEnd('/');
             }
@@ -61,7 +92,8 @@ namespace Looma
             void Finish(string st) => done?.Invoke(st);
             if (server == null) { Finish("désactivé (aucun serveur)"); yield break; }
             Manifest m;
-            using (var req = UnityWebRequest.Get(server + "/content/manifest.json"))
+            // ?t= : évite une copie en cache (GitHub Pages garde les fichiers jusqu'à 10 minutes).
+            using (var req = UnityWebRequest.Get(server + "/content/manifest.json?t=" + DateTime.UtcNow.Ticks))
             {
                 req.timeout = 8;
                 yield return req.SendWebRequest();
@@ -70,15 +102,24 @@ namespace Looma
                 catch (Exception e) { Finish("manifeste illisible : " + e.Message); yield break; }
             }
             if (m == null) { Finish("manifeste vide"); yield break; }
-            if (m.version == LocalVersion) { Finish("à jour (version " + m.version + ")"); yield break; }
+            // Navigateur : on repasse toujours la liste (les musiques s'y lisent par leur adresse, rien n'est gardé d'une visite à l'autre).
+            if (!Web && m.version == LocalVersion) { Finish("à jour (version " + m.version + ")"); yield break; }
 
             int got = 0, failed = 0;
+            _webAudio.Clear();
             foreach (var e in m.files ?? new Entry[0])
             {
                 string local;
                 if (!SafeLocal(e.path, out local)) { failed++; continue; }
+                string fileUrl = server + "/content/" + e.path + "?v=" + (e.sha256 ?? "").Substring(0, Math.Min(12, (e.sha256 ?? "").Length));
+                if (Web && e.path.StartsWith("audio/"))
+                {
+                    _webAudio[Path.GetFileNameWithoutExtension(e.path)] = fileUrl;
+                    got++;
+                    continue;
+                }
                 if (File.Exists(local) && Hash(local) == e.sha256) continue;
-                using (var req = UnityWebRequest.Get(server + "/content/" + e.path))
+                using (var req = UnityWebRequest.Get(fileUrl))
                 {
                     req.timeout = 60;
                     yield return req.SendWebRequest();
@@ -104,6 +145,7 @@ namespace Looma
             }
             // Version notée seulement si tout est arrivé : sinon on réessaie au prochain lancement.
             if (failed == 0) PlayerPrefs.SetInt(VersionKey, m.version);
+            if (got > 0) LoomaMusic.ReloadCurrent(); // une musique remplacée s'entend tout de suite
             Finish($"version {m.version} : {got} fichier(s) mis à jour, {failed} échec(s)");
         }
 

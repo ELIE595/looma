@@ -96,6 +96,16 @@ namespace Looma
         public static void PlayUniverse(string universe) => Play("music_" + (string.IsNullOrEmpty(universe) ? "stony" : universe));
         public static void PlayMainTheme() => Play(MainTheme);
 
+        /// <summary>Après une mise à jour de l'espace admin : recharge le morceau en cours (sans effet s'il n'a pas changé de fichier).</summary>
+        public static void ReloadCurrent()
+        {
+            if (!Application.isPlaying || _instance == null || string.IsNullOrEmpty(_instance._currentId)) return;
+            if (!HasOverride(_instance._currentId) && LoomaContentSync.WebAudioUrl(_instance._currentId, out _) == null) return;
+            string id = _instance._currentId;
+            _instance._currentId = null; // force le rechargement
+            Play(id, 1.5f);
+        }
+
         /// <summary>Passe au morceau demandé par fondu enchaîné (rien si c'est déjà lui).</summary>
         public static void Play(string id, float fadeSeconds = 2.5f)
         {
@@ -186,9 +196,10 @@ namespace Looma
         static IEnumerator LoadClip(string id, System.Action<AudioClip> done)
         {
             string over = FindOverride(id, out AudioType type);
-            if (over != null)
+            string url = over != null ? "file://" + over : LoomaContentSync.WebAudioUrl(id, out type);
+            if (url != null)
             {
-                using (var req = UnityWebRequestMultimedia.GetAudioClip("file://" + over, type))
+                using (var req = UnityWebRequestMultimedia.GetAudioClip(url, type))
                 {
                     ((DownloadHandlerAudioClip)req.downloadHandler).streamAudio = true;
                     yield return req.SendWebRequest();
