@@ -98,6 +98,8 @@ namespace Looma
             water.transform.SetParent(transform, false);
             water.Init(_mats.Water);
             water.damping = layout.waterDamping;
+            if (layout.universe == "mangrove_world") water.gameObject.AddComponent<LoomaTide>(); // marée (provisoire)
+            if (layout.universe == "amberfen") water.gameObject.AddComponent<LoomaClearingWater>().Init(_mats.Water); // eau qui s'éclaircit
             var flow = water.gameObject.AddComponent<LoomaFlow>();
             flow.Init();
 
@@ -112,6 +114,7 @@ namespace Looma
             systems.AddComponent<LoomaAudio>().Init();
             systems.AddComponent<LoomaGestures>().Init(cam, rig, water, flow, _mats.Unlit);
             systems.AddComponent<LoomaHud>();
+            if (LoomaPowers.HasPowers(layout.universe)) systems.AddComponent<LoomaPowers>(); // pouvoirs des personnages (provisoire)
             systems.AddComponent<LoomaWind>();
             systems.AddComponent<LoomaSplash>();
 

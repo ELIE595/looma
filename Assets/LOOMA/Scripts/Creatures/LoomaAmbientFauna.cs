@@ -640,6 +640,19 @@ namespace Looma
             }
         }
 
+        /// <summary>Pouvoirs de révélation : position d'un animal de chaque espèce à découvrir pas encore trouvée ; fait sortir les animaux cachés.</summary>
+        public void Reveal(List<Vector3> positions, bool unhide)
+        {
+            positions.Clear();
+            foreach (var g in _groups)
+            {
+                if (!g.discoverable || g.Hidden) continue;
+                if (LoomaDiscovery.IsFound(g.species) || LoomaDiscovery.IsRareFound(g.species)) continue;
+                if (unhide) for (int i = 0; i < g.a.Length; i++) g.a[i].hide = 0f;
+                if (g.a.Length > 0) positions.Add(g.a[0].pos);
+            }
+        }
+
         bool TryDiscover(Group g, ref Agent ag)
         {
             string look = g.entry.look;

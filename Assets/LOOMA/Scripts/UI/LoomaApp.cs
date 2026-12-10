@@ -21,7 +21,7 @@ namespace Looma
 
         public Shader litShader;
 
-        enum Page { Home, Map, Notebook, Settings, Credits }
+        enum Page { Home, Map, Notebook, Missions, Settings, Credits }
         Page _screen = Page.Home;
         string _universe;          // univers ouvert sur la carte (panneau des niveaux) ou dans le carnet
         string _noteUniverse;
@@ -44,6 +44,11 @@ namespace Looma
             { "play", new[] { "Jouer", "Play", "Jugar" } },
             { "map", new[] { "Carte du monde", "World map", "Mapa del mundo" } },
             { "notebook", new[] { "Carnet", "Notebook", "Cuaderno" } },
+            { "missions", new[] { "Missions", "Missions", "Misiones" } },
+            { "no_chars", new[] { "Les personnages et leurs missions arrivent avec leur fiche (PR 1, en attente de validation).", "Characters and their missions arrive with their sheet (PR 1, awaiting approval).", "Los personajes y sus misiones llegan con su ficha (PR 1, pendiente de aprobación)." } },
+            { "todo_step", new[] { "à venir", "coming soon", "próximamente" } },
+            { "power", new[] { "Pouvoir", "Power", "Poder" } },
+            { "everywhere", new[] { "Tous les univers", "All worlds", "Todos los mundos" } },
             { "settings", new[] { "Réglages", "Settings", "Ajustes" } },
             { "credits", new[] { "Crédits", "Credits", "Créditos" } },
             { "back", new[] { "< Retour", "< Back", "< Volver" } },
@@ -291,6 +296,7 @@ namespace Looma
                 case Page.Home: DrawHome(); break;
                 case Page.Map: DrawMap(); break;
                 case Page.Notebook: DrawNotebook(); break;
+                case Page.Missions: DrawMissions(); break;
                 case Page.Settings: DrawSettings(); break;
                 case Page.Credits: DrawCredits(); break;
             }
@@ -323,10 +329,11 @@ namespace Looma
             float bw = 420 * k, bh = 56 * k, y = _safe.y + 146 * k;
             if (Btn(new Rect(cx - bw * 0.5f, y, bw, bh), L("play"), _big)) { _screen = Page.Map; FocusCurrent(); }
             y += bh + 12 * k;
-            float sw = (bw - 2 * 10 * k) / 3f;
-            if (Btn(new Rect(cx - bw * 0.5f, y, sw, H44), L("notebook"), _btn)) { _screen = Page.Notebook; _noteUniverse = _noteUniverse ?? FirstUniverse(); }
-            if (Btn(new Rect(cx - bw * 0.5f + sw + 10 * k, y, sw, H44), L("settings"), _btn)) { _screen = Page.Settings; _confirmReset = false; }
-            if (Btn(new Rect(cx - bw * 0.5f + 2 * (sw + 10 * k), y, sw, H44), L("credits"), _btn)) _screen = Page.Credits;
+            float sw = (bw - 3 * 10 * k) / 4f, sx = cx - bw * 0.5f;
+            if (Btn(new Rect(sx, y, sw, H44), L("notebook"), _btn)) { _screen = Page.Notebook; _noteUniverse = _noteUniverse ?? FirstUniverse(); }
+            if (Btn(new Rect(sx + (sw + 10 * k), y, sw, H44), L("missions"), _btn)) { _screen = Page.Missions; _noteUniverse = _noteUniverse ?? FirstUniverse(); }
+            if (Btn(new Rect(sx + 2 * (sw + 10 * k), y, sw, H44), L("settings"), _btn)) { _screen = Page.Settings; _confirmReset = false; }
+            if (Btn(new Rect(sx + 3 * (sw + 10 * k), y, sw, H44), L("credits"), _btn)) _screen = Page.Credits;
 
             if (Btn(new Rect(_safe.xMax - Pad - 70 * k, _safe.y + Pad, 70 * k, H44), LoomaLoc.LangLabel, _btn)) LoomaLoc.Next();
             Shadow(new Rect(_safe.x + Pad, _safe.yMax - 26 * k, _safe.width, 22 * k), "Stony AI Production  ·  " + L("provisional"), _small);
@@ -490,6 +497,69 @@ namespace Looma
             GUI.Label(new Rect(r.x + 98 * k, r.y + 40 * k, r.width - 110 * k, 22 * k), has ? info.latin : L("unknown"), new GUIStyle(_small) { fontStyle = FontStyle.Italic });
             if (has) GUI.Label(new Rect(r.x + 98 * k, r.y + 66 * k, r.width - 110 * k, 100 * k), LoomaLoc.Get(info.key + "_fact"), _label);
             if (Btn(new Rect(r.xMax - 50 * k, r.y + 8 * k, 44 * k, 40 * k), "X", _btn)) _noteCard = null;
+        }
+
+        // ---- Missions des personnages
+
+        void DrawMissions()
+        {
+            if (TopBar(L("missions"))) { _screen = Page.Home; return; }
+            float x = _safe.x + Pad, w = _safe.width - 2 * Pad, y = _safe.y + Pad + H44 + 8 * k, gap = 5 * k;
+            if (!LoomaMissions.Available)
+            {
+                var r0 = new Rect(_safe.center.x - 280 * k, _safe.center.y - 40 * k, 560 * k, 80 * k);
+                Panel(r0, 0.7f);
+                GUI.Label(new Rect(r0.x + 16 * k, r0.y, r0.width - 32 * k, r0.height), L("no_chars"), new GUIStyle(_label) { alignment = TextAnchor.MiddleCenter });
+                return;
+            }
+            var unis = new List<string>();
+            foreach (var u in LoomaLayout.UniverseOrder) if (LoomaMissions.ForUniverse(u).Count > 0) unis.Add(u);
+            if (LoomaMissions.ForUniverse("all").Count > 0) unis.Add("all");
+            if (!unis.Contains(_noteUniverse)) _noteUniverse = unis.Count > 0 ? unis[0] : null;
+            int perRow = Mathf.Min(6, Mathf.Max(1, unis.Count));
+            float tw = (w - (perRow - 1) * gap) / perRow, th = 38 * k;
+            for (int i = 0; i < unis.Count; i++)
+            {
+                var r = new Rect(x + (i % perRow) * (tw + gap), y + (i / perRow) * (th + gap), tw, th);
+                var lay = Lay(unis[i], 1);
+                string name = unis[i] == "all" ? L("everywhere") : lay != null ? lay.UniverseName : unis[i];
+                if (Btn(r, (unis[i] == _noteUniverse ? "> " : "") + name, _tab)) _noteUniverse = unis[i];
+            }
+            y += ((unis.Count + perRow - 1) / perRow) * (th + gap) + 4 * k;
+            if (_noteUniverse == null) return;
+
+            var chars = LoomaMissions.ForUniverse(_noteUniverse);
+            float cw = (w - (chars.Count - 1) * 8 * k) / Mathf.Max(1, chars.Count), ch = _safe.yMax - Pad - y;
+            for (int i = 0; i < chars.Count; i++)
+            {
+                var c = chars[i];
+                var r = new Rect(x + i * (cw + 8 * k), y, cw, ch);
+                Panel(r, 0.8f);
+                float pw = Mathf.Min(ch * 0.62f, cw * 0.32f);
+                var tex = string.IsNullOrEmpty(c.portrait) ? null : Resources.Load<Texture2D>(c.portrait);
+                if (tex != null) GUI.DrawTexture(new Rect(r.x + 4 * k, r.y + 4 * k, pw, ch - 8 * k), tex, ScaleMode.ScaleToFit);
+                float tx = r.x + pw + 10 * k, tw2 = r.xMax - tx - 8 * k, ty = r.y + 4 * k;
+                bool done = LoomaMissions.IsComplete(c);
+                GUI.Label(new Rect(tx, ty, tw2, 26 * k), c.name + (done ? "  (OK)" : ""), new GUIStyle(_title) { fontSize = Mathf.RoundToInt(19 * k) }); ty += 26 * k;
+                if (c.helper_power != null) { GUI.Label(new Rect(tx, ty, tw2, 20 * k), L("power") + " : " + c.helper_power.name, _small); ty += 20 * k; }
+                if (c.quest != null && !string.IsNullOrEmpty(c.quest.riddle_fr))
+                {
+                    var it = new GUIStyle(_small) { fontStyle = FontStyle.Italic };
+                    float rh = it.CalcHeight(new GUIContent("« " + c.quest.riddle_fr + " »"), tw2);
+                    GUI.Label(new Rect(tx, ty, tw2, rh), "« " + c.quest.riddle_fr + " »", it); ty += rh + 4 * k;
+                }
+                foreach (var st in LoomaMissions.Steps(c))
+                {
+                    bool ok = LoomaMissions.IsDone(st);
+                    string mark = ok ? "[x] " : st.species.HasValue ? "[  ] " : "[..] ";
+                    string text = mark + st.text + (st.species.HasValue || ok ? "" : "  (" + L("todo_step") + ")");
+                    var stl = new GUIStyle(_small);
+                    if (ok) stl.normal.textColor = new Color(0.6f, 1f, 0.75f);
+                    float sh = stl.CalcHeight(new GUIContent(text), tw2);
+                    if (ty + sh > r.yMax) break;
+                    GUI.Label(new Rect(tx, ty, tw2, sh), text, stl); ty += sh + 2 * k;
+                }
+            }
         }
 
         // ---- Réglages

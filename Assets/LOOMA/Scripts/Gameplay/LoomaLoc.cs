@@ -42,6 +42,9 @@ namespace Looma
             { "rare_count", new[] { "Rares {0}/{1}", "Rare {0}/{1}", "Raras {0}/{1}" } },
             { "tasks", new[] { "Tâches", "Tasks", "Tareas" } },
             { "map_button", new[] { "Carte", "Map", "Mapa" } },
+            { "tide_high", new[] { "Marée haute", "High tide", "Marea alta" } },
+            { "tide_low", new[] { "Marée basse : les racines apparaissent", "Low tide: the roots appear", "Marea baja: aparecen las raíces" } },
+            { "tide_mid", new[] { "La marée change…", "The tide is turning…", "La marea cambia…" } },
             { "task_find", new[] { "Trouver : {0}", "Find: {0}", "Encontrar: {0}" } },
             { "rare_unknown", new[] { "Espèce rare cachée…", "Hidden rare species…", "Especie rara escondida…" } },
             { "rare_label", new[] { "Espèce rare !", "Rare species!", "¡Especie rara!" } },
@@ -559,5 +562,8 @@ namespace Looma
         }
 
         public static string LangLabel => Current.ToString();
+
+        /// <summary>Texte français d'une clé (pour relier les étapes de mission écrites en français aux espèces).</summary>
+        public static string GetFr(string key) => T.TryGetValue(key, out var arr) ? arr[0] : null;
     }
 }

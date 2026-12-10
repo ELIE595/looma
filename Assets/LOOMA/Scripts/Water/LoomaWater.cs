@@ -255,7 +255,7 @@ namespace Looma
             return Mathf.Lerp(a, b, tz);
         }
 
-        public float SurfaceY(float wx, float wz) => LoomaTerrainShape.WaterLevel + SampleHeight(wx, wz);
+        public float SurfaceY(float wx, float wz) => LoomaTerrainShape.WaterLevel + transform.position.y + SampleHeight(wx, wz); // + marée
 
         public Vector3 SampleNormal(float wx, float wz)
         {

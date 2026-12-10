@@ -388,3 +388,19 @@
 - **Crédits** : Elie Stone (Stony AI CEO) et DK Dimercia, Stony AI Production, musique et sons de l'équipe LOOMA.
 - **Limites :** îles très simples (cône de roche, disque d'herbe, petits arbres) en attendant les vrais modèles ; pas encore de
   missions des personnages ; les symboles ★ et ‹ ne sont pas dans la police par défaut, d'où des textes simples (« 2/3 étoiles »).
+
+## 2026-12-10 — Marée, eau qui s'éclaircit, pouvoirs, missions (branche `dev`, provisoire)
+
+- **Marée (Mangrove World)** : l'eau monte et descend sur un cycle de 4 minutes (2 min basse, 2 min haute, comme la fiche) ;
+  le HUD indique « Marée haute / basse ». Les poissons suivent la surface. Pas encore de deuxième pose des animaux (vase / eau).
+- **Eau qui s'éclaircit (Amberfen)** : l'eau est trouble et ambrée au début du niveau et devient claire à chaque espèce trouvée.
+- **Pouvoirs des personnages** (`Scripts/Gameplay/LoomaPowers.cs`) : un ou deux boutons en bas à droite, avec temps de recharge,
+  dans les 6 univers dont la fiche nomme les pouvoirs : Tegra (Marée, force le changement de marée), Hadassa (Mémoire d'ambre),
+  Kira (Vision de lune), Nima (Reflet de lune), Keys (Carte lumineuse), Kevin (Sonar), Emile (Échos du passé), Benji (Réparation),
+  Van (Courant ascendant), Leya (Pluie fine). Effets provisoires : repères lumineux au-dessus des espèces à découvrir (et les
+  animaux cachés sortent), grande onde depuis le centre, pluie de gouttes sur toute l'eau.
+- **Missions** (`Scripts/Gameplay/LoomaMissions.cs`, écran « Missions » du menu) : lit les 23 personnages de la PR 1
+  (`Resources/Characters/looma_characters.json`) **si le fichier est présent** ; la PR 1 n'est pas fusionnée, donc l'écran affiche
+  pour l'instant « les personnages arrivent avec leur fiche ». Testé dans une copie avec le fichier de la PR : 41 étapes
+  « Découvrir … » sur 42 sont reliées au carnet et se cochent toutes seules (manque : le poulpe, absent de Coral Kingdom).
+  Les autres étapes (rythmes, mélodies, appuis longs) sont marquées « à venir ».

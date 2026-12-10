@@ -12,6 +12,8 @@ namespace Looma
     public class LoomaHud : MonoBehaviour
     {
         static readonly List<Rect> UiRects = new List<Rect>();
+        /// <summary>Zones d'interface d'autres composants (boutons de pouvoirs), en pixels écran IMGUI : les gestes y sont ignorés.</summary>
+        public static readonly List<Rect> ExternalRects = new List<Rect>();
 
         GUIStyle _title, _small, _body, _button, _cardTitle, _cardLatin;
         Texture2D _panel, _panelLight, _star;
@@ -29,6 +31,7 @@ namespace Looma
         {
             var p = new Vector2(screenPos.x, Screen.height - screenPos.y);
             foreach (var r in UiRects) if (r.Contains(p)) return true;
+            foreach (var r in ExternalRects) if (r.Contains(p)) return true;
             return false;
         }
 
@@ -149,6 +152,13 @@ namespace Looma
                     LoomaDiscovery.Reset();
                     SceneManager.LoadScene(LoomaApp.SceneName);
                 }
+            }
+
+            // Marée (Mangrove World)
+            if (LoomaTide.Active)
+            {
+                string tide = LoomaTide.Level01 > 0.66f ? LoomaLoc.Get("tide_high") : LoomaTide.Level01 < 0.33f ? LoomaLoc.Get("tide_low") : LoomaLoc.Get("tide_mid");
+                Shadowed(new Rect(right - 300, top + 52, 300, 26), tide, new GUIStyle(_small) { alignment = TextAnchor.MiddleRight });
             }
 
             // Conseils
