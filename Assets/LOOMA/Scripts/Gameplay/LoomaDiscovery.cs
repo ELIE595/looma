@@ -14,7 +14,8 @@ namespace Looma
         FiddlerCrab, Mudskipper, RedMangroveCrab, Redshank, MangrovePeriwinkle, RoseateSpoonbill, Flamingo, Stingray, Archerfish, Manatee, LemonShark, UpsideDownJellyfish, ProboscisMonkey, CollaredKingfisher, FruitBat, GreenIguana, LanternCrab, SaltwaterCrocodile, SmallClawedOtter, BrownFishOwl,
         AzureDamselfly, GrassFrog, Curlew, ViviparousLizard, GreatDivingBeetle, ReedWarbler, Bittern, MarshHarrier, BeardedReedling, WaterVole, Axolotl, CrestedNewt, Stickleback, PondSkater, CommonCrane, Snipe, AlconBlue, Darter, AmberBeetle, ShortEaredOwl, EuropeanMink, BlackStork,
         NightHeron, CommonToad, Muskrat, GreatCrestedGrebe, Firefly, GlowWorm, HawkMoth, EuropeanTreeFrog, Beaver, Pike, Raccoon, WaterShrew, BarnOwl, Pipistrelle, Badger, LanternJelly, WelsCatfish, Eel, MoonStag, EagleOwl, Nightjar, MirrorCarp,
-        Dolphin, FlyingFish, Leatherback, Gannet, Sunfish, WhaleShark, GoldenJelly, ReefShark, Nautilus, Barracuda, Sailfish, Squid, Hatchetfish, CrownJelly, DumboOctopus, Anglerfish, VampireSquid, Viperfish, DeepGlowShrimp, HumpbackWhale, SpermWhale, PilotWhale, SingingJelly }
+        Dolphin, FlyingFish, Leatherback, Gannet, Sunfish, WhaleShark, GoldenJelly, ReefShark, Nautilus, Barracuda, Sailfish, Squid, Hatchetfish, CrownJelly, DumboOctopus, Anglerfish, VampireSquid, Viperfish, DeepGlowShrimp, HumpbackWhale, SpermWhale, PilotWhale, SingingJelly,
+        Triops, MidwifeToad, LittleOwl, Sculpin, Dormouse, ViperineSnake, HorseshoeCrab, Sturgeon, Lungfish, Bichir, Olm, CaveShrimp, HorseshoeBat, Coelacanth, Chimaera, GiantIsopod, SeaLily, Meganeura, WaterWatcher }
 
     /// <summary>Fiche courte d'une espèce pour le prototype (la fiche complète vit dans LOOMA_WORLD_DATABASE.json).</summary>
     public struct SpeciesInfo
@@ -230,6 +231,25 @@ namespace Looma
             new SpeciesInfo { id = SpeciesId.SpermWhale, key = "sp_sperm_whale", latin = "Physeter macrocephalus", color = new Color(0.4f, 0.42f, 0.45f) },
             new SpeciesInfo { id = SpeciesId.PilotWhale, key = "sp_pilot_whale", latin = "Globicephala melas", color = new Color(0.12f, 0.12f, 0.14f) },
             new SpeciesInfo { id = SpeciesId.SingingJelly, key = "sp_singing_jelly", latin = "Cantomedusa loomae (espèce imaginaire)", color = new Color(0.7f, 0.6f, 1.0f) },
+            new SpeciesInfo { id = SpeciesId.Triops, key = "sp_triops", latin = "Triops cancriformis", color = new Color(0.6f, 0.55f, 0.4f) },
+            new SpeciesInfo { id = SpeciesId.MidwifeToad, key = "sp_midwife_toad", latin = "Alytes obstetricans", color = new Color(0.6f, 0.6f, 0.55f) },
+            new SpeciesInfo { id = SpeciesId.LittleOwl, key = "sp_little_owl", latin = "Athene noctua", color = new Color(0.6f, 0.5f, 0.38f) },
+            new SpeciesInfo { id = SpeciesId.Sculpin, key = "sp_sculpin", latin = "Cottus gobio", color = new Color(0.5f, 0.42f, 0.32f) },
+            new SpeciesInfo { id = SpeciesId.Dormouse, key = "sp_dormouse", latin = "Glis glis", color = new Color(0.6f, 0.6f, 0.6f) },
+            new SpeciesInfo { id = SpeciesId.ViperineSnake, key = "sp_viperine_snake", latin = "Natrix maura", color = new Color(0.5f, 0.42f, 0.3f) },
+            new SpeciesInfo { id = SpeciesId.HorseshoeCrab, key = "sp_horseshoe_crab", latin = "Limulus polyphemus", color = new Color(0.55f, 0.45f, 0.3f) },
+            new SpeciesInfo { id = SpeciesId.Sturgeon, key = "sp_sturgeon", latin = "Acipenser sturio", color = new Color(0.45f, 0.48f, 0.45f) },
+            new SpeciesInfo { id = SpeciesId.Lungfish, key = "sp_lungfish", latin = "Protopterus annectens", color = new Color(0.5f, 0.42f, 0.3f) },
+            new SpeciesInfo { id = SpeciesId.Bichir, key = "sp_bichir", latin = "Polypterus senegalus", color = new Color(0.5f, 0.55f, 0.45f) },
+            new SpeciesInfo { id = SpeciesId.Olm, key = "sp_olm", latin = "Proteus anguinus", color = new Color(0.98f, 0.82f, 0.8f) },
+            new SpeciesInfo { id = SpeciesId.CaveShrimp, key = "sp_cave_shrimp", latin = "Troglocaris anophthalmus", color = new Color(0.9f, 0.92f, 0.95f) },
+            new SpeciesInfo { id = SpeciesId.HorseshoeBat, key = "sp_horseshoe_bat", latin = "Rhinolophus ferrumequinum", color = new Color(0.5f, 0.38f, 0.28f) },
+            new SpeciesInfo { id = SpeciesId.Coelacanth, key = "sp_coelacanth", latin = "Latimeria chalumnae", color = new Color(0.25f, 0.3f, 0.45f) },
+            new SpeciesInfo { id = SpeciesId.Chimaera, key = "sp_chimaera", latin = "Chimaera monstrosa", color = new Color(0.82f, 0.82f, 0.85f) },
+            new SpeciesInfo { id = SpeciesId.GiantIsopod, key = "sp_giant_isopod", latin = "Bathynomus giganteus", color = new Color(0.85f, 0.8f, 0.75f) },
+            new SpeciesInfo { id = SpeciesId.SeaLily, key = "sp_sea_lily", latin = "Metacrinus rotundus", color = new Color(0.95f, 0.75f, 0.45f) },
+            new SpeciesInfo { id = SpeciesId.Meganeura, key = "sp_meganeura", latin = "Meganeura monyi (écho, espèce imaginaire)", color = new Color(0.4f, 0.7f, 0.6f) },
+            new SpeciesInfo { id = SpeciesId.WaterWatcher, key = "sp_water_watcher", latin = "Custos aquarum (légendaire, imaginaire)", color = new Color(0.55f, 0.95f, 0.9f) },
             new SpeciesInfo { id = SpeciesId.CrystalFish, key = "sp_crystal_fish", latin = "Crystallichthys loomae (espèce imaginaire)", color = new Color(0.55f, 0.95f, 1f) },
             new SpeciesInfo { id = SpeciesId.GrassSnake, key = "sp_grass_snake", latin = "Natrix helvetica", color = new Color(0.4f, 0.48f, 0.25f) },
             new SpeciesInfo { id = SpeciesId.WallLizard, key = "sp_wall_lizard", latin = "Podarcis muralis", color = new Color(0.55f, 0.48f, 0.32f) },

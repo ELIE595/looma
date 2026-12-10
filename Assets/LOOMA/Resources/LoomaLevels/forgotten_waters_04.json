@@ -1,0 +1,234 @@
+{
+    "id": "forgotten_waters_04",
+    "universe": "forgotten_waters",
+    "universeName": {
+        "fr": "THE FORGOTTEN WATERS",
+        "en": "THE FORGOTTEN WATERS",
+        "es": "LAS AGUAS OLVIDADAS"
+    },
+    "title": {
+        "fr": "04 — Echo Library",
+        "en": "04 — Echo Library",
+        "es": "04 — Echo Library"
+    },
+    "completeText": {
+        "fr": "Tu as découvert toutes les espèces de Echo Library.",
+        "en": "You discovered every species of Echo Library.",
+        "es": "Descubriste todas las especies de Echo Library."
+    },
+    "mainDiscovery": {
+        "fr": "Sous les puits de lumière, touche l'eau : les crevettes des grottes apparaissent.",
+        "en": "Under the light wells, touch the water: the cave shrimp appear.",
+        "es": "Bajo los pozos de luz, toca el agua: aparecen los camarones de cueva."
+    },
+    "number": 4,
+    "scene": "ForgottenWaters_04_EchoLibrary",
+    "levelKey": "",
+    "completeKey": "",
+    "nextScene": "ForgottenWaters_05_DarkGrotto",
+    "streamPath": [
+        {
+            "x": -9.0,
+            "y": 9.0
+        },
+        {
+            "x": -7.0,
+            "y": 7.599999904632568
+        },
+        {
+            "x": -5.599999904632568,
+            "y": 5.800000190734863
+        },
+        {
+            "x": -4.400000095367432,
+            "y": 4.0
+        }
+    ],
+    "widthStart": 0.800000011920929,
+    "widthEnd": 1.0,
+    "bedDepth": 0.44999998807907104,
+    "streamSpeed": 0.44999998807907104,
+    "rapids": [],
+    "fordSegment": 1,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 0.800000011920929,
+        "y": -0.800000011920929
+    },
+    "poolRadii": {
+        "x": 6.199999809265137,
+        "y": 4.599999904632568
+    },
+    "poolDepth": 1.0,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -11.0,
+        "y": -6.800000190734863,
+        "width": 19.600000381469727,
+        "height": 17.799999237060547
+    },
+    "fallHeight": 0.8999999761581421,
+    "logA": {
+        "x": 6.199999809265137,
+        "y": 0.0,
+        "z": 5.0
+    },
+    "logB": {
+        "x": 8.600000381469727,
+        "y": 0.0,
+        "z": 3.0
+    },
+    "camTarget": {
+        "x": 0.6000000238418579,
+        "y": 0.0,
+        "z": -0.800000011920929
+    },
+    "camYaw": -14.0,
+    "camDistance": 13.0,
+    "panMin": {
+        "x": -7.5,
+        "y": -6.0
+    },
+    "panMax": {
+        "x": 7.5,
+        "y": 7.5
+    },
+    "species": [
+        "Olm",
+        "CaveShrimp",
+        "HorseshoeBat",
+        "Wallcreeper"
+    ],
+    "minnows": 0,
+    "trout": 0,
+    "dragonflies": 0,
+    "butterflies": 0,
+    "kingfishers": 0,
+    "lilyPads": 0,
+    "reeds": 26,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 0,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0,
+    "waterDamping": 0.9860000014305115,
+    "shadedGlade": true,
+    "palette": {
+        "sunColor": {
+            "r": 1.0,
+            "g": 0.88,
+            "b": 0.62,
+            "a": 1.0
+        },
+        "sunIntensity": 0.9,
+        "shadowStrength": 0.7,
+        "ambientSky": {
+            "r": 0.38,
+            "g": 0.42,
+            "b": 0.4,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.32,
+            "g": 0.32,
+            "b": 0.28,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.14,
+            "g": 0.13,
+            "b": 0.11,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.42,
+            "g": 0.44,
+            "b": 0.4,
+            "a": 1.0
+        },
+        "fogStart": 18.0,
+        "fogEnd": 56.0,
+        "background": {
+            "r": 0.48,
+            "g": 0.5,
+            "b": 0.46,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.42,
+            "g": 0.5,
+            "b": 0.34,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.25,
+            "g": 0.62,
+            "b": 0.62,
+            "a": 0.35
+        },
+        "waterDeep": {
+            "r": 0.02,
+            "g": 0.18,
+            "b": 0.22,
+            "a": 0.9
+        }
+    },
+    "ambient": [
+        {
+            "look": "olm",
+            "count": 2,
+            "groups": 2,
+            "discover": "Olm"
+        },
+        {
+            "look": "cave_shrimp",
+            "count": 8,
+            "groups": 2,
+            "discover": "CaveShrimp"
+        },
+        {
+            "look": "horseshoe_bat",
+            "count": 3,
+            "groups": 1,
+            "discover": "HorseshoeBat"
+        },
+        {
+            "look": "wallcreeper",
+            "count": 1,
+            "groups": 1,
+            "discover": "Wallcreeper"
+        },
+        {
+            "look": "pale_fish",
+            "count": 12,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "moth",
+            "count": 4,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "light_drops",
+            "count": 14,
+            "groups": 3,
+            "discover": ""
+        },
+        {
+            "look": "woodlouse",
+            "count": 3,
+            "groups": 2,
+            "discover": ""
+        }
+    ],
+    "petals": 0,
+    "crystals": 0,
+    "troutLeap": false,
+    "statut": "concept_review ; fiche docs/design/forgotten_waters_niveaux_prompts_v1.md ; ruines et mécanismes pas encore modélisés ; états avant/après, Échos du passé et Réparation pas encore jouables"
+}

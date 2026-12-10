@@ -343,3 +343,19 @@
   vers le fond). Le décor reste pour l'instant une île avec un bassin : c'est le plus gros chantier de cet univers. Carte lumineuse
   (Keys) et Sonar (Kevin) ne sont pas encore jouables. Dauphins, globicéphales et cachalot ont encore des formes provisoires
   (silhouette de loutre ou de poisson). Aux abysses, les petites lueurs sont encore peu visibles.
+
+## 2026-12-10 — The Forgotten Waters 01 à 06 (branche `dev`, concept_review)
+
+- **D'après la fiche** `docs/design/forgotten_waters_niveaux_prompts_v1.md` : 01 Silent Gate, 02 Water Wheels, 03 Sunken Temple
+  (nénuphars), 04 Echo Library (sous-bois sombre), 05 Dark Grotto (lueurs), 06 Guardian's Hall.
+- **19 nouvelles espèces** (FR/EN/ES), dont beaucoup de « fossiles vivants » : triops, crapaud accoucheur, chevêche d'Athéna,
+  chabot, loir, couleuvre vipérine, limule, esturgeon, poisson-poumon, polyptère, protée anguillard, crevette des grottes,
+  grand rhinolophe, cœlacanthe, chimère, isopode géant, lys de mer, méganeure (écho imaginaire), Veilleur des eaux (légendaire).
+- **Reprises :** lézard des murailles, bergeronnette des ruisseaux, tichodrome échelette, hoazin et salamandre géante existaient
+  déjà (un seul modèle chacun).
+- **Le Veilleur des eaux** est créé dans le catalogue, mais il n'est **pas placé** dans le niveau 06 : selon la fiche, il n'apparaît
+  qu'une fois les 11 lettres de Franck réunies. Le niveau 06 compte donc 3 espèces à découvrir.
+- **Décor :** ruines provisoires (colonnes entières ou brisées avec mousse au pied, tambours tombés, linteaux posés sur deux colonnes).
+- **Mesures :** de 16,6 à 18,5 ms par image (≥ 54 images/s).
+- **Limites :** colonnes encore très simples et trop pâles ; pas de porte de pierre, de roues à eau, de temple, d'étagères ni de
+  statue du Gardien ; les états avant/après, Échos du passé (Emile) et Réparation (Benji) ne sont pas encore jouables.

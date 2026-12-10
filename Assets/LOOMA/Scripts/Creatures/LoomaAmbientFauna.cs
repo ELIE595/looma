@@ -323,6 +323,29 @@ namespace Looma
                 case "deep_particles": g.kind = Kind.Cloud; g.size = 0.01f; g.body = AmbientMeshes.Dot(0.01f, new Color(0.5f, 0.9f, 1f)); break;
                 case "brittle_star": g.kind = Kind.Bottom; g.size = 0.1f; g.body = AmbientMeshes.Starfish(0.1f, new Color(0.85f, 0.75f, 0.85f)); g.speed = 0.03f; break;
                 case "trevally": g.kind = Kind.School; g.size = 0.4f; LoomaCreatureMeshes.BuildFish(0.4f, new Color(0.6f, 0.65f, 0.72f), new Color(0.9f, 0.92f, 0.94f), new Color(0.95f, 0.85f, 0.3f), true, 227, out g.body, out _, out _); g.speed = 0.7f; break;
+                // --- The Forgotten Waters (formes provisoires)
+                case "triops": g.kind = Kind.Bottom; g.size = 0.06f; g.body = AmbientMeshes.Clam(0.06f, new Color(0.62f, 0.56f, 0.4f), new Color(0.75f, 0.68f, 0.5f)); g.speed = 0.3f; break;
+                case "midwife_toad": g.kind = Kind.Hopper; g.size = 0.1f; g.shadows = true; g.body = AmbientMeshes.Recolor(LoomaCreatureMeshes.BuildFrog(0.1f), new Color(0.6f, 0.6f, 0.55f)); break;
+                case "little_owl": g.kind = Kind.Trunk; g.size = 0.2f; g.shadows = true; BirdMeshes(g, 0.2f, new Color(0.55f, 0.45f, 0.34f), new Color(0.85f, 0.8f, 0.7f), new Color(0.55f, 0.45f, 0.34f), new Color(0.6f, 0.6f, 0.4f), 0.3f, new Color(0.98f, 0.85f, 0.2f)); break;
+                case "sculpin": g.kind = Kind.Bottom; g.size = 0.1f; g.body = AmbientMeshes.Recolor(AmbientMeshes.Bullhead(0.1f), new Color(0.5f, 0.42f, 0.32f)); g.speed = 0.3f; break;
+                case "dormouse": g.kind = Kind.Trunk; g.size = 0.16f; g.shadows = true; g.body = AmbientMeshes.Recolor(LoomaCreatureMeshes.BuildSquirrel(0.16f), new Color(0.6f, 0.6f, 0.6f)); break;
+                case "viperine_snake": g.kind = Kind.Wiggle; g.size = 0.45f; g.shadows = true; g.body = AmbientMeshes.Snake(0.45f, new Color(0.48f, 0.4f, 0.28f), new Color(0.8f, 0.65f, 0.35f)); g.speed = 0.35f; break;
+                case "horseshoe_crab": g.kind = Kind.Bottom; g.size = 0.3f; g.body = AmbientMeshes.Ray(0.3f, new Color(0.5f, 0.42f, 0.28f), new Color(0.6f, 0.5f, 0.35f)); g.speed = 0.08f; break;
+                case "sturgeon": g.kind = Kind.School; g.size = 1.0f; LoomaCreatureMeshes.BuildFish(1.0f, new Color(0.42f, 0.45f, 0.42f), new Color(0.85f, 0.85f, 0.8f), new Color(0.42f, 0.45f, 0.42f), false, 229, out g.body, out _, out _); g.speed = 0.2f; break;
+                case "lungfish": g.kind = Kind.Wiggle; g.size = 0.6f; g.body = AmbientMeshes.Snake(0.6f, new Color(0.5f, 0.42f, 0.3f), new Color(0.7f, 0.62f, 0.45f)); g.speed = 0.15f; break;
+                case "bichir": g.kind = Kind.School; g.size = 0.3f; LoomaCreatureMeshes.BuildFish(0.3f, new Color(0.48f, 0.52f, 0.42f), new Color(0.78f, 0.78f, 0.68f), new Color(0.4f, 0.45f, 0.35f), false, 233, out g.body, out _, out _); g.speed = 0.3f; break;
+                case "olm": g.kind = Kind.Wiggle; g.size = 0.16f; g.body = AmbientMeshes.Tadpole(0.16f, new Color(0.98f, 0.82f, 0.8f), new Color(0.98f, 0.6f, 0.62f)); g.speed = 0.2f; break;
+                case "cave_shrimp": g.kind = Kind.Bottom; g.size = 0.04f; g.body = AmbientMeshes.Recolor(LoomaCreatureMeshes.BuildShrimp(0.04f), new Color(0.9f, 0.93f, 0.97f)); g.speed = 0.4f; break;
+                case "horseshoe_bat": g.kind = Kind.Bird; g.size = 0.16f; g.shadows = true; BirdMeshes(g, 0.16f, new Color(0.45f, 0.34f, 0.25f), new Color(0.6f, 0.48f, 0.36f), new Color(0.5f, 0.38f, 0.28f), new Color(0.4f, 0.3f, 0.22f), 0.1f); g.wingFlapHz = 8f; break;
+                case "coelacanth": g.kind = Kind.School; g.size = 0.9f; LoomaCreatureMeshes.BuildFish(0.9f, new Color(0.22f, 0.28f, 0.42f), new Color(0.5f, 0.58f, 0.7f), new Color(0.85f, 0.85f, 0.9f), false, 239, out g.body, out _, out _); g.speed = 0.12f; break;
+                case "chimaera": g.kind = Kind.School; g.size = 0.6f; LoomaCreatureMeshes.BuildFish(0.6f, new Color(0.78f, 0.78f, 0.82f), new Color(0.92f, 0.92f, 0.95f), new Color(0.65f, 0.68f, 0.75f), false, 241, out g.body, out _, out _); g.speed = 0.15f; break;
+                case "giant_isopod": g.kind = Kind.Bottom; g.size = 0.2f; g.body = AmbientMeshes.Beetle(0.2f, new Color(0.82f, 0.78f, 0.72f), new Color(0.9f, 0.86f, 0.8f)); g.speed = 0.05f; break;
+                case "sea_lily": g.kind = Kind.Bottom; g.size = 0.2f; g.body = AmbientMeshes.Starfish(0.2f, new Color(0.95f, 0.75f, 0.45f)); g.speed = 0.0f; break;
+                case "meganeura": g.kind = Kind.Hover; g.size = 0.3f; g.body = AmbientMeshes.Stick(0.3f, new Color(0.35f, 0.6f, 0.5f)); g.wing = LoomaCreatureMeshes.BuildWing(0.28f, 0.05f, new Color(0.75f, 1f, 0.95f, 0f), false); g.wingFlapHz = 8f; g.wingAmp = 25f; break;
+                case "water_watcher": g.kind = Kind.Swimmer; g.size = 1.0f; g.shadows = true; g.body = AmbientMeshes.Snake(1.0f, new Color(0.45f, 0.85f, 0.8f), new Color(0.85f, 1.0f, 0.95f)); g.speed = 0.1f; break;
+                case "sparrow": g.kind = Kind.Walker; g.size = 0.12f; g.shadows = true; g.body = AmbientMeshes.Bird(0.12f, new Color(0.55f, 0.42f, 0.3f), new Color(0.8f, 0.76f, 0.68f), new Color(0.5f, 0.38f, 0.26f), new Color(0.3f, 0.25f, 0.2f), 0.4f, null); g.speed = 0.6f; break;
+                case "pale_fish": g.kind = Kind.School; g.size = 0.08f; LoomaCreatureMeshes.BuildFish(0.08f, new Color(0.88f, 0.86f, 0.85f), new Color(0.96f, 0.95f, 0.95f), new Color(0.85f, 0.8f, 0.8f), true, 251, out g.body, out _, out _); g.speed = 0.4f; break;
+                case "light_drops": g.kind = Kind.Cloud; g.size = 0.015f; g.body = AmbientMeshes.Dot(0.014f, new Color(1f, 0.95f, 0.65f)); break;
                 case "crystal_fish":
                     g.kind = Kind.School; g.size = 0.22f; g.needsCrystals = true;
                     LoomaCreatureMeshes.BuildFish(0.22f, new Color(0.55f, 0.95f, 1f), new Color(0.9f, 1f, 1f), new Color(0.75f, 0.55f, 1f), false, 17, out g.body, out _, out _);

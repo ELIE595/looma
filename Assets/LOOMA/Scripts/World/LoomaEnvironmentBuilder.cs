@@ -112,6 +112,7 @@ namespace Looma
             if (LoomaLayout.Current.universe == "dimerss") BuildDimerssProps(); // avant le reste : il réserve sa place
             BuildRocks(46);
             BuildStreamStones(26);
+            if (LoomaLayout.Current.universe == "forgotten_waters") BuildRuins(28); // ruines oubliées : colonnes brisées, linteaux, marches
             BuildSteppingStones();
             BuildBankWood();
             BuildSecondTrunk();
@@ -523,6 +524,50 @@ namespace Looma
             _treeSpots.Add(new Vector4(p.x, p.z, h * 0.5f, 0f));
             Occupy(p);
             return true;
+        }
+
+        // ------------------------------------------------------------------ The Forgotten Waters (formes provisoires)
+
+        /// <summary>Ruines : colonnes de pierre (entières ou brisées) au bord de l'eau, linteaux posés en travers, blocs tombés couverts de mousse.</summary>
+        void BuildRuins(int count)
+        {
+            Color stone = new Color(0.66f, 0.63f, 0.56f, 0f), stoneD = new Color(0.5f, 0.48f, 0.42f, 0f), moss = new Color(0.32f, 0.45f, 0.22f, 0f);
+            var cols = new List<Vector3>();
+            for (int i = 0, tries = 0; i < count && tries < 900; tries++)
+            {
+                float x = R(-LoomaTerrainShape.HalfSize, LoomaTerrainShape.HalfSize), z = R(-LoomaTerrainShape.HalfSize, LoomaTerrainShape.HalfSize);
+                float dep = LoomaTerrainShape.WaterDepth(x, z);
+                if (dep > 0.35f || dep < -2.2f || !LoomaTerrainShape.InsideIsland(x, z, 1f) || !Free(x, z, 0.9f)) continue;
+                float g = LoomaTerrainShape.Height(x, z);
+                bool broken = R() < 0.5f;
+                float h = broken ? R(0.5f, 1.1f) : R(1.4f, 2.0f), rr = R(0.14f, 0.2f);
+                var b = new Vector3(x, g - 0.1f, z);
+                _props.AddTube(b, b + Vector3.up * 0.18f, rr * 1.45f, rr * 1.35f, 8, stoneD, stone, true); // socle
+                _props.AddTube(b + Vector3.up * 0.18f, b + Vector3.up * h, rr, rr * 0.95f, 10, stoneD, stone, true);
+                if (!broken) _props.AddTube(b + Vector3.up * h, b + Vector3.up * (h + 0.14f), rr * 1.4f, rr * 1.4f, 8, stone, stone, true); // chapiteau
+                if (R() < 0.6f) _props.AddTube(b + Vector3.up * 0.18f, b + Vector3.up * (0.18f + h * 0.35f), rr * 1.04f, rr * 1.0f, 10, moss, moss); // mousse au pied
+                if (!broken) cols.Add(b + Vector3.up * (h + 0.14f));
+                if (broken && R() < 0.7f) // tambour tombé à côté
+                {
+                    Vector3 d = new Vector3(R(-1f, 1f), 0f, R(-1f, 1f)).normalized;
+                    Vector3 c0 = b + d * R(0.4f, 0.7f); c0.y = LoomaTerrainShape.Height(c0.x, c0.z) + rr * 0.8f;
+                    Vector3 side = Vector3.Cross(d, Vector3.up);
+                    _props.AddTube(c0 - side * 0.3f, c0 + side * 0.3f, rr * 0.9f, rr * 0.9f, 10, stoneD, stone, true);
+                }
+                Occupy(b); i++;
+            }
+            // Linteaux posés sur deux colonnes proches (comme une porte ou une arche).
+            for (int i = 0; i < cols.Count; i++)
+                for (int j = i + 1; j < cols.Count; j++)
+                {
+                    Vector3 a = cols[i], c = cols[j];
+                    float d = Vector3.Distance(new Vector3(a.x, 0f, a.z), new Vector3(c.x, 0f, c.z));
+                    if (d < 1.1f || d > 2.4f || Mathf.Abs(a.y - c.y) > 0.35f) continue;
+                    Vector3 mid = (a + c) * 0.5f + Vector3.up * 0.12f;
+                    Vector3 right = c - a; right.y = 0f;
+                    AddBox(mid, right, Vector3.up, new Vector3(d * 0.5f + 0.2f, 0.12f, 0.2f), stone);
+                    cols.RemoveAt(j); break;
+                }
         }
 
         // ------------------------------------------------------------------ Mangrove World (formes provisoires)
