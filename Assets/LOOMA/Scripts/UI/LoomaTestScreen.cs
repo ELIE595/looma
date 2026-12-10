@@ -12,7 +12,6 @@ namespace Looma
     {
         static bool _shownOnce;
         bool _open;
-        Vector2 _scroll;
         float _fps, _acc; int _frames;
         GUIStyle _btn, _title, _label;
 
@@ -37,71 +36,123 @@ namespace Looma
             if (_acc >= 0.5f) { _fps = _frames / _acc; _acc = 0f; _frames = 0; }
         }
 
+        float _styleK = -1f;
+        string _universe;
+        GUIStyle _tab;
+
         void Styles(float k)
         {
-            if (_btn != null) return;
-            _btn = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(22 * k), fontStyle = FontStyle.Bold };
-            _title = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(30 * k), fontStyle = FontStyle.Bold, normal = { textColor = Color.white } };
-            _label = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(20 * k), normal = { textColor = new Color(0.85f, 1f, 0.92f) } };
+            if (_btn != null && Mathf.Approximately(k, _styleK)) return;
+            _styleK = k;
+            _btn = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(13 * k), fontStyle = FontStyle.Bold, wordWrap = true };
+            _tab = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(11 * k), fontStyle = FontStyle.Bold, wordWrap = true };
+            _title = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(17 * k), fontStyle = FontStyle.Bold, normal = { textColor = Color.white } };
+            _label = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(11 * k), normal = { textColor = new Color(0.85f, 1f, 0.92f) } };
         }
 
+        /// <summary>Mise en page sans défilement, pensée pour un écran paysage de 844×390 points (iPhone) :
+        /// une rangée d'onglets d'univers, puis les 6 niveaux de l'univers choisi en gros boutons (≥ 44 points).</summary>
         void OnGUI()
         {
             if (LoomaSplash.Active) return; // l'écran d'ouverture Stony AI passe d'abord
-            float k = Mathf.Max(1f, Screen.height / 720f);
+            Rect safe = Screen.safeArea;
+            float k = Mathf.Max(0.5f, Mathf.Min(safe.height / 390f, safe.width / 844f));
             Styles(k);
             GUI.depth = -100;
-            Rect safe = Screen.safeArea;
             float top = Screen.height - safe.yMax;
             if (!_open)
             {
-                var r = new Rect(safe.xMax - 120 * k, top + 70 * k, 110 * k, 44 * k);
+                var r = new Rect(safe.xMax - 90 * k, top + 56 * k, 80 * k, 44 * k);
                 if (GUI.Button(r, "Test", _btn)) _open = true;
                 return;
             }
             GUI.color = new Color(0.02f, 0.12f, 0.1f, 0.94f);
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
             GUI.color = Color.white;
-            float x = safe.xMin + 24 * k, y = top + 16 * k, w = safe.width - 48 * k;
-            GUI.Label(new Rect(x, y, w, 40 * k), "LOOMA - écran Test (version de test)", _title);
-            y += 44 * k;
-            GUI.Label(new Rect(x, y, w, 30 * k), $"{Mathf.RoundToInt(_fps)} images/s   ·   Éclats : {LoomaProgress.Shards}   ·   {SystemInfo.deviceModel}", _label);
-            y += 38 * k;
-            if (GUI.Button(new Rect(x, y, 300 * k, 54 * k), "▶  Jouer normalement", _btn)) { _open = false; }
-            if (GUI.Button(new Rect(x + 320 * k, y, 340 * k, 54 * k), "Réinitialiser la progression", _btn)) LoomaProgress.ResetAll();
+            float pad = 10 * k, gap = 6 * k;
+            float x = safe.xMin + pad, y = top + 6 * k, w = safe.width - 2 * pad;
+
+            GUI.Label(new Rect(x, y, w * 0.5f, 24 * k), "LOOMA - écran Test", _title);
+            GUI.Label(new Rect(x + w * 0.42f, y + 4 * k, w * 0.58f, 20 * k), $"{Mathf.RoundToInt(_fps)} images/s  ·  Éclats : {LoomaProgress.Shards}  ·  {SystemInfo.deviceModel}", _label);
+            y += 26 * k;
+
+            float bw = (w - 2 * gap) / 3f, bh = 44 * k;
+            if (GUI.Button(new Rect(x, y, bw, bh), "▶ Jouer normalement", _btn)) _open = false;
+            if (GUI.Button(new Rect(x + bw + gap, y, bw, bh), "Réinitialiser la progression", _btn)) LoomaProgress.ResetAll();
             bool low = LoomaAmbientFauna.QualityScale < 1f;
-            if (GUI.Button(new Rect(x + 680 * k, y, 300 * k, 54 * k), low ? "Mode 30 i/s : OUI" : "Mode 30 i/s : non", _btn))
+            if (GUI.Button(new Rect(x + 2 * (bw + gap), y, bw, bh), low ? "Mode 30 i/s : OUI" : "Mode 30 i/s : non", _btn))
             {
                 PlayerPrefs.SetInt("looma_quality_30fps", low ? 0 : 1); PlayerPrefs.Save();
                 Application.targetFrameRate = low ? 60 : 30; // l'ambiance s'adapte au prochain niveau ouvert
             }
-            y += 70 * k;
+            y += bh + gap * 1.5f;
 
-            float listH = safe.yMin + safe.height - y - 16 * k;
-            int rows = 0;
-            foreach (var u in LoomaLayout.UniverseOrder) for (int n = 1; n <= LoomaProgress.LevelsPerUniverse; n++) if (LoomaLayout.Exists(u, n)) rows++;
-            _scroll = GUI.BeginScrollView(new Rect(x, y, w, listH), _scroll, new Rect(0, 0, w - 30 * k, rows * 64 * k));
-            float yy = 0f;
-            foreach (var u in LoomaLayout.UniverseOrder)
-                for (int n = 1; n <= LoomaProgress.LevelsPerUniverse; n++)
-                {
-                    if (!LoomaLayout.Exists(u, n)) continue;
-                    var l = LoomaLayout.Load(u, n);
-                    int stars = LoomaProgress.Stars(u, n);
-                    string state = LoomaProgress.IsUnlocked(u, n) ? (stars > 0 ? stars + " étoile(s)" : "ouvert") : "bloqué (ouvert ici pour le test)";
-                    bool can = !string.IsNullOrEmpty(l.scene) && Application.CanStreamedLevelBeLoaded(l.scene);
-                    GUI.enabled = can;
-                    if (GUI.Button(new Rect(0, yy, Mathf.Min(w - 30 * k, 900 * k), 56 * k), $"{l.UniverseName} : {l.Title.Replace('—', '-')}    [{state}]", _btn))
+            // Onglets : seulement les univers qui ont au moins un niveau.
+            if (_unis == null)
+            {
+                _unis = new System.Collections.Generic.List<string>();
+                foreach (var u in LoomaLayout.UniverseOrder)
+                    for (int n = 1; n <= LoomaProgress.LevelsPerUniverse; n++)
                     {
-                        _open = false;
-                        LoomaDiscovery.Reset();
-                        LoomaLevel.BypassLockOnce = true;
-                        SceneManager.LoadScene(l.scene);
+                        bool ex = LoomaLayout.Exists(u, n);
+                        _exists[u + n] = ex;
+                        if (ex && !_unis.Contains(u)) _unis.Add(u);
                     }
-                    GUI.enabled = true;
-                    yy += 64 * k;
+            }
+            var unis = _unis;
+            if (unis.Count == 0) return;
+            if (_universe == null || !unis.Contains(_universe)) _universe = unis[0];
+            int perRow = Mathf.Min(unis.Count, 6), tabRows = (unis.Count + perRow - 1) / perRow;
+            float tw = (w - (perRow - 1) * gap) / perRow, th = 44 * k;
+            for (int i = 0; i < unis.Count; i++)
+            {
+                var r = new Rect(x + (i % perRow) * (tw + gap), y + (i / perRow) * (th + gap), tw, th);
+                bool sel = unis[i] == _universe;
+                GUI.backgroundColor = sel ? new Color(0.35f, 0.95f, 0.7f) : Color.white;
+                var l0 = FirstLevel(unis[i]);
+                if (GUI.Button(r, (sel ? "● " : "") + (l0 != null ? l0.UniverseName : unis[i]), _tab)) _universe = unis[i];
+            }
+            GUI.backgroundColor = Color.white;
+            y += tabRows * (th + gap) + gap;
+
+            // Les 6 niveaux de l'univers choisi : 2 rangées de 3 gros boutons, occupant la place restante.
+            float bottom = Screen.height - safe.yMin - pad; // bas de la zone sûre (repère IMGUI : y vers le bas)
+            float lh = Mathf.Max(48 * k, (bottom - y - gap) / 2f);
+            float lw = (w - 2 * gap) / 3f;
+            for (int n = 1; n <= LoomaProgress.LevelsPerUniverse; n++)
+            {
+                var r = new Rect(x + ((n - 1) % 3) * (lw + gap), y + ((n - 1) / 3) * (lh + gap), lw, lh);
+                if (!_exists.TryGetValue(_universe + n, out bool exists) || !exists) { GUI.enabled = false; GUI.Button(r, $"0{n} — à venir", _btn); GUI.enabled = true; continue; }
+                var l = Cached(_universe, n);
+                int stars = LoomaProgress.Stars(_universe, n);
+                string state = LoomaProgress.IsUnlocked(_universe, n) ? (stars > 0 ? stars + " étoile(s)" : "ouvert") : "bloqué (ouvert ici)";
+                bool can = !string.IsNullOrEmpty(l.scene) && Application.CanStreamedLevelBeLoaded(l.scene);
+                GUI.enabled = can;
+                if (GUI.Button(r, $"{l.Title.Replace('—', '-')}\n[{state}]", _btn))
+                {
+                    _open = false;
+                    LoomaDiscovery.Reset();
+                    LoomaLevel.BypassLockOnce = true;
+                    SceneManager.LoadScene(l.scene);
                 }
-            GUI.EndScrollView();
+                GUI.enabled = true;
+            }
+        }
+
+        static System.Collections.Generic.List<string> _unis;
+        static readonly System.Collections.Generic.Dictionary<string, bool> _exists = new System.Collections.Generic.Dictionary<string, bool>();
+        static readonly System.Collections.Generic.Dictionary<string, LoomaLayout> _cache = new System.Collections.Generic.Dictionary<string, LoomaLayout>();
+        static LoomaLayout Cached(string u, int n)
+        {
+            string key = u + n;
+            if (!_cache.TryGetValue(key, out var l)) _cache[key] = l = LoomaLayout.Load(u, n);
+            return l;
+        }
+
+        static LoomaLayout FirstLevel(string u)
+        {
+            for (int n = 1; n <= LoomaProgress.LevelsPerUniverse; n++) if (_exists.TryGetValue(u + n, out bool e) && e) return Cached(u, n);
+            return null;
         }
     }
 }
