@@ -513,3 +513,8 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
   - **Compteur d'images/s** masqué (réactivable pour les tests avec PlayerPrefs `looma_show_fps` = 1).
 - **Fichiers :** `UI/LoomaHudUI.cs`, `UI/LoomaHud.cs`, `Gameplay/LoomaPowers.cs`. La caméra et les gestes (fil des niveaux) ne sont pas touchés.
 - **Cohérence :** mêmes composants et couleurs du design system. Statut concept_review.
+
+## 2026-12-10 — Bouton « Test » retiré de l'écran de jeu
+
+- Le petit bouton « Test » des versions de développement n'apparaît plus dans les niveaux (il restait sous le bouton pause).
+  Il ne s'affiche que dans le menu, en haut au centre, en discret. Fichier : `UI/LoomaTestScreen.cs`. Les versions publiées n'ont toujours pas d'écran Test.
