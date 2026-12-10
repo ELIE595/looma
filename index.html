@@ -70,19 +70,19 @@
   var TOTAL_MO = parseFloat("43.6") || 0;
   function fr(x) { return x.toFixed(1).replace(".", ","); }
   var config = {
-    dataUrl: "Build/1fe1020deab75e2ec9b6a7ea5e4bf447.data",
+    dataUrl: "Build/d9e7f2f303f5dacbf6ac976f833cd13f.data",
     frameworkUrl: "Build/87e9140bd903151dd7ac5c025d22ac49.framework.js",
-    codeUrl: "Build/d47112542107627c6749c528fd1b8d95.wasm",
+    codeUrl: "Build/5f793b3811d042dd52cca19b1b3c4e71.wasm",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "Stony AI",
     productName: "LOOMA",
-    productVersion: "0.9.1",
+    productVersion: "0.9.2",
     matchWebGLToCanvasSize: true,
     devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), // texte net ; la 3D est rendue à 70 % (profil navigateur)
     showBanner: function (msg, type) { if (type === "error") showError(msg); }
   };
   var script = document.createElement("script");
-  script.src = "Build/5b4a0c2914846ac115f7218721ad1649.loader.js";
+  script.src = "Build/e33f1dc22bb6733c93188e4d5a2e69b6.loader.js";
   script.onload = function () {
     createUnityInstance(canvas, config, function (p) {
       document.getElementById("fill").style.width = (100 * p) + "%";
