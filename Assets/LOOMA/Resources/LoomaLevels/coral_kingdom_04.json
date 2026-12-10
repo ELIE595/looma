@@ -225,6 +225,12 @@
             "count": 2,
             "groups": 1,
             "discover": ""
+        },
+        {
+            "look": "octopus",
+            "count": 1,
+            "groups": 1,
+            "discover": "Octopus"
         }
     ],
     "petals": 0,
@@ -234,5 +240,5 @@
     "squirrels": 0,
     "shrimpPockets": 0,
     "rootWalls": 0,
-    "statut": "concept_review ; provisoire — à valider (pas encore de fiche Coral Kingdom)"
+    "statut": "concept_review ; provisoire — à valider (pas encore de fiche Coral Kingdom) ; poulpe ajouté (espèce bonus, quête d'Alea)"
 }

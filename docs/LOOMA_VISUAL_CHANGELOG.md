@@ -404,3 +404,11 @@
   pour l'instant « les personnages arrivent avec leur fiche ». Testé dans une copie avec le fichier de la PR : 41 étapes
   « Découvrir … » sur 42 sont reliées au carnet et se cochent toutes seules (manque : le poulpe, absent de Coral Kingdom).
   Les autres étapes (rythmes, mélodies, appuis longs) sont marquées « à venir ».
+
+## 2026-12-10 — Personnages et missions actifs, poulpe (branche `dev`, concept_review)
+
+- **Personnages de la PR 1 copiés dans `dev`** (sans fusionner la PR) : `Assets/LOOMA/Resources/Characters/` (23 portraits et
+  `looma_characters.json`). L'écran « Missions » du menu affiche maintenant les personnages de chaque univers, leur pouvoir,
+  leur énigme et leurs étapes. Vérification : 23 personnages, 23 portraits chargés, 42 étapes « Découvrir … » sur 42 reliées au carnet.
+- **Poulpe** (Octopus vulgaris, FR/EN/ES) ajouté à Coral Kingdom 04 Seahorse Meadow comme espèce bonus, pour la quête d'Alea
+  (forme provisoire). Le niveau garde ses 4 espèces principales.

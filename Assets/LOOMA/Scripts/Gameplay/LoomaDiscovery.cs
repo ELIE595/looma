@@ -16,7 +16,8 @@ namespace Looma
         NightHeron, CommonToad, Muskrat, GreatCrestedGrebe, Firefly, GlowWorm, HawkMoth, EuropeanTreeFrog, Beaver, Pike, Raccoon, WaterShrew, BarnOwl, Pipistrelle, Badger, LanternJelly, WelsCatfish, Eel, MoonStag, EagleOwl, Nightjar, MirrorCarp,
         Dolphin, FlyingFish, Leatherback, Gannet, Sunfish, WhaleShark, GoldenJelly, ReefShark, Nautilus, Barracuda, Sailfish, Squid, Hatchetfish, CrownJelly, DumboOctopus, Anglerfish, VampireSquid, Viperfish, DeepGlowShrimp, HumpbackWhale, SpermWhale, PilotWhale, SingingJelly,
         Triops, MidwifeToad, LittleOwl, Sculpin, Dormouse, ViperineSnake, HorseshoeCrab, Sturgeon, Lungfish, Bichir, Olm, CaveShrimp, HorseshoeBat, Coelacanth, Chimaera, GiantIsopod, SeaLily, Meganeura, WaterWatcher,
-        Marmot, Apollo, AlpineAccentor, AlpineSalamander, CragMartin, Ibex, BeardedVulture, Chamois, CloudSwift, AlpineSwift, Snowfinch, CloudFish, RingOuzel, GoldenringedDragonfly, GriffonVulture, RainbowHummingbird, PeregrineFalcon, Capercaillie, TengmalmsOwl, RedDeer }
+        Marmot, Apollo, AlpineAccentor, AlpineSalamander, CragMartin, Ibex, BeardedVulture, Chamois, CloudSwift, AlpineSwift, Snowfinch, CloudFish, RingOuzel, GoldenringedDragonfly, GriffonVulture, RainbowHummingbird, PeregrineFalcon, Capercaillie, TengmalmsOwl, RedDeer,
+        Octopus }
 
     /// <summary>Fiche courte d'une espèce pour le prototype (la fiche complète vit dans LOOMA_WORLD_DATABASE.json).</summary>
     public struct SpeciesInfo
@@ -271,6 +272,7 @@ namespace Looma
             new SpeciesInfo { id = SpeciesId.Capercaillie, key = "sp_capercaillie", latin = "Tetrao urogallus", color = new Color(0.15f, 0.15f, 0.18f) },
             new SpeciesInfo { id = SpeciesId.TengmalmsOwl, key = "sp_tengmalms_owl", latin = "Aegolius funereus", color = new Color(0.5f, 0.4f, 0.3f) },
             new SpeciesInfo { id = SpeciesId.RedDeer, key = "sp_red_deer", latin = "Cervus elaphus", color = new Color(0.62f, 0.4f, 0.25f) },
+            new SpeciesInfo { id = SpeciesId.Octopus, key = "sp_octopus", latin = "Octopus vulgaris", color = new Color(0.78f, 0.45f, 0.28f) },
             new SpeciesInfo { id = SpeciesId.CrystalFish, key = "sp_crystal_fish", latin = "Crystallichthys loomae (espèce imaginaire)", color = new Color(0.55f, 0.95f, 1f) },
             new SpeciesInfo { id = SpeciesId.GrassSnake, key = "sp_grass_snake", latin = "Natrix helvetica", color = new Color(0.4f, 0.48f, 0.25f) },
             new SpeciesInfo { id = SpeciesId.WallLizard, key = "sp_wall_lizard", latin = "Podarcis muralis", color = new Color(0.55f, 0.48f, 0.32f) },

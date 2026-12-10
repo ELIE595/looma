@@ -371,6 +371,8 @@ namespace Looma
                 case "grasshopper": g.kind = Kind.Hopper; g.size = 0.04f; g.body = AmbientMeshes.Stick(0.04f, new Color(0.45f, 0.65f, 0.25f)); break;
                 case "rising_drops": g.kind = Kind.Cloud; g.size = 0.012f; g.body = AmbientMeshes.Dot(0.012f, new Color(0.75f, 0.95f, 1f)); break;
                 case "golden_pollen": g.kind = Kind.Cloud; g.size = 0.01f; g.body = AmbientMeshes.Dot(0.01f, new Color(1f, 0.88f, 0.45f)); break;
+                // --- Coral Kingdom (ajout : quête d'Alea) (formes provisoires)
+                case "octopus": g.kind = Kind.Bottom; g.size = 0.2f; g.body = AmbientMeshes.Clam(0.2f, new Color(0.8f, 0.46f, 0.28f), new Color(0.92f, 0.62f, 0.42f)); g.speed = 0.12f; break;
                 case "crystal_fish":
                     g.kind = Kind.School; g.size = 0.22f; g.needsCrystals = true;
                     LoomaCreatureMeshes.BuildFish(0.22f, new Color(0.55f, 0.95f, 1f), new Color(0.9f, 1f, 1f), new Color(0.75f, 0.55f, 1f), false, 17, out g.body, out _, out _);

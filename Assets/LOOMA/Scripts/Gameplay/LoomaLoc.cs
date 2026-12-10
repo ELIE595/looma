@@ -498,6 +498,8 @@ namespace Looma
             { "sp_tengmalms_owl_fact", new[] { "Avec ses sourcils relevés, elle a toujours l'air étonnée.", "With its raised eyebrows, it always looks surprised.", "Con las cejas levantadas, siempre parece sorprendida." } },
             { "sp_red_deer", new[] { "Cerf élaphe", "Red deer", "Ciervo rojo" } },
             { "sp_red_deer_fact", new[] { "En automne, le grand cerf brame pour se faire entendre dans toute la vallée.", "In autumn, the great stag roars to be heard across the whole valley.", "En otoño, el gran ciervo berrea para hacerse oír en todo el valle." } },
+            { "sp_octopus", new[] { "Poulpe", "Common octopus", "Pulpo común" } },
+            { "sp_octopus_fact", new[] { "Il change de couleur en un clin d'œil et se faufile dans le moindre trou grâce à son corps tout mou.", "It changes colour in the blink of an eye and squeezes into any hole with its soft body.", "Cambia de color en un abrir y cerrar de ojos y se cuela en cualquier agujero con su cuerpo blando." } },
             { "sp_crystal_fish", new[] { "Poisson de cristal", "Crystal fish", "Pez de cristal" } },
             { "sp_crystal_fish_fact", new[] { "Espèce imaginaire de LOOMA : il n'apparaît que lorsque trois cristaux brillent.", "An imaginary LOOMA species: it only appears when three crystals shine.", "Especie imaginaria de LOOMA: solo aparece cuando brillan tres cristales." } },
             { "sp_grass_snake", new[] { "Couleuvre à collier", "Grass snake", "Culebra de collar" } },
