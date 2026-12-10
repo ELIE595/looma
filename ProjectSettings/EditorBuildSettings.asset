@@ -17,6 +17,30 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/LOOMA/Scenes/Stony_04_LivingRoots.unity
     guid: 2c2c1ea8b0b9e244e9c2745a1cf57ef4
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/Stony_05_TheGreatWaterfall.unity
+    guid: 558986829c467794d983ac9c14ecded8
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/Stony_06_CrystalCave.unity
+    guid: d9da735f51cb99c4194aea5e72cd7fb6
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/dimerss/Dimerss_01_PetalGate.unity
+    guid: 18e31ede0dbd0bc42ad29a2279b9a52d
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/dimerss/Dimerss_02_RedBridgePond.unity
+    guid: cd69180d18416494cb960bb1789c76bc
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/dimerss/Dimerss_03_LotusMarsh.unity
+    guid: 337f8416a408169468d4ca0a2d94f498
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/dimerss/Dimerss_04_TeaHouseStream.unity
+    guid: 4bf033d0697c9d04085bbe1fbefcc669
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/dimerss/Dimerss_05_FireflyFalls.unity
+    guid: 866712695d17a3f4faeb86d0e7dc07d2
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/dimerss/Dimerss_06_BlossomSummit.unity
+    guid: 6d0b1d66e5ab0954797947409359c313
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

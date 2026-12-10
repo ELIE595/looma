@@ -377,6 +377,18 @@ namespace Looma
             ShardsGainedThisRun = 0;
 
             // Faune d'ambiance (instanciation GPU) et espèces rares
+            if (LoomaLayout.Current.crystals > 0)
+            {
+                var cr = new GameObject("Crystals");
+                cr.transform.SetParent(root, false);
+                cr.AddComponent<LoomaCrystals>().Init(_mats.Unlit, LoomaLayout.Current.crystals);
+            }
+            if (LoomaLayout.Current.petals > 0)
+            {
+                var pe = new GameObject("Petals");
+                pe.transform.SetParent(root, false);
+                pe.AddComponent<LoomaPetals>().Init(_mats.Creatures, LoomaLayout.Current.petals);
+            }
             var fauna = new GameObject("AmbientFauna");
             fauna.transform.SetParent(root, false);
             fauna.AddComponent<LoomaAmbientFauna>().Setup(LoomaLayout.Current.ambient, _mats.Creatures, env);

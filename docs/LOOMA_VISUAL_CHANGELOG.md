@@ -207,3 +207,22 @@
   - `Editor/LoomaBuild.cs`, `Editor/LoomaSelfTest.cs` ;
   - `Resources/LoomaLevels/stony_0N.json` (liste « ambient »).
 - **Vérifications :** 0 erreur de compilation ; 18 vérifications automatiques de progression OK.
+
+## 2026-12-10 — Stony 05 « The Great Waterfall », Stony 06 « Crystal Cave », Dimerss 01 à 06 (branche `dev`)
+
+- **Statut :** tout est **provisoire, non approuvé**. Aucune référence de l'Art Bible n'est modifiée ni remplacée.
+- **Stony 05 :** grande cascade (2,6 m), bassin profond. Mécanique nouvelle : une vague près du pied de la chute fait
+  **sauter la truite** vers le haut de la cascade, ce qui la découvre. Nouvelles espèces d'ambiance : couleuvre helvétique,
+  lézard des murailles (à découvrir), martinet noir, hirondelle de rochers.
+- **Stony 06 :** grotte aux cristaux, ambiance bleue sombre. Mécanique nouvelle : toucher **8 grappes de cristaux**
+  (hexagonales, certaines sous l'eau) les allume ; à 3 cristaux allumés, le **poisson-cristal** (espèce imaginaire,
+  clairement signalée comme telle) apparaît.
+- **Dimerss 01 à 06 :** Petal Gate, Red Bridge Pond, Lotus Marsh, Tea House Stream, Firefly Falls (crépuscule),
+  Blossom Summit. 23 espèces japonaises ajoutées (noms et faits en FR/EN/ES), 4 à découvrir par niveau.
+  **Pétales de cerisier** sur l'eau, qui suivent le courant et les vagues : ils rendent les courants visibles.
+  Houppiers fleuris roses ajoutés sur les arbres (formes simples, à remplacer par de vrais cerisiers Blender).
+- **Mesures (PC d'Elie, rendu seul, décor réaliste + faune) :** Stony 05 20,6 ms, 06 20,4 ms ; Dimerss 01 20,4,
+  02 18,9, 03 18,7, 04 19,5, 05 19,0, 06 21,6 ms. Tous ≥ 46 images/s.
+- **Limites connues :** pont rouge, salon de thé, lotus et lanternes pas encore modélisés (les niveaux portent leurs noms
+  mais le décor reste celui de Stony teinté) ; houppiers fleuris trop ronds ; animaux en formes simples provisoires.
+- **Captures :** `docs/captures/Stony_05_*.jpg`, `Stony_06_*.jpg`, `Dimerss_0N_*.jpg`.

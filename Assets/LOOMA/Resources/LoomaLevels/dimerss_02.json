@@ -1,0 +1,268 @@
+{
+    "id": "dimerss_02",
+    "universe": "dimerss",
+    "universeName": {
+        "fr": "DIMERSS",
+        "en": "DIMERSS",
+        "es": "DIMERSS"
+    },
+    "title": {
+        "fr": "02 — Red Bridge Pond",
+        "en": "02 — Red Bridge Pond",
+        "es": "02 — Red Bridge Pond"
+    },
+    "completeText": {
+        "fr": "Tu as découvert toutes les espèces de Red Bridge Pond.",
+        "en": "You discovered every species of Red Bridge Pond.",
+        "es": "Descubriste todas las especies de Red Bridge Pond."
+    },
+    "mainDiscovery": {
+        "fr": "Fais une vague sous le pont rouge : les koïs remontent et les pétales tourbillonnent.",
+        "en": "Make a wave under the red bridge: the koi rise and the petals swirl.",
+        "es": "Haz una ola bajo el puente rojo: las carpas suben y los pétalos giran."
+    },
+    "scene": "Dimerss_02_RedBridgePond",
+    "number": 2,
+    "levelKey": "",
+    "completeKey": "",
+    "nextScene": "Dimerss_03_LotusMarsh",
+    "streamPath": [
+        {
+            "x": -9.800000190734863,
+            "y": 9.600000381469727
+        },
+        {
+            "x": -7.199999809265137,
+            "y": 8.199999809265137
+        },
+        {
+            "x": -4.400000095367432,
+            "y": 9.0
+        },
+        {
+            "x": -1.600000023841858,
+            "y": 8.0
+        },
+        {
+            "x": -0.4000000059604645,
+            "y": 5.599999904632568
+        },
+        {
+            "x": -2.200000047683716,
+            "y": 3.200000047683716
+        },
+        {
+            "x": -4.599999904632568,
+            "y": 1.600000023841858
+        },
+        {
+            "x": -5.0,
+            "y": -1.0
+        },
+        {
+            "x": -3.0,
+            "y": -3.0
+        },
+        {
+            "x": 0.20000000298023224,
+            "y": -3.200000047683716
+        },
+        {
+            "x": 2.799999952316284,
+            "y": -2.0
+        },
+        {
+            "x": 4.599999904632568,
+            "y": -3.0
+        }
+    ],
+    "widthStart": 1.25,
+    "widthEnd": 1.7000000476837158,
+    "bedDepth": 0.6000000238418579,
+    "streamSpeed": 0.949999988079071,
+    "rapids": [
+        0.30000001192092896,
+        0.6600000262260437
+    ],
+    "fordSegment": 5,
+    "fordStones": 4,
+    "poolCenter": {
+        "x": 6.599999904632568,
+        "y": -4.400000095367432
+    },
+    "poolRadii": {
+        "x": 3.0,
+        "y": 2.5
+    },
+    "poolDepth": 1.350000023841858,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -12.0,
+        "y": -7.599999904632568,
+        "width": 22.399999618530273,
+        "height": 19.200000762939453
+    },
+    "fallHeight": 1.0,
+    "logA": {
+        "x": 3.200000047683716,
+        "y": 0.0,
+        "z": 3.5999999046325684
+    },
+    "logB": {
+        "x": 6.0,
+        "y": 0.0,
+        "z": 2.200000047683716
+    },
+    "camTarget": {
+        "x": -0.800000011920929,
+        "y": 0.0,
+        "z": 0.4000000059604645
+    },
+    "camYaw": -12.0,
+    "camDistance": 13.0,
+    "panMin": {
+        "x": -8.0,
+        "y": -6.0
+    },
+    "panMax": {
+        "x": 8.0,
+        "y": 8.0
+    },
+    "species": [
+        "Koi",
+        "MandarinDuck",
+        "SawaganiCrab",
+        "Swallow"
+    ],
+    "minnows": 0,
+    "trout": 0,
+    "dragonflies": 0,
+    "butterflies": 0,
+    "kingfishers": 0,
+    "lilyPads": 4,
+    "reeds": 30,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 0,
+    "waterDamping": 0.9860000014305115,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 1.0,
+            "g": 0.9,
+            "b": 0.86,
+            "a": 1.0
+        },
+        "sunIntensity": 1.25,
+        "shadowStrength": 0.7,
+        "ambientSky": {
+            "r": 0.66,
+            "g": 0.66,
+            "b": 0.74,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.56,
+            "g": 0.5,
+            "b": 0.52,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.32,
+            "g": 0.28,
+            "b": 0.24,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.93,
+            "g": 0.84,
+            "b": 0.86,
+            "a": 1.0
+        },
+        "fogStart": 24.0,
+        "fogEnd": 70.0,
+        "background": {
+            "r": 0.95,
+            "g": 0.88,
+            "b": 0.9,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.62,
+            "g": 0.85,
+            "b": 0.5,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.45,
+            "g": 0.92,
+            "b": 0.88,
+            "a": 0.3
+        },
+        "waterDeep": {
+            "r": 0.05,
+            "g": 0.42,
+            "b": 0.5,
+            "a": 0.8
+        }
+    },
+    "ambient": [
+        {
+            "look": "koi",
+            "count": 7,
+            "groups": 2,
+            "discover": "Koi"
+        },
+        {
+            "look": "mandarin_duck",
+            "count": 2,
+            "groups": 1,
+            "discover": "MandarinDuck"
+        },
+        {
+            "look": "sawagani",
+            "count": 3,
+            "groups": 2,
+            "discover": "SawaganiCrab"
+        },
+        {
+            "look": "swallow",
+            "count": 4,
+            "groups": 2,
+            "discover": "Swallow"
+        },
+        {
+            "look": "strider",
+            "count": 10,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "damselfly",
+            "count": 8,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "red_dragonfly",
+            "count": 4,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "midges",
+            "count": 30,
+            "groups": 2,
+            "discover": ""
+        }
+    ],
+    "petals": 60,
+    "crystals": 0,
+    "troutLeap": false,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0
+}

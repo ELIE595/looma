@@ -85,6 +85,9 @@ namespace Looma
         public bool frog;
         public int turtles, herons, salamanders, baskingRocks;
         public int otters, squirrels, shrimpPockets;
+        public bool troutLeap;
+        public int crystals;
+        public int petals;               // Dimerss : pétales de cerisier qui flottent et rendent les courants visibles             // Stony 06 : grappes de cristaux à allumer (3 allumées = poisson de cristal)           // Stony 05 : une vague au pied de la cascade fait sauter les truites jusqu'en haut
         public int rootWalls;            // racines immergées : murs de racines qui guident les courants
 
         // Ambiance
@@ -143,7 +146,8 @@ namespace Looma
             {
                 var l = new System.Collections.Generic.List<SpeciesId>();
                 if (ambient != null) foreach (var e in ambient)
-                    if (e != null && !string.IsNullOrEmpty(e.discover) && Enum.TryParse(e.discover, out SpeciesId sp) && !l.Contains(sp)) l.Add(sp);
+                    if (e != null && !string.IsNullOrEmpty(e.discover) && Enum.TryParse(e.discover, out SpeciesId sp) && !l.Contains(sp)
+                        && (species == null || Array.IndexOf(species, e.discover) < 0)) l.Add(sp); // une espèce principale n'est pas « rare »
                 return l.ToArray();
             }
         }

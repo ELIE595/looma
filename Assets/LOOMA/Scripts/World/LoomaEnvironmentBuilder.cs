@@ -117,6 +117,7 @@ namespace Looma
             bool glade = LoomaLayout.Current.shadedGlade; // sous-bois : canopée dense autour de l'étang
             BuildTrees(glade ? 30 : 20);
             BuildEdgeTrees(glade ? 16 : 10);
+            if (LoomaLayout.Current.universe == "dimerss") BuildBlossoms(); // Dimerss : houppiers de cerisiers en fleurs
             BuildBushes(glade ? 42 : 36);
             BuildFerns(glade ? 85 : 70);
             BuildTreeUndergrowth(2);
@@ -513,6 +514,28 @@ namespace Looma
             _treeSpots.Add(new Vector4(p.x, p.z, h * 0.5f, 0f));
             Occupy(p);
             return true;
+        }
+
+        /// <summary>Dimerss : nuages de fleurs roses posés sur les houppiers (forme provisoire, style diorama).</summary>
+        void BuildBlossoms()
+        {
+            foreach (var t in _treeSpots)
+            {
+                float h = t.z * 2f, crown = t.z;
+                if (h < 2.2f) continue;
+                int n = 5 + (int)(R() * 4f);
+                for (int i = 0; i < n; i++)
+                {
+                    float a = R() * Mathf.PI * 2f, rr = R(0.1f, 0.75f) * crown;
+                    Vector3 c = new Vector3(t.x + Mathf.Cos(a) * rr, 0f, t.y + Mathf.Sin(a) * rr);
+                    c.y = LoomaTerrainShape.Height(t.x, t.y) + h * R(0.62f, 0.9f);
+                    float sz = crown * R(0.28f, 0.45f);
+                    Color pink = Color.Lerp(new Color(1f, 0.78f, 0.86f), new Color(0.98f, 0.62f, 0.76f), R()); pink.a = 0.35f;
+                    Color white = new Color(1f, 0.94f, 0.96f, 0.35f);
+                    var m = Matrix4x4.TRS(c, Quaternion.Euler(0f, R() * 360f, 0f), new Vector3(sz, sz * 0.7f, sz));
+                    _foliage.AddBlob(m, 1, 0.25f, 2.5f, (int)(R() * 1000f), false, (d, nrm) => d.y > 0.4f ? white : pink);
+                }
+            }
         }
 
         void AddTree(Vector3 p, float height, int seed)

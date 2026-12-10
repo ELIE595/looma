@@ -24,6 +24,9 @@ namespace Looma
         float _curious; Vector3 _curiousPoint;
         float _riseTimer; bool _rising;
         float _depthBias;
+        // Stony 05 : saut de la cascade
+        bool _leaping; float _leapT, _hidden; Vector3 _leapFrom, _leapTo;
+        static bool LeapLevel => LoomaLayout.Current != null && LoomaLayout.Current.troutLeap;
 
         public void Setup(SpeciesId id, Mesh body, Mesh tail, float tailPivotZ, Material mat, float len)
         {
@@ -73,6 +76,16 @@ namespace Looma
 
         void OnWave(Vector3 p, float strength, bool onWater)
         {
+            if (_leaping || _hidden > 0f) return;
+            if (canRise && LeapLevel && onWater && strength > 0.3f)
+            {
+                Vector3 foot = LoomaTerrainShape.FallFoot;
+                if (Vector3.Distance(Flat(p), Flat(foot)) < 4f && Vector3.Distance(Flat(transform.position), Flat(foot)) < 5f)
+                {
+                    StartLeap();
+                    return;
+                }
+            }
             float range = 2f + 4f * strength;
             if (Vector3.Distance(Flat(p), Flat(transform.position)) < range) Flee(p, 1.2f + strength);
         }
@@ -93,10 +106,55 @@ namespace Looma
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
 
+        void StartLeap()
+        {
+            _leaping = true;
+            _leapT = 0f;
+            _leapFrom = transform.position;
+            Vector3 lip = LoomaTerrainShape.FallLip;
+            Vector2 back = LoomaTerrainShape.FallBackDir;
+            _leapTo = new Vector3(lip.x + back.x * 0.35f, lip.y - 0.05f, lip.z + back.y * 0.35f);
+            LoomaWater.Instance?.Disturb(_leapFrom, 0.3f, -0.1f);
+            LoomaAudio.Play("splash", 0.5f, 0.1f);
+        }
+
+        void UpdateLeap(float dt)
+        {
+            _leapT += dt / 1.2f;
+            float t = Mathf.Clamp01(_leapT);
+            Vector3 pos = Vector3.Lerp(_leapFrom, _leapTo, t);
+            pos.y += Mathf.Sin(t * Mathf.PI) * 0.9f;                       // bel arc au-dessus de la chute
+            Vector3 dir = pos - transform.position;
+            transform.position = pos;
+            if (dir.sqrMagnitude > 1e-6f) transform.rotation = Quaternion.LookRotation(dir);
+            _wiggle += dt * 30f;
+            if (_tail != null) _tail.localRotation = Quaternion.Euler(0f, Mathf.Sin(_wiggle) * 35f, 0f);
+            if (t < 1f) return;
+            _leaping = false;
+            LoomaAudio.Play("splash", 0.4f, 0.1f);
+            LoomaDiscovery.Discover(species);                               // la truite a remonté la cascade
+            _hidden = Random.Range(4f, 7f);                                 // elle remonte vers la source, puis une autre arrive
+            foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = false;
+        }
+
+        void Respawn()
+        {
+            Rect r = LoomaTerrainShape.WaterRect;
+            for (int i = 0; i < 40; i++)
+            {
+                float x = Random.Range(r.xMin, r.xMax), z = Random.Range(r.yMin, r.yMax);
+                if (LoomaTerrainShape.WaterDepth(x, z) > minDepth + 0.2f) { transform.position = new Vector3(x, -0.3f, z); break; }
+            }
+            foreach (var rd in GetComponentsInChildren<Renderer>()) rd.enabled = true;
+            _vel = Vector3.zero;
+            PickTarget();
+        }
+
         void PickTarget()
         {
             Rect r = LoomaTerrainShape.WaterRect;
             Vector3 p = transform.position;
+            if (canRise && LeapLevel && Random.value < 0.5f) p = LoomaTerrainShape.FallFoot; // les truites aiment le pied de la cascade
             for (int i = 0; i < 20; i++)
             {
                 // de préférence pas trop loin
@@ -116,6 +174,8 @@ namespace Looma
         void Update()
         {
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
+            if (_hidden > 0f) { _hidden -= dt; if (_hidden <= 0f) Respawn(); return; }
+            if (_leaping) { UpdateLeap(dt); return; }
             Vector3 p = transform.position;
             _retarget -= dt;
             _flee -= dt;

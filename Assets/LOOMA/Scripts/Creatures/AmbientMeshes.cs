@@ -83,6 +83,29 @@ namespace Looma
             return mb.ToMesh("AMB_Tadpole");
         }
 
+        /// <summary>Serpent (couleuvre) : corps long et fin en tubes, tête un peu plus large, collier clair.</summary>
+        public static Mesh Snake(float size, Color c, Color collar)
+        {
+            var mb = new MeshBuilder();
+            mb.AddBlob(M(new Vector3(0f, 0f, 0.46f), new Vector3(0.05f, 0.035f, 0.07f), size), 0, 0f, 1f, 21, false, (d, n) => A0(c));
+            mb.AddTube(new Vector3(0f, 0f, 0.36f) * size, new Vector3(0f, 0f, 0.42f) * size, 0.035f * size, 0.04f * size, 6, A0(collar), A0(collar));
+            mb.AddTube(new Vector3(0f, 0f, -0.55f) * size, new Vector3(0f, 0f, 0.37f) * size, 0.006f * size, 0.034f * size, 6, A0(c), A0(c));
+            return mb.ToMesh("AMB_Snake");
+        }
+
+        /// <summary>Lézard des murailles : corps fin, quatre pattes, longue queue.</summary>
+        public static Mesh Lizard(float size, Color c, Color belly)
+        {
+            var mb = new MeshBuilder();
+            mb.AddBlob(M(new Vector3(0f, 0f, 0.05f), new Vector3(0.09f, 0.05f, 0.22f), size), 1, 0f, 1f, 22, false, (d, n) => A0(d.y < -0.3f ? belly : c));
+            mb.AddBlob(M(new Vector3(0f, 0.01f, 0.32f), new Vector3(0.06f, 0.04f, 0.09f), size), 0, 0f, 1f, 23, false, (d, n) => A0(c));
+            mb.AddTube(new Vector3(0f, 0f, -0.15f) * size, new Vector3(0f, 0f, -0.75f) * size, 0.04f * size, 0.005f * size, 4, A0(c), A0(c));
+            foreach (float sx in new[] { -1f, 1f })
+                foreach (float sz in new[] { 0.18f, -0.1f })
+                    mb.AddTube(new Vector3(sx * 0.05f, -0.01f, sz) * size, new Vector3(sx * 0.15f, -0.04f, sz + 0.03f) * size, 0.015f * size, 0.01f * size, 3, A0(c), A0(c));
+            return mb.ToMesh("AMB_Lizard");
+        }
+
         public static Mesh Stick(float size, Color c)
         {
             var mb = new MeshBuilder();

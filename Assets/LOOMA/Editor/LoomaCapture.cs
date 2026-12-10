@@ -94,7 +94,7 @@ namespace Looma.EditorTools
             var tex = new Texture2D(1, 1, TextureFormat.RGBA32, false);
             void Frame()
             {
-                LoomaAmbientFauna.Instance?.EditorFrame(cam, 1f / 30f);
+                LoomaAmbientFauna.Instance?.EditorFrame(cam, 1f / 30f); LoomaPetals.Instance?.EditorFrame(cam, 1f / 30f);
                 cam.Render();
                 RenderTexture.active = rt;
                 tex.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); // attend la fin du rendu GPU
@@ -192,7 +192,7 @@ namespace Looma.EditorTools
             var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
             cam.targetTexture = rt;
             cam.aspect = width / (float)height;
-            LoomaAmbientFauna.Instance?.EditorFrame(cam, 0.5f);
+            LoomaAmbientFauna.Instance?.EditorFrame(cam, 0.5f); LoomaPetals.Instance?.EditorFrame(cam, 0.5f);
             cam.Render();
             RenderTexture.active = rt;
             var tex = new Texture2D(width, height, TextureFormat.RGB24, false);

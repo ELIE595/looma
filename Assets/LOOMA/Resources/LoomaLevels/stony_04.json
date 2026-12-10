@@ -25,7 +25,7 @@
     "scene": "Stony_04_LivingRoots",
     "levelKey": "level_04",
     "completeKey": "complete_body_04",
-    "nextScene": "",
+    "nextScene": "Stony_05_TheGreatWaterfall",
     "streamPath": [
         {
             "x": -9.0,

@@ -1,0 +1,251 @@
+{
+    "id": "dimerss_06",
+    "universe": "dimerss",
+    "universeName": {
+        "fr": "DIMERSS",
+        "en": "DIMERSS",
+        "es": "DIMERSS"
+    },
+    "title": {
+        "fr": "06 — Blossom Summit",
+        "en": "06 — Blossom Summit",
+        "es": "06 — Blossom Summit"
+    },
+    "completeText": {
+        "fr": "Tu as découvert toutes les espèces de Blossom Summit.",
+        "en": "You discovered every species of Blossom Summit.",
+        "es": "Descubriste todas las especies de Blossom Summit."
+    },
+    "mainDiscovery": {
+        "fr": "Au sommet fleuri, guide les pétales jusqu'au bassin : la grue du Japon vient danser.",
+        "en": "On the blossoming summit, guide the petals to the pool: the red-crowned crane comes to dance.",
+        "es": "En la cumbre florida, guía los pétalos hasta el estanque: la grulla viene a bailar."
+    },
+    "scene": "Dimerss_06_BlossomSummit",
+    "number": 6,
+    "levelKey": "",
+    "completeKey": "",
+    "nextScene": "",
+    "streamPath": [
+        {
+            "x": -8.600000381469727,
+            "y": 9.0
+        },
+        {
+            "x": -6.599999904632568,
+            "y": 7.300000190734863
+        },
+        {
+            "x": -4.599999904632568,
+            "y": 7.5
+        },
+        {
+            "x": -2.700000047683716,
+            "y": 5.699999809265137
+        },
+        {
+            "x": -1.5,
+            "y": 3.4000000953674316
+        },
+        {
+            "x": -0.30000001192092896,
+            "y": 1.600000023841858
+        },
+        {
+            "x": 1.0,
+            "y": 0.20000000298023224
+        }
+    ],
+    "widthStart": 0.699999988079071,
+    "widthEnd": 1.100000023841858,
+    "bedDepth": 0.41999998688697815,
+    "streamSpeed": 0.550000011920929,
+    "rapids": [],
+    "fordSegment": 3,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 1.2000000476837158,
+        "y": -1.600000023841858
+    },
+    "poolRadii": {
+        "x": 4.400000095367432,
+        "y": 3.4000000953674316
+    },
+    "poolDepth": 1.4500000476837158,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -10.800000190734863,
+        "y": -6.599999904632568,
+        "width": 18.200000762939453,
+        "height": 17.799999237060547
+    },
+    "fallHeight": 1.2999999523162842,
+    "logA": {
+        "x": 5.599999904632568,
+        "y": 0.0,
+        "z": 2.200000047683716
+    },
+    "logB": {
+        "x": 8.399999618530273,
+        "y": 0.0,
+        "z": 0.4000000059604645
+    },
+    "camTarget": {
+        "x": 0.6000000238418579,
+        "y": 0.0,
+        "z": -0.800000011920929
+    },
+    "camYaw": -18.0,
+    "camDistance": 11.0,
+    "panMin": {
+        "x": -7.0,
+        "y": -5.5
+    },
+    "panMax": {
+        "x": 7.0,
+        "y": 7.5
+    },
+    "species": [
+        "RedCrownedCrane",
+        "Mejiro",
+        "JapaneseHare",
+        "GreenPheasant"
+    ],
+    "minnows": 0,
+    "trout": 0,
+    "dragonflies": 0,
+    "butterflies": 0,
+    "kingfishers": 0,
+    "lilyPads": 11,
+    "reeds": 24,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 0,
+    "waterDamping": 0.9860000014305115,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 1.0,
+            "g": 0.93,
+            "b": 0.88,
+            "a": 1.0
+        },
+        "sunIntensity": 1.35,
+        "shadowStrength": 0.7,
+        "ambientSky": {
+            "r": 0.7,
+            "g": 0.74,
+            "b": 0.84,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.6,
+            "g": 0.58,
+            "b": 0.62,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.34,
+            "g": 0.3,
+            "b": 0.28,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.88,
+            "g": 0.88,
+            "b": 0.94,
+            "a": 1.0
+        },
+        "fogStart": 26.0,
+        "fogEnd": 80.0,
+        "background": {
+            "r": 0.9,
+            "g": 0.9,
+            "b": 0.96,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.6,
+            "g": 0.82,
+            "b": 0.52,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.45,
+            "g": 0.92,
+            "b": 0.88,
+            "a": 0.3
+        },
+        "waterDeep": {
+            "r": 0.05,
+            "g": 0.42,
+            "b": 0.5,
+            "a": 0.8
+        }
+    },
+    "ambient": [
+        {
+            "look": "crane",
+            "count": 2,
+            "groups": 1,
+            "discover": "RedCrownedCrane"
+        },
+        {
+            "look": "mejiro",
+            "count": 4,
+            "groups": 2,
+            "discover": "Mejiro"
+        },
+        {
+            "look": "jp_hare",
+            "count": 2,
+            "groups": 2,
+            "discover": "JapaneseHare"
+        },
+        {
+            "look": "green_pheasant",
+            "count": 2,
+            "groups": 1,
+            "discover": "GreenPheasant"
+        },
+        {
+            "look": "koi",
+            "count": 5,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "red_dragonfly",
+            "count": 6,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "bee",
+            "count": 6,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "cabbage_white",
+            "count": 4,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "midges",
+            "count": 30,
+            "groups": 2,
+            "discover": ""
+        }
+    ],
+    "petals": 60,
+    "crystals": 0,
+    "troutLeap": false,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0
+}

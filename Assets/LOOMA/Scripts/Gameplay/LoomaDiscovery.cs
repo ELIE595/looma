@@ -5,7 +5,9 @@ using UnityEngine;
 namespace Looma
 {
     public enum SpeciesId { Frog, Minnow, Trout, Dragonfly, Butterfly, Snail, Kingfisher, Turtle, Salamander, Heron, Otter, Squirrel, Shrimp,
-        Robin, Hedgehog, Wagtail, Crayfish, Woodpecker, StagBeetle }
+        Robin, Hedgehog, Wagtail, Crayfish, Woodpecker, StagBeetle, GrassSnake, WallLizard, CrystalFish,
+        // Dimerss
+        TreeFrog, RedDragonfly, BushWarbler, VariedTit, Koi, MandarinDuck, SawaganiCrab, Swallow, PondTurtle, LittleEgret, Loach, GiantSalamander, Ayu, JapaneseSquirrel, Higurashi, GenjiFirefly, Dipper, KajikaFrog, ScopsOwl, RedCrownedCrane, Mejiro, JapaneseHare, GreenPheasant }
 
     /// <summary>Fiche courte d'une espèce pour le prototype (la fiche complète vit dans LOOMA_WORLD_DATABASE.json).</summary>
     public struct SpeciesInfo
@@ -36,6 +38,32 @@ namespace Looma
             new SpeciesInfo { id = SpeciesId.Otter, key = "sp_otter", latin = "Lutra lutra", color = new Color(0.45f, 0.32f, 0.22f) },
             new SpeciesInfo { id = SpeciesId.Squirrel, key = "sp_squirrel", latin = "Sciurus vulgaris", color = new Color(0.82f, 0.42f, 0.18f) },
             new SpeciesInfo { id = SpeciesId.Shrimp, key = "sp_shrimp", latin = "Gammarus pulex", color = new Color(0.92f, 0.62f, 0.55f) },
+            new SpeciesInfo { id = SpeciesId.TreeFrog, key = "sp_tree_frog", latin = "Dryophytes japonicus", color = new Color(0.45f, 0.85f, 0.3f) },
+            new SpeciesInfo { id = SpeciesId.RedDragonfly, key = "sp_red_dragonfly", latin = "Sympetrum frequens", color = new Color(0.9f, 0.2f, 0.12f) },
+            new SpeciesInfo { id = SpeciesId.BushWarbler, key = "sp_bush_warbler", latin = "Horornis diphone", color = new Color(0.55f, 0.58f, 0.32f) },
+            new SpeciesInfo { id = SpeciesId.VariedTit, key = "sp_varied_tit", latin = "Sittiparus varius", color = new Color(0.85f, 0.45f, 0.2f) },
+            new SpeciesInfo { id = SpeciesId.Koi, key = "sp_koi", latin = "Cyprinus rubrofuscus", color = new Color(0.98f, 0.5f, 0.15f) },
+            new SpeciesInfo { id = SpeciesId.MandarinDuck, key = "sp_mandarin_duck", latin = "Aix galericulata", color = new Color(0.95f, 0.55f, 0.2f) },
+            new SpeciesInfo { id = SpeciesId.SawaganiCrab, key = "sp_sawagani", latin = "Geothelphusa dehaani", color = new Color(0.85f, 0.35f, 0.2f) },
+            new SpeciesInfo { id = SpeciesId.Swallow, key = "sp_swallow", latin = "Hirundo rustica", color = new Color(0.15f, 0.2f, 0.4f) },
+            new SpeciesInfo { id = SpeciesId.PondTurtle, key = "sp_pond_turtle", latin = "Mauremys japonica", color = new Color(0.5f, 0.42f, 0.28f) },
+            new SpeciesInfo { id = SpeciesId.LittleEgret, key = "sp_little_egret", latin = "Egretta garzetta", color = new Color(0.97f, 0.97f, 0.95f) },
+            new SpeciesInfo { id = SpeciesId.Loach, key = "sp_loach", latin = "Misgurnus anguillicaudatus", color = new Color(0.55f, 0.48f, 0.32f) },
+            new SpeciesInfo { id = SpeciesId.GiantSalamander, key = "sp_giant_salamander", latin = "Andrias japonicus", color = new Color(0.42f, 0.34f, 0.24f) },
+            new SpeciesInfo { id = SpeciesId.Ayu, key = "sp_ayu", latin = "Plecoglossus altivelis", color = new Color(0.75f, 0.8f, 0.7f) },
+            new SpeciesInfo { id = SpeciesId.JapaneseSquirrel, key = "sp_jp_squirrel", latin = "Sciurus lis", color = new Color(0.55f, 0.4f, 0.3f) },
+            new SpeciesInfo { id = SpeciesId.Higurashi, key = "sp_higurashi", latin = "Tanna japonensis", color = new Color(0.4f, 0.5f, 0.3f) },
+            new SpeciesInfo { id = SpeciesId.GenjiFirefly, key = "sp_genji_firefly", latin = "Luciola cruciata", color = new Color(0.85f, 1.0f, 0.35f) },
+            new SpeciesInfo { id = SpeciesId.Dipper, key = "sp_dipper", latin = "Cinclus pallasii", color = new Color(0.35f, 0.25f, 0.18f) },
+            new SpeciesInfo { id = SpeciesId.KajikaFrog, key = "sp_kajika_frog", latin = "Buergeria buergeri", color = new Color(0.5f, 0.48f, 0.4f) },
+            new SpeciesInfo { id = SpeciesId.ScopsOwl, key = "sp_scops_owl", latin = "Otus sunia", color = new Color(0.5f, 0.42f, 0.32f) },
+            new SpeciesInfo { id = SpeciesId.RedCrownedCrane, key = "sp_crane", latin = "Grus japonensis", color = new Color(0.95f, 0.95f, 0.93f) },
+            new SpeciesInfo { id = SpeciesId.Mejiro, key = "sp_mejiro", latin = "Zosterops japonicus", color = new Color(0.6f, 0.75f, 0.3f) },
+            new SpeciesInfo { id = SpeciesId.JapaneseHare, key = "sp_jp_hare", latin = "Lepus brachyurus", color = new Color(0.62f, 0.5f, 0.38f) },
+            new SpeciesInfo { id = SpeciesId.GreenPheasant, key = "sp_green_pheasant", latin = "Phasianus versicolor", color = new Color(0.2f, 0.45f, 0.35f) },
+            new SpeciesInfo { id = SpeciesId.CrystalFish, key = "sp_crystal_fish", latin = "Crystallichthys loomae (espèce imaginaire)", color = new Color(0.55f, 0.95f, 1f) },
+            new SpeciesInfo { id = SpeciesId.GrassSnake, key = "sp_grass_snake", latin = "Natrix helvetica", color = new Color(0.4f, 0.48f, 0.25f) },
+            new SpeciesInfo { id = SpeciesId.WallLizard, key = "sp_wall_lizard", latin = "Podarcis muralis", color = new Color(0.55f, 0.48f, 0.32f) },
             new SpeciesInfo { id = SpeciesId.Robin, key = "sp_robin", latin = "Erithacus rubecula", color = new Color(0.95f, 0.45f, 0.15f) },
             new SpeciesInfo { id = SpeciesId.Hedgehog, key = "sp_hedgehog", latin = "Erinaceus europaeus", color = new Color(0.55f, 0.42f, 0.3f) },
             new SpeciesInfo { id = SpeciesId.Wagtail, key = "sp_wagtail", latin = "Motacilla cinerea", color = new Color(0.98f, 0.88f, 0.25f) },

@@ -17,4 +17,6 @@ Aucun code à modifier : le jeu les charge tout seul. Un son absent = silence.
 Sons de la faune d'ambiance (facultatifs, provisoires en attendant) :
 
   woodpecker_drum  tambourinage du pic épeiche (indice pour le trouver)
+  crystal_chime    tintement d'un cristal qu'on allume (Stony 06)
+  crystal_fish     petite mélodie quand le poisson-cristal apparaît (Stony 06)
   wings_flap       envol d'oiseaux quand on touche fort près d'eux
