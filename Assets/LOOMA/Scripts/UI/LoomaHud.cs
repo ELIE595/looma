@@ -48,7 +48,7 @@ namespace Looma
 
         void OnDiscovered(SpeciesInfo s)
         {
-            UI.Card = s; UI.CardTimer = 5.5f;
+            UI.Card = s; UI.CardTimer = LoomaHudUI.CardDuration;
             UI.CheckCharacters(); // une découverte peut terminer la mission d'un personnage
         }
 

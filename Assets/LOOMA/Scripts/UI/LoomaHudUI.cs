@@ -31,6 +31,14 @@ namespace Looma
 
         bool _tasksOpen;
         float _hintTimer; int _hintIndex;
+        // Écran épuré (retour d'Elie, v0.9 : « l'écran est surchargé ») : une seule information à la fois,
+        // messages courts qui s'effacent vite, rien au centre de l'écran.
+        public const float CardDuration = 3.2f;   // fiche de découverte compacte
+        const float HintIdle = 7f;                 // une astuce n'apparaît qu'après 7 s sans toucher l'écran
+        const float HintShow = 4f;
+        const float TitleShow = 4f;                // le nom du niveau s'efface après 4 s
+        float _lastInput = -100f, _levelStart = -1f;
+        static bool ShowFps => PlayerPrefs.GetInt("looma_show_fps", 0) == 1;
         readonly Queue<LoomaMissions.Character> _newChars = new Queue<LoomaMissions.Character>();
         readonly HashSet<string> _knownComplete = new HashSet<string>();
         bool _knownInit;
@@ -112,6 +120,8 @@ namespace Looma
             if (!_knownInit) CheckCharacters();
             var safe = T.Safe;
             var e = Event.current;
+            if (_levelStart < 0f) { _levelStart = Time.unscaledTime; _lastInput = Time.unscaledTime; }
+            if (e.type == EventType.MouseDown || e.type == EventType.MouseDrag || e.type == EventType.TouchDown) _lastInput = Time.unscaledTime;
             bool overlay = Paused || _newChars.Count > 0 || (CompleteShown && !CompleteDismissed && CardTimer <= 1.5f);
             if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape)
             {
@@ -141,38 +151,49 @@ namespace Looma
             // --- Titre du niveau (centre haut), très léger
             var lay = LoomaLayout.Current;
             float tw = pr.x - x - T.U(8f);
-            K.Text(new Rect(x, top + T.U(2f), tw, T.U(18f)), lay.UniverseName.ToUpperInvariant(), T.SizeCaption + 1f, K.Weight.SemiBold, T.A(T.Text, 0.75f), TextAnchor.MiddleLeft, true);
-            K.Text(new Rect(x, top + T.U(20f), tw, T.U(28f)), StripNumber(lay.Title), T.SizeTitle - 2f, K.Weight.Bold, T.Text, TextAnchor.MiddleLeft, true);
+            float ta = 1f - Mathf.Clamp01((Time.unscaledTime - _levelStart - TitleShow) / 0.8f);
+            if (ta > 0.01f)
+            {
+                K.Text(new Rect(x, top + T.U(2f), tw, T.U(18f)), lay.UniverseName.ToUpperInvariant(), T.SizeCaption + 1f, K.Weight.SemiBold, T.A(T.Text, 0.75f * ta), TextAnchor.MiddleLeft, true);
+                K.Text(new Rect(x, top + T.U(20f), tw, T.U(28f)), StripNumber(lay.Title), T.SizeTitle - 2f, K.Weight.Bold, T.A(T.Text, ta), TextAnchor.MiddleLeft, true);
+            }
 
-            // --- Ligne 2 : découvertes (touchable → liste) + score
-            float y2 = top + bh + T.U(10f);
-            float dw = Mathf.Min(T.U(230f), (right - left) * 0.6f), ph = T.U(56f);
+            // --- Ligne 2 : une seule pastille compacte = découvertes (touchable → liste) + score
+            float y2 = top + bh + T.U(8f), ph = T.U(44f);
+            string score = RunScore.ToString("N0");
+            float isz = T.U(24f), barW = T.U(84f);
+            float rareW = T.U(16f) * LoomaDiscovery.RareTotal;
+            float scoreW = K.TextWidth(score, 17f, K.Weight.Bold);
+            float dw = T.U(10f) + isz + T.U(8f) + barW + (rareW > 0f ? T.U(6f) + rareW : 0f) + T.U(14f) + T.U(1f) + T.U(12f) + isz + T.U(6f) + scoreW + T.U(14f);
+            dw = Mathf.Min(dw, right - left);
             var dr = new Rect(left, y2, dw, ph); Reg(dr);
             float dp = 0f; bool tap = !overlay && K.ButtonLogic(dr, "hud_disc", out dp);
             if (tap) _tasksOpen = !_tasksOpen;
             var drr = K.Scale(dr, 1f - 0.03f * dp);
-            K.Panel(drr, K.Surface.GlassLite, 14f, false);
-            float isz = T.U(30f);
-            K.IconAt(new Rect(drr.x + T.U(12f), drr.center.y - isz * 0.5f, isz, isz), Icon.Leaf, Color.Lerp(T.Primary, Color.white, 0.35f));
-            float bx = drr.x + T.U(52f);
-            K.Text(new Rect(bx, drr.y + T.U(6f), T.U(80f), T.U(22f)), LoomaDiscovery.Count + "/" + LoomaDiscovery.Total, 17f, K.Weight.Bold, T.Text);
-            var bar = new Rect(bx, drr.y + T.U(34f), drr.xMax - bx - T.U(14f), T.U(9f));
-            K.Progress(bar, LoomaDiscovery.Total > 0 ? LoomaDiscovery.Count / (float)LoomaDiscovery.Total : 0f, "hud_bar");
-            float sx = drr.xMax - T.U(12f) - T.U(20f) * LoomaDiscovery.RareTotal;
-            foreach (var s2 in LoomaDiscovery.Rare)
+            K.Panel(drr, K.Surface.GlassLite, 22f, false);
+            float cx = drr.x + T.U(10f);
+            K.IconAt(new Rect(cx, drr.center.y - isz * 0.5f, isz, isz), Icon.Leaf, Color.Lerp(T.Primary, Color.white, 0.35f));
+            cx += isz + T.U(8f);
+            K.Text(new Rect(cx, drr.y + T.U(4f), barW, T.U(20f)), LoomaDiscovery.Count + "/" + LoomaDiscovery.Total, 15f, K.Weight.Bold, T.Text);
+            K.Progress(new Rect(cx, drr.y + T.U(27f), barW, T.U(7f)), LoomaDiscovery.Total > 0 ? LoomaDiscovery.Count / (float)LoomaDiscovery.Total : 0f, "hud_bar");
+            cx += barW;
+            if (rareW > 0f)
             {
-                bool f = LoomaDiscovery.IsRareFound(s2.id);
-                K.IconAt(new Rect(sx, drr.y + T.U(8f), T.U(18f), T.U(18f)), Icon.Sparkle, f ? T.Accent : new Color(1f, 1f, 1f, 0.3f));
-                sx += T.U(20f);
+                cx += T.U(6f);
+                foreach (var s2 in LoomaDiscovery.Rare)
+                {
+                    bool f = LoomaDiscovery.IsRareFound(s2.id);
+                    K.IconAt(new Rect(cx, drr.center.y - T.U(7f), T.U(14f), T.U(14f)), Icon.Sparkle, f ? T.Accent : new Color(1f, 1f, 1f, 0.3f));
+                    cx += T.U(16f);
+                }
             }
-            string score = RunScore.ToString("N0");
-            float sw = Mathf.Max(T.U(110f), K.TextWidth(score, 22f, K.Weight.Bold) + T.U(66f));
-            var scr = new Rect(right - sw, y2, sw, ph); Reg(scr);
-            K.Panel(scr, K.Surface.GlassLite, 14f, false);
-            var gem = new Rect(scr.x + T.U(12f), scr.center.y - T.U(15f), T.U(30f), T.U(30f));
-            K.Tex(K.Scale(gem, 1.6f), LoomaUITextures.SoftDot(), T.A(T.Secondary, 0.35f));
+            cx += T.U(14f);
+            K.Tex(new Rect(cx, drr.y + T.U(10f), T.U(1f), drr.height - T.U(20f)), Texture2D.whiteTexture, T.A(T.Text, 0.18f));
+            cx += T.U(1f) + T.U(12f);
+            var gem = new Rect(cx, drr.center.y - isz * 0.5f, isz, isz);
             K.IconAt(gem, Icon.Shard, T.SecondaryLight);
-            K.Text(new Rect(gem.xMax + T.U(8f), scr.y, scr.xMax - gem.xMax - T.U(12f), scr.height), score, 22f, K.Weight.Bold, T.Text);
+            cx = gem.xMax + T.U(6f);
+            K.Text(new Rect(cx, drr.y, drr.xMax - cx - T.U(8f), drr.height), score, 17f, K.Weight.Bold, T.Text);
 
             // --- Marée (Mangrove World)
             float y3 = y2 + ph + T.U(8f);
@@ -180,7 +201,8 @@ namespace Looma
             {
                 string tide = LoomaTide.Level01 > 0.66f ? LoomaLoc.Get("tide_high") : LoomaTide.Level01 < 0.33f ? LoomaLoc.Get("tide_low") : LoomaLoc.Get("tide_mid");
                 float cw = K.ChipWidth(tide, T.U(26f));
-                K.Chip(new Rect(right - cw, y3, cw, T.U(26f)), tide, T.A(T.Background, 0.55f), T.Text);
+                float ty = right - cw > dr.xMax + T.U(8f) ? y2 + (ph - T.U(26f)) * 0.5f : y3; // sur la même ligne si la place le permet
+                K.Chip(new Rect(right - cw, ty, cw, T.U(26f)), tide, T.A(T.Background, 0.55f), T.Text);
             }
 
             if (_tasksOpen && !overlay && CardTimer <= 0f) DrawTasks(new Rect(left, y3, Mathf.Min(T.U(320f), right - left), 0f));
@@ -189,7 +211,7 @@ namespace Looma
             if (CardTimer > 0f) DrawDiscoveryCard();
 
             // Images par seconde (tests sur téléphone) : discret, masqué derrière les fenêtres
-            if (!overlay) K.Text(new Rect(left, safe.yMax - T.U(20f), T.U(200f), T.U(16f)), Mathf.RoundToInt(Fps) + " fps · " + LoomaLoc.Get("prototype"), T.SizeCaption - 2f, K.Weight.Regular, T.A(T.TextMuted, 0.7f), TextAnchor.MiddleLeft, true);
+            if (!overlay && ShowFps) K.Text(new Rect(left, safe.yMax - T.U(20f), T.U(200f), T.U(16f)), Mathf.RoundToInt(Fps) + " fps · " + LoomaLoc.Get("prototype"), T.SizeCaption - 2f, K.Weight.Regular, T.A(T.TextMuted, 0.7f), TextAnchor.MiddleLeft, true);
 
             // --- Fenêtres
             if (CompleteShown && !CompleteDismissed && CardTimer <= 1.5f && _newChars.Count == 0) DrawVictory();
@@ -241,12 +263,22 @@ namespace Looma
             if (!LoomaGestures.UsedDrag) hints.Add("hint_drag");
             if (LoomaDiscovery.Count == 0) hints.Add("hint_animal");
             if (!LoomaGestures.UsedCamera && LoomaGestures.UsedTap) hints.Add("hint_camera");
-            _hintTimer -= Event.current.type == EventType.Repaint ? Mathf.Min(Time.unscaledDeltaTime, 0.1f) : 0f;
-            if (hints.Count == 0 || CardTimer > 0f || Paused) return;
-            if (_hintTimer <= 0f) { _hintTimer = 4.5f; _hintIndex++; }
+            // Une seule astuce, seulement quand le joueur ne touche plus l'écran depuis HintIdle secondes
+            // (et une fois au début du niveau). Elle s'efface dès qu'il touche l'écran.
+            if (hints.Count == 0 || CardTimer > 0f || Paused) { _hintTimer = 0f; return; }
+            float idle = Time.unscaledTime - _lastInput;
+            bool start = Time.unscaledTime - _levelStart < 2f && Time.unscaledTime - _levelStart > 1.5f; // première astuce au début du niveau
+            if (_hintTimer <= 0f)
+            {
+                if (!(start || idle > HintIdle)) return;
+                _hintTimer = HintShow; _hintIndex++;
+            }
+            if (idle < 0.2f && HintShow - _hintTimer > 0.5f) _hintTimer = Mathf.Min(_hintTimer, 0.3f); // toucher l'écran efface l'astuce
+            if (Event.current.type == EventType.Repaint) _hintTimer -= Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+            if (_hintTimer <= 0f) { _hintTimer = 0f; if (idle > HintIdle) _lastInput = Time.unscaledTime - HintIdle + 12f; return; } // pause de 12 s avant la suivante
             string key = hints[_hintIndex % hints.Count];
             string text = LoomaLoc.Get(key);
-            float a = Mathf.Clamp01(Mathf.Min(_hintTimer, 4.5f - _hintTimer) * 2.5f);
+            float a = Mathf.Clamp01(Mathf.Min(_hintTimer, HintShow - _hintTimer) * 3f);
             var col = T.Column();
             float w = Mathf.Min(col.width, K.TextWidth(text, T.SizeBody, K.Weight.SemiBold) + T.U(70f));
             var r = new Rect(col.center.x - w * 0.5f, T.Safe.yMax - T.U(96f) + (1f - a) * T.U(10f), w, T.U(48f));
@@ -261,25 +293,25 @@ namespace Looma
 
         void DrawDiscoveryCard()
         {
-            float a = Mathf.Clamp01(Mathf.Min(CardTimer, 5.5f - CardTimer) * 3f);
-            var col = T.Column();
-            float h = T.U(150f);
-            var r = new Rect(col.x, T.Safe.y + T.U(116f) - (1f - K.EaseOutCubic(a)) * T.U(40f), col.width, h); // sous le HUD, loin des pouvoirs et de l'eau centrale
-            Reg(r);
-            var c = GUI.color; GUI.color = new Color(c.r, c.g, c.b, c.a * a);
-            K.Glow(r, T.A(Card.color, 0.35f), T.Radius, 16f);
-            K.Panel(r, K.Surface.Glass, T.Radius);
-            float d = T.U(70f);
-            var dr = new Rect(r.x + T.U(16f), r.y + T.U(16f), d, d);
-            K.Tex(K.Scale(dr, 1.5f), LoomaUITextures.SoftDot(), T.A(Card.color, 0.5f));
-            K.Tex(dr, LoomaUITextures.Disc(), Card.color);
-            K.IconAt(K.Scale(dr, 0.5f), LoomaDiscovery.IsRareFound(Card.id) ? Icon.Sparkle : Icon.Leaf, Color.white);
-            float x = dr.xMax + T.U(14f), w = r.xMax - x - T.U(14f);
+            // Bandeau compact (une ligne, 3 s) sous la pastille du haut : il ne cache ni l'eau ni le centre de l'écran.
+            // Le détail de l'espèce (fait, nom latin) reste dans le carnet.
+            float a = Mathf.Clamp01(Mathf.Min(CardTimer, CardDuration - CardTimer) * 4f);
             bool rare = LoomaDiscovery.IsRareFound(Card.id);
-            K.Text(new Rect(x, r.y + T.U(14f), w, T.U(16f)), LoomaLoc.Get(rare ? "rare_label" : "new_species").ToUpperInvariant(), T.SizeCaption - 1f, K.Weight.Bold, rare ? T.Accent : T.SecondaryLight);
-            K.Text(new Rect(x, r.y + T.U(30f), w, T.U(28f)), LoomaLoc.Get(Card.key), T.SizeHeading + 2f, K.Weight.Bold, T.Text);
-            K.Text(new Rect(x, r.y + T.U(56f), w, T.U(18f)), Card.latin, T.SizeCaption, K.Weight.Regular, T.TextMuted);
-            K.Text(new Rect(r.x + T.U(16f), dr.yMax + T.U(8f), r.width - T.U(32f), r.yMax - dr.yMax - T.U(14f)), LoomaLoc.Get(Card.key + "_fact"), T.SizeCaption + 1f, K.Weight.Regular, T.Text, TextAnchor.UpperLeft, false, true);
+            string label = LoomaLoc.Get(rare ? "rare_label" : "new_species");
+            string name = LoomaLoc.Get(Card.key);
+            var col = T.Column();
+            float h = T.U(52f), d = T.U(34f);
+            float w = Mathf.Min(col.width, Mathf.Max(K.TextWidth(name, T.SizeBody + 1f, K.Weight.Bold), K.TextWidth(label, T.SizeCaption - 1f, K.Weight.Bold)) + d + T.U(40f));
+            float y = T.Safe.y + T.U(8f) + T.U(52f) + T.U(8f) + T.U(44f) + T.U(10f);
+            var r = new Rect(col.center.x - w * 0.5f, y - (1f - K.EaseOutCubic(a)) * T.U(16f), w, h);
+            var c = GUI.color; GUI.color = new Color(c.r, c.g, c.b, c.a * a);
+            K.Panel(r, K.Surface.Glass, 26f, false);
+            var dr = new Rect(r.x + T.U(9f), r.center.y - d * 0.5f, d, d);
+            K.Tex(dr, LoomaUITextures.Disc(), Card.color);
+            K.IconAt(K.Scale(dr, 0.55f), rare ? Icon.Sparkle : Icon.Leaf, Color.white);
+            float x = dr.xMax + T.U(10f), tw = r.xMax - x - T.U(14f);
+            K.Text(new Rect(x, r.y + T.U(7f), tw, T.U(14f)), label.ToUpperInvariant(), T.SizeCaption - 2f, K.Weight.Bold, rare ? T.Accent : T.SecondaryLight);
+            K.Text(new Rect(x, r.y + T.U(21f), tw, T.U(24f)), name, T.SizeBody + 1f, K.Weight.Bold, T.Text);
             GUI.color = c;
         }
 

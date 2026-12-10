@@ -481,3 +481,17 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
 - Musiques retirées du téléchargement de départ : lues depuis le dossier `music/` du site au moment voulu (chaque univers a sa musique sur le web).
 - Page de chargement : « X Mo sur Y Mo », « Préparation du jeu… », bouton « Réessayer » en cas d'échec.
 - Mesures (Chrome, 4G simulée 9 Mbit/s, 170 ms) : transfert 36,9 → 20,0 Mo ; démarrage 76,5 s → 32 s (cache vide), 10,5 s à la 2e ouverture.
+
+## 2026-12-10 — HUD épuré (retour d'Elie sur la v0.9 : « l'écran est surchargé avec plusieurs notifs »)
+
+- **Quoi :** une seule information à la fois, des messages courts qui s'effacent vite, rien au centre de l'écran.
+  - Découvertes et score réunis dans **une seule pastille compacte** en haut à gauche (avant : deux grands blocs).
+  - Le **nom du niveau** s'affiche 4 s au début, puis s'efface. Restent le bouton retour et le bouton pause.
+  - **Nouvelle espèce :** petit bandeau d'une ligne pendant 3,2 s (avant : grande fiche de 5,5 s avec le fait et le nom latin,
+    qui restent dans le carnet).
+  - **Astuces :** une seule, au début du niveau, puis seulement après 7 s sans toucher l'écran. Elle disparaît dès qu'on touche,
+    avec 12 s de pause avant la suivante (avant : elles tournaient sans arrêt en bas de l'écran).
+  - **Pouvoirs :** les portraits restent, les noms ne s'affichent que les 5 premières secondes.
+  - **Compteur d'images/s** masqué (réactivable pour les tests avec PlayerPrefs `looma_show_fps` = 1).
+- **Fichiers :** `UI/LoomaHudUI.cs`, `UI/LoomaHud.cs`, `Gameplay/LoomaPowers.cs`. La caméra et les gestes (fil des niveaux) ne sont pas touchés.
+- **Cohérence :** mêmes composants et couleurs du design system. Statut concept_review.

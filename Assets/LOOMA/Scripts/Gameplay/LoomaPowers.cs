@@ -179,9 +179,16 @@ namespace Looma
                     LoomaUIKit.Tex(LoomaUIKit.Grow(rr, LoomaTheme.U(4f)), LoomaUITextures.Ring(1f - left / Mathf.Max(0.01f, _powers[i].cooldown), 128, 0.08f), LoomaTheme.Accent);
                     LoomaUIKit.Text(rr, Mathf.CeilToInt(left).ToString(), 20f, LoomaUIKit.Weight.Bold, Color.white, TextAnchor.MiddleCenter, true);
                 }
+                // nom du pouvoir : seulement les premières secondes du niveau (écran épuré)
                 string label = _powers[i].name[(int)LoomaLoc.Current];
                 float cw = Mathf.Max(pd, LoomaUIKit.ChipWidth(label, LoomaTheme.U(20f)));
-                LoomaUIKit.Chip(new Rect(r.center.x - cw * 0.5f, r.yMax + LoomaTheme.U(2f), cw, LoomaTheme.U(20f)), label, LoomaTheme.A(LoomaTheme.Background, 0.75f), ok ? LoomaTheme.Text : LoomaTheme.TextMuted);
+                float la = 1f - Mathf.Clamp01((Time.timeSinceLevelLoad - 5f) / 0.8f);
+                if (la > 0.01f)
+                {
+                    var kc = GUI.color; GUI.color = new Color(kc.r, kc.g, kc.b, kc.a * la);
+                    LoomaUIKit.Chip(new Rect(r.center.x - cw * 0.5f, r.yMax + LoomaTheme.U(2f), cw, LoomaTheme.U(20f)), label, LoomaTheme.A(LoomaTheme.Background, 0.75f), ok ? LoomaTheme.Text : LoomaTheme.TextMuted);
+                    GUI.color = kc;
+                }
                 y -= pd + gap;
             }
         }
