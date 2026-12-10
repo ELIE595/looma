@@ -109,6 +109,7 @@ namespace Looma
             BuildBaskingRocks(LoomaLayout.Current.baskingRocks);
             FindSalamanderHomes(LoomaLayout.Current.salamanders);
             BuildRootMaze(LoomaLayout.Current.rootWalls);
+            if (LoomaLayout.Current.universe == "dimerss") BuildDimerssProps(); // avant le reste : il réserve sa place
             BuildRocks(46);
             BuildStreamStones(26);
             BuildSteppingStones();
@@ -516,6 +517,138 @@ namespace Looma
             return true;
         }
 
+        // ------------------------------------------------------------------ Dimerss (formes provisoires)
+
+        void AddBox(Vector3 c, Vector3 right, Vector3 up, Vector3 half, Color col)
+        {
+            right = right.normalized; up = up.normalized;
+            Vector3 fwd = Vector3.Cross(right, up).normalized;
+            Vector3[] ax = { right, up, fwd }; float[] h = { half.x, half.y, half.z };
+            col.a = 0f;
+            for (int i = 0; i < 3; i++)
+                for (int sgn = -1; sgn <= 1; sgn += 2)
+                {
+                    Vector3 n = ax[i] * sgn, u = ax[(i + 1) % 3] * h[(i + 1) % 3], v = ax[(i + 2) % 3] * h[(i + 2) % 3];
+                    Vector3 fc = c + n * h[i];
+                    int s0 = _props.AddVertex(fc - u - v, n, col), s1 = _props.AddVertex(fc + u - v, n, col);
+                    int s2 = _props.AddVertex(fc + u + v, n, col), s3 = _props.AddVertex(fc - u + v, n, col);
+                    if (sgn > 0) { _props.AddTriangle(s0, s1, s2); _props.AddTriangle(s0, s2, s3); }
+                    else { _props.AddTriangle(s0, s2, s1); _props.AddTriangle(s0, s3, s2); }
+                }
+        }
+
+        /// <summary>Pont rouge en arc (Red Bridge Pond, Tea House Stream), lanternes de pierre, lotus (Lotus Marsh).</summary>
+        void BuildDimerssProps()
+        {
+            int n = LoomaLayout.Current.number;
+            if (n == 2 || n == 4) BuildRedBridge(n == 2 ? 0.55f : 0.4f);
+            int lanterns = n == 6 ? 3 : 4;
+            for (int i = 0, tries = 0; i < lanterns && tries < 60; tries++)
+            {
+                float t = R(0.15f, 0.95f), side = R() < 0.5f ? -1f : 1f;
+                Vector2 q = LoomaTerrainShape.StreamSide(t, side, LoomaTerrainShape.StreamWidth(t) * 0.5f + R(0.9f, 1.5f));
+                if (LoomaTerrainShape.IsWater(q.x, q.y, -0.05f) || !LoomaTerrainShape.InsideIsland(q.x, q.y, 1.2f) || !Free(q.x, q.y, 2.5f)) continue;
+                var p = new Vector3(q.x, LoomaTerrainShape.Height(q.x, q.y), q.y);
+                AddStoneLantern(p, R(1.2f, 1.45f));
+                Occupy(p); i++;
+            }
+            if (n == 3) BuildLotus(12);
+        }
+
+        void BuildRedBridge(float t)
+        {
+            Vector2 c = LoomaTerrainShape.StreamPoint(t, out Vector2 d);
+            Vector2 side = new Vector2(-d.y, d.x);
+            float L = 0.8f;
+            while (L < 6f && (LoomaTerrainShape.IsWater(c.x + side.x * L, c.y + side.y * L, -0.02f) || LoomaTerrainShape.IsWater(c.x - side.x * L, c.y - side.y * L, -0.02f))) L += 0.2f;
+            L += 0.7f;
+            float wl = LoomaTerrainShape.WaterLevel;
+            Color red = new Color(0.82f, 0.16f, 0.1f), dark = new Color(0.32f, 0.2f, 0.14f);
+            Vector3 fwd = new Vector3(d.x, 0f, d.y);
+            const int seg = 14;
+            var pts = new Vector3[seg + 1];
+            for (int i = 0; i <= seg; i++)
+            {
+                float s = Mathf.Lerp(-L, L, i / (float)seg), u = s / L;
+                float x = c.x + side.x * s, z = c.y + side.y * s;
+                float y = Mathf.Max(LoomaTerrainShape.Height(x, z) + 0.06f, wl + 0.22f + (1f - u * u) * 0.55f);
+                pts[i] = new Vector3(x, y, z);
+            }
+            for (int i = 0; i < seg; i++)
+            {
+                Vector3 a = pts[i], b = pts[i + 1], mid = (a + b) * 0.5f, along = b - a;
+                Vector3 up = Vector3.Cross(fwd, along).normalized; if (up.y < 0f) up = -up;
+                AddBox(mid, along, up, new Vector3(along.magnitude * 0.5f + 0.01f, 0.04f, 0.5f), dark);
+                foreach (float sd in new[] { -0.46f, 0.46f })
+                {
+                    Vector3 o = fwd * sd;
+                    _props.AddTube(a + o + Vector3.up * 0.32f, b + o + Vector3.up * 0.32f, 0.025f, 0.025f, 5, red, red);
+                    if (i % 2 == 0) _props.AddTube(a + o - Vector3.up * 0.02f, a + o + Vector3.up * 0.36f, 0.03f, 0.03f, 5, red, red, true);
+                }
+            }
+            foreach (float sd in new[] { -0.46f, 0.46f })
+                _props.AddTube(pts[seg] + fwd * sd - Vector3.up * 0.02f, pts[seg] + fwd * sd + Vector3.up * 0.36f, 0.03f, 0.03f, 5, red, red, true);
+            // piles dans l'eau
+            foreach (int i in new[] { seg / 3, seg - seg / 3 })
+                foreach (float sd in new[] { -0.4f, 0.4f })
+                {
+                    Vector3 top = pts[i] + fwd * sd;
+                    float gy = LoomaTerrainShape.Height(top.x, top.z) - 0.1f;
+                    if (top.y - gy > 0.15f) _props.AddTube(new Vector3(top.x, gy, top.z), top, 0.045f, 0.04f, 6, red * 0.8f, red, false);
+                }
+            foreach (var p in pts) Occupy(p);
+        }
+
+        void AddStoneLantern(Vector3 p, float h)
+        {
+            Color st = LoomaPalette.Vary(new Color(0.55f, 0.55f, 0.52f), 0.06f, _rng), stD = st * 0.8f; stD.a = 0f;
+            Color glow = new Color(1f, 0.85f, 0.5f, 0f);
+            Vector3 up = Vector3.up;
+            _props.AddTube(p - up * 0.05f, p + up * h * 0.08f, h * 0.16f, h * 0.14f, 6, stD, st, true);
+            _props.AddTube(p + up * h * 0.08f, p + up * h * 0.5f, h * 0.06f, h * 0.05f, 6, st, st);
+            _props.AddTube(p + up * h * 0.5f, p + up * h * 0.56f, h * 0.15f, h * 0.15f, 6, st, st, true);
+            AddBox(p + up * h * 0.66f, Vector3.right, up, new Vector3(h * 0.09f, h * 0.1f, h * 0.09f), glow);
+            _props.AddTube(p + up * h * 0.75f, p + up * h * 0.92f, h * 0.24f, h * 0.03f, 6, stD, st, true);
+            _props.AddTube(p + up * h * 0.92f, p + up * h * 1.0f, h * 0.035f, h * 0.01f, 6, st, st, true);
+        }
+
+        void BuildLotus(int count)
+        {
+            Vector2 pc = LoomaTerrainShape.PoolCenter, pr = LoomaTerrainShape.PoolRadii;
+            Color stem = new Color(0.3f, 0.5f, 0.25f, 0.2f), leafC = new Color(0.25f, 0.5f, 0.28f), leafE = new Color(0.4f, 0.66f, 0.36f);
+            float wl = LoomaTerrainShape.WaterLevel;
+            for (int i = 0, tries = 0; i < count && tries < 300; tries++)
+            {
+                float a = R(0f, Mathf.PI * 2f), rr = R(0.55f, 0.95f);
+                float x = pc.x + Mathf.Cos(a) * pr.x * rr, z = pc.y + Mathf.Sin(a) * pr.y * rr;
+                float dep = LoomaTerrainShape.WaterDepth(x, z);
+                if (dep < 0.08f || dep > 0.8f || !Free(x, z, 1.0f)) continue;
+                var b = new Vector3(x, wl - dep, z);
+                // feuille ronde dressée au-dessus de l'eau
+                float lh = R(0.25f, 0.45f);
+                Vector3 lp = new Vector3(x + R(-0.15f, 0.15f), wl + lh, z + R(-0.15f, 0.15f));
+                _props.AddTube(b, lp, 0.012f, 0.01f, 4, stem, stem);
+                _foliage.AddDisc(Matrix4x4.TRS(lp, Quaternion.Euler(R(-12f, 12f), R(0f, 360f), R(-12f, 12f)), Vector3.one), R(0.18f, 0.26f), 12, 0f, -0.05f, leafC, leafE, 0.25f);
+                if (R() < 0.75f)
+                {
+                    float fh = lh + R(0.1f, 0.3f);
+                    Vector3 fp = new Vector3(x, wl + fh, z);
+                    _props.AddTube(b, fp, 0.012f, 0.01f, 4, stem, stem);
+                    Color pin = new Color(1f, 0.72f, 0.82f, 0.3f), white = new Color(1f, 0.95f, 0.96f, 0.3f);
+                    for (int k = 0; k < 9; k++)
+                    {
+                        float ang = k / 9f * Mathf.PI * 2f + R(-0.1f, 0.1f);
+                        Vector3 o = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang));
+                        float open = k % 2 == 0 ? 0.55f : 0.3f;
+                        _foliage.AddBlade(fp, (Vector3.up + o * open).normalized, o * 0.04f, 0.13f, 0.06f, 3, white, pin, 0.3f, MeshBuilder.LeafProfile);
+                    }
+                    Color heart = new Color(1f, 0.85f, 0.3f, 0f);
+                    _props.AddTube(fp, fp + Vector3.up * 0.03f, 0.025f, 0.02f, 6, heart, heart, true);
+                }
+                Occupy(b); i++;
+            }
+        }
+
         /// <summary>Dimerss : nuages de fleurs roses posés sur les houppiers (forme provisoire, style diorama).</summary>
         void BuildBlossoms()
         {
@@ -523,17 +656,17 @@ namespace Looma
             {
                 float h = t.z * 2f, crown = t.z;
                 if (h < 2.2f) continue;
-                int n = 5 + (int)(R() * 4f);
+                int n = 9 + (int)(R() * 5f);
                 for (int i = 0; i < n; i++)
                 {
                     float a = R() * Mathf.PI * 2f, rr = R(0.1f, 0.75f) * crown;
                     Vector3 c = new Vector3(t.x + Mathf.Cos(a) * rr, 0f, t.y + Mathf.Sin(a) * rr);
                     c.y = LoomaTerrainShape.Height(t.x, t.y) + h * R(0.62f, 0.9f);
-                    float sz = crown * R(0.28f, 0.45f);
+                    float sz = crown * R(0.16f, 0.27f);
                     Color pink = Color.Lerp(new Color(1f, 0.78f, 0.86f), new Color(0.98f, 0.62f, 0.76f), R()); pink.a = 0.35f;
                     Color white = new Color(1f, 0.94f, 0.96f, 0.35f);
                     var m = Matrix4x4.TRS(c, Quaternion.Euler(0f, R() * 360f, 0f), new Vector3(sz, sz * 0.7f, sz));
-                    _foliage.AddBlob(m, 1, 0.25f, 2.5f, (int)(R() * 1000f), false, (d, nrm) => d.y > 0.4f ? white : pink);
+                    _foliage.AddBlob(m, 1, 0.4f, 3.5f, (int)(R() * 1000f), false, (d, nrm) => d.y > 0.4f ? white : pink);
                 }
             }
         }

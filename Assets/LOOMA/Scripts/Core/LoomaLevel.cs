@@ -31,6 +31,9 @@ namespace Looma
         public string universe = "stony";
         [Tooltip("Numéro du niveau dans l'univers (1 à 6)")]
         public int levelNumber = 1;
+
+        /// <summary>Mis à vrai par l'écran Test juste avant d'ouvrir un niveau bloqué.</summary>
+        public static bool BypassLockOnce;
         public int seed = 7;
         public bool postProcessing = true;
 
@@ -51,7 +54,8 @@ namespace Looma
             LoomaLayout.Current = LoomaLayout.Load(string.IsNullOrEmpty(universe) ? "stony" : universe, levelNumber);
             var layout = LoomaLayout.Current;
             // niveau bloqué lancé directement (hors éditeur) : retour au dernier niveau débloqué
-            if (Application.isPlaying && !Application.isEditor && !LoomaProgress.IsUnlocked(layout.universe, layout.number))
+            bool bypass = BypassLockOnce; BypassLockOnce = false; // l'écran Test ouvre aussi les niveaux bloqués
+            if (Application.isPlaying && !Application.isEditor && !bypass && !LoomaProgress.IsUnlocked(layout.universe, layout.number))
             {
                 var last = LoomaProgress.LastUnlocked();
                 if (!string.IsNullOrEmpty(last.scene) && last.scene != UnityEngine.SceneManagement.SceneManager.GetActiveScene().name)

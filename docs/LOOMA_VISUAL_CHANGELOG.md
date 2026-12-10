@@ -226,3 +226,11 @@
 - **Limites connues :** pont rouge, salon de thé, lotus et lanternes pas encore modélisés (les niveaux portent leurs noms
   mais le décor reste celui de Stony teinté) ; houppiers fleuris trop ronds ; animaux en formes simples provisoires.
 - **Captures :** `docs/captures/Stony_05_*.jpg`, `Stony_06_*.jpg`, `Dimerss_0N_*.jpg`.
+
+## 2026-12-10 — Décor Dimerss (provisoire) et correctif de l'écran Test
+
+- **Décor Dimerss :** pont rouge en arc avec rambardes (niveaux 02 et 04), lanternes de pierre au bord de l'eau
+  (tous les niveaux), lotus dressés avec fleurs roses (niveau 03), houppiers fleuris plus fins. Formes simples par le code,
+  à remplacer par des modèles Blender. Mesures : Dimerss 02 19,0 ms, 03 18,9 ms. Captures `docs/captures/*_decor.jpg`.
+- **Correctif :** l'écran Test promettait d'ouvrir les niveaux bloqués mais le jeu renvoyait au dernier niveau débloqué.
+  Les versions téléphone v0.1 / v0.2 avaient ce défaut ; corrigé à partir de la v0.3.

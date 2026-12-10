@@ -95,6 +95,7 @@ namespace Looma
                     {
                         _open = false;
                         LoomaDiscovery.Reset();
+                        LoomaLevel.BypassLockOnce = true;
                         SceneManager.LoadScene(l.scene);
                     }
                     GUI.enabled = true;
