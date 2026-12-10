@@ -1,4 +1,24 @@
-# Tester LOOMA sur un téléphone Android (câble USB)
+# Tester LOOMA sur un téléphone Android
+
+## Le plus simple : installer l'APK de test (sans câble, sans Unity)
+
+Une version test toute prête, `LOOMA_test_v0.x.apk`, est publiée dans les pré-versions (Releases) du dépôt GitHub.
+Elle contient l'écran **Test**, qui permet d'ouvrir n'importe quel niveau, de voir les images par seconde et de remettre la progression à zéro.
+
+1. **Sur le téléphone**, ouvrir le lien de l'APK (fourni par Claude) et toucher **Télécharger**.
+2. Ouvrir le fichier téléchargé (notification « Téléchargement terminé », ou appli **Fichiers → Téléchargements**).
+3. Si Android affiche « Pour votre sécurité, l'installation d'applis inconnues est bloquée » : toucher **Paramètres**,
+   activer **Autoriser depuis cette source**, puis revenir en arrière.
+4. Toucher **Installer**. Si Google Play Protect prévient que l'app est inconnue, toucher **Installer quand même** :
+   c'est normal pour une version test qui ne vient pas du Play Store.
+5. Ouvrir **LOOMA**, tourner le téléphone en paysage et choisir un niveau dans l'écran Test.
+
+Pour une nouvelle version, installer le nouvel APK par-dessus : la progression est gardée.
+Téléphone requis : Android 7.1 ou plus récent, processeur 64 bits (tous les téléphones récents).
+
+---
+
+## Pour les développeurs : compiler et lancer depuis Unity (câble USB)
 
 Prérequis : Unity 6.3 LTS avec le module **Android Build Support** (OpenJDK + Android SDK & NDK), voir [INSTALLATION.md](INSTALLATION.md).
 Téléphone : Android 7.1 ou plus récent, processeur 64 bits (tous les téléphones récents).

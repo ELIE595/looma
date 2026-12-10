@@ -55,6 +55,7 @@ namespace Looma.EditorTools
                 if (args[i] == "-loomaLineup") lineup = args[i + 1];
                 if (args[i] == "-loomaOverview") overview = args[i + 1];
                 if (args[i] == "-loomaBench") bench = true;
+                if (args[i] == "-loomaNoFauna") LoomaAmbientFauna.Disabled = true;
                 if (args[i] == "-loomaFall") fall = args[i + 1];
                 if (args[i] == "-loomaScene") SceneToUse = args[i + 1];
             }
@@ -93,6 +94,7 @@ namespace Looma.EditorTools
             var tex = new Texture2D(1, 1, TextureFormat.RGBA32, false);
             void Frame()
             {
+                LoomaAmbientFauna.Instance?.EditorFrame(cam, 1f / 30f);
                 cam.Render();
                 RenderTexture.active = rt;
                 tex.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); // attend la fin du rendu GPU
@@ -104,6 +106,8 @@ namespace Looma.EditorTools
             for (int i = 0; i < frames; i++) Frame();
             sw.Stop();
             double ms = sw.Elapsed.TotalMilliseconds / frames;
+            var fa = LoomaAmbientFauna.Instance;
+            if (fa != null) Debug.Log($"[LOOMA] Faune d'ambiance : {fa.Total} animaux, {fa.SpeciesCount} sortes, {fa.Triangles} triangles dessinés.");
             Debug.Log($"[LOOMA] Mesure {(realistic ? "décor réaliste" : "décor d'origine")} : {ms:F1} ms par image (≈ {1000.0 / ms:F0} images/s sur ce PC, rendu seul).");
             cam.targetTexture = null;
             Object.DestroyImmediate(rt);
@@ -188,6 +192,7 @@ namespace Looma.EditorTools
             var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
             cam.targetTexture = rt;
             cam.aspect = width / (float)height;
+            LoomaAmbientFauna.Instance?.EditorFrame(cam, 0.5f);
             cam.Render();
             RenderTexture.active = rt;
             var tex = new Texture2D(width, height, TextureFormat.RGB24, false);

@@ -1,0 +1,88 @@
+using System;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+
+namespace Looma.EditorTools
+{
+    /// <summary>
+    /// Versions de test pour téléphone, avec l'écran « Test » (choix de n'importe quel niveau, fps, remise à zéro).
+    /// Ligne de commande : -executeMethod Looma.EditorTools.LoomaBuild.WebGL (ou .Android) -loomaOut chemin -loomaVersion 0.1
+    /// </summary>
+    public static class LoomaBuild
+    {
+        const string TestDefine = "LOOMA_TEST";
+
+        static string Arg(string name, string fallback)
+        {
+            var a = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(a, name);
+            return i >= 0 && i + 1 < a.Length ? a[i + 1] : fallback;
+        }
+
+        static string[] Scenes() => EditorBuildSettings.scenes.Where(s => s.enabled && File.Exists(s.path)).Select(s => s.path).ToArray();
+
+        static void Report(BuildReport r, string what)
+        {
+            var s = r.summary;
+            Debug.Log($"[LOOMA] Build {what} : {s.result}, {s.totalSize / (1024f * 1024f):F1} Mo, {s.totalErrors} erreur(s), {s.totalWarnings} avertissement(s), {s.totalTime.TotalMinutes:F1} min → {s.outputPath}");
+            if (s.result != BuildResult.Succeeded && Application.isBatchMode) EditorApplication.Exit(1);
+        }
+
+        [MenuItem("LOOMA/Version test/Construire pour iPhone (navigateur Safari, WebGL)", priority = 60)]
+        public static void WebGL()
+        {
+            string version = Arg("-loomaVersion", "0.1");
+            string outDir = Arg("-loomaOut", Path.GetFullPath("Builds/WebGL_test"));
+            PlayerSettings.bundleVersion = version;
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.decompressionFallback = true;   // marche même si le serveur n'envoie pas les bons en-têtes
+            PlayerSettings.WebGL.dataCaching = false;
+            PlayerSettings.WebGL.template = "PROJECT:LOOMA";
+            PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
+            PlayerSettings.WebGL.nameFilesAsHashes = false;
+            PlayerSettings.WebGL.showDiagnostics = false;
+            PlayerSettings.WebGL.powerPreference = WebGLPowerPreference.Default;
+            PlayerSettings.WebGL.initialMemorySize = 256;
+            PlayerSettings.WebGL.maximumMemorySize = 1024;        // l'iPhone ferme l'onglet au-delà
+            PlayerSettings.SetManagedStrippingLevel(UnityEditor.Build.NamedBuildTarget.WebGL, ManagedStrippingLevel.Medium);
+            PlayerSettings.SetIl2CppCodeGeneration(UnityEditor.Build.NamedBuildTarget.WebGL, UnityEditor.Build.Il2CppCodeGeneration.OptimizeSize);
+            PlayerSettings.defaultWebScreenWidth = 1280; PlayerSettings.defaultWebScreenHeight = 720;
+            EditorUserBuildSettings.webGLBuildSubtarget = WebGLTextureSubtarget.ASTC; // textures comprimées lisibles par l'iPhone
+            var opts = new BuildPlayerOptions
+            {
+                scenes = Scenes(),
+                locationPathName = outDir,
+                target = BuildTarget.WebGL,
+                targetGroup = BuildTargetGroup.WebGL,
+                options = BuildOptions.None,
+                extraScriptingDefines = new[] { TestDefine },
+            };
+            Report(BuildPipeline.BuildPlayer(opts), "WebGL (iPhone / navigateur)");
+        }
+
+        [MenuItem("LOOMA/Version test/Construire l'APK Android", priority = 61)]
+        public static void Android()
+        {
+            string version = Arg("-loomaVersion", "0.1");
+            string outPath = Arg("-loomaOut", Path.GetFullPath($"Builds/LOOMA_test_v{version}.apk"));
+            PlayerSettings.bundleVersion = version;
+            PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            EditorUserBuildSettings.buildAppBundle = false;
+            EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC;
+            var opts = new BuildPlayerOptions
+            {
+                scenes = Scenes(),
+                locationPathName = outPath,
+                target = BuildTarget.Android,
+                targetGroup = BuildTargetGroup.Android,
+                options = BuildOptions.Development,
+                extraScriptingDefines = new[] { TestDefine },
+            };
+            Report(BuildPipeline.BuildPlayer(opts), "Android (APK)");
+        }
+    }
+}

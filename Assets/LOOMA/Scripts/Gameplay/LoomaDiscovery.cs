@@ -4,7 +4,8 @@ using UnityEngine;
 
 namespace Looma
 {
-    public enum SpeciesId { Frog, Minnow, Trout, Dragonfly, Butterfly, Snail, Kingfisher, Turtle, Salamander, Heron, Otter, Squirrel, Shrimp }
+    public enum SpeciesId { Frog, Minnow, Trout, Dragonfly, Butterfly, Snail, Kingfisher, Turtle, Salamander, Heron, Otter, Squirrel, Shrimp,
+        Robin, Hedgehog, Wagtail, Crayfish, Woodpecker, StagBeetle }
 
     /// <summary>Fiche courte d'une espèce pour le prototype (la fiche complète vit dans LOOMA_WORLD_DATABASE.json).</summary>
     public struct SpeciesInfo
@@ -35,18 +36,44 @@ namespace Looma
             new SpeciesInfo { id = SpeciesId.Otter, key = "sp_otter", latin = "Lutra lutra", color = new Color(0.45f, 0.32f, 0.22f) },
             new SpeciesInfo { id = SpeciesId.Squirrel, key = "sp_squirrel", latin = "Sciurus vulgaris", color = new Color(0.82f, 0.42f, 0.18f) },
             new SpeciesInfo { id = SpeciesId.Shrimp, key = "sp_shrimp", latin = "Gammarus pulex", color = new Color(0.92f, 0.62f, 0.55f) },
+            new SpeciesInfo { id = SpeciesId.Robin, key = "sp_robin", latin = "Erithacus rubecula", color = new Color(0.95f, 0.45f, 0.15f) },
+            new SpeciesInfo { id = SpeciesId.Hedgehog, key = "sp_hedgehog", latin = "Erinaceus europaeus", color = new Color(0.55f, 0.42f, 0.3f) },
+            new SpeciesInfo { id = SpeciesId.Wagtail, key = "sp_wagtail", latin = "Motacilla cinerea", color = new Color(0.98f, 0.88f, 0.25f) },
+            new SpeciesInfo { id = SpeciesId.Crayfish, key = "sp_crayfish", latin = "Austropotamobius pallipes", color = new Color(0.5f, 0.42f, 0.28f) },
+            new SpeciesInfo { id = SpeciesId.Woodpecker, key = "sp_woodpecker", latin = "Dendrocopos major", color = new Color(0.85f, 0.1f, 0.1f) },
+            new SpeciesInfo { id = SpeciesId.StagBeetle, key = "sp_stag_beetle", latin = "Lucanus cervus", color = new Color(0.5f, 0.2f, 0.1f) },
         };
 
         /// <summary>Espèces à découvrir dans le niveau en cours.</summary>
         public static SpeciesInfo[] All { get; private set; } = (SpeciesInfo[])Catalog.Clone();
 
-        public static void SetSpecies(SpeciesId[] ids)
+        /// <summary>Espèces rares du niveau (bonus : étoiles 2 et 3, pas nécessaires pour réussir le niveau).</summary>
+        public static SpeciesInfo[] Rare { get; private set; } = new SpeciesInfo[0];
+
+        public static void SetSpecies(SpeciesId[] ids, SpeciesId[] rare = null)
         {
             var list = new List<SpeciesInfo>();
             foreach (var id in ids) foreach (var s in Catalog) if (s.id == id) list.Add(s);
             All = list.ToArray();
+            var rl = new List<SpeciesInfo>();
+            if (rare != null) foreach (var id in rare) foreach (var s in Catalog) if (s.id == id && !list.Contains(s)) rl.Add(s);
+            Rare = rl.ToArray();
             Found.Clear();
+            FoundRare.Clear();
         }
+
+        static bool InRare(SpeciesId id)
+        {
+            foreach (var s in Rare) if (s.id == id) return true;
+            return false;
+        }
+
+        static readonly HashSet<SpeciesId> FoundRare = new HashSet<SpeciesId>();
+        public static int RareCount => FoundRare.Count;
+        public static int RareTotal => Rare.Length;
+        public static bool IsRareFound(SpeciesId id) => FoundRare.Contains(id);
+        public static IEnumerable<SpeciesId> AllFound { get { foreach (var f in Found) yield return f; foreach (var f in FoundRare) yield return f; } }
+        public static int Stars => LoomaProgress.ComputeStars(Count, Total, RareCount, RareTotal);
 
         static bool InLevel(SpeciesId id)
         {
@@ -70,14 +97,19 @@ namespace Looma
             return Catalog[0];
         }
 
+        public static event Action ResultChanged;
+
         public static void Discover(SpeciesId id)
         {
-            if (!InLevel(id) || !Found.Add(id)) return; // animal de décor (pas à découvrir ici)
+            bool main = InLevel(id);
+            if (main ? !Found.Add(id) : (!InRare(id) || !FoundRare.Add(id))) return; // animal de décor, ou déjà trouvé
+            LoomaProgress.AddSpecies(id);
             Discovered?.Invoke(Info(id));
-            if (IsComplete) Completed?.Invoke();
+            if (main && IsComplete) Completed?.Invoke();
+            ResultChanged?.Invoke();
         }
 
-        public static void Reset() => Found.Clear();
+        public static void Reset() { Found.Clear(); FoundRare.Clear(); }
     }
 
     /// <summary>Base des animaux : un collider « déclencheur » pour être touché, et une réaction.</summary>

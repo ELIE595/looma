@@ -1,5 +1,8 @@
 # Tester LOOMA sur iPhone sans Mac
 
+> **Gratuit, tout de suite : la version navigateur.** On peut jouer à LOOMA dans Safari, sans compte Apple et sans payer :
+> voir [TEST_IPHONE_NAVIGATEUR.md](TEST_IPHONE_NAVIGATEUR.md). La suite de cette page concerne la **vraie app** iPhone (TestFlight), qui est payante.
+
 Apple impose qu'une app iPhone soit compilée avec Xcode, qui ne tourne que sur Mac.
 Sans Mac, on fait compiler le jeu **dans le cloud** par un Mac loué à la minute, puis on l'installe sur l'iPhone avec **TestFlight**.
 
@@ -43,3 +46,14 @@ On pousse le code sur GitHub → Build Automation compile → TestFlight propose
 
 - Chaque build iPhone consomme ~15 à 30 minutes Mac : les 100 minutes gratuites permettent ~4 builds par mois.
 - Les contenus mis à jour par l'espace admin (serveur de contenu) n'auront pas besoin de nouveau build.
+
+## Coût total, en résumé
+
+| Étape | Coût |
+|---|---|
+| Version navigateur dans Safari | **0 €** |
+| Apple Developer Program, obligatoire pour TestFlight et l'App Store | **99 $ par an** (environ 92 €) |
+| Unity Build Automation (Mac dans le cloud) | 100 minutes gratuites par mois. Un build iPhone de LOOMA prend environ 20 à 40 minutes, donc 2 à 4 builds gratuits par mois. Au-delà, c'est facturé à la minute. |
+| TestFlight, GitHub | 0 € |
+
+Rien n'a été créé ni payé. Il faut l'accord d'Elie avant toute inscription.

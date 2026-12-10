@@ -10,6 +10,14 @@ namespace Looma.EditorTools
     {
         Vector2 _scroll;
 
+        [MenuItem("LOOMA/Réinitialiser la progression (sauvegarde du joueur)", priority = 1)]
+        static void ResetProgress()
+        {
+            if (!EditorUtility.DisplayDialog("LOOMA", "Effacer la progression sauvegardée (niveaux réussis, étoiles, découvertes, Éclats) sur ce PC ?", "Effacer", "Annuler")) return;
+            Looma.LoomaProgress.ResetAll();
+            Debug.Log("[LOOMA] Progression réinitialisée.");
+        }
+
         [MenuItem("LOOMA/Niveaux… (ouvrir ou créer un niveau)", priority = 0)]
         public static void Open() => GetWindow<LoomaLevelsWindow>("LOOMA — Niveaux");
 

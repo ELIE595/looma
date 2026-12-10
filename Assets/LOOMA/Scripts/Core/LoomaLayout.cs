@@ -79,6 +79,7 @@ namespace Looma
         public Vector2 panMin, panMax;
 
         // Population
+        public LoomaAmbientEntry[] ambient;   // faune d'ambiance (bancs, insectes, oiseaux…) et espèces rares
         public string[] species;         // noms des espèces à découvrir (SpeciesId)
         public int minnows, trout, dragonflies, butterflies, kingfishers, lilyPads, reeds;
         public bool frog;
@@ -127,6 +128,25 @@ namespace Looma
 
         /// <summary>Dossier où l'espace admin dépose les définitions mises à jour à distance.</summary>
         public static string OverrideFolder => Path.Combine(Application.persistentDataPath, "LoomaContent", "levels");
+
+        public static bool Exists(string universe, int number)
+        {
+            string id = IdFor(universe, number);
+            try { if (File.Exists(Path.Combine(OverrideFolder, id + ".json"))) return true; } catch { }
+            return Resources.Load<TextAsset>("LoomaLevels/" + id) != null;
+        }
+
+        /// <summary>Espèces rares (bonus) : les lignes de faune d'ambiance qui ont une espèce à découvrir.</summary>
+        public SpeciesId[] RareIds
+        {
+            get
+            {
+                var l = new System.Collections.Generic.List<SpeciesId>();
+                if (ambient != null) foreach (var e in ambient)
+                    if (e != null && !string.IsNullOrEmpty(e.discover) && Enum.TryParse(e.discover, out SpeciesId sp) && !l.Contains(sp)) l.Add(sp);
+                return l.ToArray();
+            }
+        }
 
         public static LoomaLayout Load(string universe, int number)
         {

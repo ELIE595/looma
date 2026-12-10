@@ -169,3 +169,41 @@
   eau, découverte, récompense, jingles (découverte, niveau réussi, personnage retrouvé, médaille, univers terminé)
   avec effacement léger de la musique pendant le jingle.
 - **Statut :** **provisoire — non approuvé.**
+
+## 2026-12-10 — Faune d'ambiance, progression et version test téléphone (branche `dev`)
+
+- **Quoi :** beaucoup plus d'animaux dans Stony 01 à 04, tous **provisoires** (formes simples à remplacer par les modèles de l'artiste 3D).
+  - Animaux à l'écran par niveau : 01 = 142, 02 = 94, 03 = 147, 04 = 79. De 10 à 12 sortes d'ambiance par niveau.
+  - Chaque animal fait moins de 500 triangles. Ils sont dessinés par lots (instanciation GPU), sans collider.
+  - Les animaux loin de la caméra sont mis à jour une image sur quatre. Leur nombre est divisé par deux en mode 30 images/s.
+  - Espèces rares à découvrir (conditions entre parenthèses) :
+    - 01 : rouge-gorge (le laisser approcher), hérisson (toucher le tas de feuilles) ;
+    - 02 : bergeronnette des ruisseaux (se pose sur les pierres du gué), écrevisse à pattes blanches (sort quand l'eau est calme) ;
+    - 04 : pic épeiche (suivre le tambourinage), lucane cerf-volant (se pose sur une racine).
+  - Réactions :
+    - les bancs de vairons fuient le doigt et suivent un courant doux ;
+    - les oiseaux s'envolent quand on touche fort ;
+    - les grenouilles plongent, le mulot se cache, le hérisson se met en boule.
+  - Lisibilité sur téléphone : les petits animaux sont agrandis (×1,2 à ×2,6), dans le style diorama, et les vairons nagent juste sous la surface.
+- **Mesures** (rendu seul, PC d'Elie, décor réaliste, sans → avec faune) :
+  - 01 : 18,0 → 20,1 ms
+  - 02 : 19,0 → 18,6 ms
+  - 03 : 17,1 → 18,7 ms
+  - 04 : 16,9 → 19,6 ms
+  - Soit 50 images/s ou plus partout, au-dessus de l'objectif de 45.
+  - Captures avant / après : `docs/captures/faune_stony_0N_avant.jpg` et `_apres.jpg`.
+- **Progression :**
+  - un niveau s'ouvre quand le précédent est réussi ;
+  - sauvegarde locale des niveaux réussis, des étoiles, des espèces et des Éclats ;
+  - de 1 à 3 étoiles (1 = réussi, 2 = une espèce rare, 3 = tout trouvé) ;
+  - compteur « Découvertes x/y », liste de tâches à cocher, écran de fin avec étoiles et Éclats gagnés ;
+  - menu « LOOMA → Réinitialiser la progression ».
+- **Version test téléphone :**
+  - écran « Test », présent seulement dans les versions de test (symbole `LOOMA_TEST`) : tous les niveaux ouverts, images/s, remise à zéro, mode 30 i/s ;
+  - menus « LOOMA → Version test » (WebGL pour l'iPhone dans Safari, APK Android) ;
+  - modèle de page web `Assets/WebGLTemplates/LOOMA`.
+- **Fichiers :**
+  - `Scripts/Creatures/LoomaAmbientFauna.cs`, `AmbientMeshes.cs`, `Scripts/Gameplay/LoomaProgress.cs`, `Scripts/UI/LoomaTestScreen.cs` ;
+  - `Editor/LoomaBuild.cs`, `Editor/LoomaSelfTest.cs` ;
+  - `Resources/LoomaLevels/stony_0N.json` (liste « ambient »).
+- **Vérifications :** 0 erreur de compilation ; 18 vérifications automatiques de progression OK.

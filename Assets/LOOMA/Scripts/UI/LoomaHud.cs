@@ -14,7 +14,8 @@ namespace Looma
         static readonly List<Rect> UiRects = new List<Rect>();
 
         GUIStyle _title, _small, _body, _button, _cardTitle, _cardLatin;
-        Texture2D _panel, _panelLight;
+        Texture2D _panel, _panelLight, _star;
+        bool _tasksOpen;
         float _scale;
 
         SpeciesInfo _card;
@@ -68,6 +69,7 @@ namespace Looma
             if (_title != null) return;
             _panel = Tex(new Color(0.04f, 0.18f, 0.14f, 0.62f));
             _panelLight = Tex(new Color(0.96f, 0.99f, 0.96f, 0.92f));
+            _star = StarTex(64);
             _title = new GUIStyle(GUI.skin.label) { fontSize = 26, fontStyle = FontStyle.Bold, normal = { textColor = Color.white } };
             _small = new GUIStyle(GUI.skin.label) { fontSize = 17, normal = { textColor = new Color(0.9f, 1f, 0.95f) } };
             _body = new GUIStyle(GUI.skin.label) { fontSize = 19, wordWrap = true, normal = { textColor = new Color(0.1f, 0.25f, 0.2f) } };
@@ -102,9 +104,11 @@ namespace Looma
             float left = safe.xMin / _scale + 16f, top = (Screen.height - safe.yMax) / _scale + 12f;
             float right = w - (Screen.width - safe.xMax) / _scale - 16f;
 
-            // Titre + compteur
+            // Titre + compteur « Découvertes 3/5 » (+ rares) + liste de tâches dépliable
             Shadowed(new Rect(left, top, 600, 34), LoomaLayout.Current.UniverseName + "  ·  " + LoomaLayout.Current.Title, _title);
-            Shadowed(new Rect(left, top + 34, 600, 26), string.Format(LoomaLoc.Get("species_count"), LoomaDiscovery.Count, LoomaDiscovery.Total), _small);
+            string counter = string.Format(LoomaLoc.Get("discoveries_count"), LoomaDiscovery.Count, LoomaDiscovery.Total);
+            if (LoomaDiscovery.RareTotal > 0) counter += "     " + string.Format(LoomaLoc.Get("rare_count"), LoomaDiscovery.RareCount, LoomaDiscovery.RareTotal);
+            Shadowed(new Rect(left, top + 34, 600, 26), counter, _small);
             float x = left;
             foreach (var s in LoomaDiscovery.All)
             {
@@ -115,6 +119,18 @@ namespace Looma
                 GUI.color = c;
                 x += 24;
             }
+            foreach (var s in LoomaDiscovery.Rare)
+            {
+                var c = GUI.color;
+                GUI.color = LoomaDiscovery.IsRareFound(s.id) ? new Color(1f, 0.82f, 0.25f) : new Color(1f, 1f, 1f, 0.35f);
+                GUI.DrawTexture(new Rect(x, top + 62, 22, 22), _star);
+                GUI.color = c;
+                x += 26;
+            }
+            var tasksRect = new Rect(x + 8, top + 58, 116, 30);
+            Register(tasksRect);
+            if (Btn(tasksRect, LoomaLoc.Get("tasks") + (_tasksOpen ? " ▴" : " ▾"), SmallButton())) _tasksOpen = !_tasksOpen;
+            if (_tasksOpen) DrawTasks(left, top + 94);
 
             // Langue
             var langRect = new Rect(right - 84, top, 84, 44);
@@ -134,6 +150,72 @@ namespace Looma
             Shadowed(new Rect(left, h - 30, 300, 24), Mathf.RoundToInt(_fps) + " fps  ·  " + LoomaLoc.Get("prototype"), _small);
 
             GUI.matrix = Matrix4x4.identity;
+        }
+
+        GUIStyle _smallButton;
+        GUIStyle SmallButton()
+        {
+            if (_smallButton == null) _smallButton = new GUIStyle(_button) { fontSize = 16 };
+            return _smallButton;
+        }
+
+        void DrawTasks(float left, float top)
+        {
+            int rows = LoomaDiscovery.Total + LoomaDiscovery.RareTotal;
+            var r = new Rect(left, top, 380, 14 + rows * 28);
+            Register(r);
+            GUI.DrawTexture(r, _panel);
+            float y = top + 7;
+            var st = new GUIStyle(_small) { fontSize = 17 };
+            foreach (var s in LoomaDiscovery.All)
+            {
+                bool found = LoomaDiscovery.IsFound(s.id);
+                Check(new Rect(left + 10, y + 4, 18, 18), found, s.color);
+                var c = st.normal.textColor;
+                if (found) st.normal.textColor = new Color(0.75f, 0.95f, 0.85f);
+                GUI.Label(new Rect(left + 36, y, 340, 26), string.Format(LoomaLoc.Get("task_find"), LoomaLoc.Get(s.key)), st);
+                st.normal.textColor = c;
+                y += 28;
+            }
+            foreach (var s in LoomaDiscovery.Rare)
+            {
+                bool found = LoomaDiscovery.IsRareFound(s.id);
+                var c = GUI.color;
+                GUI.color = found ? new Color(1f, 0.82f, 0.25f) : new Color(1f, 1f, 1f, 0.4f);
+                GUI.DrawTexture(new Rect(left + 8, y + 2, 22, 22), _star);
+                GUI.color = c;
+                GUI.Label(new Rect(left + 36, y, 340, 26), found ? LoomaLoc.Get(s.key) : LoomaLoc.Get("rare_unknown"), st);
+                y += 28;
+            }
+        }
+
+        void Check(Rect r, bool on, Color color)
+        {
+            var c = GUI.color;
+            GUI.color = on ? color : new Color(1f, 1f, 1f, 0.5f);
+            GUI.DrawTexture(r, _panelLight);
+            if (!on) { GUI.color = new Color(0.04f, 0.18f, 0.14f, 1f); GUI.DrawTexture(new Rect(r.x + 3, r.y + 3, r.width - 6, r.height - 6), _panelLight); }
+            GUI.color = c;
+        }
+
+        /// <summary>Étoile à 5 branches dessinée par le code (pas de dépendance à une police).</summary>
+        static Texture2D StarTex(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float u = (x + 0.5f) / n * 2f - 1f, v = (y + 0.5f) / n * 2f - 1f;
+                    float a = Mathf.Atan2(u, v), r = Mathf.Sqrt(u * u + v * v);
+                    float k = Mathf.Repeat(a / (Mathf.PI * 2f) * 5f, 1f);
+                    float edge = Mathf.Lerp(0.95f, 0.42f, Mathf.Abs(k - 0.5f) * -2f + 1f);
+                    float alpha = Mathf.Clamp01((edge - r) * n * 0.5f);
+                    px[y * n + x] = new Color(1f, 1f, 1f, alpha);
+                }
+            t.SetPixels(px);
+            t.Apply();
+            return t;
         }
 
         void DrawHint(float w, float h)
@@ -167,7 +249,7 @@ namespace Looma
             GUI.color = new Color(_card.color.r, _card.color.g, _card.color.b, a);
             GUI.DrawTexture(new Rect(r.x, r.y, 10, r.height), _panelLight);
             GUI.color = new Color(1f, 1f, 1f, a);
-            GUI.Label(new Rect(r.x + 26, r.y + 10, 500, 24), LoomaLoc.Get("new_species"), _cardLatin);
+            GUI.Label(new Rect(r.x + 26, r.y + 10, 500, 24), LoomaLoc.Get(LoomaDiscovery.IsRareFound(_card.id) ? "rare_label" : "new_species"), _cardLatin);
             GUI.Label(new Rect(r.x + 26, r.y + 32, 500, 34), LoomaLoc.Get(_card.key), _cardTitle);
             GUI.Label(new Rect(r.x + 26, r.y + 66, 500, 22), _card.latin, _cardLatin);
             GUI.Label(new Rect(r.x + 26, r.y + 92, 490, 70), LoomaLoc.Get(_card.key + "_fact"), _body);
@@ -179,13 +261,27 @@ namespace Looma
             string next = LoomaLayout.Current.nextScene;
             bool hasNext = !string.IsNullOrEmpty(next) && Application.CanStreamedLevelBeLoaded(next);
             float pw = hasNext ? 720f : 520f;
-            var r = new Rect(w * 0.5f - pw * 0.5f, h * 0.5f - 130, pw, 260);
+            var r = new Rect(w * 0.5f - pw * 0.5f, h * 0.5f - 175, pw, 350);
             Register(r);
             GUI.DrawTexture(r, _panelLight);
             var t = new GUIStyle(_cardTitle) { alignment = TextAnchor.MiddleCenter, fontSize = 34 };
-            GUI.Label(new Rect(r.x, r.y + 18, r.width, 44), LoomaLoc.Get("complete_title"), t);
+            GUI.Label(new Rect(r.x, r.y + 14, r.width, 44), LoomaLoc.Get("complete_title"), t);
+            // étoiles (découvertes uniquement, sans chrono)
+            int stars = LoomaDiscovery.Stars;
+            for (int i = 0; i < 3; i++)
+            {
+                var c = GUI.color;
+                GUI.color = i < stars ? new Color(1f, 0.78f, 0.15f) : new Color(0.6f, 0.65f, 0.62f, 0.5f);
+                float sz = i == 1 ? 64f : 52f;
+                GUI.DrawTexture(new Rect(r.x + r.width * 0.5f - 100 + i * 70 - sz * 0.5f + 30, r.y + 64 + (i == 1 ? 0 : 8), sz, sz), _star);
+                GUI.color = c;
+            }
             var b = new GUIStyle(_body) { alignment = TextAnchor.MiddleCenter };
-            GUI.Label(new Rect(r.x + 30, r.y + 70, r.width - 60, 70), LoomaLayout.Current.CompleteText, b);
+            GUI.Label(new Rect(r.x + 30, r.y + 134, r.width - 60, 54), LoomaLayout.Current.CompleteText, b);
+            var sh = new GUIStyle(_cardTitle) { alignment = TextAnchor.MiddleCenter, fontSize = 22 };
+            GUI.Label(new Rect(r.x, r.y + 190, r.width, 30), string.Format(LoomaLoc.Get("shards_gain"), LoomaLevel.ShardsGainedThisRun, LoomaProgress.Shards), sh);
+            if (stars < 3) GUI.Label(new Rect(r.x + 30, r.y + 222, r.width - 60, 30), LoomaLoc.Get("stars_hint"), new GUIStyle(_cardLatin) { alignment = TextAnchor.MiddleCenter });
+            r.y += 92;
             if (Btn(new Rect(r.x + 30, r.y + 170, 220, 56), LoomaLoc.Get("replay"), _button))
             {
                 LoomaDiscovery.Reset();

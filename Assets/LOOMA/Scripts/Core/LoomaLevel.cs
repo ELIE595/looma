@@ -46,11 +46,23 @@ namespace Looma
 
         void Awake()
         {
-            Application.targetFrameRate = 60;
+            Application.targetFrameRate = LoomaAmbientFauna.QualityScale < 1f ? 30 : 60;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             LoomaLayout.Current = LoomaLayout.Load(string.IsNullOrEmpty(universe) ? "stony" : universe, levelNumber);
             var layout = LoomaLayout.Current;
-            LoomaDiscovery.SetSpecies(layout.SpeciesIds);
+            // niveau bloqué lancé directement (hors éditeur) : retour au dernier niveau débloqué
+            if (Application.isPlaying && !Application.isEditor && !LoomaProgress.IsUnlocked(layout.universe, layout.number))
+            {
+                var last = LoomaProgress.LastUnlocked();
+                if (!string.IsNullOrEmpty(last.scene) && last.scene != UnityEngine.SceneManagement.SceneManager.GetActiveScene().name)
+                {
+                    UnityEngine.SceneManagement.SceneManager.LoadScene(last.scene);
+                    return;
+                }
+            }
+            LoomaDiscovery.SetSpecies(layout.SpeciesIds, layout.RareIds);
+            LoomaDiscovery.ResultChanged -= SaveResult;
+            LoomaDiscovery.ResultChanged += SaveResult;
             minnows = layout.minnows; trout = layout.trout; dragonflies = layout.dragonflies; butterflies = layout.butterflies;
 
             if (litShader == null) litShader = Shader.Find("LOOMA/StylizedLit");
@@ -347,10 +359,27 @@ namespace Looma
             return new Vector3(c.x, -0.5f, c.y);
         }
 
+        /// <summary>Éclats gagnés pendant cette partie (affichés sur l'écran de fin).</summary>
+        public static int ShardsGainedThisRun;
+
+        void OnDestroy() => LoomaDiscovery.ResultChanged -= SaveResult;
+
+        static void SaveResult()
+        {
+            if (!LoomaDiscovery.IsComplete) return;
+            ShardsGainedThisRun += LoomaProgress.RecordLevel(LoomaLayout.Current, LoomaDiscovery.Stars, LoomaDiscovery.Count, LoomaDiscovery.RareCount, LoomaDiscovery.AllFound);
+        }
+
         void SpawnCreatures(LoomaEnvironmentResult env, List<LoomaFloater> pads)
         {
             var root = new GameObject("Creatures").transform;
             root.SetParent(transform, false);
+            ShardsGainedThisRun = 0;
+
+            // Faune d'ambiance (instanciation GPU) et espèces rares
+            var fauna = new GameObject("AmbientFauna");
+            fauna.transform.SetParent(root, false);
+            fauna.AddComponent<LoomaAmbientFauna>().Setup(LoomaLayout.Current.ambient, _mats.Creatures, env);
 
             // Vairons (petit banc)
             LoomaCreatureMeshes.BuildFish(0.28f, new Color(0.36f, 0.42f, 0.32f), new Color(0.93f, 0.90f, 0.82f), new Color(0.80f, 0.42f, 0.30f), false, 1,
