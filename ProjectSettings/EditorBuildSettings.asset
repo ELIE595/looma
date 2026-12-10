@@ -131,6 +131,24 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/LOOMA/Scenes/amberfen/Amberfen_06_AmberHeart.unity
     guid: 5aa15f4634218714a9551e3c946976b5
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/moonlit_lake/MoonlitLake_01_SilverShore.unity
+    guid: 3074f9a131bfa0046aee70f8558310cc
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/moonlit_lake/MoonlitLake_02_FireflyCove.unity
+    guid: 4240d26334a2a8f4db42bd5e42e78d43
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/moonlit_lake/MoonlitLake_03_BeaverDam.unity
+    guid: e26e774a4d9133c42ac057dfd746e851
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/moonlit_lake/MoonlitLake_04_OwlWillows.unity
+    guid: 17c8de55814698b4c938ed052d39fb99
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/moonlit_lake/MoonlitLake_05_LanternDepths.unity
+    guid: df7a4efb591f6f944857ff0c8076489f
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/moonlit_lake/MoonlitLake_06_MidnightMirror.unity
+    guid: 0dca66e4c8f5fe04e9db829acb709654
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

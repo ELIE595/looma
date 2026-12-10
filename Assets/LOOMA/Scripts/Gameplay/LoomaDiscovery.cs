@@ -12,7 +12,8 @@ namespace Looma
         Clownfish, BlueTang, HermitCrab, FairyTern, ParrotFish, ButterflyFish, Starfish, CleanerShrimp, SeaTurtle, GardenEel, Pufferfish, GhostCrab, Seahorse, Dugong, Pipefish, QueenConch, EagleRay, NapoleonWrasse, Frigatebird, MantisShrimp, MantaRay, MandarinFish, GiantClam, Nudibranch,
         ArcticChar, WhiteThroatedDipper, Ptarmigan, MountainHare, Grayling, Lemming, SnowBunting, ArcticTern, AtlanticSalmon, BrownBear, Osprey, Stonefly, Ermine, Wallcreeper, HarlequinDuck, AlpineNewt, Reindeer, ArcticFox, GoldenEagle, AlpineBumblebee, SnowyOwl, MuskOx, WhooperSwan, RedThroatedLoon,
         FiddlerCrab, Mudskipper, RedMangroveCrab, Redshank, MangrovePeriwinkle, RoseateSpoonbill, Flamingo, Stingray, Archerfish, Manatee, LemonShark, UpsideDownJellyfish, ProboscisMonkey, CollaredKingfisher, FruitBat, GreenIguana, LanternCrab, SaltwaterCrocodile, SmallClawedOtter, BrownFishOwl,
-        AzureDamselfly, GrassFrog, Curlew, ViviparousLizard, GreatDivingBeetle, ReedWarbler, Bittern, MarshHarrier, BeardedReedling, WaterVole, Axolotl, CrestedNewt, Stickleback, PondSkater, CommonCrane, Snipe, AlconBlue, Darter, AmberBeetle, ShortEaredOwl, EuropeanMink, BlackStork }
+        AzureDamselfly, GrassFrog, Curlew, ViviparousLizard, GreatDivingBeetle, ReedWarbler, Bittern, MarshHarrier, BeardedReedling, WaterVole, Axolotl, CrestedNewt, Stickleback, PondSkater, CommonCrane, Snipe, AlconBlue, Darter, AmberBeetle, ShortEaredOwl, EuropeanMink, BlackStork,
+        NightHeron, CommonToad, Muskrat, GreatCrestedGrebe, Firefly, GlowWorm, HawkMoth, EuropeanTreeFrog, Beaver, Pike, Raccoon, WaterShrew, BarnOwl, Pipistrelle, Badger, LanternJelly, WelsCatfish, Eel, MoonStag, EagleOwl, Nightjar, MirrorCarp }
 
     /// <summary>Fiche courte d'une espèce pour le prototype (la fiche complète vit dans LOOMA_WORLD_DATABASE.json).</summary>
     public struct SpeciesInfo
@@ -183,6 +184,28 @@ namespace Looma
             new SpeciesInfo { id = SpeciesId.ShortEaredOwl, key = "sp_short_eared_owl", latin = "Asio flammeus", color = new Color(0.82f, 0.7f, 0.5f) },
             new SpeciesInfo { id = SpeciesId.EuropeanMink, key = "sp_european_mink", latin = "Mustela lutreola", color = new Color(0.3f, 0.22f, 0.16f) },
             new SpeciesInfo { id = SpeciesId.BlackStork, key = "sp_black_stork", latin = "Ciconia nigra", color = new Color(0.12f, 0.14f, 0.12f) },
+            new SpeciesInfo { id = SpeciesId.NightHeron, key = "sp_night_heron", latin = "Nycticorax nycticorax", color = new Color(0.55f, 0.58f, 0.62f) },
+            new SpeciesInfo { id = SpeciesId.CommonToad, key = "sp_common_toad", latin = "Bufo bufo", color = new Color(0.55f, 0.42f, 0.28f) },
+            new SpeciesInfo { id = SpeciesId.Muskrat, key = "sp_muskrat", latin = "Ondatra zibethicus", color = new Color(0.4f, 0.3f, 0.2f) },
+            new SpeciesInfo { id = SpeciesId.GreatCrestedGrebe, key = "sp_great_crested_grebe", latin = "Podiceps cristatus", color = new Color(0.6f, 0.45f, 0.3f) },
+            new SpeciesInfo { id = SpeciesId.Firefly, key = "sp_firefly", latin = "Luciola italica", color = new Color(0.9f, 0.85f, 0.35f) },
+            new SpeciesInfo { id = SpeciesId.GlowWorm, key = "sp_glow_worm", latin = "Lampyris noctiluca", color = new Color(0.5f, 1.0f, 0.4f) },
+            new SpeciesInfo { id = SpeciesId.HawkMoth, key = "sp_hawk_moth", latin = "Agrius convolvuli", color = new Color(0.6f, 0.55f, 0.55f) },
+            new SpeciesInfo { id = SpeciesId.EuropeanTreeFrog, key = "sp_european_tree_frog", latin = "Hyla arborea", color = new Color(0.35f, 0.8f, 0.25f) },
+            new SpeciesInfo { id = SpeciesId.Beaver, key = "sp_beaver", latin = "Castor fiber", color = new Color(0.45f, 0.3f, 0.18f) },
+            new SpeciesInfo { id = SpeciesId.Pike, key = "sp_pike", latin = "Esox lucius", color = new Color(0.4f, 0.5f, 0.3f) },
+            new SpeciesInfo { id = SpeciesId.Raccoon, key = "sp_raccoon", latin = "Procyon lotor", color = new Color(0.55f, 0.55f, 0.55f) },
+            new SpeciesInfo { id = SpeciesId.WaterShrew, key = "sp_water_shrew", latin = "Neomys fodiens", color = new Color(0.15f, 0.15f, 0.18f) },
+            new SpeciesInfo { id = SpeciesId.BarnOwl, key = "sp_barn_owl", latin = "Tyto alba", color = new Color(0.95f, 0.88f, 0.75f) },
+            new SpeciesInfo { id = SpeciesId.Pipistrelle, key = "sp_pipistrelle", latin = "Pipistrellus pipistrellus", color = new Color(0.4f, 0.3f, 0.22f) },
+            new SpeciesInfo { id = SpeciesId.Badger, key = "sp_badger", latin = "Meles meles", color = new Color(0.55f, 0.55f, 0.55f) },
+            new SpeciesInfo { id = SpeciesId.LanternJelly, key = "sp_lantern_jelly", latin = "Craspedacusta sowerbii", color = new Color(0.7f, 0.9f, 1.0f) },
+            new SpeciesInfo { id = SpeciesId.WelsCatfish, key = "sp_wels_catfish", latin = "Silurus glanis", color = new Color(0.35f, 0.3f, 0.25f) },
+            new SpeciesInfo { id = SpeciesId.Eel, key = "sp_eel", latin = "Anguilla anguilla", color = new Color(0.35f, 0.35f, 0.25f) },
+            new SpeciesInfo { id = SpeciesId.MoonStag, key = "sp_moon_stag", latin = "Cervus lunaris (espèce imaginaire)", color = new Color(0.85f, 0.9f, 1.0f) },
+            new SpeciesInfo { id = SpeciesId.EagleOwl, key = "sp_eagle_owl", latin = "Bubo bubo", color = new Color(0.55f, 0.4f, 0.25f) },
+            new SpeciesInfo { id = SpeciesId.Nightjar, key = "sp_nightjar", latin = "Caprimulgus europaeus", color = new Color(0.5f, 0.42f, 0.32f) },
+            new SpeciesInfo { id = SpeciesId.MirrorCarp, key = "sp_mirror_carp", latin = "Cyprinus carpio", color = new Color(0.85f, 0.7f, 0.35f) },
             new SpeciesInfo { id = SpeciesId.CrystalFish, key = "sp_crystal_fish", latin = "Crystallichthys loomae (espèce imaginaire)", color = new Color(0.55f, 0.95f, 1f) },
             new SpeciesInfo { id = SpeciesId.GrassSnake, key = "sp_grass_snake", latin = "Natrix helvetica", color = new Color(0.4f, 0.48f, 0.25f) },
             new SpeciesInfo { id = SpeciesId.WallLizard, key = "sp_wall_lizard", latin = "Podarcis muralis", color = new Color(0.55f, 0.48f, 0.32f) },

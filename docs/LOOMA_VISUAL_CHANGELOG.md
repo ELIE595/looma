@@ -308,3 +308,20 @@
 - **Limites :** l'eau qui s'éclaircit (Filtre d'ambre), les fossiles (Mémoire d'ambre) et la danse des grues ne sont pas encore
   jouables ; pas encore de chemin de planches, de bouleaux, de bruyère ni de droséras ; les pierres d'ambre restent grises tant
   qu'on ne les touche pas.
+
+## 2026-12-10 — Moonlit Lake 01 à 06 (branche `dev`, concept_review)
+
+- **D'après la fiche** `docs/design/moonlit_lake_niveaux_prompts_v1.md` : 01 Silver Shore, 02 Firefly Cove, 03 Beaver Dam
+  (petite chute du barrage), 04 Owl Willows, 05 Lantern Depths (lueurs à allumer), 06 Midnight Mirror (nénuphars).
+- **Le cycle de la nuit :** la lumière descend progressivement du crépuscule (01) à minuit (06), sans jamais aller au noir
+  complet, pour que les animaux restent lisibles sur téléphone.
+- **22 nouvelles espèces** (FR/EN/ES) : bihoreau gris, crapaud commun, rat musqué, grèbe huppé, luciole, ver luisant,
+  sphinx du liseron, rainette verte, castor, brochet, raton laveur, musaraigne aquatique, chouette effraie, pipistrelle,
+  blaireau, méduse lanterne (méduse d'eau douce réelle), silure, anguille, cerf de lune (imaginaire), grand-duc d'Europe,
+  engoulevent, carpe miroir.
+- **Reprises :** le hérisson et l'écrevisse à pattes blanches existaient déjà (un seul modèle). Le castor n'existait pas encore :
+  il est créé ici, et Frozen Highlands pourra le reprendre.
+- **Mesures :** de 16,0 à 17,9 ms par image (≥ 56 images/s).
+- **Limites :** Vision de lune (Kira) et Reflet de lune (Nima) ne sont pas encore jouables, donc le cerf de lune est visible
+  directement ; pas encore de lune dans le ciel, de ponton, de barrage modélisé, de hutte ni de saules creux ;
+  castor, blaireau, raton laveur et cerf en formes très simples.

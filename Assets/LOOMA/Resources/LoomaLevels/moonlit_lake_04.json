@@ -1,0 +1,244 @@
+{
+    "id": "moonlit_lake_04",
+    "universe": "moonlit_lake",
+    "universeName": {
+        "fr": "MOONLIT LAKE",
+        "en": "MOONLIT LAKE",
+        "es": "LAGO DE LUNA"
+    },
+    "title": {
+        "fr": "04 — Owl Willows",
+        "en": "04 — Owl Willows",
+        "es": "04 — Owl Willows"
+    },
+    "completeText": {
+        "fr": "Tu as découvert toutes les espèces de Owl Willows.",
+        "en": "You discovered every species of Owl Willows.",
+        "es": "Descubriste todas las especies de Owl Willows."
+    },
+    "mainDiscovery": {
+        "fr": "Marche sans bruit sous les vieux saules : la chouette effraie tourne la tête.",
+        "en": "Walk quietly under the old willows: the barn owl turns its head.",
+        "es": "Camina sin ruido bajo los viejos sauces: la lechuza gira la cabeza."
+    },
+    "scene": "MoonlitLake_04_OwlWillows",
+    "number": 4,
+    "levelKey": "",
+    "completeKey": "",
+    "nextScene": "MoonlitLake_05_LanternDepths",
+    "streamPath": [
+        {
+            "x": -8.199999809265137,
+            "y": 9.199999809265137
+        },
+        {
+            "x": -6.400000095367432,
+            "y": 7.599999904632568
+        },
+        {
+            "x": -4.599999904632568,
+            "y": 6.400000095367432
+        },
+        {
+            "x": -3.0,
+            "y": 4.599999904632568
+        },
+        {
+            "x": -1.7999999523162842,
+            "y": 3.0
+        }
+    ],
+    "widthStart": 0.6000000238418579,
+    "widthEnd": 0.8999999761581421,
+    "bedDepth": 0.3499999940395355,
+    "streamSpeed": 0.25,
+    "rapids": [],
+    "fordSegment": 1,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 0.6000000238418579,
+        "y": -0.4000000059604645
+    },
+    "poolRadii": {
+        "x": 5.400000095367432,
+        "y": 4.300000190734863
+    },
+    "poolDepth": 1.600000023841858,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -11.0,
+        "y": -6.599999904632568,
+        "width": 18.799999237060547,
+        "height": 17.600000381469727
+    },
+    "fallHeight": 0.699999988079071,
+    "logA": {
+        "x": 4.599999904632568,
+        "y": 0.0,
+        "z": 4.599999904632568
+    },
+    "logB": {
+        "x": 7.199999809265137,
+        "y": 0.0,
+        "z": 2.799999952316284
+    },
+    "camTarget": {
+        "x": 0.4000000059604645,
+        "y": 0.0,
+        "z": -0.6000000238418579
+    },
+    "camYaw": -14.0,
+    "camDistance": 12.5,
+    "panMin": {
+        "x": -7.0,
+        "y": -6.0
+    },
+    "panMax": {
+        "x": 7.0,
+        "y": 7.5
+    },
+    "species": [
+        "BarnOwl",
+        "Hedgehog",
+        "Pipistrelle",
+        "Badger"
+    ],
+    "minnows": 0,
+    "trout": 0,
+    "dragonflies": 0,
+    "butterflies": 0,
+    "kingfishers": 0,
+    "lilyPads": 0,
+    "reeds": 36,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 2,
+    "waterDamping": 0.9940000176429749,
+    "shadedGlade": true,
+    "palette": {
+        "sunColor": {
+            "r": 0.772,
+            "g": 0.68,
+            "b": 0.78,
+            "a": 1.0
+        },
+        "sunIntensity": 0.74,
+        "shadowStrength": 0.6,
+        "ambientSky": {
+            "r": 0.35,
+            "g": 0.36,
+            "b": 0.52,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.276,
+            "g": 0.288,
+            "b": 0.372,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.128,
+            "g": 0.124,
+            "b": 0.168,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.28,
+            "g": 0.252,
+            "b": 0.388,
+            "a": 1.0
+        },
+        "fogStart": 18.0,
+        "fogEnd": 56.0,
+        "background": {
+            "r": 0.27,
+            "g": 0.228,
+            "b": 0.34,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.42,
+            "g": 0.52,
+            "b": 0.43,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.3,
+            "g": 0.55,
+            "b": 0.62,
+            "a": 0.35
+        },
+        "waterDeep": {
+            "r": 0.03,
+            "g": 0.12,
+            "b": 0.24,
+            "a": 0.9
+        }
+    },
+    "ambient": [
+        {
+            "look": "barn_owl",
+            "count": 1,
+            "groups": 1,
+            "discover": "BarnOwl"
+        },
+        {
+            "look": "hedgehog",
+            "count": 2,
+            "groups": 2,
+            "discover": "Hedgehog"
+        },
+        {
+            "look": "pipistrelle",
+            "count": 4,
+            "groups": 2,
+            "discover": "Pipistrelle"
+        },
+        {
+            "look": "badger",
+            "count": 1,
+            "groups": 1,
+            "discover": "Badger"
+        },
+        {
+            "look": "mouse",
+            "count": 3,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "moth",
+            "count": 5,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "firefly",
+            "count": 12,
+            "groups": 3,
+            "discover": ""
+        },
+        {
+            "look": "common_toad",
+            "count": 2,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "mirror_carp",
+            "count": 3,
+            "groups": 1,
+            "discover": ""
+        }
+    ],
+    "petals": 0,
+    "crystals": 0,
+    "troutLeap": false,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0,
+    "statut": "concept_review ; fiche docs/design/moonlit_lake_niveaux_prompts_v1.md ; Vision de lune et Reflet de lune pas encore jouables"
+}
