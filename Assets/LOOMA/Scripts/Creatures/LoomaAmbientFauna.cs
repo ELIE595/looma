@@ -57,6 +57,13 @@ namespace Looma
         public static float QualityScale => PlayerPrefs.GetInt("looma_quality_30fps", Application.platform == RuntimePlatform.WebGLPlayer ? 1 : 0) == 1 ? 0.5f : 1f; // navigateur : 30 i/s et ambiance réduite par défaut
 
         readonly List<Group> _groups = new List<Group>();
+
+        /// <summary>Vrai si un groupe d'ambiance permet de découvrir cette espèce.</summary>
+        public bool HasDiscoverable(SpeciesId id)
+        {
+            foreach (var g in _groups) if (g != null && g.discoverable && g.species == id) return true;
+            return false;
+        }
         int _ambientUsed;
         Material _mat;
         LoomaEnvironmentResult _env;

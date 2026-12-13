@@ -110,6 +110,7 @@ namespace Looma
             var pads = SpawnLilyPads(env);
             SpawnLeaves();
             SpawnCreatures(env, pads);
+            _creaturesSpawned = true;
             if (layout.shadedGlade && particleShader != null) CreateLightShafts();
 
             var systems = new GameObject("Systems");
@@ -376,6 +377,27 @@ namespace Looma
         public static int ShardsGainedThisRun;
 
         void OnDestroy() => LoomaDiscovery.ResultChanged -= SaveResult;
+
+        /// <summary>
+        /// Garde-fou : chaque espèce obligatoire doit avoir au moins un animal dans la scène.
+        /// Sinon (placement raté, profil web allégé…), on la retire de la liste pour que le niveau reste faisable.
+        /// </summary>
+        bool _creaturesSpawned;
+
+        void Start()
+        {
+            if (!_creaturesSpawned) return; // niveau pas construit (redirection vers un autre niveau, erreur de shaders…)
+            var present = new HashSet<SpeciesId>();
+            foreach (var c in FindObjectsByType<LoomaCreature>(FindObjectsSortMode.None)) present.Add(c.species);
+            var fauna = LoomaAmbientFauna.Instance;
+            foreach (var s in LoomaDiscovery.All)
+            {
+                if (present.Contains(s.id) || (fauna != null && fauna.HasDiscoverable(s.id))) continue;
+                Debug.LogError($"[LOOMA] Espèce obligatoire sans animal dans {LoomaLayout.Current?.scene} : {s.id}. Retirée de la liste pour ne pas bloquer le niveau.");
+                LoomaDiscovery.RemoveRequired(s.id);
+                if (LoomaDiscovery.Total == 0) break;
+            }
+        }
 
         static void SaveResult()
         {

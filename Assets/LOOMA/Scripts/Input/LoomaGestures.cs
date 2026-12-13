@@ -306,11 +306,20 @@ namespace Looma
             UsedTap = true;
             // 1) Un animal sous le doigt ?
             Ray ray = _cam.ScreenPointToRay(screen);
-            if (Physics.SphereCast(ray, 0.3f, out RaycastHit h, 100f, ~0, QueryTriggerInteraction.Collide))
+            // On regarde tout ce qui est sous le doigt (un papillon ou un nénuphar devant ne doit pas cacher l'animal),
+            // et on garde l'animal le plus proche du rayon, en préférant une espèce pas encore découverte.
+            LoomaCreature best = null;
+            float bestScore = float.MaxValue;
+            foreach (var h in Physics.SphereCastAll(ray, 0.45f, 100f, ~0, QueryTriggerInteraction.Collide))
             {
-                var creature = h.collider.GetComponentInParent<LoomaCreature>();
-                if (creature != null) creature.OnTouched();
+                var c = h.collider.GetComponentInParent<LoomaCreature>();
+                if (c == null) continue;
+                Vector3 toC = c.transform.position - ray.origin;
+                float off = Vector3.Cross(ray.direction, toC).magnitude;           // écart au rayon
+                float score = off + (LoomaDiscovery.IsFound(c.species) ? 1f : 0f);
+                if (score < bestScore) { bestScore = score; best = c; }
             }
+            if (best != null) best.OnTouched();
             // 2) L'eau ou le sol
             if (WorldPoint(screen, out Vector3 world, out bool onWater))
             {
