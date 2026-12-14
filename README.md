@@ -23,6 +23,10 @@ Ce dépôt contient le **premier prototype jouable** : un niveau de l'univers **
 
 **Objectif du niveau :** découvrir les 6 espèces (grenouille verte, vairon, truite fario, libellule, papillon citron, escargot).
 
+L'accueil laisse le diorama visible derrière une interface sobre et permet de choisir la langue avant de jouer.
+La langue et le son sont mémorisés sur l'appareil. Pendant l'exploration, le carnet consultable réunit les espèces
+découvertes et leurs fiches ; les espèces encore inconnues restent cachées.
+
 Sur ordinateur : clic gauche = doigt, molette = zoom.
 
 ## Ouvrir le projet (Windows)
@@ -60,7 +64,7 @@ Pour remplacer un placeholder par un vrai modèle, on changera la ligne qui fabr
 
 Conçu pour les téléphones milieu de gamme : une seule lumière avec ombres, 4 matériaux,
 décor fusionné en quelques maillages, simulation de l'eau sur ~8 000 cellules.
-Le compteur d'images par seconde s'affiche en bas à gauche pendant les tests.
+Le compteur d'images par seconde n'apparaît que dans les versions de test (éditeur et builds de développement).
 
 ## Prochaines étapes prévues
 

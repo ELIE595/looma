@@ -11,7 +11,10 @@ namespace Looma
     /// </summary>
     public class LoomaAudio : MonoBehaviour
     {
+        const string MutePreference = "LOOMA_Muted";
+
         public static LoomaAudio Instance { get; private set; }
+        public static bool IsMuted { get; private set; }
 
         public float sfxVolume = 0.8f;
         public float ambienceVolume = 0.6f;
@@ -24,6 +27,8 @@ namespace Looma
         public void Init()
         {
             Instance = this;
+            IsMuted = PlayerPrefs.GetInt(MutePreference, 0) != 0;
+            AudioListener.volume = IsMuted ? 0f : 1f;
             _oneShot = gameObject.AddComponent<AudioSource>();
             _oneShot.playOnAwake = false;
 
@@ -76,6 +81,14 @@ namespace Looma
             if (clip == null) return;
             Instance._oneShot.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
             Instance._oneShot.PlayOneShot(clip, volume * Instance.sfxVolume);
+        }
+
+        public static void ToggleMute()
+        {
+            IsMuted = !IsMuted;
+            AudioListener.volume = IsMuted ? 0f : 1f;
+            PlayerPrefs.SetInt(MutePreference, IsMuted ? 1 : 0);
+            PlayerPrefs.Save();
         }
 
         void Update()

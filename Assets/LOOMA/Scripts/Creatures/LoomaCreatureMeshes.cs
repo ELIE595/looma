@@ -144,7 +144,7 @@ namespace Looma
         {
             var mb = new MeshBuilder();
             int c = mb.AddVertex(Vector3.zero, Vector3.up, color);
-            const int segs = 10;
+            const int segs = 12;
             int start = mb.VertexCount;
             for (int i = 0; i <= segs; i++)
             {
@@ -156,6 +156,21 @@ namespace Looma
                 mb.AddVertex(p, Vector3.up, e);
             }
             for (int i = 0; i < segs; i++) mb.AddTriangle(c, start + i + 1, start + i);
+
+            Color vein = butterfly
+                ? new Color(0.58f, 0.43f, 0.18f, color.a)
+                : new Color(0.48f, 0.72f, 0.78f, color.a);
+            float veinRadius = Mathf.Max(width * 0.035f, 0.001f);
+            Vector3 hinge = new Vector3(length * 0.12f, 0f, 0f);
+            mb.AddTube(hinge, new Vector3(length * 0.82f, 0f, 0f),
+                veinRadius, veinRadius * 0.45f, 4, vein, vein);
+            mb.AddTube(hinge, new Vector3(length * 0.56f, 0f, width * 0.52f),
+                veinRadius * 0.8f, veinRadius * 0.35f, 4, vein, vein);
+            mb.AddTube(hinge, new Vector3(length * 0.56f, 0f, -width * 0.52f),
+                veinRadius * 0.8f, veinRadius * 0.35f, 4, vein, vein);
+            mb.AddTube(new Vector3(length * 0.38f, 0f, -width * 0.32f),
+                new Vector3(length * 0.38f, 0f, width * 0.32f),
+                veinRadius * 0.65f, veinRadius * 0.65f, 4, vein, vein);
             return mb.ToMesh(butterfly ? "LOOMA_ButterflyWing" : "LOOMA_DragonflyWing");
         }
 

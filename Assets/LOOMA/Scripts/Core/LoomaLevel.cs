@@ -102,6 +102,12 @@ namespace Looma
                 Unlit = new Material(unlitShader) { name = "LOOMA_Unlit" },
             };
             _mats.Water.renderQueue = (int)RenderQueue.Transparent;
+            _mats.Water.SetColor("_ShallowColor", LoomaPalette.WaterShallow);
+            _mats.Water.SetColor("_DeepColor", LoomaPalette.WaterDeep);
+            _mats.Water.SetColor("_SkyColor", LoomaPalette.WaterReflection);
+            _mats.Water.SetColor("_FoamColor", LoomaPalette.WaterFoam);
+            _mats.Water.SetFloat("_SpecPower", 140f);
+            _mats.Water.SetFloat("_DetailStrength", 0.1f);
         }
 
         void SetupLighting()
@@ -124,8 +130,8 @@ namespace Looma
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = LoomaPalette.Fog;
-            RenderSettings.fogStartDistance = 24f;
-            RenderSettings.fogEndDistance = 70f;
+            RenderSettings.fogStartDistance = 18f;
+            RenderSettings.fogEndDistance = 54f;
 
             Shader.SetGlobalColor("_LoomaSkyAmbient", LoomaPalette.SkyAmbient);
             Shader.SetGlobalColor("_LoomaGroundAmbient", LoomaPalette.GroundAmbient);
@@ -163,17 +169,17 @@ namespace Looma
             vol.priority = 10f;
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             var bloom = profile.Add<Bloom>(true);
-            bloom.intensity.Override(0.35f);
+            bloom.intensity.Override(0.27f);
             bloom.threshold.Override(1.0f);
             bloom.scatter.Override(0.6f);
             var tm = profile.Add<Tonemapping>(true);
             tm.mode.Override(TonemappingMode.Neutral);
             var ca = profile.Add<ColorAdjustments>(true);
-            ca.saturation.Override(12f);
-            ca.contrast.Override(8f);
-            ca.postExposure.Override(0.15f);
+            ca.saturation.Override(8f);
+            ca.contrast.Override(6f);
+            ca.postExposure.Override(0.1f);
             var vg = profile.Add<Vignette>(true);
-            vg.intensity.Override(0.22f);
+            vg.intensity.Override(0.12f);
             vg.smoothness.Override(0.5f);
             vol.sharedProfile = profile;
         }

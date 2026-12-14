@@ -107,8 +107,9 @@ namespace Looma
                 Vector3 top = b + Vector3.up * height * R(0.85f, 1.05f);
                 Color stem = new Color(0.35f, 0.50f, 0.25f, 0f);
                 mb.AddTube(b, top, 0.012f, 0.01f, 4, stem, stem);
-                Color brown = new Color(0.40f, 0.24f, 0.14f, 0f);
-                mb.AddTube(top - Vector3.up * 0.18f, top, 0.035f, 0.035f, 6, brown, brown, true);
+                Color brown = new Color(0.35f, 0.22f, 0.14f, 0f);
+                Color tip = new Color(0.47f, 0.30f, 0.19f, 0f);
+                mb.AddTube(top - Vector3.up * 0.18f, top, 0.025f, 0.034f, 6, brown, tip, true);
             }
             return mb.ToMesh("LOOMA_Reed_" + seed);
         }

@@ -22,6 +22,10 @@ namespace Looma
         public static readonly Color Bark = new Color(0.36f, 0.25f, 0.17f);
         public static readonly Color BarkLight = new Color(0.52f, 0.40f, 0.28f);
         public static readonly Color Turquoise = new Color(0.25f, 0.85f, 0.80f);
+        public static readonly Color WaterShallow = new Color(0.34f, 0.86f, 0.79f, 0.34f);
+        public static readonly Color WaterDeep = new Color(0.035f, 0.32f, 0.37f, 0.82f);
+        public static readonly Color WaterReflection = new Color(0.80f, 0.94f, 0.89f);
+        public static readonly Color WaterFoam = new Color(0.93f, 0.98f, 0.92f);
 
         public static readonly Color Sun = new Color(1.0f, 0.91f, 0.76f);
         public static readonly Color SkyAmbient = new Color(0.56f, 0.70f, 0.72f);

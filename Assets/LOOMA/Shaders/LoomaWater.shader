@@ -5,13 +5,13 @@ Shader "LOOMA/Water"
 {
     Properties
     {
-        _ShallowColor ("Shallow (alpha = opacité)", Color) = (0.40, 0.93, 0.86, 0.30)
-        _DeepColor ("Deep (alpha = opacité)", Color) = (0.04, 0.46, 0.50, 0.80)
-        _SkyColor ("Sky Reflection", Color) = (0.78, 0.94, 1.0, 1)
-        _FoamColor ("Foam", Color) = (0.95, 1.0, 0.97, 1)
-        _SpecPower ("Specular Power", Float) = 220
+        _ShallowColor ("Shallow (alpha = opacité)", Color) = (0.34, 0.86, 0.79, 0.34)
+        _DeepColor ("Deep (alpha = opacité)", Color) = (0.035, 0.32, 0.37, 0.82)
+        _SkyColor ("Sky Reflection", Color) = (0.80, 0.94, 0.89, 1)
+        _FoamColor ("Foam", Color) = (0.93, 0.98, 0.92, 1)
+        _SpecPower ("Specular Power", Float) = 140
         _DetailScale ("Detail Scale", Float) = 2.2
-        _DetailStrength ("Detail Strength", Float) = 0.12
+        _DetailStrength ("Detail Strength", Float) = 0.1
     }
 
     SubShader
@@ -110,7 +110,7 @@ Shader "LOOMA/Water"
 
                 // Écume : bord de la rive + crêtes des vagues
                 half foamNoise = sin(p.x * 7.1 + t * 1.1) * sin(p.z * 6.3 - t * 0.9) * 0.5 + 0.5;
-                half shoreFoam = saturate(shore * (0.6 + 0.6 * foamNoise) - 0.3);
+                half shoreFoam = saturate(shore * (0.5 + 0.38 * foamNoise) - 0.58);
                 half crest = saturate(height * 8.0 - 0.35);
                 half foam = saturate(shoreFoam + crest);
                 col = lerp(col, _FoamColor.rgb, foam * 0.8);
