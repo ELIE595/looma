@@ -518,3 +518,17 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
 
 - Le petit bouton « Test » des versions de développement n'apparaît plus dans les niveaux (il restait sous le bouton pause).
   Il ne s'affiche que dans le menu, en haut au centre, en discret. Fichier : `UI/LoomaTestScreen.cs`. Les versions publiées n'ont toujours pas d'écran Test.
+
+## 2026-12-14 — Personnages vivants et prêts pour la 3D (demande d'Elie : « des persos beaux, plus réalistes et présentables »)
+
+- **Quoi :** les personnages ne sont plus des images figées.
+  - Fiche de mission, écran « Nouveau personnage », collection : respiration, léger balancement, ombre au sol, halo,
+    petit saut quand on les touche (les non retrouvés restent assombris).
+  - Scène 3D prête : dès qu'un modèle `Resources/Characters/Models/CHR_xx` existe, il remplace le portrait (éclairage studio
+    chaud + contre-jour turquoise, animations Idle / Wave / Cheer, rotation au doigt).
+  - Version navigateur : portraits en 1024 px au lieu de 256 px (ils étaient flous en grand).
+  - Chaîne de fabrication des modèles : `docs/PERSONNAGES_3D.md`, script Blender `Tools/Blender/looma_character_cleanup.py`,
+    menu Unity **LOOMA ▸ Personnages ▸ Préparer les modèles 3D**.
+- **Fichiers :** `Scripts/Characters/LoomaCharacterView.cs` (nouveau), `Editor/LoomaCharacterImport.cs` (nouveau),
+  `UI/LoomaAppUI.cs`, `UI/LoomaHudUI.cs` (une ligne chacun), `Editor/LoomaBuild.cs` (plafond des portraits).
+- **Cohérence :** mêmes portraits de la planche (aucun asset remplacé), couleurs du design system. Statut concept_review.

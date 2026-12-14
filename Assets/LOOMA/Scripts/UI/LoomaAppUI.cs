@@ -938,13 +938,7 @@ namespace Looma
             int px = T.Px(12f);
             K.Slice(top, LoomaUITextures.Panel(px, T.A(acc, won ? 0.55f : 0.22f), T.A(acc, 0.05f), Color.clear, 0f, 0.1f), px + 2);
             var tex = Portrait(c);
-            if (tex != null)
-            {
-                var gc = GUI.color;
-                if (!won) GUI.color = new Color(gc.r * 0.62f, gc.g * 0.66f, gc.b * 0.70f, gc.a);
-                K.Tex(new Rect(top.x, top.y + T.U(4f), top.width, top.height - T.U(4f)), tex, Color.white, ScaleMode.ScaleToFit);
-                GUI.color = gc;
-            }
+            if (tex != null) LoomaCharacterView.Draw(new Rect(top.x, top.y + T.U(4f), top.width, top.height - T.U(8f)), c, tex, "card" + c.id, false, !won, false);
             K.Text(new Rect(rr.x + T.U(8f), top.yMax + T.U(2f), rr.width - T.U(16f), T.U(20f)), c.name, T.SizeBody, K.Weight.Bold, T.Text, TextAnchor.MiddleCenter);
             if (won) K.Chip(new Rect(rr.center.x - T.U(22f), rr.yMax - T.U(24f), T.U(44f), T.U(18f)), "", T.Accent, T.TextDark, Icon.Check);
             else
@@ -975,7 +969,8 @@ namespace Looma
             K.Slice(pr, LoomaUITextures.Panel(px, T.A(acc, 0.6f), T.A(acc, 0.08f), T.A(Color.white, 0.2f), 1f, 0.15f), px + 2);
             K.Tex(K.Scale(pr, 1.1f), LoomaUITextures.SoftDot(), T.A(acc, 0.35f));
             var tex = Portrait(c);
-            if (tex != null) K.Tex(new Rect(pr.x, pr.y + T.U(6f), pr.width, pr.height - T.U(8f)), tex, Color.white, ScaleMode.ScaleToFit);
+            // personnage vivant : modèle 3D s'il existe, sinon portrait animé (touche-le, il saute ; fais-le tourner au doigt en 3D)
+            LoomaCharacterView.Draw(new Rect(pr.x, pr.y + T.U(6f), pr.width, pr.height - T.U(12f)), c, tex, "sheet" + c.id, true, !won);
             if (!won) K.Chip(new Rect(pr.center.x - T.U(48f), pr.yMax - T.U(30f), T.U(96f), T.U(22f)), L("to_find"), T.A(T.Background, 0.8f), T.Text);
 
             float x = pr.xMax + T.U(14f), w = r.xMax - x - T.U(14f), y = r.y + T.U(16f);
