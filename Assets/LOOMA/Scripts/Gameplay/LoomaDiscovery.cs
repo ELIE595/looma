@@ -327,7 +327,7 @@ namespace Looma
         public static IEnumerable<SpeciesId> AllFound { get { foreach (var f in Found) yield return f; foreach (var f in FoundRare) yield return f; } }
         public static int Stars => LoomaProgress.ComputeStars(Count, Total, RareCount, RareTotal);
 
-        static bool InLevel(SpeciesId id)
+        public static bool InLevel(SpeciesId id)
         {
             foreach (var s in All) if (s.id == id) return true;
             return false;

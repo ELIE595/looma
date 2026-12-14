@@ -58,6 +58,42 @@ namespace Looma
 
         readonly List<Group> _groups = new List<Group>();
 
+        /// <summary>
+        /// Toucher facile (v0.9.3) : un toucher à moins de <paramref name="radius"/> m d'un animal obligatoire pas encore trouvé
+        /// le découvre, même s'il est à moitié caché (il sort alors de sa cachette).
+        /// </summary>
+        public bool DiscoverNear(Vector3 p, float radius)
+        {
+            foreach (var g in _groups)
+            {
+                if (g == null || !g.discoverable || g.Hidden || !LoomaDiscovery.InLevel(g.species) || LoomaDiscovery.IsFound(g.species)) continue;
+                float r = radius + g.size * 0.5f;
+                for (int i = 0; i < g.a.Length; i++)
+                {
+                    if (Flat(g.a[i].pos - p) > r) continue;
+                    g.a[i].hide = 0f;
+                    LoomaDiscovery.Discover(g.species);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Repère d'aide : position d'un animal obligatoire pas encore trouvé (le plus visible du groupe), sinon faux.</summary>
+        public bool HintPosition(SpeciesId id, out Vector3 pos)
+        {
+            pos = default;
+            foreach (var g in _groups)
+            {
+                if (g == null || !g.discoverable || g.Hidden || g.species != id || g.a.Length == 0) continue;
+                int best = 0;
+                for (int i = 1; i < g.a.Length; i++) if (g.a[i].hide < g.a[best].hide) best = i;
+                pos = g.a[best].pos;
+                return true;
+            }
+            return false;
+        }
+
         /// <summary>Vrai si un groupe d'ambiance permet de découvrir cette espèce.</summary>
         public bool HasDiscoverable(SpeciesId id)
         {
@@ -464,6 +500,8 @@ namespace Looma
                 case Kind.Hopper: g.vis = 1.2f; break;
                 case Kind.Cloud: g.vis = 1.6f; break;
             }
+            // v0.9.3 : les petits animaux à découvrir sont un peu plus gros (lisibles sur téléphone)
+            if (g.discoverable && LoomaDiscovery.InLevel(g.species) && g.size * g.vis < 0.35f) g.vis *= 1.3f;
             g.size *= g.vis;
             g.a = new Agent[count];
             g.centers = new Vector3[groups]; g.centerVel = new Vector3[groups]; g.waypoints = new Vector3[groups];

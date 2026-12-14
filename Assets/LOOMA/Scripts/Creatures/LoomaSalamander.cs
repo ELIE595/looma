@@ -16,6 +16,7 @@ namespace Looma
         State _state;
         Vector3 _home, _outPos;
         float _t, _timer, _hint, _yaw;
+        float _auto;   // v0.9.3 : sort d'elle-même de temps en temps (les joueurs ne restent pas bloqués)
         Transform _visual, _leaves;
         Collider _col;
 
@@ -49,6 +50,7 @@ namespace Looma
                 l.AddComponent<MeshRenderer>().sharedMaterial = mat;
             }
             _hint = Random.Range(4f, 7f);
+            _auto = Random.Range(8f, 14f); // première sortie assez tôt
             _yaw = Random.Range(0f, 360f);
             _state = State.Hidden;
             _visual.gameObject.SetActive(false);
@@ -59,8 +61,8 @@ namespace Looma
 
         float FlatDist(Vector3 p) => Vector2.Distance(new Vector2(p.x, p.z), new Vector2(_home.x, _home.z));
 
-        void OnTap(Vector3 p, bool onWater) { if (!onWater && FlatDist(p) < 1.4f) Emerge(); }
-        void OnDrag(Vector3 p, Vector3 v, bool onWater) { if (!onWater && FlatDist(p) < 1.2f) Emerge(); }
+        void OnTap(Vector3 p, bool onWater) { if (FlatDist(p) < 3f) Emerge(); }
+        void OnDrag(Vector3 p, Vector3 v, bool onWater) { if (FlatDist(p) < 2f) Emerge(); }
 
         public override void OnTouched()
         {
@@ -98,6 +100,11 @@ namespace Looma
             if (_hint <= 0f) _hint = Random.Range(5f, 9f);
             _leaves.localRotation = Quaternion.Euler(shake * 0.4f, 0f, shake);
 
+            if (_state == State.Hidden)
+            {
+                _auto -= dt;
+                if (_auto <= 0f) { _auto = Random.Range(20f, 30f); Emerge(); }
+            }
             switch (_state)
             {
                 case State.Emerging:
@@ -123,7 +130,7 @@ namespace Looma
                         else
                         {
                             _state = State.Out;
-                            _timer = Random.Range(8f, 11f);
+                            _timer = Random.Range(16f, 22f); // reste dehors longtemps
                         }
                     }
                     break;
