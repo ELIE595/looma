@@ -656,7 +656,7 @@ namespace Looma
                     }
                     string label = string.Format(Txt("count"), found, _species.Count);
                     float pw = K.TextWidth(label, T.SizeBody, K.Weight.Bold) + T.U(64f), ph = T.U(40f);
-                    var pr = new Rect(safe.center.x - pw * 0.5f, safe.y + T.U(70f), pw, ph);
+                    var pr = new Rect(safe.center.x - pw * 0.5f, safe.y + T.U(186f), pw, ph); // sous le compteur du HUD et sous la fiche de découverte
                     K.Pill(pr, Icon.Drop, T.Secondary, label);
                 }
                 string msg = _allFoundTimer > 0f ? Txt("all_found") : _hintTimer > 0f ? Txt("hint") : null;
