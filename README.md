@@ -20,6 +20,7 @@ Ce dépôt contient le **premier prototype jouable** : un niveau de l'univers **
 | Glisser sur l'herbe | Les plantes s'écartent sous le doigt. |
 | Toucher un animal | Découverte de l'espèce (fiche en FR / EN / ES). |
 | Deux doigts | Pincer pour zoomer, glisser pour déplacer la vue. |
+| Zoomer encore au-dessus de l'eau (ou bouton « Plonger ») | Plongée : on passe sous l'eau, on regarde autour en glissant, on nage en touchant le fond, on découvre la faune cachée. « Remonter » ou écarter les doigts pour revenir. |
 
 **Objectif du niveau :** découvrir les 6 espèces (grenouille verte, vairon, truite fario, libellule, papillon citron, escargot).
 
@@ -44,6 +45,7 @@ Assets/LOOMA/
   Scripts/Camera/     LoomaCameraRig (caméra rapprochée, cadrage adapté au portrait)
   Scripts/World/      décor procédural, feuilles et nénuphars flottants, roseaux, vent
   Scripts/Creatures/  poissons, grenouille, libellules, papillons, escargot
+  Scripts/Underwater/ plongée : caméra sous l'eau, herbiers, faune du fond, bulles
   Scripts/Gameplay/   découverte des espèces, textes FR/EN/ES
   Scripts/Audio/      branchement des sons (fournis par l'équipe)
   Scripts/UI/         interface du prototype

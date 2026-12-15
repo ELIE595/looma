@@ -1,5 +1,16 @@
 # LOOMA — journal des changements visuels
 
+## v0.9.7 — 15/12/2026 — Plongée sous l'eau — Zoomer dans l'eau pour voir l'écosystème (concept_review)
+
+Demande d'Elie : « Développe aussi l'eau, il faut que les gens zooment dedans et voient l'écosystème à l'intérieur. »
+
+- **Entrer dans l'eau** : zoomer encore quand la caméra est déjà au plus près, au-dessus de l'eau (pincer ou molette), ou toucher le bouton « Plonger » (en bas à gauche, visible quand on est assez près de l'eau). La caméra pique, traverse la surface (éclaboussure, ondes, gerbe de bulles) et se redresse sous l'eau.
+- **Sous l'eau** : brume turquoise d'après la palette du niveau, étalonnage et vignette (pas de vignette dans le navigateur), rayons de soleil réfractés, particules en suspension, son étouffé (applis seulement). Glisser = regarder autour ; toucher le fond = nager jusque-là ; toucher un animal = le découvrir ; pincer / molette = s'approcher ; écarter encore ou « Remonter » = retour à la surface, au-dessus de l'endroit exploré.
+- **Herbiers** (toujours présents, visibles aussi de la surface à travers l'eau) : vallisnérie en rubans, potamots, myriophylles, tiges des nénuphars jusqu'au fond, moules et branches immergées en eau douce ; anémones, éventails de mer et zostères au lagon ; varech au large ; concrétions et algues lumineuses dans la grotte. Deux maillages fusionnés (deux appels de rendu) ; 70 touffes au plus dans le navigateur, 120 dans les applis.
+- **Faune cachée du fond** : 3 à 4 espèces par univers (40 en tout, toutes déjà dans le catalogue et traduites), par exemple Stony : épinoche, dytique, écrevisse, chabot. Découvertes bonus : fiche, carnet et +5 Éclats la première fois, +20 Éclats quand toute la vie sous l'eau du niveau est trouvée. Elles ne changent ni les étoiles ni la réussite du niveau ; si l'espèce fait partie du niveau, elle compte normalement.
+- **Écosystème réactif** : chaque animal montre un trait réel. Les poissons viennent voir quand on touche le fond et filent si on touche trop près ; l'écrevisse recule d'un coup de queue ; le dytique, les tritons et l'axolotl remontent respirer (petite onde visible depuis la surface) ; le bénitier se ferme ; les méduses pulsent. Les herbiers lâchent des bulles d'oxygène, chaque bulle fait une petite onde en crevant la surface. Les vagues lancées depuis la surface effraient la faune du fond.
+- **Statut** : formes **provisoires** générées par le code, comme les autres animaux du prototype. Aucun asset approuvé n'est remplacé.
+- **Fichiers** : nouveaux `Scripts/Underwater/` (LoomaDive, LoomaUnderwaterFlora, LoomaUnderwaterLife, LoomaAquaticCritter, LoomaUnderwaterMeshes) ; petites retouches : Camera/LoomaCameraRig.cs (pause pendant la plongée, zoom au-delà du minimum), Input/LoomaGestures.cs (les gestes passent à la plongée), Core/LoomaLevel.cs (1 ligne), Gameplay/LoomaDiscovery.cs (DiscoverBonus), Gameplay/LoomaProgress.cs (AddShards), UI/LoomaHud.cs (zones des boutons).
 ## v0.9.6 — 15/12/2026 — Musique « Le chemin de la repentance » sur l'accueil, Stony 01 et Dimerss 01
 
 Demande d'Elie : « mets du son sur la page accueil et aussi dans le premier jeu de Stony et celui de Dimerss », avec le morceau « Le chemin de la repentance » (Esaï Smiss feat. Elie Stone).

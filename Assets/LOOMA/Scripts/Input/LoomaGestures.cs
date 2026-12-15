@@ -39,6 +39,7 @@ namespace Looma
         Material _ringMat;
 
         readonly List<PointerInfo> _pointers = new List<PointerInfo>(4);
+        readonly List<Vector2> _diveTouches = new List<Vector2>(4);
         State _state;
         Vector2 _start, _last;
         Vector2? _quickTap;
@@ -144,6 +145,19 @@ namespace Looma
             if (_cam == null) return;
             GatherPointers();
             if (LoomaSplash.Active) { _pointers.Clear(); _state = State.None; _scroll = 0f; }
+
+            // Plongée : sous l'eau, les gestes servent à regarder, nager et découvrir (voir LoomaDive)
+            if (LoomaDive.Active)
+            {
+                if (_state == State.Drag || _state == State.Multi) _rig?.EndGrab();
+                _state = State.None; _touchTarget = 0f;
+                _diveTouches.Clear();
+                foreach (var pt in _pointers) _diveTouches.Add(pt.pos);
+                LoomaDive.Instance.HandleInput(_diveTouches, _quickTap, _scroll);
+                UpdateTouchVector();
+                UpdateRing();
+                return;
+            }
 
             if (_scroll != 0f && _rig != null) _rig.Zoom(_scroll > 0 ? 0.9f : 1.1f);
 

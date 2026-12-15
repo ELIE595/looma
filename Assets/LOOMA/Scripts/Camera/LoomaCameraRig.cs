@@ -56,6 +56,12 @@ namespace Looma
 
         public Camera Camera => _cam;
 
+        /// <summary>Vrai pendant la plongée : la caméra appartient à <see cref="LoomaDive"/>, le rig ne la bouge plus.</summary>
+        public bool Suspended;
+        /// <summary>On continue de zoomer alors que la caméra est déjà au plus près (quantité 0..1 par geste) : sert à plonger.</summary>
+        public static event System.Action<float> ZoomPushedIn;
+        public float Zoom01 => Mathf.InverseLerp(minDistance, maxDistance, distance);
+
         public void Init(Camera cam)
         {
             _cam = cam;
@@ -67,6 +73,7 @@ namespace Looma
 
         public void Zoom(float factor, bool immediate = false)
         {
+            if (factor < 1f && distance <= minDistance + 0.01f) ZoomPushedIn?.Invoke(1f - factor);
             distance = Mathf.Clamp(distance * factor, minDistance, maxDistance);
             if (immediate) _distSmooth = distance; // pincer : la vue suit les doigts sans retard
         }
@@ -137,6 +144,7 @@ namespace Looma
 
         void LateUpdate()
         {
+            if (Suspended) return;
             float dt = Time.unscaledDeltaTime;
             if (!_held)
             {
@@ -153,6 +161,23 @@ namespace Looma
             Apply(dt);
         }
 
+        /// <summary>Pose de la caméra quand elle aura rejoint sa cible (sans la bouger) : sert à la sortie de plongée.</summary>
+        public void RestPose(out Vector3 pos, out Quaternion rot, out float fov)
+        {
+            var ts = _targetSmooth; var ds = _distSmooth; bool rc = _recentering;
+            _targetSmooth = target; _distSmooth = distance; _recentering = false;
+            Pose(out pos, out rot, out fov);
+            _targetSmooth = ts; _distSmooth = ds; _recentering = rc;
+        }
+
+        /// <summary>Reprend la main après la plongée, en partant de la pose de repos (aucun saut).</summary>
+        public void Resume()
+        {
+            _targetSmooth = target; _distSmooth = distance; _recentering = false; _vel = Vector3.zero; _held = false;
+            Suspended = false;
+            Apply(0f);
+        }
+
         void Apply(float dt)
         {
             if (_cam == null) return;
@@ -163,7 +188,13 @@ namespace Looma
                 if ((_targetSmooth - target).sqrMagnitude < 0.0001f) _recentering = false;
             }
             _distSmooth = Mathf.Lerp(_distSmooth, distance, k);
+            Pose(out var pos, out var rot, out var fov);
+            _cam.fieldOfView = fov;
+            _cam.transform.SetPositionAndRotation(pos, rot);
+        }
 
+        void Pose(out Vector3 pos, out Quaternion rot, out float fov)
+        {
             float t = Time.time;
             float y = yaw + Mathf.Sin(t * 0.13f) * 1.6f * breathing / 0.12f;
             float p = pitch + Mathf.Sin(t * 0.17f + 1.3f) * 0.8f * breathing / 0.12f;
@@ -171,11 +202,10 @@ namespace Looma
             float zoom01 = Mathf.InverseLerp(minDistance, maxDistance, _distSmooth);
             p = Mathf.Lerp(p - 8f, p + 6f, zoom01);
             if (Portrait) p += portraitPitchBonus;
-            _cam.fieldOfView = Fov;
+            fov = Fov;
 
-            Quaternion rot = Quaternion.Euler(p, y, 0f);
-            Vector3 pos = _targetSmooth + Vector3.up * 0.4f - rot * Vector3.forward * (_distSmooth * DistanceScale);
-            _cam.transform.SetPositionAndRotation(pos, rot);
+            rot = Quaternion.Euler(p, y, 0f);
+            pos = _targetSmooth + Vector3.up * 0.4f - rot * Vector3.forward * (_distSmooth * DistanceScale);
         }
     }
 }
