@@ -28,6 +28,7 @@ namespace Looma
             foreach (var r in UiRects) if (r.Contains(p)) return true;
             foreach (var r in ExternalRects) if (r.Contains(p)) return true;
             foreach (var r in LoomaDive.UiRects) if (r.Contains(p)) return true; // boutons Plonger / Remonter
+            foreach (var r in LoomaCameraControls.UiRects) if (r.Contains(p)) return true; // rotation à 360° et boussole
             return false;
         }
 

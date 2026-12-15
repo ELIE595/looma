@@ -49,6 +49,9 @@ namespace Looma
         LoomaMaterials _mats;
         Transform _world;
 
+        /// <summary>Agrandissement de tous les animaux des niveaux (lisibilité sur téléphone, v1.1).</summary>
+        public const float CreatureVisualScale = 1.45f;
+
         void Awake()
         {
             Application.targetFrameRate = LoomaAmbientFauna.QualityScale < 1f ? 30 : 60;
@@ -118,6 +121,9 @@ namespace Looma
             foreach (var c in GetComponentsInChildren<LoomaCreature>(true))
                 if ((c.species == SpeciesId.Snail || c.species == SpeciesId.Shrimp || c.species == SpeciesId.Butterfly || c.species == SpeciesId.Dragonfly)
                     && LoomaDiscovery.InLevel(c.species)) c.transform.localScale *= 1.3f;
+            // v1.1 (demande d'Elie : « les animaux sont trop petits et pas visibles ») : tous les animaux du niveau plus gros
+            foreach (var c in GetComponentsInChildren<LoomaCreature>(true))
+                if (!(c is LoomaAquaticCritter)) c.transform.localScale *= CreatureVisualScale;
             if (layout.shadedGlade && particleShader != null) CreateLightShafts();
 
             var systems = new GameObject("Systems");
