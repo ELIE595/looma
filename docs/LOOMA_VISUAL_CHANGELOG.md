@@ -1,5 +1,10 @@
 # LOOMA — journal des changements visuels
 
+## v0.9.9 — 15/12/2026 — Plongée : étiquette « Sous l'eau » sous le compteur, finition bleu marine de l'interface (concept_review)
+
+- Sous l'eau, l'étiquette « Sous l'eau n/4 » est descendue sous le compteur du haut (feuilles et cristaux) et sous la fiche de découverte : plus de chevauchement (`Scripts/Underwater/LoomaDive.cs`).
+- Même publication que la finition bleu marine de l'interface (PR 11, LoomaAppUI et LoomaUIKit).
+
 ## v0.9.8 — 15/12/2026 — Plongée : animaux plus gros, bulles discrètes (concept_review)
 
 Retour d'Elie sur la v0.9.7 : « oui corrige » (animaux trop petits à l'écran, grosses bulles floues devant la caméra).
