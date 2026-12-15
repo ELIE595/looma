@@ -1,0 +1,151 @@
+using System.Collections.Generic;
+using UnityEngine;
+using Icon = Looma.LoomaUITextures.Icon;
+using K = Looma.LoomaUIKit;
+using T = Looma.LoomaTheme;
+
+namespace Looma
+{
+    /// <summary>
+    /// Rotation à 360° de la plateforme (demande d'Elie, 15/12/2026 : « je veux être capable de tourner la plateforme à 360° »).
+    ///
+    /// Petite colonne à droite, sous le bouton pause : tourner à gauche, boussole, tourner à droite.
+    /// La boussole montre l'orientation ; la toucher remet la vue d'origine. Les mêmes boutons tournent la vue sous l'eau.
+    /// Les gestes (deux doigts qui tournent, clic droit glissé, Q / E, flèches) sont dans LoomaGestures et LoomaDive.
+    /// </summary>
+    public class LoomaCameraControls : MonoBehaviour
+    {
+        /// <summary>Zones des boutons (pixels IMGUI) : les gestes y sont ignorés.</summary>
+        public static readonly List<Rect> UiRects = new List<Rect>();
+
+        const float Step = 45f;
+        const string HintKey = "looma_rotate_hint_done";
+
+        LoomaCameraRig _rig;
+        bool _hintDone;
+        float _hintAlpha;
+
+        public void Init(LoomaCameraRig rig)
+        {
+            _rig = rig;
+            _hintDone = PlayerPrefs.GetInt(HintKey, 0) == 1;
+        }
+
+        void OnDisable() { UiRects.Clear(); }
+
+        float Heading
+        {
+            get
+            {
+                if (LoomaDive.Active && LoomaDive.Instance != null) return LoomaDive.Instance.Heading;
+                return _rig != null ? _rig.Heading : 0f;
+            }
+        }
+
+        bool Turned => LoomaDive.Active ? Mathf.Abs(Heading) > 2f : _rig != null && _rig.Turned;
+
+        void Turn(float deg)
+        {
+            if (LoomaDive.Active) { if (LoomaDive.CanSteer) LoomaDive.Instance.TurnStep(deg); }
+            else _rig?.RotateStep(deg);
+            DoneHint();
+        }
+
+        void Recenter()
+        {
+            if (LoomaDive.Active) { if (LoomaDive.CanSteer) LoomaDive.Instance.TurnHome(); }
+            else _rig?.Recenter();
+        }
+
+        void DoneHint()
+        {
+            if (_hintDone) return;
+            _hintDone = true;
+            PlayerPrefs.SetInt(HintKey, 1);
+        }
+
+        void Update()
+        {
+            // une première rotation, quelle qu'elle soit, suffit à apprendre le geste
+            if (!_hintDone && Turned && Time.timeSinceLevelLoad > 1f) DoneHint();
+        }
+
+        void OnGUI()
+        {
+            UiRects.Clear();
+            if (_rig == null || LoomaSplash.Active || LoomaHud.ModalOpen || LoomaHud.Paused) return;
+            if (LoomaDive.Active && !LoomaDive.CanSteer) return; // pendant la traversée de la surface
+            GUI.depth = 7;
+            T.UpdateScale();
+            var safe = T.Safe;
+
+            // même grille que le HUD : pause en haut à droite (52), ligne des découvertes (44), marée éventuelle
+            float m = T.U(12f), top = safe.y + T.U(8f);
+            float y = top + T.U(52f) + T.U(8f) + T.U(44f) + T.U(14f);
+            if (LoomaTide.Active) y += T.U(34f);
+            float d = T.U(46f), gap = T.U(8f);
+            float x = safe.xMax - m - d + T.U(3f);
+
+            var left = new Rect(x, y, d, d);
+            var comp = new Rect(x, y + d + gap, d, d);
+            var right = new Rect(x, y + 2f * (d + gap), d, d);
+            foreach (var r in new[] { left, comp, right }) UiRects.Add(K.Grow(r, T.U(4f)));
+
+            if (K.IconButton(left, Icon.Back, "cam_rot_l", false, K.Surface.GlassLite)) Turn(-Step);
+
+            // boussole : l'aiguille garde le nord du niveau ; anneau doré quand la vue est tournée
+            bool turned = Turned;
+            if (K.ButtonLogic(comp, "cam_comp", out float p)) Recenter();
+            var cr = K.Scale(comp, 1f - 0.08f * p);
+            K.Panel(cr, K.Surface.GlassLite, d * 0.5f / T.K, false);
+            if (turned) K.Tex(K.Grow(cr, T.U(2f)), LoomaUITextures.Ring(1f, 128, 0.05f), T.A(T.Accent, 0.85f));
+            var mat = GUI.matrix;
+            GUIUtility.RotateAroundPivot(Heading, cr.center);
+            K.IconAt(K.Inset(cr, 9f), Icon.Compass, turned ? T.Accent : T.Text);
+            GUI.matrix = mat;
+
+            if (K.IconButton(right, Icon.Next, "cam_rot_r", false, K.Surface.GlassLite)) Turn(Step);
+
+            // astuce : tant que le joueur n'a jamais tourné la vue, une bulle explique le geste
+            _hintAlpha = Mathf.MoveTowards(_hintAlpha, !_hintDone && Time.timeSinceLevelLoad > 2.5f && Time.timeSinceLevelLoad < 14f ? 1f : 0f, Time.unscaledDeltaTime * 3f);
+            if (_hintAlpha > 0.01f)
+            {
+                string msg = Txt(TouchDevice ? "hint" : "hint_pc");
+                float w = Mathf.Min(T.U(230f), x - safe.x - T.U(20f));
+                float h = K.TextHeight(msg, T.SizeCaption + 1f, K.Weight.SemiBold, w - T.U(20f)) + T.U(16f);
+                var hr = new Rect(x - w - T.U(10f), comp.center.y - h * 0.5f, w, h);
+                var c = GUI.color; GUI.color = new Color(c.r, c.g, c.b, c.a * _hintAlpha);
+                K.Panel(hr, K.Surface.Glass, 14f, true);
+                K.Text(K.Inset(hr, 8f), msg, T.SizeCaption + 1f, K.Weight.SemiBold, T.Text, TextAnchor.MiddleCenter, false, true);
+                GUI.color = c;
+            }
+        }
+
+        static bool TouchDevice
+        {
+            get
+            {
+                if (Application.isMobilePlatform) return true;
+#if ENABLE_INPUT_SYSTEM
+                return UnityEngine.InputSystem.Touchscreen.current != null;
+#else
+                return Input.touchSupported;
+#endif
+            }
+        }
+
+        static readonly Dictionary<string, string[]> Texts = new Dictionary<string, string[]>
+        {
+            { "hint", new[] {
+                "Tourne deux doigts pour faire pivoter le monde à 360°.",
+                "Twist two fingers to spin the world 360°.",
+                "Gira dos dedos para rotar el mundo 360°." } },
+            { "hint_pc", new[] {
+                "Clic droit glissé ou flèches gauche / droite pour faire pivoter le monde à 360°.",
+                "Right-drag or left / right arrow keys to spin the world 360°.",
+                "Arrastra con clic derecho o las flechas izquierda / derecha para rotar el mundo 360°." } },
+        };
+
+        static string Txt(string key) => Texts.TryGetValue(key, out var a) ? a[(int)LoomaLoc.Current] : key;
+    }
+}

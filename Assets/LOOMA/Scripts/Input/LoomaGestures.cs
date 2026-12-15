@@ -49,9 +49,21 @@ namespace Looma
         bool _lastWorldValid, _lastOnWater;
         float _scroll;
 
-        // Pincer / déplacer
+        // Pincer / déplacer / tourner (deux doigts)
         float _pinchDist;
         Vector2 _pinchMid;
+        float _twistAngle, _twistAccum;
+        bool _twisting;
+
+        // Souris (clic droit glissé) et clavier (Q / E, flèches gauche / droite) : tourner la plateforme
+        float _mouseTurn, _keyTurn;
+        bool _mouseTurning, _keyTurning;
+        Vector2 _rmbLast;
+
+        /// <summary>Rotation demandée cette image par la souris et le clavier (degrés), utilisée aussi sous l'eau.</summary>
+        public static float TurnThisFrame { get; private set; }
+        /// <summary>Nage au clavier sous l'eau : +1 avancer (W / Z / flèche haut), -1 reculer (S / flèche bas).</summary>
+        public static float MoveAxis { get; private set; }
 
         // Carte saisie au doigt
         Vector3 _grab;            // point du monde saisi (reste sous le doigt)
@@ -124,6 +136,22 @@ namespace Looma
                 float s = mouse.scroll.ReadValue().y;
                 _scroll = Mathf.Abs(s) > 0.01f ? Mathf.Sign(s) : 0f;
             }
+            _mouseTurn = 0f;
+            if (mouse != null && mouse.rightButton.isPressed)
+            {
+                Vector2 mp = mouse.position.ReadValue();
+                if (mouse.rightButton.wasPressedThisFrame) _rmbLast = mp;
+                _mouseTurn = (mp.x - _rmbLast.x) * 0.3f;
+                _rmbLast = mp;
+            }
+            var kb = Keyboard.current;
+            _keyTurn = 0f;
+            if (kb != null)
+            {
+                if (kb.qKey.isPressed || kb.leftArrowKey.isPressed) _keyTurn -= 1f;
+                if (kb.eKey.isPressed || kb.rightArrowKey.isPressed) _keyTurn += 1f;
+            }
+            MoveAxis = kb == null ? 0f : (kb.wKey.isPressed || kb.upArrowKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed || kb.downArrowKey.isPressed ? 1f : 0f);
 #else
             for (int i = 0; i < Input.touchCount; i++)
             {
@@ -137,7 +165,33 @@ namespace Looma
                 float s = Input.mouseScrollDelta.y;
                 _scroll = Mathf.Abs(s) > 0.01f ? Mathf.Sign(s) : 0f;
             }
+            _mouseTurn = 0f;
+            if (Input.GetMouseButton(1))
+            {
+                Vector2 mp = Input.mousePosition;
+                if (Input.GetMouseButtonDown(1)) _rmbLast = mp;
+                _mouseTurn = (mp.x - _rmbLast.x) * 0.3f;
+                _rmbLast = mp;
+            }
+            _keyTurn = 0f;
+            if (Input.GetKey(KeyCode.Q) || Input.GetKey(KeyCode.LeftArrow)) _keyTurn -= 1f;
+            if (Input.GetKey(KeyCode.E) || Input.GetKey(KeyCode.RightArrow)) _keyTurn += 1f;
+            MoveAxis = (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.Z) || Input.GetKey(KeyCode.UpArrow) ? 1f : 0f) - (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) ? 1f : 0f);
 #endif
+            bool mouseHeld = _mouseTurn != 0f;
+#if ENABLE_INPUT_SYSTEM
+            mouseHeld = Mouse.current != null && Mouse.current.rightButton.isPressed;
+#else
+            mouseHeld = Input.GetMouseButton(1);
+#endif
+            TurnThisFrame = _mouseTurn + _keyTurn * 90f * Time.unscaledDeltaTime;
+            // surface : la souris et le clavier tournent la plateforme (l'élan reste au lâcher)
+            if (_rig != null && !LoomaDive.Active)
+            {
+                float dt = Mathf.Max(Time.unscaledDeltaTime, 1e-3f);
+                if (mouseHeld || _keyTurn != 0f) { _rig.RotateBy(TurnThisFrame, dt); _mouseTurning = mouseHeld; _keyTurning = _keyTurn != 0f; UsedCamera = true; }
+                else if (_mouseTurning || _keyTurning) { _mouseTurning = _keyTurning = false; _rig.EndRotate(); }
+            }
         }
 
         void Update()
@@ -159,7 +213,7 @@ namespace Looma
                 return;
             }
 
-            if (_scroll != 0f && _rig != null) _rig.Zoom(_scroll > 0 ? 0.9f : 1.1f);
+            if (_scroll != 0f && _rig != null) _rig.ZoomAt(_scroll > 0 ? 0.88f : 1.12f, CursorPos()); // zoom précis vers le curseur
 
             int count = _pointers.Count;
 
@@ -170,7 +224,7 @@ namespace Looma
             }
             else if (_state == State.Multi || _state == State.Blocked)
             {
-                if (count == 0) { if (_state == State.Multi) _rig?.EndGrab(); _state = State.None; }
+                if (count == 0) { if (_state == State.Multi) { _rig?.EndGrab(); if (_twisting) _rig?.EndRotate(); _twisting = false; } _state = State.None; }
             }
             else if (count == 1)
             {
@@ -410,6 +464,24 @@ namespace Looma
             _pinchMid = (_pointers[0].pos + _pointers[1].pos) * 0.5f;
             _grabValid = _rig != null && _rig.GroundPoint(_pinchMid, 0f, out _grab);
             _rig?.BeginGrab();
+            _twistAngle = TwistAngle();
+            _twistAccum = 0f;
+            _twisting = false;
+        }
+
+        static Vector2 CursorPos()
+        {
+#if ENABLE_INPUT_SYSTEM
+            return UnityEngine.InputSystem.Mouse.current != null ? UnityEngine.InputSystem.Mouse.current.position.ReadValue() : new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+#else
+            return Input.mousePosition;
+#endif
+        }
+
+        float TwistAngle()
+        {
+            Vector2 v = _pointers[1].pos - _pointers[0].pos;
+            return Mathf.Atan2(v.y, v.x) * Mathf.Rad2Deg;
         }
 
         void UpdateMulti()
@@ -419,6 +491,13 @@ namespace Looma
             if (_rig != null)
             {
                 if (_pinchDist > 1f && d > 1f) _rig.Zoom(_pinchDist / d, true);
+                // Tourner les deux doigts = tourner la plateforme à 360° autour du point pincé.
+                // Petite zone morte (5°) pour qu'un simple pincement ne fasse pas tourner la vue.
+                float ang = TwistAngle(), da = Mathf.DeltaAngle(_twistAngle, ang);
+                _twistAngle = ang;
+                float dtm = Mathf.Max(Time.unscaledDeltaTime, 1e-3f);
+                if (!_twisting) { _twistAccum += da; if (Mathf.Abs(_twistAccum) > 5f) { _twisting = true; _rig.RotateBy(_twistAccum, dtm); } }
+                else _rig.RotateBy(da, dtm);
                 if (_grabValid && _rig.GroundPoint(mid, _grab.y, out Vector3 under)) _rig.GrabMove(_grab - under, Mathf.Max(Time.unscaledDeltaTime, 1e-3f));
             }
             _pinchDist = d;

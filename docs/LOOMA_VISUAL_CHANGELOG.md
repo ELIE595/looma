@@ -1,5 +1,23 @@
 # LOOMA — journal des changements visuels
 
+## v1.1 — 15/12/2026 — Plateforme à 360°, exploration libre sous l'eau, navigation fluide (concept_review)
+
+Demande d'Elie : « je veux être capable de tourner la plateforme à 360°, je veux qu'elle soit exploitable en mouvement à 100 %, et aussi développe l'exploration de l'intérieur de l'eau et la navigation fluide ».
+
+- Rotation à 360° dans les niveaux : tourner deux doigts fait pivoter la plateforme autour du point pincé (zone morte de 5° pour qu'un simple pincement ne tourne pas), en même temps que le zoom et le déplacement. L'élan continue au lâcher puis s'arrête en douceur. Ordinateur : clic droit glissé, ou flèches gauche / droite (Q / E en QWERTY).
+- Le jeu reste entièrement jouable pendant que la vue tourne : toucher, vagues, courants et découvertes marchent à tout angle.
+- Nouveaux boutons à droite, sous la pause : tourner de 45° à gauche ou à droite (rotation lissée), et une boussole qui montre l'orientation ; la toucher ramène la vue de départ (par le chemin le plus court, en même temps que le recentrage). Une bulle d'aide explique le geste tant que le joueur n'a jamais tourné la vue.
+- Sous l'eau : garder le doigt posé fait nager vers ce point (la caméra vire doucement vers le doigt) ; deux doigts tournent la vue à 360° et la déplacent ; toucher un animal aquatique le fait suivre par la caméra pendant 6 s ; une flèche au bord de l'écran montre l'animal caché le plus proche, la toucher y emmène. Ordinateur : flèche haut / bas (W / S) pour nager. On glisse le long des berges sans jamais sortir de l'eau, et les rayons de soleil suivent le nageur.
+- Fichiers : `Scripts/Camera/LoomaCameraRig.cs` (RotateBy, EndRotate, RotateStep, Heading, recentrage de l'orientation), `Scripts/Input/LoomaGestures.cs` (rotation à deux doigts, souris, clavier ; DoTap inchangé), `Scripts/Underwater/LoomaDive.cs`, nouveau `Scripts/UI/LoomaCameraControls.cs`, une ligne de `Scripts/UI/LoomaHud.cs` (IsOverUI), README.
+- Ajouts d'Elie (15/12/2026) : « les animaux sont trop petits et pas visibles », « la plateforme où on cherche les animaux en plein écran », « des zooms précis et beaux ».
+  - Tous les animaux des niveaux 1,45 fois plus gros (`LoomaLevel.CreatureVisualScale`, appliqué aussi à la petite faune d'ambiance).
+  - En portrait, la plateforme remplit l'écran en hauteur (moins de recul, on coupe un peu les côtés au lieu de laisser du vide), et le niveau démarre 12 % plus près.
+  - Zoom bien plus proche (distance minimale 3,2 m au lieu de 6,5 m) ; la molette zoome vers le point sous le curseur, en douceur (`LoomaCameraRig.ZoomAt`) ; le pincement reste ancré entre les deux doigts.
+  - Fichiers en plus : `Scripts/Core/LoomaLevel.cs`, `Scripts/Creatures/LoomaAmbientFauna.cs`.
+- Vérification (15/12/2026, Unity en mode Play, stony_01 et coral_kingdom_01) : test de plongée OK ; nouveau test `Editor/LoomaRotateTest.cs` : rotation 4 × 90° revenue à 0°, aucun vide visible derrière la plateforme à 0°, 90°, 180° et 270° (mesure sur fond magenta), plateforme plein écran en portrait 1080×1920, 3 à 17 animaux en vue (taille médiane 80 à 150 px sur 1920, 290 à 335 px au zoom 3,2), plongée + rotation 90° + nage sans sortir de l'eau, aucune erreur dans le log. Captures `docs/captures/v11_*.png`, rapport `docs/captures/v11_rapport.txt`. Build web testé dans WebKit (profil iPhone).
+- Correctif trouvé par le test : sous l'eau, en nageant vers une berge, la caméra pouvait remonter à 6 cm sous la surface ; le plan proche de la caméra coupait alors la surface (bande floue en haut de l'écran). Elle reste maintenant à 16 cm sous la surface au minimum (`LoomaDive.UnderPose`).
+- Visuels inchangés (placeholders procéduraux). Aucun asset approuvé touché.
+
 ## v1.0 — 15/12/2026 — Les 66 niveaux se finissent tous (concept_review)
 
 Suite de « les animaux faciles à trouver, les gens sont trop bloqués » : examen des 21 niveaux signalés par la vérification automatique de la v0.9.3 (168 parties réussies sur 217).

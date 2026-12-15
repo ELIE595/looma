@@ -19,12 +19,13 @@ Ce dépôt contient le **premier prototype jouable** : un niveau de l'univers **
 | Glisser le doigt | Courant dans la direction du doigt : feuilles, nénuphars et poissons sont emportés. |
 | Glisser sur l'herbe | Les plantes s'écartent sous le doigt. |
 | Toucher un animal | Découverte de l'espèce (fiche en FR / EN / ES). |
-| Deux doigts | Pincer pour zoomer, glisser pour déplacer la vue. |
-| Zoomer encore au-dessus de l'eau (ou bouton « Plonger ») | Plongée : on passe sous l'eau, on regarde autour en glissant, on nage en touchant le fond, on découvre la faune cachée. « Remonter » ou écarter les doigts pour revenir. |
+| Deux doigts | Pincer pour zoomer, glisser pour déplacer la vue, tourner les doigts pour faire pivoter la plateforme à 360° (avec élan). |
+| Boutons à droite (flèches et boussole) | Tourner la vue de 45° ; toucher la boussole remet l'orientation de départ. |
+| Zoomer encore au-dessus de l'eau (ou bouton « Plonger ») | Plongée : on passe sous l'eau, on regarde autour en glissant, on garde le doigt posé pour nager vers ce point, on tourne deux doigts pour pivoter, on les glisse pour se déplacer. Toucher un animal le découvre et la caméra le suit quelques secondes. Une flèche au bord de l'écran montre l'animal caché le plus proche. « Remonter » ou écarter les doigts pour revenir. |
 
 **Objectif du niveau :** découvrir les 6 espèces (grenouille verte, vairon, truite fario, libellule, papillon citron, escargot).
 
-Sur ordinateur : clic gauche = doigt, molette = zoom.
+Sur ordinateur : clic gauche = doigt, molette = zoom, clic droit glissé ou flèches gauche / droite = tourner à 360° ; sous l'eau, flèche haut / bas (ou W / S) = nager.
 
 ## Ouvrir le projet (Windows)
 
