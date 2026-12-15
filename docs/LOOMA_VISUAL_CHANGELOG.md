@@ -518,3 +518,26 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
 
 - Le petit bouton « Test » des versions de développement n'apparaît plus dans les niveaux (il restait sous le bouton pause).
   Il ne s'affiche que dans le menu, en haut au centre, en discret. Fichier : `UI/LoomaTestScreen.cs`. Les versions publiées n'ont toujours pas d'écran Test.
+
+## 2026-12-14 — Refonte de l'accueil et de l'écran Test (maquettes et CSS de référence d'Elie)
+
+- **Pourquoi :** demande d'Elie du 14/12 : un rendu propre, minimaliste, chaleureux et immersif, sans surcharge,
+  avec le jeu en plein écran sur iPhone.
+- **Palette** (`UI/Theme/LoomaTheme.cs`, `LoomaUIKit.cs`) reprise de son CSS : fond #0D2B25 → #143F36, verre blanc 6 %
+  bordé de blanc 14 %, émeraude #1DB982, menthe #38EF7D, bouton principal #3DF2A7 → #18A874 bordé de #A8FFDA, or #F3C96B,
+  texte #F4FBF9 et #9EC4BB. Nouvelle surface « Card » (cartes de niveaux, pastilles).
+- **Police :** Plus Jakarta Sans (OFL) à la place d'Outfit (Regular, SemiBold, ExtraBold dans `Resources/Fonts`).
+- **Accueil :** plus de rayons de lumière en surimpression ; logo crème liseré d'or, pousse menthe ; bouton JOUER avec
+  l'icône lecture ; « Prochain niveau : STONY · … » ; encart « Ton équipe 0 / 23 » avec pastilles « ? » sur les portraits ;
+  engrenage « Test » qui ouvre l'écran Test (versions de test), sinon les réglages.
+- **Carte du monde** (`UI/LoomaMapProps.cs`, `UI/LoomaApp.cs`) : chaque île ouverte devient un petit village
+  (2 à 3 maisons aux toits de tuiles ou de chaume, moulin aux ailes qui tournent, phare, potager clôturé, escalier et ponton
+  de bois, barques qui se balancent). Mer turquoise #3A9691 → #2B7A78. Formes simples par code, concept_review.
+- **Écran Test** (`UI/LoomaTestScreen.cs`, réécrit) : en-tête « LOOMA ✦ · Écran Test · FPS » et pastille dorée des Éclats ;
+  barre d'actions sur une ligne (Jouer normalement, 30 FPS ON/OFF, Réinitialiser avec confirmation) ; mondes en pastilles ;
+  niveaux en grille de 2 cartes avec miniature (Terminé + étoiles, Ouvert + Jouer, Bloqué avec cadenas). Les crochets
+  techniques ont disparu. Miniatures peintes par code (`LoomaUITextures.LevelArt`) ; une image déposée dans
+  `Resources/UI/Levels/<univers>_<numéro>` les remplace.
+- **Plein écran iPhone** (`WebGLTemplates/LOOMA/index.html`, `Plugins/WebGL/LoomaSafeArea.jslib`) : manifeste « fullscreen »,
+  plein écran au premier toucher sur Android, invitation discrète (une fois) à ajouter LOOMA à l'écran d'accueil sur iPhone,
+  seul moyen de cacher la barre de Safari. Les zones sûres (encoche, barre du bas) sont lues en CSS et données à l'interface.

@@ -6,7 +6,9 @@ namespace Looma
     /// Design system LOOMA (interface premium v1) : la seule source des couleurs, rayons, espacements, durées et polices
     /// de l'interface. Toutes les pages (accueil, mondes, niveaux, HUD, résultats) lisent ces valeurs.
     ///
-    /// Couleurs officielles reprises de l'identité existante (LoomaPalette, direction artistique v1.0 de Stony) :
+    /// Palette mise à jour le 14/12/2026 d'après la référence CSS d'Elie (fond émeraude profond #0D2B25 → #143F36,
+    /// verre blanc 6 % bordé de blanc 14 %, émeraude #1DB982 → menthe #38EF7D, or #F3C96B, texte #F4FBF9 / #9EC4BB).
+    /// Avant : couleurs officielles reprises de l'identité existante (LoomaPalette, direction artistique v1.0 de Stony) :
     /// vert émeraude, turquoise, vert mousse, pierre naturelle, lumière solaire chaude. Le fond « nuit de forêt »
     /// et la surface « verre » prolongent le panneau du HUD d'origine (0.04, 0.18, 0.14).
     /// Le bleu Stony AI reste réservé à l'écran d'ouverture (marque du studio, pas du jeu).
@@ -19,17 +21,19 @@ namespace Looma
         // ------------------------------------------------------------------ Couleurs de marque
 
         /// <summary>Vert émeraude LOOMA (couleur principale) #298C52.</summary>
-        public static readonly Color Primary = Hex(0x298C52);
+        public static readonly Color Primary = Hex(0x1DB982);
         /// <summary>Émeraude profond #125C38 (bas des dégradés, ombres colorées).</summary>
-        public static readonly Color PrimaryDeep = Hex(0x125C38);
+        public static readonly Color PrimaryDeep = Hex(0x117A5B);
+        /// <summary>Menthe lumineuse (haut des dégradés, point actif, lueurs) #38EF7D.</summary>
+        public static readonly Color PrimaryLight = Hex(0x38EF7D);
         /// <summary>Turquoise de l'eau LOOMA (couleur secondaire) #40D9CC.</summary>
         public static readonly Color Secondary = Hex(0x40D9CC);
         /// <summary>Turquoise clair, reflets et bordures lumineuses #9AF5EA.</summary>
         public static readonly Color SecondaryLight = Hex(0x9AF5EA);
         /// <summary>Or solaire : étoiles, récompenses, Éclats #FFC93D.</summary>
-        public static readonly Color Accent = Hex(0xFFC93D);
+        public static readonly Color Accent = Hex(0xF3C96B);
         /// <summary>Lumière solaire chaude (texte de récompense, halos) #FFE8C2.</summary>
-        public static readonly Color Sun = Hex(0xFFE8C2);
+        public static readonly Color Sun = Hex(0xF6D365);
         /// <summary>Vert mousse #6B943D.</summary>
         public static readonly Color Moss = Hex(0x6B943D);
         /// <summary>Pierre naturelle #998F85 (éléments bloqués).</summary>
@@ -40,22 +44,26 @@ namespace Looma
         // ------------------------------------------------------------------ Fonds et surfaces
 
         /// <summary>Nuit de forêt, fond des écrans #0B1F1A.</summary>
-        public static readonly Color Background = Hex(0x0B1F1A);
+        public static readonly Color Background = Hex(0x0D2B25);
+        /// <summary>Haut du dégradé de fond #143F36.</summary>
+        public static readonly Color BackgroundMid = Hex(0x143F36);
         /// <summary>Haut du verre des panneaux.</summary>
-        public static readonly Color SurfaceTop = new Color(0.09f, 0.29f, 0.24f, 0.80f);
+        public static readonly Color SurfaceTop = new Color(16f / 255f, 52f / 255f, 46f / 255f, 0.74f);
         /// <summary>Bas du verre des panneaux.</summary>
-        public static readonly Color SurfaceBottom = new Color(0.03f, 0.13f, 0.11f, 0.88f);
+        public static readonly Color SurfaceBottom = new Color(16f / 255f, 44f / 255f, 38f / 255f, 0.78f);
         /// <summary>Verre léger (pastilles du HUD, plus transparent pour ne pas cacher le jeu).</summary>
-        public static readonly Color SurfaceLiteTop = new Color(0.07f, 0.24f, 0.20f, 0.58f);
-        public static readonly Color SurfaceLiteBottom = new Color(0.02f, 0.11f, 0.09f, 0.66f);
+        public static readonly Color SurfaceLiteTop = new Color(16f / 255f, 48f / 255f, 42f / 255f, 0.58f);
+        public static readonly Color SurfaceLiteBottom = new Color(12f / 255f, 38f / 255f, 33f / 255f, 0.64f);
         /// <summary>Bordure lumineuse fine des panneaux.</summary>
-        public static readonly Color Border = new Color(0.60f, 0.96f, 0.92f, 0.30f);
+        public static readonly Color Border = new Color(1f, 1f, 1f, 0.14f);
+        /// <summary>Carte « verre » très légère (cartes de niveaux, pastilles) : blanc à 6 %.</summary>
+        public static readonly Color Card = new Color(1f, 1f, 1f, 0.06f);
         public static readonly Color Locked = new Color(0.30f, 0.33f, 0.32f, 0.85f);
 
         // ------------------------------------------------------------------ Texte
 
-        public static readonly Color Text = Hex(0xF2FFF8);
-        public static readonly Color TextMuted = new Color(0.86f, 0.97f, 0.93f, 0.68f);
+        public static readonly Color Text = Hex(0xF4FBF9);
+        public static readonly Color TextMuted = Hex(0x9EC4BB);
         public static readonly Color TextOnPrimary = Color.white;
         public static readonly Color TextDark = Hex(0x0C3326);
 
@@ -73,14 +81,14 @@ namespace Looma
         /// <summary>Durées d'animation (secondes) : retour tactile, transition d'écran, apparition d'une récompense.</summary>
         public const float Fast = 0.16f, Normal = 0.25f, Screen = 0.38f, Reward = 0.55f;
 
-        // ------------------------------------------------------------------ Typographie (Outfit, licence OFL)
+        // ------------------------------------------------------------------ Typographie (Plus Jakarta Sans, licence OFL, choix d'Elie du 14/12/2026)
 
         public const int SizeDisplay = 52, SizeTitle = 26, SizeHeading = 19, SizeBody = 15, SizeCaption = 12, SizeButton = 18;
 
         static Font _regular, _semibold, _bold;
-        public static Font FontRegular => _regular != null ? _regular : (_regular = Resources.Load<Font>("Fonts/Outfit-Regular"));
-        public static Font FontSemiBold => _semibold != null ? _semibold : (_semibold = Resources.Load<Font>("Fonts/Outfit-SemiBold"));
-        public static Font FontBold => _bold != null ? _bold : (_bold = Resources.Load<Font>("Fonts/Outfit-ExtraBold"));
+        public static Font FontRegular => _regular != null ? _regular : (_regular = Resources.Load<Font>("Fonts/PlusJakartaSans-Regular"));
+        public static Font FontSemiBold => _semibold != null ? _semibold : (_semibold = Resources.Load<Font>("Fonts/PlusJakartaSans-SemiBold"));
+        public static Font FontBold => _bold != null ? _bold : (_bold = Resources.Load<Font>("Fonts/PlusJakartaSans-ExtraBold"));
 
         // ------------------------------------------------------------------ Échelle
 
@@ -94,9 +102,24 @@ namespace Looma
         {
             var s = UnityEngine.Screen.safeArea;
             Safe = new Rect(s.xMin, UnityEngine.Screen.height - s.yMax, s.width, s.height);
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // Navigateur en plein écran (iPhone, page ajoutée à l'écran d'accueil) : Unity ne voit pas l'encoche,
+            // on lit les zones sûres CSS (Plugins/WebGL/LoomaSafeArea.jslib).
+            try
+            {
+                float t = LoomaSafeInset(0), b = LoomaSafeInset(1), l = LoomaSafeInset(2), r = LoomaSafeInset(3);
+                if (t + b + l + r > 0f)
+                    Safe = new Rect(l, t, UnityEngine.Screen.width - l - r, UnityEngine.Screen.height - t - b);
+            }
+            catch (System.Exception) { }
+#endif
             float shortSide = Mathf.Min(Safe.width, Safe.height), longSide = Mathf.Max(Safe.width, Safe.height);
             K = Mathf.Max(0.5f, Mathf.Min(shortSide / 390f, longSide / 760f));
         }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")] static extern float LoomaSafeInset(int side);
+#endif
 
         public static float U(float points) => points * K;
         public static int Px(float points) => Mathf.Max(1, Mathf.RoundToInt(points * K));
@@ -118,7 +141,7 @@ namespace Looma
         {
             switch (universe)
             {
-                case "stony": return Primary;
+                case "stony": return Hex(0x298C52);
                 case "dimerss": return Hex(0xE58FB0);
                 case "wild_jungle": return Hex(0x3FA34D);
                 case "coral_kingdom": return Hex(0xFF8A6B);

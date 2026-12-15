@@ -6,6 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LOOMA">
+<meta name="theme-color" content="#0d2b25">
 <title>LOOMA — version test</title>
 <style>
   html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; position: fixed; -webkit-touch-callout: none; background: #0b2b26; touch-action: none; -webkit-user-select: none; user-select: none; }
@@ -16,6 +18,13 @@
   #rotate { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; background: #0b2b26; color: #d8fff0; font: 600 20px system-ui, sans-serif; z-index: 10; }
   @media (orientation: landscape) and (max-height: 600px) { #rotate { display: flex; } }
   #err { position: fixed; left: 8px; right: 8px; bottom: 8px; color: #fff; background: #a33; padding: 10px; font: 14px system-ui; display: none; z-index: 11; border-radius: 6px; }
+  /* Plein écran sur iPhone : Safari ne permet de cacher la barre d'adresse qu'en ouvrant LOOMA depuis l'écran d'accueil. */
+  #fs-tip { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 9; display: none;
+            align-items: center; gap: 10px; max-width: calc(100vw - 24px); padding: 10px 12px 10px 16px; border-radius: 999px;
+            background: rgba(16, 48, 42, 0.92); border: 1px solid rgba(255, 255, 255, 0.14); color: #f4fbf9; font: 600 14px system-ui, sans-serif;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  #fs-tip b { color: #38ef7d; }
+  #fs-tip button { font: inherit; border: 0; border-radius: 999px; width: 30px; height: 30px; flex: none; background: rgba(255, 255, 255, 0.1); color: #f4fbf9; }
   /* Ordinateur : on montre le jeu dans un cadre de téléphone vertical (9:19,5). */
   @media (min-width: 700px) and (min-height: 600px) { #unity-canvas { left: 50%; transform: translateX(-50%); width: calc(100dvh * 0.4615); height: 100dvh; } }
 </style>
@@ -25,6 +34,7 @@
 <div id="loading"><div>LOOMA — chargement…</div><div id="bar"><div id="fill"></div></div><div id="pct" style="font-weight:400;font-size:14px">0 %</div></div>
 <div id="rotate">Tiens ton téléphone à la verticale 📱<br><span style="font-weight:400;font-size:15px">LOOMA se joue en mode portrait.</span></div>
 <div id="err"></div>
+<div id="fs-tip"><span>Plein écran : touche <b>Partager</b> puis <b>« Sur l'écran d'accueil »</b></span><button aria-label="Fermer" onclick="hideTip(true)">✕</button></div>
 <script>
   var canvas = document.querySelector("#unity-canvas");
   // ---- Son sur iPhone (v0.9.1) ----
@@ -61,6 +71,35 @@
   // Safari : pas de zoom à deux doigts, de double-toucher ni de rebond de page pendant le jeu.
   ["gesturestart", "gesturechange", "gestureend", "dblclick"].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
   document.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+  // ---- Plein écran ----
+  // Android / ordinateur : plein écran au premier toucher. iPhone : Safari ne le permet pas ; on propose une fois
+  // d'ajouter LOOMA à l'écran d'accueil (il s'ouvre alors sans barre d'adresse, comme une vraie application).
+  (function () {
+    var m = { name: "LOOMA — A World Full of Life", short_name: "LOOMA", display: "fullscreen", orientation: "portrait",
+              background_color: "#0d2b25", theme_color: "#0d2b25", start_url: location.href.split("#")[0] };
+    var l = document.createElement("link"); l.rel = "manifest";
+    l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: "application/manifest+json" }));
+    document.head.appendChild(l);
+  })();
+  var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches);
+  function goFullscreen() {
+    if (isIOS || standalone || document.fullscreenElement) return;
+    var el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (f) { try { var p = f.call(el, { navigationUI: "hide" }); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  }
+  document.addEventListener("touchend", goFullscreen, { passive: true });
+  document.addEventListener("click", goFullscreen, { passive: true });
+  function hideTip(forever) {
+    document.getElementById("fs-tip").style.display = "none";
+    if (forever) try { localStorage.setItem("looma_fs_tip", "1"); } catch (e) {}
+  }
+  function showTipOnce() {
+    var seen = false; try { seen = localStorage.getItem("looma_fs_tip") === "1"; } catch (e) {}
+    if (!isIOS || standalone || seen) return;
+    document.getElementById("fs-tip").style.display = "flex";
+    setTimeout(function () { hideTip(false); }, 9000);
+  }
   function showError(m) {
     var e = document.getElementById("err"); e.textContent = m + " — ";
     var b = document.createElement("button"); b.textContent = "Réessayer"; b.style.cssText = "font:inherit;padding:6px 14px;margin-top:8px;border-radius:8px;border:0;background:#3fd6b0;color:#06262a";
@@ -96,7 +135,7 @@
       var d = Math.min(1, p / 0.9), t = document.getElementById("pct");
       if (p >= 0.9) t.textContent = "Préparation du jeu…";
       else t.textContent = (TOTAL_MO ? fr(d * TOTAL_MO) + " Mo sur " + fr(TOTAL_MO) + " Mo · " : "") + Math.round(100 * d) + " %";
-    }).then(function (inst) { window.unityInstance = inst; document.getElementById("loading").style.display = "none"; })
+    }).then(function (inst) { window.unityInstance = inst; document.getElementById("loading").style.display = "none"; setTimeout(showTipOnce, 6000); })
       .catch(function (m) { showError("Le jeu n'a pas pu démarrer : " + m); });
   };
   document.body.appendChild(script);
