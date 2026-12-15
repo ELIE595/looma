@@ -350,6 +350,22 @@ namespace Looma
         }
 
         public static void Reset() { Found.Clear(); FoundRare.Clear(); }
+
+        // ---- Découvertes bonus (plongée) : espèces hors de la liste du niveau. Carnet + Éclats, sans changer les étoiles.
+        static readonly HashSet<SpeciesId> FoundBonus = new HashSet<SpeciesId>();
+        public const int BonusShards = 5;
+        public static bool IsBonusFound(SpeciesId id) => FoundBonus.Contains(id);
+        public static void ClearBonus() => FoundBonus.Clear();
+
+        /// <summary>Découvre une espèce vue en plongée. Si elle fait partie du niveau, elle compte normalement.</summary>
+        public static void DiscoverBonus(SpeciesId id)
+        {
+            if (InLevel(id) || InRare(id)) { Discover(id); return; }
+            if (!FoundBonus.Add(id)) return;
+            if (!LoomaProgress.HasSpecies(id)) LoomaProgress.AddShards(BonusShards); // première fois dans le carnet
+            LoomaProgress.AddSpecies(id);
+            Discovered?.Invoke(Info(id));
+        }
     }
 
     /// <summary>Base des animaux : un collider « déclencheur » pour être touché, et une réaction.</summary>

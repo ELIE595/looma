@@ -116,6 +116,7 @@ namespace Looma
             systems.transform.SetParent(transform, false);
             systems.AddComponent<LoomaAudio>().Init();
             systems.AddComponent<LoomaGestures>().Init(cam, rig, water, flow, _mats.Unlit);
+            systems.AddComponent<LoomaDive>().Init(cam, rig, water, _mats, particleShader, env.LilyAnchors, seed); // plongée sous l'eau
             systems.AddComponent<LoomaHud>();
             if (LoomaPowers.HasPowers(layout.universe)) systems.AddComponent<LoomaPowers>(); // pouvoirs des personnages (provisoire)
             systems.AddComponent<LoomaWind>();

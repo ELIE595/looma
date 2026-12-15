@@ -128,6 +128,15 @@ namespace Looma
             return gained;
         }
 
+        /// <summary>Ajoute des Éclats gagnés en jouant (découvertes bonus sous l'eau).</summary>
+        public static void AddShards(int amount)
+        {
+            if (amount <= 0) return;
+            Data.shards += amount;
+            Save();
+            Changed?.Invoke();
+        }
+
         /// <summary>Dépense des Éclats (zones cachées) ; faux si le solde ne suffit pas.</summary>
         public static bool SpendShards(int amount)
         {
