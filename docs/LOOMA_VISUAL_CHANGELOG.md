@@ -1,5 +1,14 @@
 # LOOMA — journal des changements visuels
 
+## v0.9.10 — 15/12/2026 — « Le chemin de la repentance » devient la seule musique du jeu
+
+Demande d'Elie : « je veux que Chemin de la repentance soit le son par défaut du jeu, qu'il remplace toutes les chansons et qu'il joue dès le lancement du jeu ».
+
+- Audio/LoomaMusic.cs : `SingleSong = true` ; toute musique demandée (thème principal, accueil, thèmes d'univers, champ `music` d'un niveau) joue `music_chemin_de_la_repentance`. Le morceau continue sans recommencer d'une scène à l'autre. Les jingles et bruitages ne changent pas.
+- UI/LoomaApp.cs : la musique démarre en tout premier, pendant l'écran d'ouverture Stony AI, au lieu d'après la construction de la carte.
+- Navigateur : le son ne peut démarrer qu'au premier toucher (règle des navigateurs, surtout sur iPhone).
+- Les autres musiques restent dans le projet, inutilisées (retour possible avec `SingleSong = false`). Pendant ce réglage, un remplacement de thème d'univers poussé par l'espace admin n'est pas joué ; un remplacement de `music_chemin_de_la_repentance` l'est.
+
 ## v0.9.9 — 15/12/2026 — Plongée : étiquette « Sous l'eau » sous le compteur, finition bleu marine de l'interface (concept_review)
 
 - Sous l'eau, l'étiquette « Sous l'eau n/4 » est descendue sous le compteur du haut (feuilles et cristaux) et sous la fiche de découverte : plus de chevauchement (`Scripts/Underwater/LoomaDive.cs`).

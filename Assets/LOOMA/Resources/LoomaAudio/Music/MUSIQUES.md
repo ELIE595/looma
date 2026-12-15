@@ -1,5 +1,7 @@
 # Musiques LOOMA (Resources/LoomaAudio/Music)
 
+**Depuis le 15/12/2026 (choix d'Elie) : « Le chemin de la repentance » est la seule musique du jeu**, dès le lancement, sur l'accueil et dans tous les niveaux (`LoomaMusic.SingleSong = true`). Les autres morceaux restent dans le projet, inutilisés, pour pouvoir revenir en arrière.
+
 | Fichier | Rôle | Titre | Statut |
 |---|---|---|---|
 | music_chemin_de_la_repentance.mp3 | Accueil (menu, carte) + niveaux Stony 01 et Dimerss 01 | Le chemin de la repentance (Esaï Smiss feat. Elie Stone) | Retenu par Elie (15/12) |

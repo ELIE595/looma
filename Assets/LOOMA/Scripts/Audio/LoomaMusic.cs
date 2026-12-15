@@ -18,6 +18,10 @@ namespace Looma
         /// <summary>Musique de l'accueil (menu et carte) : « Le chemin de la repentance » (Esaï Smiss feat. Elie Stone).
         /// Absente = repli sur le thème principal.</summary>
         public const string HomeTheme = "music_chemin_de_la_repentance";
+        /// <summary>Choix d'Elie (15/12/2026) : « Le chemin de la repentance » est la seule musique du jeu (ouverture, accueil,
+        /// tous les niveaux). Toute demande de musique (music_…) joue ce morceau, qui continue sans coupure d'une scène à l'autre.
+        /// Les jingles ne changent pas. Mettre à false pour revenir aux thèmes par univers.</summary>
+        public static bool SingleSong = true;
         public static readonly string[] UniverseThemes =
         {
             "music_stony", "music_dimerss", "music_wild_jungle", "music_coral_kingdom", "music_frozen_highlands",
@@ -124,6 +128,7 @@ namespace Looma
         public static void Play(string id, float fadeSeconds = 2.5f)
         {
             if (!Application.isPlaying) return; // captures et outils de l'éditeur : pas de musique
+            if (SingleSong && id != null && id.StartsWith("music_")) id = HomeTheme;
             Instance.StartCoroutine(Instance.PlayRoutine(id, fadeSeconds));
         }
 
