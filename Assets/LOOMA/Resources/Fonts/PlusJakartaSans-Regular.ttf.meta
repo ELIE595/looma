@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 1a10d20b7c5b48aeb42c70ff2bbc293b
+guid: c6d528fba66443149c5c454a95633ba1
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Outfit
+  - Plus Jakarta Sans
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

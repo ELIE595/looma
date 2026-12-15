@@ -89,15 +89,18 @@ namespace Looma
 
         // ------------------------------------------------------------------ Panneaux
 
-        public enum Surface { Glass, GlassLite, Primary, Selected, Locked, Light, Gold }
+        public enum Surface { Glass, GlassLite, Primary, Selected, Locked, Light, Gold, Card }
 
         static Texture2D SurfaceTex(Surface s, int rad)
         {
             switch (s)
             {
                 case Surface.GlassLite: return LoomaUITextures.Panel(rad, LoomaTheme.SurfaceLiteTop, LoomaTheme.SurfaceLiteBottom, LoomaTheme.A(LoomaTheme.Border, 0.8f), 1.2f * LoomaTheme.K, 0.06f);
-                case Surface.Primary: return LoomaUITextures.Panel(rad, Color.Lerp(LoomaTheme.Secondary, LoomaTheme.Primary, 0.25f), LoomaTheme.Primary, new Color(1f, 1f, 1f, 0.45f), 1.4f * LoomaTheme.K, 0.16f);
-                case Surface.Selected: return LoomaUITextures.Panel(rad, new Color(0.10f, 0.40f, 0.34f, 0.92f), new Color(0.04f, 0.20f, 0.17f, 0.95f), LoomaTheme.Secondary, 2f * LoomaTheme.K, 0.12f);
+                // bouton principal vert lumineux #3BE36B → #14B84A, bordure #B6FFC9 (accueil « bleu ciel », 15/12)
+                case Surface.Primary: return LoomaUITextures.Panel(rad, LoomaTheme.Hex(0x3BE36B), LoomaTheme.Hex(0x14B84A), LoomaTheme.Hex(0xB6FFC9, 0.85f), 1.6f * LoomaTheme.K, 0.14f);
+                case Surface.Selected: return LoomaUITextures.Panel(rad, new Color(63f / 255f, 208f / 255f, 255f / 255f, 0.28f), new Color(63f / 255f, 160f / 255f, 255f / 255f, 0.20f), LoomaTheme.SecondaryLight, 1.4f * LoomaTheme.K, 0.06f);
+                // carte « verre » très légère : blanc 6 %, bordure blanche 14 %
+                case Surface.Card: return LoomaUITextures.Panel(rad, new Color(1f, 1f, 1f, 0.075f), new Color(1f, 1f, 1f, 0.05f), LoomaTheme.Border, 1f * LoomaTheme.K, 0.03f);
                 case Surface.Locked: return LoomaUITextures.Panel(rad, new Color(0.24f, 0.27f, 0.26f, 0.82f), new Color(0.12f, 0.14f, 0.14f, 0.88f), new Color(1f, 1f, 1f, 0.12f), 1.2f * LoomaTheme.K, 0.04f);
                 case Surface.Light: return LoomaUITextures.Panel(rad, new Color(0.97f, 1f, 0.98f, 0.96f), new Color(0.86f, 0.95f, 0.91f, 0.96f), new Color(1f, 1f, 1f, 0.9f), 1.2f * LoomaTheme.K, 0f);
                 case Surface.Gold: return LoomaUITextures.Panel(rad, LoomaTheme.Sun, LoomaTheme.Accent, new Color(1f, 1f, 1f, 0.6f), 1.4f * LoomaTheme.K, 0.2f);
@@ -314,7 +317,7 @@ namespace Looma
             if (enabled && pulse)
             {
                 float breathe = 0.5f + 0.5f * Mathf.Sin(Now * 2.4f);
-                Glow(rr, LoomaTheme.A(LoomaTheme.Secondary, 0.30f + 0.25f * breathe), rad, 18f + 6f * breathe);
+                Glow(rr, new Color(60f / 255f, 230f / 255f, 110f / 255f, 0.30f + 0.2f * breathe), rad, 18f + 6f * breathe);
             }
             Shadow(rr, rad, 0.4f, 12f, 6f * (1f - p));
             Panel(rr, Surface.Primary, rad, false);

@@ -30,7 +30,7 @@ namespace Looma
 
         Camera _cam;
         readonly Dictionary<string, Vector3> _islands = new Dictionary<string, Vector3>();
-        float _camX, _camXTarget, _minX, _maxX;
+        float _camX, _camXTarget, _minX, _maxX, _homeX;
         // Axe de défilement de la carte sur le sol : vers la droite en paysage, vers le haut de l'écran en portrait.
         Vector3 _axis = Vector3.right, _side = Vector3.forward;
         bool _mapPortrait;
@@ -70,9 +70,9 @@ namespace Looma
         void BuildMap()
         {
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.7f, 0.8f, 0.9f);
-            RenderSettings.ambientEquatorColor = new Color(0.55f, 0.62f, 0.62f);
-            RenderSettings.ambientGroundColor = new Color(0.25f, 0.3f, 0.3f);
+            RenderSettings.ambientSkyColor = new Color(0.72f, 0.84f, 1f);     // ciel bleu : ombres bleutées et claires
+            RenderSettings.ambientEquatorColor = new Color(0.62f, 0.72f, 0.82f);
+            RenderSettings.ambientGroundColor = new Color(0.42f, 0.5f, 0.62f); // le dessous des îles reçoit la lumière des nuages
             RenderSettings.fog = false;
 
             var sun = new GameObject("Sun").AddComponent<Light>();
@@ -87,7 +87,7 @@ namespace Looma
             _mapPortrait = ScreenPortrait;
             _cam.orthographicSize = _mapPortrait ? 7.5f : 6f;
             _cam.clearFlags = CameraClearFlags.SolidColor;
-            _cam.backgroundColor = new Color(0.55f, 0.78f, 0.88f);
+            _cam.backgroundColor = new Color(0.36f, 0.70f, 0.96f); // ciel bleu (#5CB3F5) : îles flottantes
             _cam.nearClipPlane = 0.1f; _cam.farClipPlane = 200f;
             _cam.transform.rotation = Quaternion.Euler(MapPitch, 45f, 0f);
             _axis = Quaternion.Euler(0f, 45f, 0f) * (_mapPortrait ? Vector3.forward : Vector3.right);
@@ -102,14 +102,13 @@ namespace Looma
             mat.SetFloat("_Smoothness", 0.2f);
             mat.SetFloat("_Cull", (float)CullMode.Off); // formes simples vues de haut : deux faces
 
-            // Mer
-            var sea = new MeshBuilder();
-            Color seaC = new Color(0.18f, 0.55f, 0.68f, 0f), seaE = new Color(0.25f, 0.65f, 0.75f, 0f);
-            sea.AddDisc(Matrix4x4.TRS(_axis * 18f + Vector3.down * 0.6f, Quaternion.identity, Vector3.one), 70f, 48, 0f, 0f, seaC, seaE, 0f);
-            AddObject("Sea", sea, mat, false);
-
             var b = new MeshBuilder();
             var rng = new System.Random(11);
+            // Villages des îles (maisons, moulin, phare, ponton, barques) : éléments animés rangés sous « MapProps ».
+            LoomaMapProps.Clear();
+            var props = new GameObject("MapProps").transform;
+            var toCam = Quaternion.Euler(0f, 45f, 0f) * Vector3.back;
+            var vrng = new System.Random(23);
             float R(float a, float c) => a + (float)rng.NextDouble() * (c - a);
             var order = LoomaLayout.UniverseOrder;
             Vector3 prev = Vector3.zero;
@@ -128,14 +127,15 @@ namespace Looma
                 grass.a = 0f; water.a = 0f;
                 Color rock = open ? new Color(0.58f, 0.52f, 0.45f, 0f) : new Color(0.45f, 0.45f, 0.45f, 0f);
                 float r = 1.55f;
-                b.AddTube(p + Vector3.down * 1.6f, p, r * 0.35f, r, 12, rock * 0.8f, rock, false);
+                LoomaMapProps.AddFloatingRock(b, p, r, i * 7 + 3, rock); // dessous rocheux suspendu dans le ciel
                 b.AddTube(p, p + Vector3.up * 0.18f, r * 1.02f, r * 0.96f, 12, grass, grass, false);
                 b.AddDisc(Matrix4x4.TRS(p + Vector3.up * 0.18f, Quaternion.identity, Vector3.one), r * 0.97f, 16, 0f, 0f, grass, grass * 0.92f, 0f); // dessus herbeux
                 // petit lac au centre
                 b.AddDisc(Matrix4x4.TRS(p + new Vector3(0.15f, 0.21f, 0.1f), Quaternion.identity, Vector3.one), r * 0.42f, 14, 0f, 0f, water, water * 0.9f, 0f);
                 if (open)
                 {
-                    int trees = u == "deep_blue" || u == "coral_kingdom" ? 2 : 5;
+                    LoomaMapProps.AddVillage(b, props, mat, p, r, 0.18f, -0.6f, i, u, toCam, vrng, sky: true);
+                    int trees = u == "deep_blue" || u == "coral_kingdom" ? 1 : 3;
                     Color leaf = Color.Lerp(grass, new Color(0.15f, 0.4f, 0.2f, 0f), 0.45f);
                     for (int t = 0; t < trees; t++)
                     {
@@ -146,16 +146,29 @@ namespace Looma
                         b.AddTube(tp + Vector3.up * h * 0.3f, tp + Vector3.up * h * 1.2f, h * 0.32f, 0.02f, 7, leaf * 0.85f, leaf, false);
                     }
                 }
-                // pont de pierres vers l'île précédente
-                if (i > 0)
-                    for (int s = 1; s < 5; s++)
-                    {
-                        var sp = Vector3.Lerp(prev, p, s / 5f) + Vector3.up * -0.45f;
-                        b.AddTube(sp, sp + Vector3.up * 0.1f, 0.22f, 0.2f, 7, rock * 0.9f, rock, true);
-                    }
+                // pont de corde et de planches vers l'île précédente
+                if (i > 0) LoomaMapProps.AddRopeBridge(b, prev, p, r, 0.18f);
+                // oiseaux au-dessus des îles ouvertes
+                if (open && i % 2 == 0) LoomaMapProps.AddBird(props, mat, p + Vector3.up * 1.6f, 1.3f, 0.45f + i * 0.03f, i * 1.7f);
                 prev = p;
             }
             AddObject("Islands", b, mat, true);
+
+            // Mer de nuages sous la chaîne d'îles, et quelques nuages qui dérivent entre elles.
+            var clouds = new MeshBuilder();
+            var crng = new System.Random(5);
+            float C(float a, float c) => a + (float)crng.NextDouble() * (c - a);
+            float len = (order.Length - 1) * (_mapPortrait ? 5.2f : 3.6f);
+            for (float t = -6f; t < len + 6f; t += 2.2f)
+                for (int k = -1; k <= 1; k++)
+                    LoomaMapProps.AddCloudBlob(clouds, _axis * (t + C(-0.6f, 0.6f)) + _side * (k * 3.6f + C(-0.8f, 0.8f)) + Vector3.up * C(-4.6f, -3.9f),
+                                               C(1.1f, 1.8f), (int)(t * 10f) + k * 1000 + 3000);
+            AddObject("CloudSea", clouds, mat, false);
+            for (int k = 0; k < order.Length; k++)
+            {
+                var cp = _axis * (k * (_mapPortrait ? 5.2f : 3.6f) + 2.4f) + _side * ((k % 2 == 0 ? 1f : -1f) * 3.4f) + Vector3.up * C(-0.8f, 0.9f);
+                LoomaMapProps.AddDriftingCloud(props, mat, cp, C(0.7f, 1.1f), _side, 700 + k * 13);
+            }
 
             // Limites du défilement : de la première à la dernière île, sur l'axe de défilement.
             _minX = Vector3.Dot(_islands[order[0]], _axis);
@@ -169,7 +182,7 @@ namespace Looma
             // On ouvre la carte sur l'univers le plus avancé débloqué.
             string last = order[0];
             foreach (var u in order) if (LoomaProgress.IsUnlocked(u, 1)) last = u;
-            _camX = _camXTarget = Mathf.Clamp(Vector3.Dot(_islands[last], _axis), _minX, _maxX);
+            _homeX = _camX = _camXTarget = Mathf.Clamp(Vector3.Dot(_islands[last], _axis), _minX, _maxX);
             PlaceCamera();
         }
 
@@ -192,16 +205,18 @@ namespace Looma
         void Update()
         {
             if (_cam != null && ScreenPortrait != _mapPortrait) BuildMapAgain(); // le téléphone a tourné
-            if (_drift) _camXTarget = Mathf.Lerp(_minX, _maxX, Mathf.SmoothStep(0f, 1f, Mathf.PingPong(Time.unscaledTime * 0.025f, 1f)));
+            // Accueil : la caméra reste sur la dernière île ouverte et se balance doucement (plus de traversée de toute la chaîne).
+            if (_drift) _camXTarget = Mathf.Clamp(_homeX + Mathf.Sin(Time.unscaledTime * 0.18f) * 1.2f, _minX, _maxX);
             _camX = Mathf.Lerp(_camX, _camXTarget, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 6f));
             PlaceCamera();
+            LoomaMapProps.Animate(Time.unscaledTime); // ailes des moulins, barques qui se balancent
         }
 
         // ------------------------------------------------------------------ Interface (LoomaAppUI)
 
         void OnGUI()
         {
-            if (LoomaSplash.Active || _ui == null) return;
+            if (LoomaSplash.Active || _ui == null || LoomaTestScreen.IsOpen) return; // l'écran Test couvre le menu
             GUI.depth = 10;
             _ui.OnGUI();
         }
@@ -232,7 +247,7 @@ namespace Looma
 
         void BuildMapAgain()
         {
-            foreach (var n in new[] { "Sea", "Islands", "Sun", "MapCamera" }) { var go = GameObject.Find(n); if (go != null) Destroy(go); }
+            foreach (var n in new[] { "Sea", "CloudSea", "Islands", "Sun", "MapCamera", "MapProps" }) { var go = GameObject.Find(n); if (go != null) Destroy(go); }
             _islands.Clear();
             BuildMap();
             if (!_drift && _focusU != null) { FocusUniverse(_focusU, _focusOff); _camX = _camXTarget; PlaceCamera(); }
