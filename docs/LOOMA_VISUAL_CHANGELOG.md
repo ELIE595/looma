@@ -14,6 +14,15 @@ Elie : « Corriger le rose puis publier ».
   `Editor/LoomaBuild.cs`, `UI/LoomaAppUI.cs`.
 - **Cohérence :** mêmes modèles, mêmes textures, même éclairage de la petite scène. Statut concept_review.
 
+## 2026-12-15 — Un personnage débloqué par niveau réussi
+
+- **Quoi :** demande d'Elie : chaque niveau réussi débloque un personnage jouable dans « Choisis ton personnage ».
+  Stony et Dimerss sont jouables dès le départ ; puis, dans l'ordre de la planche : Inova (1er niveau), Annette (2e)…
+  Kira (21e) : après 21 niveaux, on joue avec qui on veut. Calcul depuis la sauvegarde : un joueur qui a déjà réussi
+  6 niveaux a tout de suite 6 avatars en plus. Un personnage retrouvé par sa mission reste débloqué aussi.
+  Les verrouillés affichent « Se débloque au niveau réussi n° X ».
+- **Fichiers :** `Gameplay/LoomaPlayerChoice.cs`, `Gameplay/LoomaProgress.cs` (CompletedLevels), `UI/LoomaAppUI.cs` (textes FR / EN / ES).
+
 ## 2026-12-15 — Les 21 autres personnages en 3D (tous les joueurs)
 
 - **Quoi :** demande d'Elie « Fais le pour tout les joueurs aussi » et « Trouve d'autres moyens pour finir les personnages ».

@@ -127,8 +127,8 @@ namespace Looma
             { "with", new[] { "Avec", "With", "Con" } },
             { "change", new[] { "Changer", "Change", "Cambiar" } },
             { "starter", new[] { "Guide de départ, jouable tout de suite", "Starting guide, ready to play", "Guía inicial, listo para jugar" } },
-            { "playable", new[] { "Retrouvé, jouable", "Found, ready to play", "Encontrado, listo para jugar" } },
-            { "choose_to_find", new[] { "À retrouver d'abord : {0}", "Find them first: {0}", "Encuéntralo primero: {0}" } },
+            { "choose_to_find", new[] { "Se débloque au niveau réussi n° {0}", "Unlocks when you clear level {0}", "Se desbloquea al superar el nivel {0}" } },
+            { "playable", new[] { "Débloqué, jouable", "Unlocked, ready to play", "Desbloqueado, listo para jugar" } },
             { "all_done", new[] { "Tout est réussi !", "Everything completed!", "¡Todo completado!" } },
         };
 
@@ -939,7 +939,7 @@ namespace Looma
             if (tex != null) LoomaCharacterView.Draw(K.Grow(prv, -T.U(6f)), sel, tex, "choose" + sel.id, true, !can);
             float ny = prv.yMax + T.U(10f);
             K.Text(new Rect(col.x, ny, col.width, T.U(30f)), sel.name, T.SizeTitle, K.Weight.Bold, T.Text, TextAnchor.MiddleCenter, true);
-            string line = !can ? string.Format(L("choose_to_find"), sel.universe_name) : LoomaPlayerChoice.IsStarter(sel) ? L("starter") : L("playable");
+            string line = !can ? string.Format(L("choose_to_find"), LoomaPlayerChoice.UnlockLevel(sel)) : LoomaPlayerChoice.IsStarter(sel) ? L("starter") : L("playable");
             K.Text(new Rect(col.x, ny + T.U(30f), col.width, T.U(20f)), line, T.SizeCaption + 1f, K.Weight.SemiBold, can ? T.SecondaryLight : T.TextMuted, TextAnchor.MiddleCenter, true);
 
             // bouton
