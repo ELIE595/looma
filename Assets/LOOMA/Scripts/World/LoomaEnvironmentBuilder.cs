@@ -1450,17 +1450,36 @@ namespace Looma
         void FindSalamanderHomes(int count)
         {
             Vector2 c = LoomaTerrainShape.PoolCenter;
+            // Contraintes relâchées par paliers : il faut toujours une salamandre quand le niveau la demande.
+            float[] pdMin = { 1.22f, 1.15f, 1.1f }, pdMax = { 1.5f, 1.8f, 2.4f }, space = { 0.7f, 0.45f, 0f };
+            bool[] nearSide = { true, true, false };
+            for (int pass = 0; pass < 3 && _res.SalamanderHomes.Count < count; pass++)
             for (int i = 0; i < 600 && _res.SalamanderHomes.Count < count; i++)
             {
                 Vector2 o = Random2();
                 float x = c.x + o.x, z = c.y + o.y;
                 float pd = LoomaTerrainShape.PoolDistance01(x, z);
                 float h = LoomaTerrainShape.Height(x, z);
-                if (pd < 1.22f || pd > 1.5f || h < 0.06f || h > 0.5f || z > c.y || !Free(x, z, 0.7f)) continue;
+                if (pd < pdMin[pass] || pd > pdMax[pass] || h < 0.06f || h > 0.6f || (nearSide[pass] && z > c.y)) continue;
+                if (space[pass] > 0f && !Free(x, z, space[pass])) continue;
                 var home = new Vector3(x, h, z);
                 _res.SalamanderHomes.Add(home);
                 Occupy(home);
             }
+            // Dernier recours : on longe la rive côté joueur jusqu'à trouver de la terre ferme.
+            Vector2 r = LoomaTerrainShape.PoolRadii;
+            for (float k = 1.2f; k < 3f && _res.SalamanderHomes.Count < count; k += 0.1f)
+            for (int a = 0; a < 24 && _res.SalamanderHomes.Count < count; a++)
+            {
+                float ang = -Mathf.PI * 0.5f + (a % 2 == 0 ? 1 : -1) * (a / 2) * 0.25f;
+                float x = c.x + Mathf.Cos(ang) * r.x * k, z = c.y + Mathf.Sin(ang) * r.y * k;
+                float h = LoomaTerrainShape.Height(x, z);
+                if (h < 0.06f) continue;
+                var home = new Vector3(x, h, z);
+                _res.SalamanderHomes.Add(home);
+                Occupy(home);
+            }
+            if (_res.SalamanderHomes.Count < count) Debug.LogError("[LOOMA] Aucune place trouvée pour la salamandre.");
         }
 
         Vector2 Random2() => new Vector2(R(-8f, 8f), R(-7f, 7f));

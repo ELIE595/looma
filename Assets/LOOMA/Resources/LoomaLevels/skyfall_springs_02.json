@@ -210,7 +210,7 @@
     },
     "ambient": [
         {
-            "look": "white_throated_dipper",
+            "look": "dipper",
             "count": 1,
             "groups": 1,
             "discover": "WhiteThroatedDipper"

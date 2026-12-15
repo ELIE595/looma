@@ -78,7 +78,8 @@ namespace Looma.EditorTools
 
         /// <summary>
         /// Version navigateur seulement : plafonne les textures (réglage WebGL des .meta ; Android et iPhone natifs gardent la pleine taille).
-        /// 512 px en général, 256 px pour les portraits (affichés petits), 1024 px pour le logo Stony AI de l'ouverture.
+        /// 512 px en général, 1024 px pour les portraits des personnages (affichés en grand et animés sur la fiche de mission
+        /// et l'écran « Nouveau personnage » : à 256 px ils étaient flous) et pour le logo Stony AI de l'ouverture.
         /// </summary>
         static void CapWebTextures()
         {
@@ -87,10 +88,10 @@ namespace Looma.EditorTools
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 if (!(AssetImporter.GetAtPath(path) is TextureImporter ti)) continue;
-                int cap = path.Contains("/Branding/") ? 1024 : path.Contains("/Portraits/") ? 256 : 512;
+                int cap = path.Contains("/Branding/") || path.Contains("/Portraits/") ? 1024 : 512;
                 var s = ti.GetPlatformTextureSettings("WebGL");
                 int max = Mathf.Min(ti.maxTextureSize, cap);
-                if (s.overridden && s.maxTextureSize <= max) continue;
+                if (s.overridden && (path.Contains("/Portraits/") ? s.maxTextureSize == max : s.maxTextureSize <= max)) continue; // portraits : l'ancien plafond à 256 est relevé
                 s.overridden = true;
                 s.maxTextureSize = max;
                 if (s.format == TextureImporterFormat.Automatic) s.format = TextureImporterFormat.ASTC_6x6;

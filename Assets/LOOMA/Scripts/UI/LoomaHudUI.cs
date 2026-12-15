@@ -262,6 +262,7 @@ namespace Looma
             if (!LoomaGestures.UsedLong) hints.Add("hint_long");
             if (!LoomaGestures.UsedDrag) hints.Add("hint_drag");
             if (LoomaDiscovery.Count == 0) hints.Add("hint_animal");
+            if (LoomaDiscovery.InLevel(SpeciesId.Salamander) && !LoomaDiscovery.IsFound(SpeciesId.Salamander)) hints.Add("hint_leaves"); // Stony 03 : la salamandre se cache
             if (!LoomaGestures.UsedCamera && LoomaGestures.UsedTap) hints.Add("hint_camera");
             // Une seule astuce, seulement quand le joueur ne touche plus l'écran depuis HintIdle secondes
             // (et une fois au début du niveau). Elle s'efface dès qu'il touche l'écran.
@@ -401,7 +402,7 @@ namespace Looma
             }
             K.Tex(new Rect(center.x - pw * 0.7f, feet - pw * 0.12f, pw * 1.4f, pw * 0.24f), LoomaUITextures.SoftDot(), T.A(T.Secondary, 0.45f));
             K.Tex(K.Scale(pr, 1.1f), LoomaUITextures.SoftDot(), T.A(acc, 0.25f));
-            if (tex != null) K.Tex(pr, tex, Color.white, ScaleMode.ScaleToFit);
+            LoomaCharacterView.Draw(pr, c, tex, "newchar" + c.id, true);
 
             // Carte : nom, phrase, pouvoir ; bouton « Génial ! » à cheval sur le bord bas
             var card = new Rect(col.x, col.yMax - cardH - T.U(14f), col.width, cardH - T.U(14f));

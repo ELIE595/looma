@@ -302,6 +302,18 @@ namespace Looma
             FoundRare.Clear();
         }
 
+        /// <summary>Garde-fou : retire une espèce obligatoire qui n'a aucun animal dans le niveau (sinon le niveau ne peut pas être fini).</summary>
+        public static void RemoveRequired(SpeciesId id)
+        {
+            if (All.Length <= 1) return; // on ne vide jamais complètement la liste
+            var list = new List<SpeciesInfo>(All);
+            if (list.RemoveAll(s => s.id == id) == 0) return;
+            All = list.ToArray();
+            Found.Remove(id);
+            ResultChanged?.Invoke();
+            if (All.Length > 0 && IsComplete) Completed?.Invoke();
+        }
+
         static bool InRare(SpeciesId id)
         {
             foreach (var s in Rare) if (s.id == id) return true;
@@ -315,7 +327,7 @@ namespace Looma
         public static IEnumerable<SpeciesId> AllFound { get { foreach (var f in Found) yield return f; foreach (var f in FoundRare) yield return f; } }
         public static int Stars => LoomaProgress.ComputeStars(Count, Total, RareCount, RareTotal);
 
-        static bool InLevel(SpeciesId id)
+        public static bool InLevel(SpeciesId id)
         {
             foreach (var s in All) if (s.id == id) return true;
             return false;

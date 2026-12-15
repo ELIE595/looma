@@ -35,6 +35,8 @@ namespace Looma
         /// <summary>Mis à vrai par l'écran Test juste avant d'ouvrir un niveau bloqué.</summary>
         public static bool BypassLockOnce;
         public int seed = 7;
+        /// <summary>Tests (LOOMA > Vérifier les niveaux) : force une autre graine de construction.</summary>
+        public static int SeedOverride = int.MinValue;
         public bool postProcessing = true;
 
         [Header("Population")]
@@ -68,6 +70,7 @@ namespace Looma
             LoomaDiscovery.SetSpecies(layout.SpeciesIds, layout.RareIds);
             LoomaDiscovery.ResultChanged -= SaveResult;
             LoomaDiscovery.ResultChanged += SaveResult;
+            if (SeedOverride != int.MinValue) seed = SeedOverride;
             minnows = layout.minnows; trout = layout.trout; dragonflies = layout.dragonflies; butterflies = layout.butterflies;
 
             if (litShader == null) litShader = Shader.Find("LOOMA/StylizedLit");
@@ -110,6 +113,11 @@ namespace Looma
             var pads = SpawnLilyPads(env);
             SpawnLeaves();
             SpawnCreatures(env, pads);
+            _creaturesSpawned = true;
+            // v0.9.3 : petits animaux obligatoires un peu plus gros (lisibles sur téléphone)
+            foreach (var c in GetComponentsInChildren<LoomaCreature>(true))
+                if ((c.species == SpeciesId.Snail || c.species == SpeciesId.Shrimp || c.species == SpeciesId.Butterfly || c.species == SpeciesId.Dragonfly)
+                    && LoomaDiscovery.InLevel(c.species)) c.transform.localScale *= 1.3f;
             if (layout.shadedGlade && particleShader != null) CreateLightShafts();
 
             var systems = new GameObject("Systems");
@@ -118,6 +126,7 @@ namespace Looma
             systems.AddComponent<LoomaGestures>().Init(cam, rig, water, flow, _mats.Unlit);
             systems.AddComponent<LoomaDive>().Init(cam, rig, water, _mats, particleShader, env.LilyAnchors, seed); // plongée sous l'eau
             systems.AddComponent<LoomaHud>();
+            systems.AddComponent<LoomaFindHelper>().Init(_mats.Unlit); // repère d'aide après 20 s sans découverte
             if (LoomaPowers.HasPowers(layout.universe)) systems.AddComponent<LoomaPowers>(); // pouvoirs des personnages (provisoire)
             systems.AddComponent<LoomaWind>();
             systems.AddComponent<LoomaSplash>();
@@ -377,6 +386,27 @@ namespace Looma
         public static int ShardsGainedThisRun;
 
         void OnDestroy() => LoomaDiscovery.ResultChanged -= SaveResult;
+
+        /// <summary>
+        /// Garde-fou : chaque espèce obligatoire doit avoir au moins un animal dans la scène.
+        /// Sinon (placement raté, profil web allégé…), on la retire de la liste pour que le niveau reste faisable.
+        /// </summary>
+        bool _creaturesSpawned;
+
+        void Start()
+        {
+            if (!_creaturesSpawned) return; // niveau pas construit (redirection vers un autre niveau, erreur de shaders…)
+            var present = new HashSet<SpeciesId>();
+            foreach (var c in FindObjectsByType<LoomaCreature>(FindObjectsSortMode.None)) present.Add(c.species);
+            var fauna = LoomaAmbientFauna.Instance;
+            foreach (var s in LoomaDiscovery.All)
+            {
+                if (present.Contains(s.id) || (fauna != null && fauna.HasDiscoverable(s.id))) continue;
+                Debug.LogError($"[LOOMA] Espèce obligatoire sans animal dans {LoomaLayout.Current?.scene} : {s.id}. Retirée de la liste pour ne pas bloquer le niveau.");
+                LoomaDiscovery.RemoveRequired(s.id);
+                if (LoomaDiscovery.Total == 0) break;
+            }
+        }
 
         static void SaveResult()
         {
