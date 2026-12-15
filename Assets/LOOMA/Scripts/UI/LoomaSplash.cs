@@ -40,7 +40,7 @@ namespace Looma
             if (_t > fadeIn + hold + fadeOut)
             {
                 Active = false;
-                if (LoomaLayout.Current != null) LoomaMusic.PlayUniverse(LoomaLayout.Current.universe);
+                if (LoomaLayout.Current != null) LoomaMusic.PlayLevel(LoomaLayout.Current);
                 Destroy(this);
             }
         }

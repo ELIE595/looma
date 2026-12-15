@@ -2,9 +2,10 @@
 
 | Fichier | Rôle | Titre | Statut |
 |---|---|---|---|
-| music_main_theme.mp3 | Thème principal (ouverture, menu, carte, crédits) | The Family Game | Retenu par Elie |
-| music_stony.mp3 | Univers Stony | The Family Game 2 | Retenu par Elie |
-| music_dimerss.mp3 | Univers Dimerss | Fields of Morning Mist | Retenu par Elie |
+| music_chemin_de_la_repentance.mp3 | Accueil (menu, carte) + niveaux Stony 01 et Dimerss 01 | Le chemin de la repentance (Esaï Smiss feat. Elie Stone) | Retenu par Elie (15/12) |
+| music_main_theme.mp3 | Thème principal (écran d'ouverture Stony AI, repli si un morceau manque) | The Family Game | Retenu par Elie |
+| music_stony.mp3 | Univers Stony (niveaux 02 à 06) | The Family Game 2 | Retenu par Elie |
+| music_dimerss.mp3 | Univers Dimerss (niveaux 02 à 06) | Fields of Morning Mist | Retenu par Elie |
 | music_wild_jungle.mp3 | Univers Wild Jungle | Jungle Quest | Retenu par Elie |
 | music_coral_kingdom.mp3 | Univers Coral Kingdom | Coral Reef Groove | Retenu par Elie |
 | music_moonlit_lake.mp3 | Univers Moonlit Lake | L'Écho de l'Âme | Retenu par Elie |
@@ -20,3 +21,5 @@
 Jingles (jingle_discovery, jingle_level_complete, jingle_universe_complete) : vides pour l'instant.
 
 Attention licence : les morceaux « type beat » marqués FREE sont en général gratuits seulement pour un usage non commercial, avec crédit au producteur. À remplacer ou à licencier avant toute publication sur les stores.
+
+Un niveau peut avoir son propre morceau : champ `music` de son JSON (Resources/LoomaLevels). Sans ce champ, il joue le thème de son univers.
