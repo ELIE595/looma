@@ -428,37 +428,56 @@ namespace Looma
             K.IconAt(gem, Icon.Shard, T.SecondaryLight);
             K.Text(new Rect(gem.xMax + T.U(8f), sp.y, sp.xMax - gem.xMax - T.U(12f), sp.height), shards, 20f, K.Weight.Bold, T.Text);
 
-            // --- Logo LOOMA : pousse et goutte nées du second O, ondes à la surface
+            // --- Logo LOOMA (accueil « bleu ciel ») : lettres blanches ombrées de bleu nuit, anneau cyan qui tourne
+            //     autour du second O et pousse verte qui en sort ; slogan encadré de deux traits.
             float logoY = col.y + col.height * 0.15f;
             float a = K.Appear("in_logo", 0f, 0.7f);
             var c = GUI.color; GUI.color = new Color(c.r, c.g, c.b, c.a * a);
             float size = Mathf.Min(T.SizeDisplay + 22f, W / T.K * 0.21f);
             float wordH = T.U(size * 1.1f);
             var wr = new Rect(col.x, logoY - T.U(8f) * (1f - a), W, wordH);
-            // crème chaud, liseré doré (référence d'Elie) : ombre dorée décalée puis texte crème
-            K.Text(new Rect(wr.x, wr.y + T.U(3f), wr.width, wr.height), "LOOMA", size, K.Weight.Bold, T.Hex(0xB8873A, 0.9f), TextAnchor.MiddleCenter);
-            K.Text(wr, "LOOMA", size, K.Weight.Bold, T.Hex(0xFFF4DC), TextAnchor.MiddleCenter, true);
             float full = K.TextWidth("LOOMA", size, K.Weight.Bold), x0 = wr.center.x - full * 0.5f;
-            float oCenter = x0 + K.TextWidth("LOO", size, K.Weight.Bold) - K.TextWidth("O", size, K.Weight.Bold) * 0.5f;
+            float oW = K.TextWidth("O", size, K.Weight.Bold);
+            float oCenter = x0 + K.TextWidth("LOO", size, K.Weight.Bold) - oW * 0.5f;
             float oy = wr.center.y + wordH * 0.04f;
-            // goutte au cœur du O
-            float dropS = wordH * 0.3f, bob = Mathf.Sin(Time.unscaledTime * 2f) * T.U(1.5f);
-            K.IconAt(new Rect(oCenter - dropS * 0.5f, oy - dropS * 0.55f + bob, dropS, dropS), Icon.Drop, T.Secondary);
-            // pousse qui sort du haut du O, balancée par le vent
+            // halo clair derrière le mot (lisible sur le ciel et les nuages)
+            K.Tex(new Rect(wr.center.x - full * 0.75f, wr.y - wordH * 0.25f, full * 1.5f, wordH * 1.5f), LoomaUITextures.SoftDot(), T.A(T.Background, 0.35f));
+            // anneau cyan : moitié arrière (derrière les lettres)
+            float ringW = oW * 1.9f, ringH = oW * 0.62f;
+            var m0 = GUI.matrix;
+            GUIUtility.RotateAroundPivot(-18f, new Vector2(oCenter, oy));
+            var ringR = new Rect(oCenter - ringW * 0.5f, oy - ringH * 0.5f, ringW, ringH);
+            K.Tex(K.Grow(ringR, T.U(3f)), LoomaUITextures.Ring(1f, 128, 0.09f), T.A(T.Secondary, 0.25f));
+            K.Tex(ringR, LoomaUITextures.Ring(1f, 128, 0.06f), T.SecondaryLight);
+            GUI.matrix = m0;
+            // lettres : ombre bleu nuit décalée puis blanc
+            K.Text(new Rect(wr.x, wr.y + T.U(4f), wr.width, wr.height), "LOOMA", size, K.Weight.Bold, T.Hex(0x0B2350, 0.85f), TextAnchor.MiddleCenter);
+            K.Text(wr, "LOOMA", size, K.Weight.Bold, Color.white, TextAnchor.MiddleCenter, true);
+            // étincelle qui fait le tour de l'anneau (devant les lettres sur la moitié basse)
+            GUIUtility.RotateAroundPivot(-18f, new Vector2(oCenter, oy));
+            float sa = Time.unscaledTime * 1.4f;
+            var spark = new Vector2(oCenter + Mathf.Cos(sa) * ringW * 0.48f, oy + Mathf.Sin(sa) * ringH * 0.48f);
+            float sd = T.U(10f) * (Mathf.Sin(sa) > 0f ? 1f : 0.6f);
+            K.Tex(new Rect(spark.x - sd, spark.y - sd, sd * 2f, sd * 2f), LoomaUITextures.SoftDot(), T.A(Color.white, Mathf.Sin(sa) > 0f ? 0.95f : 0.4f));
+            GUI.matrix = m0;
+            // pousse verte qui sort du haut du O, balancée par le vent
             float spr = wordH * 0.5f;
             var sprR = new Rect(oCenter - spr * 0.42f, wr.y - spr * 0.62f, spr, spr);
-            var m1 = GUI.matrix;
             GUIUtility.RotateAroundPivot(Mathf.Sin(Time.unscaledTime * 1.6f) * 5f, new Vector2(oCenter, sprR.yMax));
+            K.Tex(K.Scale(sprR, 1.5f), LoomaUITextures.SoftDot(), T.A(T.PrimaryLight, 0.25f));
             K.IconAt(sprR, Icon.Sprout, T.PrimaryLight);
-            GUI.matrix = m1;
-            // ondes concentriques sous le mot (elles s'élargissent en boucle)
-            for (int i = 0; i < 3; i++)
+            GUI.matrix = m0;
+            // slogan encadré de deux traits fins
+            string tag = L("tagline").ToUpperInvariant();
+            float tagW = Mathf.Min(K.TextWidth(tag, T.SizeBody + 2f, K.Weight.SemiBold), W * 0.7f);
+            var tagR = new Rect(col.x, wr.yMax + T.U(14f), W, T.U(22f));
+            float lineW = Mathf.Min(T.U(46f), (W - tagW) * 0.5f - T.U(16f));
+            if (lineW > T.U(8f))
             {
-                float t = Mathf.Repeat(Time.unscaledTime * 0.35f + i / 3f, 1f);
-                float rw = Mathf.Lerp(full * 0.15f, full * 0.62f, t), rh = rw * 0.18f;
-                K.Tex(new Rect(oCenter - rw * 0.5f, wr.yMax - rh * 0.5f, rw, rh), LoomaUITextures.Ring(1f, 128, 0.05f), T.A(T.SecondaryLight, 0.55f * (1f - t)));
+                K.Tex(new Rect(wr.center.x - tagW * 0.5f - T.U(10f) - lineW, tagR.center.y - T.U(1f), lineW, T.U(2f)), Texture2D.whiteTexture, T.A(Color.white, 0.55f));
+                K.Tex(new Rect(wr.center.x + tagW * 0.5f + T.U(10f), tagR.center.y - T.U(1f), lineW, T.U(2f)), Texture2D.whiteTexture, T.A(Color.white, 0.55f));
             }
-            K.Text(new Rect(col.x, wr.yMax + T.U(14f), W, T.U(22f)), L("tagline").ToUpperInvariant(), T.SizeBody + 2f, K.Weight.SemiBold, T.A(Color.white, 0.88f), TextAnchor.MiddleCenter, true);
+            K.Text(tagR, tag, T.SizeBody + 2f, K.Weight.SemiBold, T.A(Color.white, 0.92f), TextAnchor.MiddleCenter, true);
             GUI.color = c;
 
             // --- Ton équipe (en bas, au-dessus des onglets)
@@ -473,8 +492,8 @@ namespace Looma
             float pa = K.EaseOutBack(K.Appear("in_play", 0.15f, 0.5f));
             pr = K.Scale(pr, 0.85f + 0.15f * pa);
             int prad = K.Rad(playH * 0.5f / T.K + 3f);
-            K.Glow(pr, T.A(T.Accent, 0.18f), playH * 0.5f / T.K, 12f);
-            K.Slice(K.Grow(pr, T.U(3f)), LoomaUITextures.Panel(prad, T.Sun, Color.Lerp(T.Accent, T.Sun, 0.3f), Color.clear, 0f, 0f), prad + 2);
+            K.Glow(pr, T.A(T.PrimaryLight, 0.22f), playH * 0.5f / T.K, 16f); // lueur verte (référence île flottante)
+            K.Slice(K.Grow(pr, T.U(3f)), LoomaUITextures.Panel(prad, T.Hex(0xE9FFF0), T.Hex(0xB6FFC9), Color.clear, 0f, 0f), prad + 2);
             if (K.PrimaryButton(pr, L("play"), Icon.Play, key: "home_play")) StartLevel(next);
             if (next != null)
                 K.Text(new Rect(col.x, pr.yMax + T.U(12f), W, T.U(20f)), L("next_up") + " : " + next.UniverseName.ToUpperInvariant() + " · " + StripNum(next.Title), T.SizeBody, K.Weight.SemiBold, T.A(Color.white, 0.85f), TextAnchor.MiddleCenter, true);
