@@ -21,6 +21,9 @@ namespace Looma
         /// <summary>Agrandissement des animaux sous l'eau (retour d'Elie v0.9.7 : trop petits à l'écran).</summary>
         public const float VisualScale = 1.8f;
 
+        /// <summary>Taille minimale à l'écran : les plus petites espèces (larves, crevettes, tétras) restent repérables.</summary>
+        public const float MinVisualSize = 0.3f;
+
         const LoomaAquaticCritter.Kind Sw = LoomaAquaticCritter.Kind.Swimmer, Bo = LoomaAquaticCritter.Kind.Bottom, Br = LoomaAquaticCritter.Kind.Breather,
             Je = LoomaAquaticCritter.Kind.Jelly, Ho = LoomaAquaticCritter.Kind.Hover, Se = LoomaAquaticCritter.Kind.Sessile;
 
@@ -78,7 +81,7 @@ namespace Looma
             foreach (var e in SpeciesFor(universe))
             {
                 var info = LoomaDiscovery.Info(e.id);
-                float size = e.size * VisualScale; // plus gros que nature : lisibles sur un écran de téléphone
+                float size = Mathf.Max(e.size * VisualScale, MinVisualSize); // plus gros que nature : lisibles sur un écran de téléphone
                 Mesh body = null, tail = null, shell = null; float pivot = 0f;
                 bool translucent = false;
                 Color c = info.color;

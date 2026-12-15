@@ -422,7 +422,7 @@ namespace Looma
             RenderSettings.fogStartDistance = 0.1f;
             RenderSettings.fogEndDistance = LoomaWebProfile.Light ? 5f : 6.5f;
             _cam.backgroundColor = _uwColor;
-            _cam.nearClipPlane = 0.03f;
+            _cam.nearClipPlane = 0.25f; // une tige ou une feuille collée à l'objectif masquerait la moitié de l'écran (MinDist = 0,45 m reste visible)
             if (_motes != null) _motes.SetActive(true);
             if (_shafts != null) _shafts.SetActive(true);
 #if !UNITY_WEBGL
