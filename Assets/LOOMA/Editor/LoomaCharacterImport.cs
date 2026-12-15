@@ -29,11 +29,14 @@ namespace Looma.EditorTools
         {
             if (!assetPath.Replace('\\', '/').StartsWith("Assets/LOOMA/Art/Characters/")) return;
             var mi = (ModelImporter)assetImporter;
-            mi.animationType = ModelImporterAnimationType.Human;
-            mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            bool isAnim = assetPath.Replace('\\', '/').StartsWith(AnimDir);
+            // Rig Humanoid pour les animations et les modèles riggés (Mixamo : nom contenant « rig »).
+            // Un modèle sans squelette (sortie directe de l'IA) reste statique : le jeu le fait respirer.
+            bool rigged = isAnim || Path.GetFileNameWithoutExtension(assetPath).ToLowerInvariant().Contains("rig");
+            mi.animationType = rigged ? ModelImporterAnimationType.Human : ModelImporterAnimationType.None;
+            if (rigged) mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
             mi.importCameras = false; mi.importLights = false;
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
-            bool isAnim = assetPath.Replace('\\', '/').StartsWith(AnimDir);
             mi.importAnimation = isAnim;
             if (isAnim)
             {
@@ -64,10 +67,14 @@ namespace Looma.EditorTools
 
                 var src = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(src);
-                var anim = go.GetComponentInChildren<Animator>() ?? go.AddComponent<Animator>();
-                anim.runtimeAnimatorController = controller;
-                anim.applyRootMotion = false;
-                if (anim.avatar == null) anim.avatar = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().FirstOrDefault();
+                var avatar = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().FirstOrDefault();
+                if (controller != null && avatar != null)
+                {
+                    var anim = go.GetComponentInChildren<Animator>() ?? go.AddComponent<Animator>();
+                    anim.runtimeAnimatorController = controller;
+                    anim.applyRootMotion = false;
+                    if (anim.avatar == null) anim.avatar = avatar;
+                }
                 PrefabUtility.SaveAsPrefabAsset(go, outPath);
                 Object.DestroyImmediate(go);
                 made++;
