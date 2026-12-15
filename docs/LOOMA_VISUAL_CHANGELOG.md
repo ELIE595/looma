@@ -566,3 +566,12 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
 - **Fichiers :** `Scripts/Characters/LoomaCharacterView.cs` (nouveau), `Editor/LoomaCharacterImport.cs` (nouveau),
   `UI/LoomaAppUI.cs`, `UI/LoomaHudUI.cs` (une ligne chacun), `Editor/LoomaBuild.cs` (plafond des portraits).
 - **Cohérence :** mêmes portraits de la planche (aucun asset remplacé), couleurs du design system. Statut concept_review.
+
+## 2026-12-15 — Premier personnage en 3D : Stony (CHR_11)
+
+- **Quoi :** modèle 3D texturé de Stony généré depuis la planche (TRELLIS, image vers 3D), nettoyé dans Blender
+  (5 422 triangles, 1,75 m, texture 1024 px intégrée). Déposé dans `Resources/Characters/Models/CHR_11.fbx` :
+  la fiche de mission et l'écran « Nouveau personnage » l'affichent en 3D (éclairage studio, rotation au doigt, respiration).
+  Pas encore de squelette : les animations viendront avec le rig Mixamo.
+- **Fichiers :** `Resources/Characters/Models/CHR_11.fbx`, `LOOMA_ASSET_MANIFEST.json`. Portrait 2D inchangé (vignettes, collection).
+- **Cohérence :** veste camel, t-shirt blanc, cargo noir, baskets moutarde, comme la planche. Statut concept_review, à valider par Elie.
