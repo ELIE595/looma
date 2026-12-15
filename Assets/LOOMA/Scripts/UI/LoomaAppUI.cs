@@ -34,7 +34,7 @@ namespace Looma
     /// </summary>
     public class LoomaAppUI
     {
-        public enum Page { Home, Worlds, Levels, Team, Notebook, Profile, Settings, Credits }
+        public enum Page { Home, Worlds, Levels, Team, Notebook, Profile, Settings, Credits, Choose }
 
         readonly ILoomaMapHost _map;
         Page _page = Page.Home;
@@ -47,6 +47,8 @@ namespace Looma
         string _noteUniverse;
         SpeciesInfo? _speciesCard;
         LoomaMissions.Character _charSheet;
+        LoomaMissions.Character _choosePreview; // écran « Choisis ton personnage »
+        bool _chooseThenPlay;                    // choix fait avant la première partie
         bool _confirmReset;
 
         public Page Current => _page;
@@ -119,6 +121,14 @@ namespace Looma
             { "made_with", new[] { "Réalisé avec Unity", "Made with Unity", "Hecho con Unity" } },
             { "provisional", new[] { "Version de travail : décors, animaux et textes provisoires.", "Work in progress: scenery, animals and texts are provisional.", "Versión de trabajo: decorados, animales y textos provisionales." } },
             { "free", new[] { "Entièrement gratuit, sans publicité.", "Completely free, no ads.", "Totalmente gratis, sin anuncios." } },
+            { "choose_title", new[] { "Choisis ton personnage", "Choose your character", "Elige tu personaje" } },
+            { "choose_sub", new[] { "Avec qui veux-tu jouer ?", "Who do you want to play with?", "¿Con quién quieres jugar?" } },
+            { "play_with", new[] { "Jouer avec {0}", "Play with {0}", "Jugar con {0}" } },
+            { "with", new[] { "Avec", "With", "Con" } },
+            { "change", new[] { "Changer", "Change", "Cambiar" } },
+            { "starter", new[] { "Guide de départ, jouable tout de suite", "Starting guide, ready to play", "Guía inicial, listo para jugar" } },
+            { "playable", new[] { "Retrouvé, jouable", "Found, ready to play", "Encontrado, listo para jugar" } },
+            { "to_find", new[] { "À retrouver d'abord : {0}", "Find them first: {0}", "Encuéntralo primero: {0}" } },
             { "all_done", new[] { "Tout est réussi !", "Everything completed!", "¡Todo completado!" } },
         };
 
@@ -176,22 +186,8 @@ namespace Looma
 
         static int TeamCount { get { int n = 0; foreach (var c in LoomaMissions.All) if (LoomaMissions.IsComplete(c)) n++; return n; } }
 
-        const string AvatarKey = "looma_avatar";
-        static LoomaMissions.Character AvatarCharacter
-        {
-            get
-            {
-                string id = PlayerPrefs.GetString(AvatarKey, "");
-                LoomaMissions.Character first = null;
-                foreach (var c in LoomaMissions.All)
-                {
-                    if (!LoomaMissions.IsComplete(c)) continue;
-                    if (c.id == id) return c;
-                    if (first == null) first = c;
-                }
-                return first;
-            }
-        }
+        const string AvatarKey = LoomaPlayerChoice.Key;
+        static LoomaMissions.Character AvatarCharacter => LoomaPlayerChoice.Current;
 
         /// <summary>Le prochain niveau à jouer : le premier niveau débloqué pas encore réussi (ou le dernier débloqué).</summary>
         static LoomaLayout NextLevel()
@@ -258,8 +254,10 @@ namespace Looma
 
         void OnEnterPage()
         {
+            if (_page != Page.Choose) _chooseThenPlay = false;
             switch (_page)
             {
+                case Page.Choose: _choosePreview = LoomaPlayerChoice.Current; break;
                 case Page.Home: _map.FocusUniverse(null); break;
                 case Page.Worlds:
                     if (_universe != null) _worldIndex = Mathf.Max(0, UniverseIndex(_universe));
@@ -292,7 +290,7 @@ namespace Looma
             if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) { Back(); e.Use(); }
 
             // Décor : la carte 3D vit derrière ; vignette pour la lisibilité, voile plus fort sur les pages de contenu.
-            bool content = _page == Page.Team || _page == Page.Notebook || _page == Page.Profile || _page == Page.Settings || _page == Page.Credits;
+            bool content = _page == Page.Choose || _page == Page.Team || _page == Page.Notebook || _page == Page.Profile || _page == Page.Settings || _page == Page.Credits;
             K.Vignette(_page == Page.Home ? 0.55f : 0.7f, _page == Page.Levels ? 0.55f : _page == Page.Home ? 0.5f : 0.8f);
             if (content) K.Dim(K.Smooth("dim", 0.72f, 6f)); else K.Smooth("dim", 0f, 6f);
             K.Motes(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), _page == Page.Home ? 18 : 10, 0.5f);
@@ -312,6 +310,7 @@ namespace Looma
                 case Page.Profile: DrawProfile(); break;
                 case Page.Settings: DrawSettings(); break;
                 case Page.Credits: DrawCredits(); break;
+                case Page.Choose: DrawChoose(); break;
             }
             GUI.matrix = m;
             K.EndScreen();
@@ -494,7 +493,26 @@ namespace Looma
             int prad = K.Rad(playH * 0.5f / T.K + 3f);
             K.Glow(pr, T.A(T.PrimaryLight, 0.22f), playH * 0.5f / T.K, 16f); // lueur verte (référence île flottante)
             K.Slice(K.Grow(pr, T.U(3f)), LoomaUITextures.Panel(prad, T.Hex(0xE9FFF0), T.Hex(0xB6FFC9), Color.clear, 0f, 0f), prad + 2);
-            if (K.PrimaryButton(pr, L("play"), Icon.Play, key: "home_play")) StartLevel(next);
+            if (K.PrimaryButton(pr, L("play"), Icon.Play, key: "home_play"))
+            {
+                if (!LoomaPlayerChoice.HasChosen && LoomaMissions.Available) { Open(Page.Choose); _chooseThenPlay = true; }
+                else StartLevel(next);
+            }
+            // « Avec Stony · Changer » : le personnage choisi, un toucher ouvre l'écran de choix
+            if (av != null)
+            {
+                string wl = L("with") + " " + av.name, cl = L("change");
+                float ch = T.U(42f), cw = T.U(46f) + K.TextWidth(wl, T.SizeBody, K.Weight.Bold) + K.TextWidth("  ·  " + cl, T.SizeBody, K.Weight.SemiBold) + T.U(18f);
+                var cr = new Rect(col.center.x - cw * 0.5f, pr.y - T.U(16f) - ch, cw, ch);
+                bool chg = K.ButtonLogic(cr, "home_choose", out float cp);
+                cr = K.Scale(cr, 1f - 0.04f * cp);
+                K.Panel(cr, K.Surface.Glass, 21f);
+                K.Avatar(new Rect(cr.x + T.U(5f), cr.y + T.U(5f), ch - T.U(10f), ch - T.U(10f)), Portrait(av), av.name.Substring(0, 1));
+                float tx2 = cr.x + ch + T.U(4f);
+                K.Text(new Rect(tx2, cr.y, cr.width, ch), wl, T.SizeBody, K.Weight.Bold, T.Text, TextAnchor.MiddleLeft);
+                K.Text(new Rect(tx2 + K.TextWidth(wl, T.SizeBody, K.Weight.Bold), cr.y, cr.width, ch), "  ·  " + cl, T.SizeBody, K.Weight.SemiBold, T.SecondaryLight, TextAnchor.MiddleLeft);
+                if (chg) Open(Page.Choose);
+            }
             if (next != null)
                 K.Text(new Rect(col.x, pr.yMax + T.U(12f), W, T.U(20f)), L("next_up") + " : " + next.UniverseName.ToUpperInvariant() + " · " + StripNum(next.Title), T.SizeBody, K.Weight.SemiBold, T.A(Color.white, 0.85f), TextAnchor.MiddleCenter, true);
         }
@@ -898,6 +916,80 @@ namespace Looma
 
         // ================================================================== ÉQUIPE (présentation des personnages)
 
+        // ================================================================== CHOISIS TON PERSONNAGE
+        // Grand aperçu (3D animée si le modèle existe, sinon portrait vivant), nom, puis tous les personnages :
+        // jouables (guides de départ et personnages retrouvés) en premier, les autres assombris avec un cadenas.
+
+        void DrawChoose()
+        {
+            var col = ContentArea();
+            Header(col, L("choose_title"), true, L("choose_sub"));
+            var all = LoomaMissions.All;
+            if (all.Length == 0) { K.Text(col, L("no_chars"), T.SizeBody, K.Weight.Regular, T.TextMuted, TextAnchor.MiddleCenter); return; }
+            var sel = _choosePreview ?? LoomaPlayerChoice.Current ?? all[0];
+            bool can = LoomaPlayerChoice.CanPlay(sel);
+
+            // aperçu
+            float top = col.y + T.U(64f);
+            float ph = Mathf.Max(T.U(180f), col.height * 0.38f);
+            var prv = new Rect(col.x, top, col.width, ph);
+            K.Glow(prv, T.A(Accent(sel), 0.18f), T.Radius, 18f);
+            K.Panel(prv, K.Surface.Glass, T.Radius);
+            var tex = Portrait(sel);
+            if (tex != null) LoomaCharacterView.Draw(K.Grow(prv, -T.U(6f)), sel, tex, "choose" + sel.id, true, !can);
+            float ny = prv.yMax + T.U(10f);
+            K.Text(new Rect(col.x, ny, col.width, T.U(30f)), sel.name, T.SizeTitle, K.Weight.Bold, T.Text, TextAnchor.MiddleCenter, true);
+            string line = !can ? string.Format(L("to_find"), sel.universe_name) : LoomaPlayerChoice.IsStarter(sel) ? L("starter") : L("playable");
+            K.Text(new Rect(col.x, ny + T.U(30f), col.width, T.U(20f)), line, T.SizeCaption + 1f, K.Weight.SemiBold, can ? T.SecondaryLight : T.TextMuted, TextAnchor.MiddleCenter, true);
+
+            // bouton
+            float bh = T.U(64f);
+            var br = new Rect(col.x, col.yMax - bh, col.width, bh);
+            if (K.PrimaryButton(br, string.Format(L("play_with"), sel.name), Icon.Play, can, key: "choose_go") && can)
+            {
+                LoomaPlayerChoice.Choose(sel);
+                if (_chooseThenPlay) { _chooseThenPlay = false; StartLevel(NextLevel()); }
+                else Back();
+            }
+
+            // grille de tous les personnages
+            var order = new List<LoomaMissions.Character>();
+            foreach (var c in all) if (LoomaPlayerChoice.CanPlay(c)) order.Add(c);
+            foreach (var c in all) if (!order.Contains(c)) order.Add(c);
+            float gy = ny + T.U(60f);
+            var view = new Rect(col.x - T.U(4f), gy, col.width + T.U(8f), br.y - T.U(12f) - gy);
+            if (view.height < T.U(40f)) return;
+            float d = T.U(60f), gap = T.U(12f);
+            int cols = Mathf.Max(1, Mathf.FloorToInt((view.width - T.U(8f) + gap) / (d + gap)));
+            float x0 = (view.width - (cols * d + (cols - 1) * gap)) * 0.5f;
+            int rows = Mathf.CeilToInt(order.Count / (float)cols);
+            float off = K.Scroll("choose", view, rows * (d + gap) + T.U(8f));
+            GUI.BeginGroup(view);
+            for (int i = 0; i < order.Count; i++)
+            {
+                var c = order[i];
+                var cr = new Rect(x0 + (i % cols) * (d + gap), T.U(4f) + (i / cols) * (d + gap) - off, d, d);
+                if (cr.yMax < 0f || cr.y > view.height) continue;
+                bool ok = LoomaPlayerChoice.CanPlay(c), isSel = c == sel;
+                if (K.ButtonLogic(cr, "chs" + c.id, out float p)) _choosePreview = c;
+                var rr = K.Scale(cr, 1f - 0.08f * p);
+                if (isSel) { K.Glow(rr, T.A(T.Accent, 0.55f), d * 0.5f / T.K, 10f); K.Tex(K.Grow(rr, T.U(3f)), LoomaUITextures.Ring(1f, 128, 0.05f), T.Accent); }
+                var gc = GUI.color;
+                if (!ok) GUI.color = new Color(gc.r * 0.45f, gc.g * 0.5f, gc.b * 0.55f, gc.a);
+                K.Avatar(rr, Portrait(c), c.name.Substring(0, 1));
+                GUI.color = gc;
+                if (!ok)
+                {
+                    float bd = T.U(20f);
+                    var badge = new Rect(rr.xMax - bd * 0.85f, rr.yMax - bd * 0.85f, bd, bd);
+                    K.Tex(K.Grow(badge, T.U(2f)), LoomaUITextures.Disc(), T.Background);
+                    K.Tex(badge, LoomaUITextures.Disc(), T.Hex(0x1E3A6B));
+                    K.IconAt(K.Scale(badge, 0.6f), Icon.Lock, T.Text);
+                }
+            }
+            GUI.EndGroup();
+        }
+
         void DrawTeam()
         {
             var col = ContentArea();
@@ -1205,7 +1297,9 @@ namespace Looma
             K.Text(new Rect(col.x, y, col.width, T.U(22f)), L("avatar"), T.SizeBody, K.Weight.Bold, T.Text);
             y += T.U(28f);
             var won = new List<LoomaMissions.Character>();
-            foreach (var ch in LoomaMissions.All) if (LoomaMissions.IsComplete(ch)) won.Add(ch);
+            foreach (var ch in LoomaMissions.All) if (LoomaPlayerChoice.CanPlay(ch)) won.Add(ch);
+            if (K.ButtonLogic(new Rect(col.xMax - T.U(120f), y - T.U(30f), T.U(120f), T.U(26f)), "prof_choose", out _)) Open(Page.Choose);
+            K.Text(new Rect(col.xMax - T.U(120f), y - T.U(30f), T.U(120f), T.U(26f)), L("change"), T.SizeBody, K.Weight.SemiBold, T.SecondaryLight, TextAnchor.MiddleRight);
             if (won.Count == 0) K.Text(new Rect(col.x, y, col.width, T.U(40f)), L("avatar_hint"), T.SizeCaption + 1f, K.Weight.Regular, T.TextMuted, TextAnchor.UpperLeft, false, true);
             else
             {
@@ -1215,7 +1309,7 @@ namespace Looma
                 {
                     var cr = new Rect(col.x + (i % per) * (d + g), y + (i / per) * (d + g), d, d);
                     bool isSel = av != null && av.id == won[i].id;
-                    if (K.ButtonLogic(cr, "av" + won[i].id, out float p)) { PlayerPrefs.SetString(AvatarKey, won[i].id); PlayerPrefs.Save(); }
+                    if (K.ButtonLogic(cr, "av" + won[i].id, out float p)) LoomaPlayerChoice.Choose(won[i]);
                     if (isSel) K.Glow(cr, T.A(T.Accent, 0.5f), d * 0.5f / T.K, 10f);
                     K.Avatar(K.Scale(cr, 1f - 0.08f * p), Portrait(won[i]), won[i].name.Substring(0, 1));
                 }

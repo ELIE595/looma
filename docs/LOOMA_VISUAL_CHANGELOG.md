@@ -700,3 +700,16 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
   `Tools/Blender/looma_texture_from_planche.py`, `looma_project_texture.py`, `looma_render_anim.py` (nouveaux),
   `Tools/Blender/looma_character_rig.py` (séparation bras / corps). Stony inchangé.
 - **Cohérence :** couleurs et tenue de la planche CHR_01. Statut concept_review, à valider par Elie.
+
+## 2026-12-15 — Choisis ton personnage
+
+- **Quoi :** nouvel écran « Choisis ton personnage » (demande d'Elie : choisir avec qui on joue). Grand aperçu
+  (3D animée quand le modèle existe, comme Stony et Inova ; sinon portrait vivant), nom, puis les 23 personnages.
+  Jouables tout de suite : Stony et Dimerss (les guides). Chaque personnage retrouvé devient jouable ; les autres
+  restent visibles, assombris, avec un cadenas et l'univers où les retrouver.
+  - Accueil : pastille « Avec Stony · Changer » au-dessus de JOUER. À la toute première partie, JOUER ouvre d'abord le choix.
+  - Profil : l'avatar se choisit parmi les personnages jouables, lien « Changer » vers l'écran complet.
+  - En jeu : le personnage choisi part en premier quand on demande « Va le chercher ! ».
+- **Fichiers :** `Scripts/Gameplay/LoomaPlayerChoice.cs` (nouveau), `UI/LoomaAppUI.cs`, `Gameplay/LoomaHelpers.cs`.
+- **Cohérence :** composants du design system (verre, bouton principal, pastilles), textes FR / EN / ES. Même clé de
+  sauvegarde que l'ancien avatar : aucun choix perdu. Gratuit, rien à acheter.
