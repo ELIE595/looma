@@ -947,9 +947,10 @@ namespace Looma
             var br = new Rect(col.x, col.yMax - bh, col.width, bh);
             if (K.PrimaryButton(br, string.Format(L("play_with"), sel.name), Icon.Play, can, key: "choose_go") && can)
             {
+                // demande d'Elie : choisir son personnage, puis jouer directement avec lui
                 LoomaPlayerChoice.Choose(sel);
-                if (_chooseThenPlay) { _chooseThenPlay = false; StartLevel(NextLevel()); }
-                else Back();
+                _chooseThenPlay = false;
+                StartLevel(NextLevel());
             }
 
             // grille de tous les personnages
@@ -996,7 +997,8 @@ namespace Looma
             var all = LoomaMissions.All;
             int count = TeamCount;
             PlayerPrefs.SetInt("looma_team_seen", count);
-            Header(col, L("team"), false, count + " / " + all.Length + " " + L("characters"));
+            int playableN = 0; foreach (var c in all) if (LoomaPlayerChoice.CanPlay(c)) playableN++;
+            Header(col, L("team"), false, playableN + " / " + all.Length);
             if (all.Length == 0) { K.Text(col, L("no_chars"), T.SizeBody, K.Weight.Regular, T.TextMuted, TextAnchor.MiddleCenter); return; }
 
             var view = new Rect(col.x - T.U(4f), col.y + T.U(64f), col.width + T.U(8f), col.yMax - col.y - T.U(64f));
@@ -1041,7 +1043,13 @@ namespace Looma
             int done = LoomaMissions.DoneCount(c);
             Color acc = Accent(c);
             float pop = K.EaseOutBack(K.Appear("in_card" + index, Mathf.Min(index, 12) * 0.03f, 0.35f));
-            if (K.ButtonLogic(r, "char" + c.id, out float p)) { _charSheet = c; K.ResetAge("sheet"); }
+            bool playable = LoomaPlayerChoice.CanPlay(c);
+            // personnage jouable : un toucher ouvre « Jouer avec X » ; sinon, sa fiche de mission
+            if (K.ButtonLogic(r, "char" + c.id, out float p))
+            {
+                if (playable) { Open(Page.Choose); _choosePreview = c; }
+                else { _charSheet = c; K.ResetAge("sheet"); }
+            }
             var rr = K.Scale(r, pop * (1f - 0.04f * p));
             if (won) K.Glow(rr, T.A(acc, 0.3f), 16f, 10f);
             K.Panel(rr, won ? K.Surface.Selected : K.Surface.Glass, 16f);
@@ -1052,7 +1060,7 @@ namespace Looma
             var tex = Portrait(c);
             if (tex != null) LoomaCharacterView.Draw(new Rect(top.x, top.y + T.U(4f), top.width, top.height - T.U(8f)), c, tex, "card" + c.id, false, !won, false);
             K.Text(new Rect(rr.x + T.U(8f), top.yMax + T.U(2f), rr.width - T.U(16f), T.U(20f)), c.name, T.SizeBody, K.Weight.Bold, T.Text, TextAnchor.MiddleCenter);
-            if (won) K.Chip(new Rect(rr.center.x - T.U(22f), rr.yMax - T.U(24f), T.U(44f), T.U(18f)), "", T.Accent, T.TextDark, Icon.Check);
+            if (playable) K.Chip(new Rect(rr.center.x - T.U(22f), rr.yMax - T.U(24f), T.U(44f), T.U(18f)), "", T.Accent, T.TextDark, Icon.Play);
             else
             {
                 var bar = new Rect(rr.x + T.U(12f), rr.yMax - T.U(16f), rr.width - T.U(24f), T.U(6f));
