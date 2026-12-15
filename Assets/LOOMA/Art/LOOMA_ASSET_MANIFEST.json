@@ -1966,7 +1966,7 @@
    ],
    "statut": "provisoire — non approuvé (concept_review)",
    "source": "généré par TRELLIS (image vers 3D, Hugging Face) depuis la planche CHR_11, nettoyé avec Tools/Blender/looma_character_cleanup.py",
-   "rig": "aucun (respiration procédurale en jeu) ; rig Mixamo à venir",
+   "rig": "squelette automatique LOOMA (19 os, noms Unity) + animations Idle / Wave / Cheer (Tools/Blender/looma_character_rig.py)",
    "date": "2026-12-15"
   }
  ]

@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
 using UnityEngine.Rendering;
 using K = Looma.LoomaUIKit;
 using T = Looma.LoomaTheme;
@@ -155,6 +157,7 @@ namespace Looma
         public static void Poke(LoomaMissions.Character c)
         {
             if (_i == null || _i._anim == null || c == null || c.code != _i._code) return;
+            if (_i._graph.IsValid()) { _i.PlayOneShot(); return; }
             foreach (var s in new[] { "Wave", "Cheer", "Jump" })
                 if (_i._anim.HasState(0, Animator.StringToHash(s))) { _i._anim.CrossFadeInFixedTime(s, 0.15f); return; }
         }
@@ -222,6 +225,7 @@ namespace Looma
         {
             RenderPipelineManager.beginCameraRendering -= OnBegin;
             RenderPipelineManager.endCameraRendering -= OnEnd;
+            if (_graph.IsValid()) _graph.Destroy();
             if (_rt != null) { _rt.Release(); Destroy(_rt); }
         }
 
@@ -275,6 +279,7 @@ namespace Looma
         void Load(LoomaMissions.Character c, GameObject prefab)
         {
             if (_model != null) Destroy(_model);
+            if (_graph.IsValid()) _graph.Destroy();
             _code = c.code; _anim = null; _appear = 0f; _yaw = RestYaw - 40f;
             _model = Instantiate(prefab, _pivot, false);
             _model.name = c.code;
@@ -293,7 +298,66 @@ namespace Looma
                 _model.transform.position += new Vector3(_pivot.position.x - b.center.x, _pivot.position.y - b.min.y, _pivot.position.z - b.center.z);
             }
             _anim = _model.GetComponentInChildren<Animator>();
-            if (_anim != null) { _anim.cullingMode = AnimatorCullingMode.AlwaysAnimate; _anim.updateMode = AnimatorUpdateMode.UnscaledTime; }
+            if (_anim != null) { _anim.cullingMode = AnimatorCullingMode.AlwaysAnimate; _anim.updateMode = AnimatorUpdateMode.UnscaledTime; _anim.applyRootMotion = false; }
+
+            // Animations rangées dans le FBX lui-même (rig Blender LOOMA : Idle, Wave, Cheer), sans contrôleur :
+            // jouées par un petit graphe (Idle en boucle, un geste par-dessus quand on touche le personnage).
+            if (_anim != null && _anim.runtimeAnimatorController == null)
+            {
+                _clips = Resources.LoadAll<AnimationClip>(LoomaCharacterView.ModelsFolder + c.code);
+                var idle = Find("idle");
+                if (idle != null)
+                {
+                    _graph = PlayableGraph.Create("LOOMA_Character_" + c.code);
+                    _graph.SetTimeUpdateMode(DirectorUpdateMode.UnscaledGameTime);
+                    _mixer = AnimationMixerPlayable.Create(_graph, 2);
+                    AnimationPlayableOutput.Create(_graph, "anim", _anim).SetSourcePlayable(_mixer);
+                    _idle = AnimationClipPlayable.Create(_graph, idle);
+                    _graph.Connect(_idle, 0, _mixer, 0);
+                    _mixer.SetInputWeight(0, 1f);
+                    _graph.Play();
+                }
+            }
+        }
+
+        AnimationClip[] _clips;
+        PlayableGraph _graph;
+        AnimationMixerPlayable _mixer;
+        AnimationClipPlayable _idle, _shot;
+        int _shotCount;
+
+        AnimationClip Find(string word)
+        {
+            if (_clips == null) return null;
+            foreach (var cl in _clips) if (!cl.name.StartsWith("__preview__") && cl.name.ToLowerInvariant().Contains(word)) return cl;
+            return null;
+        }
+
+        /// <summary>Geste au toucher : salut, puis joie au toucher suivant, en alternance.</summary>
+        void PlayOneShot()
+        {
+            var clip = Find(_shotCount++ % 2 == 0 ? "wave" : "cheer") ?? Find("wave") ?? Find("cheer");
+            if (clip == null) return;
+            if (_shot.IsValid()) { _graph.Disconnect(_mixer, 1); _shot.Destroy(); }
+            _shot = AnimationClipPlayable.Create(_graph, clip);
+            _graph.Connect(_shot, 0, _mixer, 1);
+            _mixer.SetInputWeight(1, 0f);
+        }
+
+        void UpdateGraph(float dt)
+        {
+            if (!_graph.IsValid()) return;
+            var ic = _idle.GetAnimationClip();
+            if (ic != null && _idle.GetTime() > ic.length) _idle.SetTime(_idle.GetTime() % ic.length); // Idle en boucle
+            float w = 0f;
+            if (_shot.IsValid())
+            {
+                float len = _shot.GetAnimationClip().length, t = (float)_shot.GetTime();
+                if (t >= len) { _graph.Disconnect(_mixer, 1); _shot.Destroy(); }
+                else w = Mathf.Clamp01(Mathf.Min(t / 0.15f, (len - t) / 0.25f)); // fondu d'entrée et de sortie
+            }
+            _mixer.SetInputWeight(0, 1f - w);
+            if (_shot.IsValid()) _mixer.SetInputWeight(1, w);
         }
 
         static Bounds Bounds(GameObject go)
@@ -329,7 +393,8 @@ namespace Looma
             _pivot.localRotation = Quaternion.Euler(0f, _yaw, 0f); // les modèles regardent +Z, la caméra est en +Z
 
             // Sans Animator : respiration (le modèle reste vivant même sans animations).
-            if (_anim == null || _anim.runtimeAnimatorController == null)
+            UpdateGraph(dt);
+            if (!_graph.IsValid() && (_anim == null || _anim.runtimeAnimatorController == null))
             {
                 float br = 1f + 0.012f * Mathf.Sin(now * 2.2f);
                 _pivot.localScale = new Vector3(1f / Mathf.Sqrt(br), br, 1f / Mathf.Sqrt(br)); // pivot aux pieds : ils restent au sol
