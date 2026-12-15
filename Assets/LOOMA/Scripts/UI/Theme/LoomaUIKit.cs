@@ -96,9 +96,9 @@ namespace Looma
             switch (s)
             {
                 case Surface.GlassLite: return LoomaUITextures.Panel(rad, LoomaTheme.SurfaceLiteTop, LoomaTheme.SurfaceLiteBottom, LoomaTheme.A(LoomaTheme.Border, 0.8f), 1.2f * LoomaTheme.K, 0.06f);
-                // bouton principal : #3DF2A7 → #18A874, bordure menthe #A8FFDA (référence CSS d'Elie)
-                case Surface.Primary: return LoomaUITextures.Panel(rad, LoomaTheme.Hex(0x3DF2A7), LoomaTheme.Hex(0x18A874), LoomaTheme.Hex(0xA8FFDA, 0.85f), 1.6f * LoomaTheme.K, 0.14f);
-                case Surface.Selected: return LoomaUITextures.Panel(rad, new Color(29f / 255f, 185f / 255f, 130f / 255f, 0.30f), new Color(29f / 255f, 185f / 255f, 130f / 255f, 0.22f), LoomaTheme.PrimaryLight, 1.4f * LoomaTheme.K, 0.06f);
+                // bouton principal vert lumineux #3BE36B → #14B84A, bordure #B6FFC9 (accueil « bleu ciel », 15/12)
+                case Surface.Primary: return LoomaUITextures.Panel(rad, LoomaTheme.Hex(0x3BE36B), LoomaTheme.Hex(0x14B84A), LoomaTheme.Hex(0xB6FFC9, 0.85f), 1.6f * LoomaTheme.K, 0.14f);
+                case Surface.Selected: return LoomaUITextures.Panel(rad, new Color(63f / 255f, 208f / 255f, 255f / 255f, 0.28f), new Color(63f / 255f, 160f / 255f, 255f / 255f, 0.20f), LoomaTheme.SecondaryLight, 1.4f * LoomaTheme.K, 0.06f);
                 // carte « verre » très légère : blanc 6 %, bordure blanche 14 %
                 case Surface.Card: return LoomaUITextures.Panel(rad, new Color(1f, 1f, 1f, 0.075f), new Color(1f, 1f, 1f, 0.05f), LoomaTheme.Border, 1f * LoomaTheme.K, 0.03f);
                 case Surface.Locked: return LoomaUITextures.Panel(rad, new Color(0.24f, 0.27f, 0.26f, 0.82f), new Color(0.12f, 0.14f, 0.14f, 0.88f), new Color(1f, 1f, 1f, 0.12f), 1.2f * LoomaTheme.K, 0.04f);
@@ -317,7 +317,7 @@ namespace Looma
             if (enabled && pulse)
             {
                 float breathe = 0.5f + 0.5f * Mathf.Sin(Now * 2.4f);
-                Glow(rr, new Color(45f / 255f, 235f / 255f, 160f / 255f, 0.28f + 0.2f * breathe), rad, 18f + 6f * breathe);
+                Glow(rr, new Color(60f / 255f, 230f / 255f, 110f / 255f, 0.30f + 0.2f * breathe), rad, 18f + 6f * breathe);
             }
             Shadow(rr, rad, 0.4f, 12f, 6f * (1f - p));
             Panel(rr, Surface.Primary, rad, false);

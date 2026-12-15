@@ -20,16 +20,16 @@ namespace Looma
     {
         // ------------------------------------------------------------------ Couleurs de marque
 
-        /// <summary>Vert émeraude LOOMA (couleur principale) #298C52.</summary>
-        public static readonly Color Primary = Hex(0x1DB982);
-        /// <summary>Émeraude profond #125C38 (bas des dégradés, ombres colorées).</summary>
-        public static readonly Color PrimaryDeep = Hex(0x117A5B);
-        /// <summary>Menthe lumineuse (haut des dégradés, point actif, lueurs) #38EF7D.</summary>
-        public static readonly Color PrimaryLight = Hex(0x38EF7D);
-        /// <summary>Turquoise de l'eau LOOMA (couleur secondaire) #40D9CC.</summary>
-        public static readonly Color Secondary = Hex(0x40D9CC);
-        /// <summary>Turquoise clair, reflets et bordures lumineuses #9AF5EA.</summary>
-        public static readonly Color SecondaryLight = Hex(0x9AF5EA);
+        /// <summary>Vert vif LOOMA (couleur principale, bouton JOUER) #2BD46A.</summary>
+        public static readonly Color Primary = Hex(0x2BD46A);
+        /// <summary>Vert profond #138A43 (bas des dégradés, ombres colorées).</summary>
+        public static readonly Color PrimaryDeep = Hex(0x138A43);
+        /// <summary>Vert lumineux (haut des dégradés, point actif, lueurs, pousse du logo) #6CFF9A.</summary>
+        public static readonly Color PrimaryLight = Hex(0x6CFF9A);
+        /// <summary>Cyan ciel (couleur secondaire, anneau du logo) #3FD0FF.</summary>
+        public static readonly Color Secondary = Hex(0x3FD0FF);
+        /// <summary>Cyan clair, reflets et bordures lumineuses #A6E9FF.</summary>
+        public static readonly Color SecondaryLight = Hex(0xA6E9FF);
         /// <summary>Or solaire : étoiles, récompenses, Éclats #FFC93D.</summary>
         public static readonly Color Accent = Hex(0xF3C96B);
         /// <summary>Lumière solaire chaude (texte de récompense, halos) #FFE8C2.</summary>
@@ -43,29 +43,29 @@ namespace Looma
 
         // ------------------------------------------------------------------ Fonds et surfaces
 
-        /// <summary>Nuit de forêt, fond des écrans #0B1F1A.</summary>
-        public static readonly Color Background = Hex(0x0D2B25);
-        /// <summary>Haut du dégradé de fond #143F36.</summary>
-        public static readonly Color BackgroundMid = Hex(0x143F36);
+        /// <summary>Bleu nuit, fond des écrans #0E2A5C (thème « bleu ciel » choisi par Elie le 15/12).</summary>
+        public static readonly Color Background = Hex(0x0E2A5C);
+        /// <summary>Haut du dégradé de fond #1A4C9C.</summary>
+        public static readonly Color BackgroundMid = Hex(0x1A4C9C);
         /// <summary>Haut du verre des panneaux.</summary>
-        public static readonly Color SurfaceTop = new Color(16f / 255f, 52f / 255f, 46f / 255f, 0.74f);
+        public static readonly Color SurfaceTop = new Color(18f / 255f, 48f / 255f, 104f / 255f, 0.72f);
         /// <summary>Bas du verre des panneaux.</summary>
-        public static readonly Color SurfaceBottom = new Color(16f / 255f, 44f / 255f, 38f / 255f, 0.78f);
+        public static readonly Color SurfaceBottom = new Color(12f / 255f, 36f / 255f, 84f / 255f, 0.78f);
         /// <summary>Verre léger (pastilles du HUD, plus transparent pour ne pas cacher le jeu).</summary>
-        public static readonly Color SurfaceLiteTop = new Color(16f / 255f, 48f / 255f, 42f / 255f, 0.58f);
-        public static readonly Color SurfaceLiteBottom = new Color(12f / 255f, 38f / 255f, 33f / 255f, 0.64f);
+        public static readonly Color SurfaceLiteTop = new Color(20f / 255f, 52f / 255f, 110f / 255f, 0.56f);
+        public static readonly Color SurfaceLiteBottom = new Color(14f / 255f, 40f / 255f, 90f / 255f, 0.62f);
         /// <summary>Bordure lumineuse fine des panneaux.</summary>
         public static readonly Color Border = new Color(1f, 1f, 1f, 0.14f);
         /// <summary>Carte « verre » très légère (cartes de niveaux, pastilles) : blanc à 6 %.</summary>
         public static readonly Color Card = new Color(1f, 1f, 1f, 0.06f);
-        public static readonly Color Locked = new Color(0.30f, 0.33f, 0.32f, 0.85f);
+        public static readonly Color Locked = new Color(0.30f, 0.34f, 0.42f, 0.85f);
 
         // ------------------------------------------------------------------ Texte
 
-        public static readonly Color Text = Hex(0xF4FBF9);
-        public static readonly Color TextMuted = Hex(0x9EC4BB);
+        public static readonly Color Text = Hex(0xFFFFFF);
+        public static readonly Color TextMuted = Hex(0xB9D3F0);
         public static readonly Color TextOnPrimary = Color.white;
-        public static readonly Color TextDark = Hex(0x0C3326);
+        public static readonly Color TextDark = Hex(0x0B2350);
 
         // ------------------------------------------------------------------ Formes et rythme
 

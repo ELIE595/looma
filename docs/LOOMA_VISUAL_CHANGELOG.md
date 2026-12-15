@@ -1,5 +1,17 @@
 # LOOMA — journal des changements visuels
 
+## v0.9.4 — 15/12/2026 — Accueil « Bleu ciel (île flottante) » (concept_review)
+
+Choix d'Elie du 15/12 sur la carte de décision (« Bleu ciel (île flottante) »), à partir de ses 4 images de référence (« Inspire toi de plusieurs choses ») : île flottante dans un ciel bleu avec cascade, cristaux et oiseaux, villages, logo blanc avec anneau cyan et pousse verte, bouton JOUER vert lumineux.
+
+- **Carte (3D, par le code)** : la mer turquoise est retirée, le fond est un ciel bleu (#5CB3F5). Chaque île flotte au-dessus d'une mer de nuages : dessous rocheux irrégulier qui pend en pointe, rochers suspendus sur les côtés. Le lac de chaque île ouverte déborde en cascade (ruisseau, rideau d'eau, écume, brume). Le phare devient une tour de pierre aux runes bleues, le ponton et les barques sont retirés. Les îles sont reliées par des ponts suspendus de planches et de cordes qui fléchissent au milieu. Des nuages dérivent entre les îles et des oiseaux tournent au-dessus des îles ouvertes en battant des ailes. Lumière ambiante plus claire et bleutée.
+- **Caméra d'accueil** : elle reste sur la dernière île ouverte et se balance doucement, au lieu de parcourir toute la chaîne.
+- **Thème (toute l'interface)** : fond bleu nuit #0E2A5C → #1A4C9C, verre bleu marine translucide, texte blanc et bleu clair #B9D3F0, secondaire cyan #3FD0FF / #A6E9FF, vert principal #2BD46A (profond #138A43, lumineux #6CFF9A). Bouton JOUER vert #3BE36B → #14B84A, bordure #B6FFC9, lueur verte. L'or reste pour les étoiles et les Éclats.
+- **Logo** : LOOMA en blanc avec ombre bleu nuit, anneau cyan incliné autour du second O avec une étincelle qui fait le tour, pousse verte lumineuse qui se balance, slogan encadré de deux traits.
+- Aucune fonction retirée : équipe, onglets, écran Test, niveaux et progression inchangés. Pas de boutique (jeu gratuit).
+- Fichiers : UI/LoomaApp.cs, UI/LoomaMapProps.cs, UI/LoomaAppUI.cs, UI/Theme/LoomaTheme.cs, UI/Theme/LoomaUIKit.cs.
+- Visuels provisoires, à valider par Elie sur téléphone. Aucune référence de l'Art Bible modifiée.
+
 ## v0.9.2 — 10/12/2026 — Carte au doigt et écran de jeu épuré réunis (concept_review)
 
 - Version web qui réunit la v0.9.1 (carte à un doigt, monde réactif, 60 i/s adaptatif, son sur iPhone) et le HUD épuré de la PR 3 (une seule pastille découvertes + cristaux, messages courts).
