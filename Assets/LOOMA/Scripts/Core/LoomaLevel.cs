@@ -546,6 +546,30 @@ namespace Looma
                     go.AddComponent<LoomaSquirrel>().Setup(sq, _mats.Creatures, env.TreeBases);
                 }
             }
+            // v1.0 : niveau sans mur de racines (grotte…) mais crevette obligatoire → un creux au bord de l'étang, côté joueur
+            if (env.ShrimpPockets.Count == 0 && System.Array.IndexOf(LoomaLayout.Current.SpeciesIds, SpeciesId.Shrimp) >= 0)
+            {
+                var L = LoomaLayout.Current;
+                Vector2 pc = LoomaTerrainShape.PoolCenter, pr = LoomaTerrainShape.PoolRadii;
+                for (int k = 0; k < 400 && env.ShrimpPockets.Count == 0; k++)
+                {
+                    float ang = Random.Range(0f, Mathf.PI * 2f), rr = Random.Range(0.55f, 0.85f);
+                    Vector2 q = pc + new Vector2(Mathf.Cos(ang) * pr.x, Mathf.Sin(ang) * pr.y) * rr;
+                    if (q.x < L.panMin.x || q.x > L.panMax.x || q.y < L.panMin.y || q.y > L.panMax.y) continue;
+                    float d = LoomaTerrainShape.WaterDepth(q.x, q.y);
+                    if (d > 0.12f && d < 0.6f) env.ShrimpPockets.Add(new Vector3(q.x, LoomaTerrainShape.Height(q.x, q.y) + 0.04f, q.y));
+                }
+                // sinon : l'eau la moins profonde de la zone visible (grille)
+                float bestD = float.MaxValue; Vector3 bestP = default;
+                for (float x = L.panMin.x; x <= L.panMax.x && env.ShrimpPockets.Count == 0; x += 0.5f)
+                    for (float z = L.panMin.y; z <= L.panMax.y; z += 0.5f)
+                    {
+                        float d = LoomaTerrainShape.WaterDepth(x, z);
+                        if (d > 0.08f && Mathf.Abs(d - 0.3f) < bestD) { bestD = Mathf.Abs(d - 0.3f); bestP = new Vector3(x, LoomaTerrainShape.Height(x, z) + 0.04f, z); }
+                    }
+                if (env.ShrimpPockets.Count == 0 && bestD < float.MaxValue) env.ShrimpPockets.Add(bestP);
+                Debug.Log($"[LOOMA] Crevettes : creux de secours {(env.ShrimpPockets.Count > 0 ? env.ShrimpPockets[0].ToString() : "introuvable")}.");
+            }
             if (env.ShrimpPockets.Count > 0)
             {
                 var sh = LoomaCreatureMeshes.BuildShrimp(0.12f);

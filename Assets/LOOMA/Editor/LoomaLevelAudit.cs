@@ -163,11 +163,19 @@ namespace Looma.EditorTools
                 bool vis = rig == null || pos.Any(p =>
                 {
                     float cx = Mathf.Clamp(p.x, rig.panMin.x, rig.panMax.x), cz = Mathf.Clamp(p.z, rig.panMin.y, rig.panMax.y);
-                    return new Vector2(p.x - cx, p.z - cz).magnitude <= 4f;
+                    // les animaux qui volent (papillons, oiseaux de mer…) passent un moment hors du cadre puis reviennent : 7 m
+                    return new Vector2(p.x - cx, p.z - cz).magnitude <= (Flies(id) ? 7f : 4f);
                 });
                 if (!vis) _notVisible.Add(id.ToString());
             }
             return string.Join(" ", parts);
+        }
+
+        static bool Flies(SpeciesId id)
+        {
+            if (id == SpeciesId.Butterfly || id == SpeciesId.Dragonfly) return true;
+            var f = LoomaAmbientFauna.Instance;
+            return f != null && f.IsFlying(id);
         }
 
         static readonly List<Vector3> _amb = new List<Vector3>();
