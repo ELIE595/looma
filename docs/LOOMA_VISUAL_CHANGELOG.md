@@ -1,5 +1,17 @@
 # LOOMA — journal des changements visuels
 
+## v0.9.8 — 15/12/2026 — Plongée : animaux plus gros, bulles discrètes (concept_review)
+
+Retour d'Elie sur la v0.9.7 : « oui corrige » (animaux trop petits à l'écran, grosses bulles floues devant la caméra).
+
+- Animaux sous l'eau 1,8 fois plus gros (`LoomaUnderwaterLife.VisualScale`), zone de toucher agrandie d'autant.
+- En plongeant, la caméra arrive plus près (1,05 m au lieu de 1,5 m) et le point d'intérêt avance jusqu'à l'animal le plus proche.
+- Bulles 2 à 3 fois plus petites ; celles de l'entrée dans l'eau partent 1,3 m devant la caméra, plus bas, et ne sont plus que 6 ; les bulles s'effacent dès 0,85 m de l'objectif.
+- Taille minimale à l'écran de 0,3 m pour les plus petites espèces (larves, crevettes, tétras) : `LoomaUnderwaterLife.MinVisualSize`.
+- Plan de coupe proche de la caméra sous l'eau porté à 0,25 m : une tige collée à l'objectif ne masque plus la moitié de l'écran.
+- Test en mode Play (Direct3D 11) sur stony_01, coral_kingdom_01, forgotten_waters_01 : tout est bon, captures `docs/captures/plongee_*.png`.
+- Fichiers : `Scripts/Underwater/LoomaUnderwaterLife.cs`, `Scripts/Underwater/LoomaDive.cs`.
+
 ## v0.9.7 — 15/12/2026 — Plongée sous l'eau — Zoomer dans l'eau pour voir l'écosystème (concept_review)
 
 Demande d'Elie : « Développe aussi l'eau, il faut que les gens zooment dedans et voient l'écosystème à l'intérieur. »
