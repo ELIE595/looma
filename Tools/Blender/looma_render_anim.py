@@ -16,7 +16,7 @@ cam.data.type = "ORTHO"; cam.data.ortho_scale = 2.2
 a = math.radians(20); cam.location = (3*math.sin(a), -3*math.cos(a), 0.95); cam.rotation_euler = (math.radians(90), 0, a)
 arm = [o for o in sc.objects if o.type=="ARMATURE"][0]
 acts = {x.name: x for x in bpy.data.actions}; print("ACTS", list(acts))
-for key, fr in (("Idle",1),("Wave",25),("Cheer",18)):
+for key, fr in (("Idle",1),("Wave",16),("Cheer",6)):
     act = next(v for k,v in acts.items() if key.lower() in k.lower())
     arm.animation_data_create(); arm.animation_data.action = act
     sc.frame_set(fr); sc.render.filepath = f"{out}_{key}.png"; bpy.ops.render.render(write_still=True)

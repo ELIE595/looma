@@ -25,6 +25,11 @@ Version navigateur : les portraits passent de 256 à 1024 px (ils étaient flous
    Si TRELLIS est saturé : Hunyuan3D-2 (`tencent-hunyuan3d-2.hf.space`, gratuit, sans compte, « Gen Shape »),
    environ un personnage par jour sans compte. Il donne une forme fidèle mais sans couleur : on la peint ensuite
    depuis la planche (étape 3 bis).
+   **Route utilisée pour les 21 derniers (sans limite par jour)** : Hunyuan3D-2mini turbo en local (code officiel
+   `Tencent/Hunyuan3D-2`, modèle `tencent/Hunyuan3D-2mini`, sous-dossier `hunyuan3d-dit-v2-mini-turbo`, 5 étapes,
+   octree 256, flashvdm), sur processeur, environ 3 min par personnage. Versions qui marchent : torch 2.x,
+   transformers 4.48.3, diffusers 0.31.0. Le PC d'Elie (Intel HD 520, 8 Go) est trop juste : on le lance sur un
+   serveur de travail (ou Google Colab gratuit).
 3. **Nettoyage Blender** (PC d'Elie, Blender 5.3) :
    `blender -b --python Tools/Blender/looma_character_cleanup.py -- CHR_11.glb CHR_11_Stony.fbx`
    15 000 triangles, 1,75 m, pieds au sol, textures 1024 px, FBX prêt pour Mixamo.
@@ -34,6 +39,8 @@ Version navigateur : les portraits passent de 256 à 1024 px (ils étaient flous
 4. **Squelette et animations sans Mixamo** (recommandé) :
    `blender -b --python Tools/Blender/looma_character_rig.py -- CHR_11.fbx CHR_11_rigge.fbx`
    Squelette aux noms Unity, poids automatiques, animations Idle / Wave / Cheer rangées dans le FBX.
+   Les bras des modèles IA sont décollés du corps le long d'une couture : les animations ne bougent que la tête et le
+   bassin (petits sauts, balancement), pour ne jamais ouvrir la couture.
    Déposer le résultat en `Resources/Characters/Models/CHR_11.fbx` : le jeu joue Idle en boucle et Wave / Cheer au toucher.
 
    **Ou Mixamo** (gratuit, animations plus riches) : envoyer le FBX, placer les repères, télécharger le personnage riggé (*With Skin*, FBX).
