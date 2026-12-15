@@ -1,0 +1,220 @@
+LOOMA — vérification des niveaux (14/12/2026 23:13)
+217 parties à jouer.
+OK    stony_01 graine scène web | Frog=1 Minnow=7 Trout=2 Dragonfly=2 Butterfly=3 Snail=1 | réussi oui en 0.0 s (18 touchers) | suivant débloqué oui | erreurs : ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+OK    stony_01 graine 500 web | Frog=1 Minnow=7 Trout=2 Dragonfly=2 Butterfly=3 Snail=1 | réussi oui en 0.0 s (18 touchers) | suivant débloqué oui
+OK    stony_01 graine 571 appli | Frog=1 Minnow=7 Trout=2 Dragonfly=2 Butterfly=3 Snail=1 | réussi oui en 0.0 s (18 touchers) | suivant débloqué oui
+OK    stony_02 graine scène web | Trout=3 Minnow=8 Kingfisher=1 Dragonfly=3 Snail=1 | réussi oui en 0.0 s (18 touchers) | suivant débloqué oui
+OK    stony_02 graine 500 web | Trout=3 Minnow=8 Kingfisher=1 Dragonfly=3 Snail=1 | réussi oui en 0.0 s (18 touchers) | suivant débloqué oui
+OK    stony_02 graine 571 appli | Trout=3 Minnow=8 Kingfisher=1 Dragonfly=3 Snail=1 | réussi oui en 0.0 s (18 touchers) | suivant débloqué oui
+OK    stony_03 graine scène web | Turtle=1 Frog=1 Salamander=1 Heron=1 Butterfly=4 | réussi oui en 0.0 s (8 touchers) | suivant débloqué oui
+OK    stony_03 graine scène appli | Turtle=1 Frog=1 Salamander=1 Heron=1 Butterfly=4 | réussi oui en 0.0 s (8 touchers) | suivant débloqué oui
+OK    stony_03 graine 100 web | Turtle=1 Frog=1 Salamander=1 Heron=1 Butterfly=4 | réussi oui en 0.0 s (8 touchers) | suivant débloqué oui
+OK    stony_03 graine 137 appli | Turtle=1 Frog=1 Salamander=1 Heron=1 Butterfly=4 | réussi oui en 0.0 s (8 touchers) | suivant débloqué oui
+OK    stony_03 graine 174 web | Turtle=1 Frog=1 Salamander=1 Heron=1 Butterfly=4 | réussi oui en 0.0 s (8 touchers) | suivant débloqué oui
+OK    stony_03 graine 211 appli | Turtle=1 Frog=1 Salamander=1 Heron=1 Butterfly=4 | réussi oui en 0.0 s (8 touchers) | suivant débloqué oui
+OK    stony_03 graine 248 web | Turtle=1 Frog=1 Salamander=1 Heron=1 Butterfly=4 | réussi oui en 0.0 s (8 touchers) | suivant débloqué oui
+OK    stony_03 graine 285 appli | Turtle=1 Frog=1 Salamander=1 Heron=1 Butterfly=4 | réussi oui en 0.0 s (8 touchers) | suivant débloqué oui
+OK    stony_03 graine 322 web | Turtle=1 Frog=1 Salamander=1 Heron=1 Butterfly=4 | réussi oui en 0.0 s (8 touchers) | suivant débloqué oui
+OK    stony_03 graine 359 appli | Turtle=1 Frog=1 Salamander=1 Heron=1 Butterfly=4 | réussi oui en 0.0 s (8 touchers) | suivant débloqué oui
+OK    stony_03 graine 396 web | Turtle=1 Frog=1 Salamander=1 Heron=1 Butterfly=4 | réussi oui en 0.0 s (8 touchers) | suivant débloqué oui
+OK    stony_03 graine 433 appli | Turtle=1 Frog=1 Salamander=1 Heron=1 Butterfly=4 | réussi oui en 0.0 s (8 touchers) | suivant débloqué oui
+OK    stony_03 graine 470 web | Turtle=1 Frog=1 Salamander=1 Heron=1 Butterfly=4 | réussi oui en 0.0 s (8 touchers) | suivant débloqué oui
+OK    stony_03 graine 507 appli | Turtle=1 Frog=1 Salamander=1 Heron=1 Butterfly=4 | réussi oui en 0.0 s (8 touchers) | suivant débloqué oui
+OK    stony_03 graine 544 web | Turtle=1 Frog=1 Salamander=1 Heron=1 Butterfly=4 | réussi oui en 0.0 s (8 touchers) | suivant débloqué oui
+OK    stony_03 graine 581 appli | Turtle=1 Frog=1 Salamander=1 Heron=1 Butterfly=4 | réussi oui en 0.0 s (8 touchers) | suivant débloqué oui
+OK    stony_03 graine 618 web | Turtle=1 Frog=1 Salamander=1 Heron=1 Butterfly=4 | réussi oui en 0.0 s (8 touchers) | suivant débloqué oui
+OK    stony_03 graine 655 appli | Turtle=1 Frog=1 Salamander=1 Heron=1 Butterfly=4 | réussi oui en 0.0 s (8 touchers) | suivant débloqué oui
+OK    stony_03 graine 692 web | Turtle=1 Frog=1 Salamander=1 Heron=1 Butterfly=4 | réussi oui en 0.0 s (8 touchers) | suivant débloqué oui
+OK    stony_03 graine 729 appli | Turtle=1 Frog=1 Salamander=1 Heron=1 Butterfly=4 | réussi oui en 0.0 s (8 touchers) | suivant débloqué oui
+OK    stony_03 graine 766 web | Turtle=1 Frog=1 Salamander=1 Heron=1 Butterfly=4 | réussi oui en 0.0 s (8 touchers) | suivant débloqué oui
+OK    stony_03 graine 803 appli | Turtle=1 Frog=1 Salamander=1 Heron=1 Butterfly=4 | réussi oui en 0.0 s (8 touchers) | suivant débloqué oui
+OK    stony_04 graine scène web | Otter=1 Squirrel=1 Shrimp=6 Minnow=8 | réussi oui en 0.0 s (18 touchers) | suivant débloqué oui
+OK    stony_04 graine 500 web | Otter=1 Squirrel=1 Shrimp=6 Minnow=8 | réussi oui en 0.0 s (18 touchers) | suivant débloqué oui
+OK    stony_04 graine 571 appli | Otter=1 Squirrel=1 Shrimp=6 Minnow=8 | réussi oui en 0.0 s (18 touchers) | suivant débloqué oui
+OK    stony_05 graine scène web | Trout=5 Heron=1 Butterfly=3 Minnow=8 | réussi oui en 0.0 s (19 touchers) | suivant débloqué oui
+OK    stony_05 graine 500 web | Trout=5 Heron=1 Butterfly=3 Minnow=8 | réussi oui en 0.0 s (19 touchers) | suivant débloqué oui
+OK    stony_05 graine 571 appli | Trout=5 Heron=1 Butterfly=3 Minnow=8 | réussi oui en 0.0 s (19 touchers) | suivant débloqué oui
+ÉCHEC stony_06 graine scène web | Salamander=2 Shrimp=0 Snail=1 Minnow=6 | réussi oui en 0.0 s (9 touchers) | suivant débloqué oui | hors de vue : Shrimp | garde-fou : [LOOMA] Espèce obligatoire sans animal dans Stony_06_CrystalCave : Shrimp. Retirée de la liste pour ne pas bloquer le niveau.
+ÉCHEC stony_06 graine 500 web | Salamander=2 Shrimp=0 Snail=1 Minnow=6 | réussi oui en 0.0 s (9 touchers) | suivant débloqué oui | hors de vue : Shrimp | garde-fou : [LOOMA] Espèce obligatoire sans animal dans Stony_06_CrystalCave : Shrimp. Retirée de la liste pour ne pas bloquer le niveau.
+ÉCHEC stony_06 graine 571 appli | Salamander=2 Shrimp=0 Snail=1 Minnow=6 | réussi oui en 0.0 s (9 touchers) | suivant débloqué oui | hors de vue : Shrimp | garde-fou : [LOOMA] Espèce obligatoire sans animal dans Stony_06_CrystalCave : Shrimp. Retirée de la liste pour ne pas bloquer le niveau.
+OK    dimerss_01 graine scène web | TreeFrog=0+ambiance RedDragonfly=0+ambiance BushWarbler=0+ambiance VariedTit=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    dimerss_01 graine 500 web | TreeFrog=0+ambiance RedDragonfly=0+ambiance BushWarbler=0+ambiance VariedTit=0+ambiance | réussi oui en 1.2 s (7 touchers) | suivant débloqué oui
+OK    dimerss_01 graine 571 appli | TreeFrog=0+ambiance RedDragonfly=0+ambiance BushWarbler=0+ambiance VariedTit=0+ambiance | réussi oui en 0.4 s (5 touchers) | suivant débloqué oui
+ÉCHEC dimerss_02 graine scène web | Koi=0+ambiance MandarinDuck=0+ambiance SawaganiCrab=0+ambiance Swallow=0+ambiance | réussi NON, manque SawaganiCrab | suivant débloqué NON
+OK    dimerss_02 graine 500 web | Koi=0+ambiance MandarinDuck=0+ambiance SawaganiCrab=0+ambiance Swallow=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    dimerss_02 graine 571 appli | Koi=0+ambiance MandarinDuck=0+ambiance SawaganiCrab=0+ambiance Swallow=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    dimerss_03 graine scène web | Heron=1 PondTurtle=0+ambiance LittleEgret=0+ambiance Loach=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    dimerss_03 graine 500 web | Heron=1 PondTurtle=0+ambiance LittleEgret=0+ambiance Loach=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    dimerss_03 graine 571 appli | Heron=1 PondTurtle=0+ambiance LittleEgret=0+ambiance Loach=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    dimerss_04 graine scène web | GiantSalamander=0+ambiance Ayu=0+ambiance JapaneseSquirrel=0+ambiance Higurashi=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    dimerss_04 graine 500 web | GiantSalamander=0+ambiance Ayu=0+ambiance JapaneseSquirrel=0+ambiance Higurashi=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    dimerss_04 graine 571 appli | GiantSalamander=0+ambiance Ayu=0+ambiance JapaneseSquirrel=0+ambiance Higurashi=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+ÉCHEC dimerss_05 graine scène web | GenjiFirefly=0+ambiance Dipper=0+ambiance KajikaFrog=0+ambiance ScopsOwl=0+ambiance | réussi NON, manque ScopsOwl | suivant débloqué NON
+ÉCHEC dimerss_05 graine 500 web | GenjiFirefly=0+ambiance Dipper=0+ambiance KajikaFrog=0+ambiance ScopsOwl=0+ambiance | réussi NON, manque ScopsOwl | suivant débloqué NON | hors de vue : ScopsOwl
+ÉCHEC dimerss_05 graine 571 appli | GenjiFirefly=0+ambiance Dipper=0+ambiance KajikaFrog=0+ambiance ScopsOwl=0+ambiance | réussi NON, manque ScopsOwl | suivant débloqué NON
+ÉCHEC dimerss_06 graine scène web | RedCrownedCrane=0+ambiance Mejiro=0+ambiance JapaneseHare=0+ambiance GreenPheasant=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui | hors de vue : RedCrownedCrane
+ÉCHEC dimerss_06 graine 500 web | RedCrownedCrane=0+ambiance Mejiro=0+ambiance JapaneseHare=0+ambiance GreenPheasant=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui | hors de vue : Mejiro,GreenPheasant
+OK    dimerss_06 graine 571 appli | RedCrownedCrane=0+ambiance Mejiro=0+ambiance JapaneseHare=0+ambiance GreenPheasant=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    wild_jungle_01 graine scène web | Toucan=0+ambiance Coati=0+ambiance Heliconius=0+ambiance RedEyedTreeFrog=0+ambiance | réussi oui en 11.6 s (35 touchers) | suivant débloqué oui
+OK    wild_jungle_01 graine 500 web | Toucan=0+ambiance Coati=0+ambiance Heliconius=0+ambiance RedEyedTreeFrog=0+ambiance | réussi oui en 0.4 s (6 touchers) | suivant débloqué oui
+OK    wild_jungle_01 graine 571 appli | Toucan=0+ambiance Coati=0+ambiance Heliconius=0+ambiance RedEyedTreeFrog=0+ambiance | réussi oui en 0.4 s (6 touchers) | suivant débloqué oui
+OK    wild_jungle_02 graine scène web | PinkDolphin=0+ambiance Hoatzin=0+ambiance GiantOtter=0+ambiance RiverTurtle=0+ambiance | réussi oui en 1.6 s (8 touchers) | suivant débloqué oui
+OK    wild_jungle_02 graine 500 web | PinkDolphin=0+ambiance Hoatzin=0+ambiance GiantOtter=0+ambiance RiverTurtle=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    wild_jungle_02 graine 571 appli | PinkDolphin=0+ambiance Hoatzin=0+ambiance GiantOtter=0+ambiance RiverTurtle=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    wild_jungle_03 graine scène web | Jacana=0+ambiance Capybara=0+ambiance Caiman=0+ambiance ScarletIbis=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    wild_jungle_03 graine 500 web | Jacana=0+ambiance Capybara=0+ambiance Caiman=0+ambiance ScarletIbis=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    wild_jungle_03 graine 571 appli | Jacana=0+ambiance Capybara=0+ambiance Caiman=0+ambiance ScarletIbis=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    wild_jungle_04 graine scène web | DartFrog=0+ambiance StrawberryFrog=0+ambiance AmazonKingfisher=0+ambiance Glasswing=0+ambiance | réussi oui en 0.0 s (5 touchers) | suivant débloqué oui
+OK    wild_jungle_04 graine 500 web | DartFrog=0+ambiance StrawberryFrog=0+ambiance AmazonKingfisher=0+ambiance Glasswing=0+ambiance | réussi oui en 0.0 s (5 touchers) | suivant débloqué oui
+OK    wild_jungle_04 graine 571 appli | DartFrog=0+ambiance StrawberryFrog=0+ambiance AmazonKingfisher=0+ambiance Glasswing=0+ambiance | réussi oui en 5.2 s (19 touchers) | suivant débloqué oui
+ÉCHEC wild_jungle_05 graine scène web | Sloth=0+ambiance ScarletMacaw=0+ambiance BlueMorpho=0+ambiance Basilisk=0+ambiance | réussi NON, manque Sloth | suivant débloqué NON | hors de vue : Sloth
+ÉCHEC wild_jungle_05 graine 500 web | Sloth=0+ambiance ScarletMacaw=0+ambiance BlueMorpho=0+ambiance Basilisk=0+ambiance | réussi NON, manque Sloth | suivant débloqué NON
+ÉCHEC wild_jungle_05 graine 571 appli | Sloth=0+ambiance ScarletMacaw=0+ambiance BlueMorpho=0+ambiance Basilisk=0+ambiance | réussi NON, manque Sloth | suivant débloqué NON
+ÉCHEC wild_jungle_06 graine scène web | Discus=0+ambiance Arowana=0+ambiance Jaguar=0+ambiance Potoo=0+ambiance | réussi NON, manque Potoo | suivant débloqué oui
+ÉCHEC wild_jungle_06 graine 500 web | Discus=0+ambiance Arowana=0+ambiance Jaguar=0+ambiance Potoo=0+ambiance | réussi NON, manque Potoo | suivant débloqué oui
+ÉCHEC wild_jungle_06 graine 571 appli | Discus=0+ambiance Arowana=0+ambiance Jaguar=0+ambiance Potoo=0+ambiance | réussi NON, manque Potoo | suivant débloqué oui
+OK    coral_kingdom_01 graine scène web | Clownfish=0+ambiance BlueTang=0+ambiance HermitCrab=0+ambiance FairyTern=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    coral_kingdom_01 graine 500 web | Clownfish=0+ambiance BlueTang=0+ambiance HermitCrab=0+ambiance FairyTern=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    coral_kingdom_01 graine 571 appli | Clownfish=0+ambiance BlueTang=0+ambiance HermitCrab=0+ambiance FairyTern=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    coral_kingdom_02 graine scène web | ParrotFish=0+ambiance ButterflyFish=0+ambiance Starfish=0+ambiance CleanerShrimp=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    coral_kingdom_02 graine 500 web | ParrotFish=0+ambiance ButterflyFish=0+ambiance Starfish=0+ambiance CleanerShrimp=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    coral_kingdom_02 graine 571 appli | ParrotFish=0+ambiance ButterflyFish=0+ambiance Starfish=0+ambiance CleanerShrimp=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    coral_kingdom_03 graine scène web | SeaTurtle=0+ambiance GardenEel=0+ambiance Pufferfish=0+ambiance GhostCrab=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    coral_kingdom_03 graine 500 web | SeaTurtle=0+ambiance GardenEel=0+ambiance Pufferfish=0+ambiance GhostCrab=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    coral_kingdom_03 graine 571 appli | SeaTurtle=0+ambiance GardenEel=0+ambiance Pufferfish=0+ambiance GhostCrab=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    coral_kingdom_04 graine scène web | Seahorse=0+ambiance Dugong=0+ambiance Pipefish=0+ambiance QueenConch=0+ambiance | réussi oui en 0.0 s (5 touchers) | suivant débloqué oui
+OK    coral_kingdom_04 graine 500 web | Seahorse=0+ambiance Dugong=0+ambiance Pipefish=0+ambiance QueenConch=0+ambiance | réussi oui en 0.0 s (5 touchers) | suivant débloqué oui
+OK    coral_kingdom_04 graine 571 appli | Seahorse=0+ambiance Dugong=0+ambiance Pipefish=0+ambiance QueenConch=0+ambiance | réussi oui en 14.9 s (42 touchers) | suivant débloqué oui
+OK    coral_kingdom_05 graine scène web | EagleRay=0+ambiance NapoleonWrasse=0+ambiance Frigatebird=0+ambiance MantisShrimp=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+ÉCHEC coral_kingdom_05 graine 500 web | EagleRay=0+ambiance NapoleonWrasse=0+ambiance Frigatebird=0+ambiance MantisShrimp=0+ambiance | réussi NON, manque MantisShrimp | suivant débloqué NON
+OK    coral_kingdom_05 graine 571 appli | EagleRay=0+ambiance NapoleonWrasse=0+ambiance Frigatebird=0+ambiance MantisShrimp=0+ambiance | réussi oui en 22.8 s (60 touchers) | suivant débloqué oui
+OK    coral_kingdom_06 graine scène web | MantaRay=0+ambiance MandarinFish=0+ambiance GiantClam=0+ambiance Nudibranch=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    coral_kingdom_06 graine 500 web | MantaRay=0+ambiance MandarinFish=0+ambiance GiantClam=0+ambiance Nudibranch=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    coral_kingdom_06 graine 571 appli | MantaRay=0+ambiance MandarinFish=0+ambiance GiantClam=0+ambiance Nudibranch=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    frozen_highlands_01 graine scène web | ArcticChar=0+ambiance WhiteThroatedDipper=0+ambiance Ptarmigan=0+ambiance MountainHare=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    frozen_highlands_01 graine 500 web | ArcticChar=0+ambiance WhiteThroatedDipper=0+ambiance Ptarmigan=0+ambiance MountainHare=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    frozen_highlands_01 graine 571 appli | ArcticChar=0+ambiance WhiteThroatedDipper=0+ambiance Ptarmigan=0+ambiance MountainHare=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    frozen_highlands_02 graine scène web | Grayling=0+ambiance Lemming=0+ambiance SnowBunting=0+ambiance ArcticTern=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    frozen_highlands_02 graine 500 web | Grayling=0+ambiance Lemming=0+ambiance SnowBunting=0+ambiance ArcticTern=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    frozen_highlands_02 graine 571 appli | Grayling=0+ambiance Lemming=0+ambiance SnowBunting=0+ambiance ArcticTern=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    frozen_highlands_03 graine scène web | AtlanticSalmon=0+ambiance BrownBear=0+ambiance Osprey=0+ambiance Stonefly=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    frozen_highlands_03 graine 500 web | AtlanticSalmon=0+ambiance BrownBear=0+ambiance Osprey=0+ambiance Stonefly=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    frozen_highlands_03 graine 571 appli | AtlanticSalmon=0+ambiance BrownBear=0+ambiance Osprey=0+ambiance Stonefly=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+ÉCHEC frozen_highlands_04 graine scène web | Ermine=0+ambiance Wallcreeper=0+ambiance HarlequinDuck=0+ambiance AlpineNewt=0+ambiance | réussi NON, manque Wallcreeper | suivant débloqué NON
+ÉCHEC frozen_highlands_04 graine 500 web | Ermine=0+ambiance Wallcreeper=0+ambiance HarlequinDuck=0+ambiance AlpineNewt=0+ambiance | réussi NON, manque Wallcreeper | suivant débloqué NON
+ÉCHEC frozen_highlands_04 graine 571 appli | Ermine=0+ambiance Wallcreeper=0+ambiance HarlequinDuck=0+ambiance AlpineNewt=0+ambiance | réussi NON, manque Wallcreeper | suivant débloqué NON
+OK    frozen_highlands_05 graine scène web | Reindeer=0+ambiance ArcticFox=0+ambiance GoldenEagle=0+ambiance AlpineBumblebee=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    frozen_highlands_05 graine 500 web | Reindeer=0+ambiance ArcticFox=0+ambiance GoldenEagle=0+ambiance AlpineBumblebee=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    frozen_highlands_05 graine 571 appli | Reindeer=0+ambiance ArcticFox=0+ambiance GoldenEagle=0+ambiance AlpineBumblebee=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    frozen_highlands_06 graine scène web | SnowyOwl=0+ambiance MuskOx=0+ambiance WhooperSwan=0+ambiance RedThroatedLoon=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+ÉCHEC frozen_highlands_06 graine 500 web | SnowyOwl=0+ambiance MuskOx=0+ambiance WhooperSwan=0+ambiance RedThroatedLoon=0+ambiance | réussi NON, manque SnowyOwl | suivant débloqué oui
+ÉCHEC frozen_highlands_06 graine 571 appli | SnowyOwl=0+ambiance MuskOx=0+ambiance WhooperSwan=0+ambiance RedThroatedLoon=0+ambiance | réussi NON, manque SnowyOwl | suivant débloqué oui
+OK    mangrove_world_01 graine scène web | FiddlerCrab=0+ambiance HermitCrab=0+ambiance LittleEgret=0+ambiance ScarletIbis=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    mangrove_world_01 graine 500 web | FiddlerCrab=0+ambiance HermitCrab=0+ambiance LittleEgret=0+ambiance ScarletIbis=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    mangrove_world_01 graine 571 appli | FiddlerCrab=0+ambiance HermitCrab=0+ambiance LittleEgret=0+ambiance ScarletIbis=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+ÉCHEC mangrove_world_02 graine scène web | Mudskipper=0+ambiance RedMangroveCrab=0+ambiance Redshank=0+ambiance MangrovePeriwinkle=0+ambiance | réussi NON, manque RedMangroveCrab,MangrovePeriwinkle | suivant débloqué NON
+ÉCHEC mangrove_world_02 graine 500 web | Mudskipper=0+ambiance RedMangroveCrab=0+ambiance Redshank=0+ambiance MangrovePeriwinkle=0+ambiance | réussi NON, manque RedMangroveCrab,MangrovePeriwinkle | suivant débloqué NON
+ÉCHEC mangrove_world_02 graine 571 appli | Mudskipper=0+ambiance RedMangroveCrab=0+ambiance Redshank=0+ambiance MangrovePeriwinkle=0+ambiance | réussi NON, manque RedMangroveCrab,MangrovePeriwinkle | suivant débloqué NON
+OK    mangrove_world_03 graine scène web | RoseateSpoonbill=0+ambiance Flamingo=0+ambiance Stingray=0+ambiance Archerfish=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    mangrove_world_03 graine 500 web | RoseateSpoonbill=0+ambiance Flamingo=0+ambiance Stingray=0+ambiance Archerfish=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    mangrove_world_03 graine 571 appli | RoseateSpoonbill=0+ambiance Flamingo=0+ambiance Stingray=0+ambiance Archerfish=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    mangrove_world_04 graine scène web | Manatee=0+ambiance SeaTurtle=0+ambiance LemonShark=0+ambiance UpsideDownJellyfish=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    mangrove_world_04 graine 500 web | Manatee=0+ambiance SeaTurtle=0+ambiance LemonShark=0+ambiance UpsideDownJellyfish=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    mangrove_world_04 graine 571 appli | Manatee=0+ambiance SeaTurtle=0+ambiance LemonShark=0+ambiance UpsideDownJellyfish=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+ÉCHEC mangrove_world_05 graine scène web | ProboscisMonkey=0+ambiance CollaredKingfisher=0+ambiance FruitBat=0+ambiance GreenIguana=0+ambiance | réussi NON, manque ProboscisMonkey,GreenIguana | suivant débloqué NON | hors de vue : ProboscisMonkey,GreenIguana
+ÉCHEC mangrove_world_05 graine 500 web | ProboscisMonkey=0+ambiance CollaredKingfisher=0+ambiance FruitBat=0+ambiance GreenIguana=0+ambiance | réussi NON, manque ProboscisMonkey,GreenIguana | suivant débloqué NON
+OK    mangrove_world_05 graine 571 appli | ProboscisMonkey=0+ambiance CollaredKingfisher=0+ambiance FruitBat=0+ambiance GreenIguana=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+ÉCHEC mangrove_world_06 graine scène web | LanternCrab=0+ambiance SaltwaterCrocodile=0+ambiance SmallClawedOtter=0+ambiance BrownFishOwl=0+ambiance | réussi NON, manque BrownFishOwl | suivant débloqué oui
+ÉCHEC mangrove_world_06 graine 500 web | LanternCrab=0+ambiance SaltwaterCrocodile=0+ambiance SmallClawedOtter=0+ambiance BrownFishOwl=0+ambiance | réussi NON, manque BrownFishOwl | suivant débloqué oui
+ÉCHEC mangrove_world_06 graine 571 appli | LanternCrab=0+ambiance SaltwaterCrocodile=0+ambiance SmallClawedOtter=0+ambiance BrownFishOwl=0+ambiance | réussi NON, manque BrownFishOwl | suivant débloqué oui
+OK    amberfen_01 graine scène web | AzureDamselfly=0+ambiance GrassFrog=0+ambiance Curlew=0+ambiance ViviparousLizard=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    amberfen_01 graine 500 web | AzureDamselfly=0+ambiance GrassFrog=0+ambiance Curlew=0+ambiance ViviparousLizard=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    amberfen_01 graine 571 appli | AzureDamselfly=0+ambiance GrassFrog=0+ambiance Curlew=0+ambiance ViviparousLizard=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    amberfen_02 graine scène web | Turtle=0+ambiance GrassSnake=0+ambiance GreatDivingBeetle=0+ambiance ReedWarbler=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    amberfen_02 graine 500 web | Turtle=0+ambiance GrassSnake=0+ambiance GreatDivingBeetle=0+ambiance ReedWarbler=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    amberfen_02 graine 571 appli | Turtle=0+ambiance GrassSnake=0+ambiance GreatDivingBeetle=0+ambiance ReedWarbler=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    amberfen_03 graine scène web | Bittern=0+ambiance MarshHarrier=0+ambiance BeardedReedling=0+ambiance WaterVole=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    amberfen_03 graine 500 web | Bittern=0+ambiance MarshHarrier=0+ambiance BeardedReedling=0+ambiance WaterVole=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    amberfen_03 graine 571 appli | Bittern=0+ambiance MarshHarrier=0+ambiance BeardedReedling=0+ambiance WaterVole=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    amberfen_04 graine scène web | Axolotl=0+ambiance CrestedNewt=0+ambiance Stickleback=0+ambiance PondSkater=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    amberfen_04 graine 500 web | Axolotl=0+ambiance CrestedNewt=0+ambiance Stickleback=0+ambiance PondSkater=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    amberfen_04 graine 571 appli | Axolotl=0+ambiance CrestedNewt=0+ambiance Stickleback=0+ambiance PondSkater=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    amberfen_05 graine scène web | CommonCrane=0+ambiance Snipe=0+ambiance AlconBlue=0+ambiance Darter=0+ambiance | réussi oui en 1.6 s (8 touchers) | suivant débloqué oui
+OK    amberfen_05 graine 500 web | CommonCrane=0+ambiance Snipe=0+ambiance AlconBlue=0+ambiance Darter=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    amberfen_05 graine 571 appli | CommonCrane=0+ambiance Snipe=0+ambiance AlconBlue=0+ambiance Darter=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    amberfen_06 graine scène web | AmberBeetle=0+ambiance ShortEaredOwl=0+ambiance EuropeanMink=0+ambiance BlackStork=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    amberfen_06 graine 500 web | AmberBeetle=0+ambiance ShortEaredOwl=0+ambiance EuropeanMink=0+ambiance BlackStork=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    amberfen_06 graine 571 appli | AmberBeetle=0+ambiance ShortEaredOwl=0+ambiance EuropeanMink=0+ambiance BlackStork=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    moonlit_lake_01 graine scène web | NightHeron=0+ambiance CommonToad=0+ambiance Muskrat=0+ambiance GreatCrestedGrebe=0+ambiance | réussi oui en 0.4 s (5 touchers) | suivant débloqué oui
+OK    moonlit_lake_01 graine 500 web | NightHeron=0+ambiance CommonToad=0+ambiance Muskrat=0+ambiance GreatCrestedGrebe=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    moonlit_lake_01 graine 571 appli | NightHeron=0+ambiance CommonToad=0+ambiance Muskrat=0+ambiance GreatCrestedGrebe=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    moonlit_lake_02 graine scène web | Firefly=0+ambiance GlowWorm=0+ambiance HawkMoth=0+ambiance EuropeanTreeFrog=0+ambiance | réussi oui en 2.8 s (12 touchers) | suivant débloqué oui
+OK    moonlit_lake_02 graine 500 web | Firefly=0+ambiance GlowWorm=0+ambiance HawkMoth=0+ambiance EuropeanTreeFrog=0+ambiance | réussi oui en 0.4 s (5 touchers) | suivant débloqué oui
+OK    moonlit_lake_02 graine 571 appli | Firefly=0+ambiance GlowWorm=0+ambiance HawkMoth=0+ambiance EuropeanTreeFrog=0+ambiance | réussi oui en 0.8 s (6 touchers) | suivant débloqué oui
+OK    moonlit_lake_03 graine scène web | Beaver=0+ambiance Pike=0+ambiance Raccoon=0+ambiance WaterShrew=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    moonlit_lake_03 graine 500 web | Beaver=0+ambiance Pike=0+ambiance Raccoon=0+ambiance WaterShrew=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    moonlit_lake_03 graine 571 appli | Beaver=0+ambiance Pike=0+ambiance Raccoon=0+ambiance WaterShrew=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    moonlit_lake_04 graine scène web | BarnOwl=0+ambiance Hedgehog=0+ambiance Pipistrelle=0+ambiance Badger=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    moonlit_lake_04 graine 500 web | BarnOwl=0+ambiance Hedgehog=0+ambiance Pipistrelle=0+ambiance Badger=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+ÉCHEC moonlit_lake_04 graine 571 appli | BarnOwl=0+ambiance Hedgehog=0+ambiance Pipistrelle=0+ambiance Badger=0+ambiance | réussi NON, manque BarnOwl | suivant débloqué NON
+ÉCHEC moonlit_lake_05 graine scène web | LanternJelly=0+ambiance WelsCatfish=0+ambiance Crayfish=0+ambiance Eel=0+ambiance | réussi NON, manque Crayfish | suivant débloqué NON
+OK    moonlit_lake_05 graine 500 web | LanternJelly=0+ambiance WelsCatfish=0+ambiance Crayfish=0+ambiance Eel=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    moonlit_lake_05 graine 571 appli | LanternJelly=0+ambiance WelsCatfish=0+ambiance Crayfish=0+ambiance Eel=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+ÉCHEC moonlit_lake_06 graine scène web | MoonStag=0+ambiance EagleOwl=0+ambiance Nightjar=0+ambiance MirrorCarp=0+ambiance | réussi NON, manque Nightjar | suivant débloqué oui
+ÉCHEC moonlit_lake_06 graine 500 web | MoonStag=0+ambiance EagleOwl=0+ambiance Nightjar=0+ambiance MirrorCarp=0+ambiance | réussi NON, manque Nightjar | suivant débloqué oui
+ÉCHEC moonlit_lake_06 graine 571 appli | MoonStag=0+ambiance EagleOwl=0+ambiance Nightjar=0+ambiance MirrorCarp=0+ambiance | réussi NON, manque EagleOwl,Nightjar | suivant débloqué oui
+OK    deep_blue_01 graine scène web | Dolphin=0+ambiance FlyingFish=0+ambiance Leatherback=0+ambiance Gannet=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    deep_blue_01 graine 500 web | Dolphin=0+ambiance FlyingFish=0+ambiance Leatherback=0+ambiance Gannet=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    deep_blue_01 graine 571 appli | Dolphin=0+ambiance FlyingFish=0+ambiance Leatherback=0+ambiance Gannet=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    deep_blue_02 graine scène web | MantaRay=0+ambiance Sunfish=0+ambiance WhaleShark=0+ambiance GoldenJelly=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    deep_blue_02 graine 500 web | MantaRay=0+ambiance Sunfish=0+ambiance WhaleShark=0+ambiance GoldenJelly=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    deep_blue_02 graine 571 appli | MantaRay=0+ambiance Sunfish=0+ambiance WhaleShark=0+ambiance GoldenJelly=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    deep_blue_03 graine scène web | ReefShark=0+ambiance Nautilus=0+ambiance Barracuda=0+ambiance Sailfish=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    deep_blue_03 graine 500 web | ReefShark=0+ambiance Nautilus=0+ambiance Barracuda=0+ambiance Sailfish=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    deep_blue_03 graine 571 appli | ReefShark=0+ambiance Nautilus=0+ambiance Barracuda=0+ambiance Sailfish=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    deep_blue_04 graine scène web | Squid=0+ambiance Hatchetfish=0+ambiance CrownJelly=0+ambiance DumboOctopus=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    deep_blue_04 graine 500 web | Squid=0+ambiance Hatchetfish=0+ambiance CrownJelly=0+ambiance DumboOctopus=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    deep_blue_04 graine 571 appli | Squid=0+ambiance Hatchetfish=0+ambiance CrownJelly=0+ambiance DumboOctopus=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    deep_blue_05 graine scène web | Anglerfish=0+ambiance VampireSquid=0+ambiance Viperfish=0+ambiance DeepGlowShrimp=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    deep_blue_05 graine 500 web | Anglerfish=0+ambiance VampireSquid=0+ambiance Viperfish=0+ambiance DeepGlowShrimp=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    deep_blue_05 graine 571 appli | Anglerfish=0+ambiance VampireSquid=0+ambiance Viperfish=0+ambiance DeepGlowShrimp=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    deep_blue_06 graine scène web | HumpbackWhale=0+ambiance SpermWhale=0+ambiance PilotWhale=0+ambiance SingingJelly=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    deep_blue_06 graine 500 web | HumpbackWhale=0+ambiance SpermWhale=0+ambiance PilotWhale=0+ambiance SingingJelly=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    deep_blue_06 graine 571 appli | HumpbackWhale=0+ambiance SpermWhale=0+ambiance PilotWhale=0+ambiance SingingJelly=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+ÉCHEC forgotten_waters_01 graine scène web | Triops=0+ambiance MidwifeToad=0+ambiance WallLizard=0+ambiance LittleOwl=0+ambiance | réussi NON, manque LittleOwl | suivant débloqué NON
+ÉCHEC forgotten_waters_01 graine 500 web | Triops=0+ambiance MidwifeToad=0+ambiance WallLizard=0+ambiance LittleOwl=0+ambiance | réussi NON, manque LittleOwl | suivant débloqué NON
+ÉCHEC forgotten_waters_01 graine 571 appli | Triops=0+ambiance MidwifeToad=0+ambiance WallLizard=0+ambiance LittleOwl=0+ambiance | réussi NON, manque Triops,LittleOwl | suivant débloqué NON
+ÉCHEC forgotten_waters_02 graine scène web | Wagtail=0+ambiance Sculpin=0+ambiance Dormouse=0+ambiance ViperineSnake=0+ambiance | réussi NON, manque Dormouse | suivant débloqué NON | hors de vue : Dormouse
+ÉCHEC forgotten_waters_02 graine 500 web | Wagtail=0+ambiance Sculpin=0+ambiance Dormouse=0+ambiance ViperineSnake=0+ambiance | réussi NON, manque Dormouse | suivant débloqué NON | hors de vue : Dormouse
+OK    forgotten_waters_02 graine 571 appli | Wagtail=0+ambiance Sculpin=0+ambiance Dormouse=0+ambiance ViperineSnake=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    forgotten_waters_03 graine scène web | HorseshoeCrab=0+ambiance Sturgeon=0+ambiance Lungfish=0+ambiance Bichir=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    forgotten_waters_03 graine 500 web | HorseshoeCrab=0+ambiance Sturgeon=0+ambiance Lungfish=0+ambiance Bichir=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    forgotten_waters_03 graine 571 appli | HorseshoeCrab=0+ambiance Sturgeon=0+ambiance Lungfish=0+ambiance Bichir=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+ÉCHEC forgotten_waters_04 graine scène web | Olm=0+ambiance CaveShrimp=0+ambiance HorseshoeBat=0+ambiance Wallcreeper=0+ambiance | réussi NON, manque Wallcreeper | suivant débloqué NON
+ÉCHEC forgotten_waters_04 graine 500 web | Olm=0+ambiance CaveShrimp=0+ambiance HorseshoeBat=0+ambiance Wallcreeper=0+ambiance | réussi NON, manque Wallcreeper | suivant débloqué NON
+ÉCHEC forgotten_waters_04 graine 571 appli | Olm=0+ambiance CaveShrimp=0+ambiance HorseshoeBat=0+ambiance Wallcreeper=0+ambiance | réussi NON, manque Wallcreeper | suivant débloqué NON | hors de vue : Wallcreeper
+OK    forgotten_waters_05 graine scène web | Coelacanth=0+ambiance Chimaera=0+ambiance GiantIsopod=0+ambiance SeaLily=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    forgotten_waters_05 graine 500 web | Coelacanth=0+ambiance Chimaera=0+ambiance GiantIsopod=0+ambiance SeaLily=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    forgotten_waters_05 graine 571 appli | Coelacanth=0+ambiance Chimaera=0+ambiance GiantIsopod=0+ambiance SeaLily=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    forgotten_waters_06 graine scène web | GiantSalamander=0+ambiance Meganeura=0+ambiance Hoatzin=0+ambiance | réussi oui en 0.0 s (3 touchers) | suivant débloqué oui
+OK    forgotten_waters_06 graine 500 web | GiantSalamander=0+ambiance Meganeura=0+ambiance Hoatzin=0+ambiance | réussi oui en 0.0 s (3 touchers) | suivant débloqué oui
+OK    forgotten_waters_06 graine 571 appli | GiantSalamander=0+ambiance Meganeura=0+ambiance Hoatzin=0+ambiance | réussi oui en 0.0 s (3 touchers) | suivant débloqué oui
+OK    skyfall_springs_01 graine scène web | Marmot=0+ambiance Apollo=0+ambiance AlpineAccentor=0+ambiance AlpineBumblebee=0+ambiance | réussi oui en 3.2 s (12 touchers) | suivant débloqué oui
+OK    skyfall_springs_01 graine 500 web | Marmot=0+ambiance Apollo=0+ambiance AlpineAccentor=0+ambiance AlpineBumblebee=0+ambiance | réussi oui en 4.0 s (15 touchers) | suivant débloqué oui
+OK    skyfall_springs_01 graine 571 appli | Marmot=0+ambiance Apollo=0+ambiance AlpineAccentor=0+ambiance AlpineBumblebee=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+ÉCHEC skyfall_springs_02 graine scène web | WhiteThroatedDipper=0 AlpineNewt=0+ambiance AlpineSalamander=0+ambiance CragMartin=0+ambiance | réussi oui en 0.0 s (3 touchers) | suivant débloqué oui | hors de vue : WhiteThroatedDipper | garde-fou : [LOOMA] Espèce obligatoire sans animal dans SkyfallSprings_02_RisingSprings : WhiteThroatedDipper. Retirée de la liste pour ne pas bloquer le niveau.
+ÉCHEC skyfall_springs_02 graine 500 web | WhiteThroatedDipper=0 AlpineNewt=0+ambiance AlpineSalamander=0+ambiance CragMartin=0+ambiance | réussi NON, manque AlpineNewt | suivant débloqué NON | hors de vue : WhiteThroatedDipper | garde-fou : [LOOMA] Espèce obligatoire sans animal dans SkyfallSprings_02_RisingSprings : WhiteThroatedDipper. Retirée de la liste pour ne pas bloquer le niveau.
+ÉCHEC skyfall_springs_02 graine 571 appli | WhiteThroatedDipper=0 AlpineNewt=0+ambiance AlpineSalamander=0+ambiance CragMartin=0+ambiance | réussi oui en 0.0 s (3 touchers) | suivant débloqué oui | hors de vue : WhiteThroatedDipper | garde-fou : [LOOMA] Espèce obligatoire sans animal dans SkyfallSprings_02_RisingSprings : WhiteThroatedDipper. Retirée de la liste pour ne pas bloquer le niveau.
+OK    skyfall_springs_03 graine scène web | GoldenEagle=0+ambiance Ibex=0+ambiance BeardedVulture=0+ambiance Chamois=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    skyfall_springs_03 graine 500 web | GoldenEagle=0+ambiance Ibex=0+ambiance BeardedVulture=0+ambiance Chamois=0+ambiance | réussi oui en 0.8 s (6 touchers) | suivant débloqué oui
+ÉCHEC skyfall_springs_03 graine 571 appli | GoldenEagle=0+ambiance Ibex=0+ambiance BeardedVulture=0+ambiance Chamois=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui | hors de vue : Ibex
+OK    skyfall_springs_04 graine scène web | CloudSwift=0+ambiance AlpineSwift=0+ambiance Snowfinch=0+ambiance CloudFish=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    skyfall_springs_04 graine 500 web | CloudSwift=0+ambiance AlpineSwift=0+ambiance Snowfinch=0+ambiance CloudFish=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    skyfall_springs_04 graine 571 appli | CloudSwift=0+ambiance AlpineSwift=0+ambiance Snowfinch=0+ambiance CloudFish=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    skyfall_springs_05 graine scène web | RingOuzel=0+ambiance GoldenringedDragonfly=0+ambiance GriffonVulture=0+ambiance RainbowHummingbird=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    skyfall_springs_05 graine 500 web | RingOuzel=0+ambiance GoldenringedDragonfly=0+ambiance GriffonVulture=0+ambiance RainbowHummingbird=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+OK    skyfall_springs_05 graine 571 appli | RingOuzel=0+ambiance GoldenringedDragonfly=0+ambiance GriffonVulture=0+ambiance RainbowHummingbird=0+ambiance | réussi oui en 0.0 s (4 touchers) | suivant débloqué oui
+ÉCHEC skyfall_springs_06 graine scène web | PeregrineFalcon=0+ambiance Capercaillie=0+ambiance TengmalmsOwl=0+ambiance RedDeer=0+ambiance | réussi NON, manque TengmalmsOwl | suivant débloqué oui
+ÉCHEC skyfall_springs_06 graine 500 web | PeregrineFalcon=0+ambiance Capercaillie=0+ambiance TengmalmsOwl=0+ambiance RedDeer=0+ambiance | réussi NON, manque TengmalmsOwl | suivant débloqué oui
+ÉCHEC skyfall_springs_06 graine 571 appli | PeregrineFalcon=0+ambiance Capercaillie=0+ambiance TengmalmsOwl=0+ambiance RedDeer=0+ambiance | réussi NON, manque TengmalmsOwl | suivant débloqué oui
+Résultat : 49 échec(s).

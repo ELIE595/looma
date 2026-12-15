@@ -262,6 +262,7 @@ namespace Looma
             if (!LoomaGestures.UsedLong) hints.Add("hint_long");
             if (!LoomaGestures.UsedDrag) hints.Add("hint_drag");
             if (LoomaDiscovery.Count == 0) hints.Add("hint_animal");
+            if (LoomaDiscovery.InLevel(SpeciesId.Salamander) && !LoomaDiscovery.IsFound(SpeciesId.Salamander)) hints.Add("hint_leaves"); // Stony 03 : la salamandre se cache
             if (!LoomaGestures.UsedCamera && LoomaGestures.UsedTap) hints.Add("hint_camera");
             // Une seule astuce, seulement quand le joueur ne touche plus l'écran depuis HintIdle secondes
             // (et une fois au début du niveau). Elle s'efface dès qu'il touche l'écran.

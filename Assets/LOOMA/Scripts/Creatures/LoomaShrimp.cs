@@ -15,6 +15,7 @@ namespace Looma
         Vector3 _home, _target;
         bool _out;
         float _timer, _hint, _yaw;
+        float _auto = 10f; // v0.9.3 : sort de lui-même toutes les 20-30 s
         Transform _visual;
         Collider _col;
 
@@ -40,7 +41,7 @@ namespace Looma
 
         void OnTap(Vector3 p, bool onWater)
         {
-            if (onWater && !_out && Vector2.Distance(new Vector2(p.x, p.z), new Vector2(_home.x, _home.z)) < 0.6f) ComeOut();
+            if (!_out && Vector2.Distance(new Vector2(p.x, p.z), new Vector2(_home.x, _home.z)) < 2f) ComeOut();
         }
 
         public override void OnTouched()
@@ -53,7 +54,7 @@ namespace Looma
         void ComeOut()
         {
             _out = true;
-            _timer = Random.Range(7f, 10f);
+            _timer = Random.Range(14f, 20f);
             _visual.gameObject.SetActive(true);
             _col.enabled = true;
             _target = NewSpot();
@@ -78,6 +79,8 @@ namespace Looma
             {
                 // le courant guidé jusqu'ici l'attire dehors
                 if (LoomaFlow.Instance != null && LoomaFlow.Instance.Speed(_home) > currentToWake) { ComeOut(); return; }
+                _auto -= dt;
+                if (_auto <= 0f) { _auto = Random.Range(20f, 30f); ComeOut(); return; }
                 _hint -= dt;
                 if (_hint <= 0f)
                 {

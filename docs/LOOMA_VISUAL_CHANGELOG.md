@@ -1,5 +1,19 @@
 # LOOMA — journal des changements visuels
 
+## v0.9.3 — 15/12/2026 — Niveau 3 débloqué, animaux faciles à trouver, nouvel accueil (concept_review)
+
+Demandes d'Elie : bloqué au niveau 3 de Stony ; « les animaux faciles à trouver, les gens sont trop bloqués ».
+
+- **Cause réelle du blocage au niveau 3** : la salamandre n'apparaissait jamais. Test en mode Play avec le code d'origine : 0 salamandre sur 22 parties sur 22 (20 graines, profils web et appli). Les règles de placement (bande étroite de rive côté joueur, 0,7 m libres) ne trouvaient aucune place. Correctif : placement par paliers puis le long de la rive, et garde-fou dans LoomaLevel.Start (une espèce obligatoire sans animal est retirée de la liste et signalée). Après correctif : 22 parties sur 22 réussies, le niveau 4 se débloque.
+- **Animaux faciles à trouver (tous les niveaux)** :
+  - un toucher à moins de 0,8 m d'un animal obligatoire pas encore trouvé le découvre (animaux scriptés et faune d'ambiance) ;
+  - la salamandre et le gammare sortent d'eux-mêmes toutes les 20 à 30 s et restent dehors plus longtemps ; toucher à moins de 3 m du tas de feuilles fait sortir la salamandre ;
+  - les petits animaux obligatoires (escargot, gammare, papillon, libellule, petites espèces d'ambiance) sont 30 % plus gros ;
+  - repère d'aide : après 20 s sans découverte, une petite étoile dorée scintille dans le décor au-dessus d'un animal à trouver ; elle s'efface quand il est trouvé (Gameplay/LoomaFindHelper.cs) ;
+  - astuce « Touche le tas de feuilles qui bouge » (fr / en / es) tant que la salamandre n'est pas trouvée.
+- **skyfall_springs_02** : le cincle utilisait une apparence inconnue et n'apparaissait pas (corrigé : « dipper »).
+- **Nouvel accueil bleu ciel (îles flottantes, nuages), écran Test, plein écran, police Plus Jakarta Sans** : PR 5 et PR 8 du fil de l'interface, réunies dans cette version.
+- **Test rejouable des 66 niveaux** (Editor/LoomaLevelAudit.cs, menu LOOMA > Vérifier les niveaux) : compte les animaux de chaque espèce obligatoire, vérifie qu'ils sont à portée de la caméra, joue la partie et vérifie que le niveau suivant se débloque. Premier passage : 168 parties réussies sur 217 ; les échecs restants (21 niveaux, surtout oiseaux nocturnes et espèces cachées) sont à examiner en v0.9.4. Rapports : docs/audits/.
 ## v0.9.4 — 15/12/2026 — Accueil « Bleu ciel (île flottante) » (concept_review)
 
 Choix d'Elie du 15/12 sur la carte de décision (« Bleu ciel (île flottante) »), à partir de ses 4 images de référence (« Inspire toi de plusieurs choses ») : île flottante dans un ciel bleu avec cascade, cristaux et oiseaux, villages, logo blanc avec anneau cyan et pousse verte, bouton JOUER vert lumineux.

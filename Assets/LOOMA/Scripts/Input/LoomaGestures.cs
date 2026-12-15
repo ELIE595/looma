@@ -306,11 +306,21 @@ namespace Looma
             UsedTap = true;
             // 1) Un animal sous le doigt ?
             Ray ray = _cam.ScreenPointToRay(screen);
-            if (Physics.SphereCast(ray, 0.3f, out RaycastHit h, 100f, ~0, QueryTriggerInteraction.Collide))
+            // On regarde tout ce qui est sous le doigt (un papillon ou un nénuphar devant ne doit pas cacher l'animal),
+            // et on garde l'animal le plus proche du rayon, en préférant une espèce pas encore découverte.
+            LoomaCreature best = null;
+            float bestScore = float.MaxValue;
+            foreach (var h in Physics.SphereCastAll(ray, 0.45f, 100f, ~0, QueryTriggerInteraction.Collide))
             {
-                var creature = h.collider.GetComponentInParent<LoomaCreature>();
-                if (creature != null) creature.OnTouched();
+                var c = h.collider.GetComponentInParent<LoomaCreature>();
+                if (c == null) continue;
+                Vector3 toC = c.transform.position - ray.origin;
+                float off = Vector3.Cross(ray.direction, toC).magnitude;           // écart au rayon
+                float score = off + (LoomaDiscovery.IsFound(c.species) ? 1f : 0f);
+                if (score < bestScore) { bestScore = score; best = c; }
             }
+            if (best != null) best.OnTouched();
+            if (WorldPoint(screen, out Vector3 near, out _)) DiscoverNear(near, best);
             // 2) L'eau ou le sol
             if (WorldPoint(screen, out Vector3 world, out bool onWater))
             {
@@ -323,6 +333,24 @@ namespace Looma
                 _touchStrength = 1f;
                 LoomaEvents.RaiseTap(world, onWater);
             }
+        }
+
+        /// <summary>
+        /// Toucher facile (v0.9.3, « les gens sont trop bloqués ») : un toucher à moins de 0,8 m d'un animal obligatoire
+        /// pas encore trouvé le découvre, qu'il soit caché, petit ou en train de fuir.
+        /// </summary>
+        void DiscoverNear(Vector3 p, LoomaCreature already)
+        {
+            const float r = 0.8f;
+            foreach (var c in FindObjectsByType<LoomaCreature>(FindObjectsSortMode.None))
+            {
+                if (c == already || !LoomaDiscovery.InLevel(c.species) || LoomaDiscovery.IsFound(c.species)) continue;
+                Vector3 d = c.transform.position - p; d.y = 0f;
+                if (d.magnitude > r) continue;
+                c.OnTouched();                       // réaction (la salamandre sort de ses feuilles…)
+                LoomaDiscovery.Discover(c.species);
+            }
+            LoomaAmbientFauna.Instance?.DiscoverNear(p, r);
         }
 
         void DoWave()
