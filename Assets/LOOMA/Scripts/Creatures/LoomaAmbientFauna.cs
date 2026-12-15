@@ -541,6 +541,7 @@ namespace Looma
             }
             // v0.9.3 : les petits animaux à découvrir sont un peu plus gros (lisibles sur téléphone)
             if (g.discoverable && LoomaDiscovery.InLevel(g.species) && g.size * g.vis < 0.35f) g.vis *= 1.3f;
+            g.vis *= LoomaLevel.CreatureVisualScale; // v1.1 : animaux plus gros, bien visibles
             g.size *= g.vis;
             g.a = new Agent[count];
             g.centers = new Vector3[groups]; g.centerVel = new Vector3[groups]; g.waypoints = new Vector3[groups];

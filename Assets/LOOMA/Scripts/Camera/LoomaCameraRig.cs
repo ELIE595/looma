@@ -12,7 +12,7 @@ namespace Looma
         public float yaw = -18f;
         public float pitch = 42f;
         public float distance = 11f;
-        public float minDistance = 6.5f;
+        public float minDistance = 3.2f;   // v1.1 : on peut s'approcher tout près des animaux
         public float maxDistance = 17f;
         public Vector2 panMin = new Vector2(-7f, -5.5f);
         public Vector2 panMax = new Vector2(7f, 7.5f);
@@ -34,9 +34,10 @@ namespace Looma
             get
             {
                 if (!Portrait) return 1f;
-                float wantHalf = Mathf.Tan(landscapeFov * 0.5f * Mathf.Deg2Rad) * 1.6f;          // largeur de référence (format ~16:10)
+                // v1.1 : la plateforme remplit l'écran en hauteur (on coupe un peu les côtés au lieu de laisser du vide en haut et en bas)
+                float wantHalf = Mathf.Tan(landscapeFov * 0.5f * Mathf.Deg2Rad) * 1.2f;
                 float haveHalf = Mathf.Tan(Fov * 0.5f * Mathf.Deg2Rad) * Aspect;
-                return Mathf.Clamp(wantHalf / Mathf.Max(haveHalf, 0.01f), 1f, 1.9f);
+                return Mathf.Clamp(wantHalf / Mathf.Max(haveHalf, 0.01f), 1f, 1.5f);
             }
         }
 
@@ -74,6 +75,8 @@ namespace Looma
             _cam = cam;
             _targetSmooth = target;
             _distSmooth = distance;
+            distance = Mathf.Clamp(distance * 0.88f, minDistance, maxDistance); // départ un peu plus près : la plateforme occupe tout l'écran
+            _distSmooth = distance;
             _home = target; _homeDist = distance; _homeYaw = yaw;
             Apply(0f);
         }
@@ -83,6 +86,22 @@ namespace Looma
             if (factor < 1f && distance <= minDistance + 0.01f) ZoomPushedIn?.Invoke(1f - factor);
             distance = Mathf.Clamp(distance * factor, minDistance, maxDistance);
             if (immediate) _distSmooth = distance; // pincer : la vue suit les doigts sans retard
+        }
+
+        /// <summary>Zoom vers un point de l'écran (molette) : le point sous le curseur reste sous le curseur, en douceur.</summary>
+        public void ZoomAt(float factor, Vector2 screen)
+        {
+            float before = distance;
+            if (factor < 1f && distance <= minDistance + 0.01f) ZoomPushedIn?.Invoke(1f - factor);
+            distance = Mathf.Clamp(distance * factor, minDistance, maxDistance);
+            float applied = distance / Mathf.Max(before, 1e-3f);
+            if (Mathf.Abs(applied - 1f) < 1e-4f || !GroundPoint(screen, target.y, out Vector3 g)) return;
+            Vector3 t = target + (g - target) * (1f - applied);
+            t.y = target.y;
+            t.x = Mathf.Clamp(t.x, panMin.x, panMax.x); t.z = Mathf.Clamp(t.z, panMin.y, panMax.y);
+            target = t;
+            _vel = Vector3.zero;
+            _recentering = true; // la cible glisse au même rythme que le zoom
         }
 
         /// <summary>Point du sol (plan horizontal de hauteur h) sous un point de l'écran, avec la caméra telle qu'elle est affichée.</summary>

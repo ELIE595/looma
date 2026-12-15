@@ -213,7 +213,7 @@ namespace Looma
                 return;
             }
 
-            if (_scroll != 0f && _rig != null) _rig.Zoom(_scroll > 0 ? 0.9f : 1.1f);
+            if (_scroll != 0f && _rig != null) _rig.ZoomAt(_scroll > 0 ? 0.88f : 1.12f, CursorPos()); // zoom précis vers le curseur
 
             int count = _pointers.Count;
 
@@ -467,6 +467,15 @@ namespace Looma
             _twistAngle = TwistAngle();
             _twistAccum = 0f;
             _twisting = false;
+        }
+
+        static Vector2 CursorPos()
+        {
+#if ENABLE_INPUT_SYSTEM
+            return UnityEngine.InputSystem.Mouse.current != null ? UnityEngine.InputSystem.Mouse.current.position.ReadValue() : new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+#else
+            return Input.mousePosition;
+#endif
         }
 
         float TwistAngle()

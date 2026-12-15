@@ -9,6 +9,11 @@ Demande d'Elie : « je veux être capable de tourner la plateforme à 360°, je 
 - Nouveaux boutons à droite, sous la pause : tourner de 45° à gauche ou à droite (rotation lissée), et une boussole qui montre l'orientation ; la toucher ramène la vue de départ (par le chemin le plus court, en même temps que le recentrage). Une bulle d'aide explique le geste tant que le joueur n'a jamais tourné la vue.
 - Sous l'eau : garder le doigt posé fait nager vers ce point (la caméra vire doucement vers le doigt) ; deux doigts tournent la vue à 360° et la déplacent ; toucher un animal aquatique le fait suivre par la caméra pendant 6 s ; une flèche au bord de l'écran montre l'animal caché le plus proche, la toucher y emmène. Ordinateur : flèche haut / bas (W / S) pour nager. On glisse le long des berges sans jamais sortir de l'eau, et les rayons de soleil suivent le nageur.
 - Fichiers : `Scripts/Camera/LoomaCameraRig.cs` (RotateBy, EndRotate, RotateStep, Heading, recentrage de l'orientation), `Scripts/Input/LoomaGestures.cs` (rotation à deux doigts, souris, clavier ; DoTap inchangé), `Scripts/Underwater/LoomaDive.cs`, nouveau `Scripts/UI/LoomaCameraControls.cs`, une ligne de `Scripts/UI/LoomaHud.cs` (IsOverUI), README.
+- Ajouts d'Elie (15/12/2026) : « les animaux sont trop petits et pas visibles », « la plateforme où on cherche les animaux en plein écran », « des zooms précis et beaux ».
+  - Tous les animaux des niveaux 1,45 fois plus gros (`LoomaLevel.CreatureVisualScale`, appliqué aussi à la petite faune d'ambiance).
+  - En portrait, la plateforme remplit l'écran en hauteur (moins de recul, on coupe un peu les côtés au lieu de laisser du vide), et le niveau démarre 12 % plus près.
+  - Zoom bien plus proche (distance minimale 3,2 m au lieu de 6,5 m) ; la molette zoome vers le point sous le curseur, en douceur (`LoomaCameraRig.ZoomAt`) ; le pincement reste ancré entre les deux doigts.
+  - Fichiers en plus : `Scripts/Core/LoomaLevel.cs`, `Scripts/Creatures/LoomaAmbientFauna.cs`.
 - Visuels inchangés (placeholders procéduraux). Aucun asset approuvé touché.
 ## v1.0 — 15/12/2026 — Les 66 niveaux se finissent tous (concept_review)
 
