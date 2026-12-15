@@ -182,7 +182,8 @@ namespace Looma
             }
             if (e.type != EventType.Repaint) return true;
 
-            s.Resize(Mathf.RoundToInt(r.width * GUIUtility.pixelsPerPoint), Mathf.RoundToInt(r.height * GUIUtility.pixelsPerPoint));
+            float ppp = Mathf.Max(0.01f, Mathf.Abs(GUI.matrix.lossyScale.x)); // GUIUtility.pixelsPerPoint n'existe pas en jeu : échelle de l'interface
+            s.Resize(Mathf.RoundToInt(r.width * ppp), Mathf.RoundToInt(r.height * ppp));
             float a = Mathf.Clamp01(s._appear);
             // Ombre de contact (dessinée dans l'interface : nette, sans coût de calcul d'ombres)
             float sw = r.height * 0.3f, shh = r.height * 0.05f, fy = r.yMax - r.height * FeetFromBottom;
