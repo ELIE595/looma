@@ -133,6 +133,7 @@ namespace Looma
             systems.AddComponent<LoomaDive>().Init(cam, rig, water, _mats, particleShader, env.LilyAnchors, seed); // plongée sous l'eau
             systems.AddComponent<LoomaHud>();
             systems.AddComponent<LoomaFindHelper>().Init(_mats.Unlit); // repère d'aide après 20 s sans découverte
+            systems.AddComponent<LoomaHelpers>().Init(_mats.Creatures, _mats.Unlit, rig); // « Va chercher ! » : un personnage court jusqu'à l'animal
             if (LoomaPowers.HasPowers(layout.universe)) systems.AddComponent<LoomaPowers>(); // pouvoirs des personnages (provisoire)
             systems.AddComponent<LoomaWind>();
             systems.AddComponent<LoomaSplash>();

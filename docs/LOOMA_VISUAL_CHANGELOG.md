@@ -1,5 +1,15 @@
 # LOOMA — journal des changements visuels
 
+## v1.2 — 15/12/2026 — « Va chercher ! » : les personnages courent montrer l'animal introuvable (concept_review)
+
+Demande d'Elie : « tu peux demander aux personnages d'aller chercher l'objet que tu trouves pas, de petits avatars qui courent et qui iront chercher et montrer ».
+
+- Nouveau bouton rond en bas à droite (portrait du personnage, badge boussole), au-dessus des pouvoirs s'il y en a. Un toucher ouvre la liste des animaux encore à trouver (les rares ont une étoile) ; on en choisit un.
+- Un petit avatar du personnage apparaît devant la caméra, court jusqu'à l'animal (bonds avec ploufs au-dessus de l'eau), s'arrête à côté, saute et le montre du bras. Bulle « Ici ! » (ou « Là, dans l'eau ! ») avec son portrait, étoile dorée au-dessus de l'animal. S'il bouge, l'avatar le suit. Quand le joueur le touche : « Bravo ! », petite danse, puis l'avatar disparaît.
+- La caméra suit doucement le coureur ; elle s'arrête dès que le joueur reprend la carte au doigt. Hors de l'écran, le portrait du coureur reste collé au bord.
+- Équipe : les personnages gagnés (mission terminée), à tour de rôle ; tant qu'aucun n'est gagné, Stony et Dimerss servent de guides. Recharge de 12 s entre deux appels. Caché pendant la plongée.
+- Figurines provisoires (tenue à la couleur du personnage, peau, cheveux, chignon pour les filles), en attendant les modèles 3D animés de l'artiste. Ne remplacent aucun asset approuvé.
+- Fichiers : Gameplay/LoomaHelpers.cs (nouveau), Core/LoomaLevel.cs, UI/LoomaHud.cs, Gameplay/LoomaPowers.cs, Creatures/LoomaAmbientFauna.cs.
 ## v1.1 — 15/12/2026 — Plateforme à 360°, exploration libre sous l'eau, navigation fluide (concept_review)
 
 Demande d'Elie : « je veux être capable de tourner la plateforme à 360°, je veux qu'elle soit exploitable en mouvement à 100 %, et aussi développe l'exploration de l'intérieur de l'eau et la navigation fluide ».

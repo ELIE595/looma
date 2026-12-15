@@ -37,6 +37,8 @@ namespace Looma
             new Power { character = c, name = new[] { fr, en, es }, effect = e, cooldown = cd };
 
         public static bool HasPowers(string universe) => ByUniverse.ContainsKey(universe);
+        /// <summary>Nombre de boutons de pouvoirs de l'univers (le bouton « Va chercher ! » se place au-dessus).</summary>
+        public static int CountFor(string universe) => universe != null && ByUniverse.TryGetValue(universe, out var p) ? p.Length : 0;
 
         Power[] _powers;
         float[] _ready;

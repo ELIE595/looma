@@ -24,6 +24,7 @@ namespace Looma
         public static bool IsOverUI(Vector2 screenPos)
         {
             var p = new Vector2(screenPos.x, Screen.height - screenPos.y);
+            foreach (var r in LoomaHelpers.UiRects) if (r.Contains(p)) return true; // bouton « Va chercher ! » et sa liste
             foreach (var r in UiRects) if (r.Contains(p)) return true;
             foreach (var r in ExternalRects) if (r.Contains(p)) return true;
             foreach (var r in LoomaDive.UiRects) if (r.Contains(p)) return true; // boutons Plonger / Remonter
