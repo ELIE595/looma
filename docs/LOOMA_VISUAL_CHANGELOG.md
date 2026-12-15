@@ -1,5 +1,16 @@
 # LOOMA — journal des changements visuels
 
+## v1.1 — 15/12/2026 — Plateforme à 360°, exploration libre sous l'eau, navigation fluide (concept_review)
+
+Demande d'Elie : « je veux être capable de tourner la plateforme à 360°, je veux qu'elle soit exploitable en mouvement à 100 %, et aussi développe l'exploration de l'intérieur de l'eau et la navigation fluide ».
+
+- Rotation à 360° dans les niveaux : tourner deux doigts fait pivoter la plateforme autour du point pincé (zone morte de 5° pour qu'un simple pincement ne tourne pas), en même temps que le zoom et le déplacement. L'élan continue au lâcher puis s'arrête en douceur. Ordinateur : clic droit glissé, ou flèches gauche / droite (Q / E en QWERTY).
+- Le jeu reste entièrement jouable pendant que la vue tourne : toucher, vagues, courants et découvertes marchent à tout angle.
+- Nouveaux boutons à droite, sous la pause : tourner de 45° à gauche ou à droite (rotation lissée), et une boussole qui montre l'orientation ; la toucher ramène la vue de départ (par le chemin le plus court, en même temps que le recentrage). Une bulle d'aide explique le geste tant que le joueur n'a jamais tourné la vue.
+- Sous l'eau : garder le doigt posé fait nager vers ce point (la caméra vire doucement vers le doigt) ; deux doigts tournent la vue à 360° et la déplacent ; toucher un animal aquatique le fait suivre par la caméra pendant 6 s ; une flèche au bord de l'écran montre l'animal caché le plus proche, la toucher y emmène. Ordinateur : flèche haut / bas (W / S) pour nager. On glisse le long des berges sans jamais sortir de l'eau, et les rayons de soleil suivent le nageur.
+- Fichiers : `Scripts/Camera/LoomaCameraRig.cs` (RotateBy, EndRotate, RotateStep, Heading, recentrage de l'orientation), `Scripts/Input/LoomaGestures.cs` (rotation à deux doigts, souris, clavier ; DoTap inchangé), `Scripts/Underwater/LoomaDive.cs`, nouveau `Scripts/UI/LoomaCameraControls.cs`, une ligne de `Scripts/UI/LoomaHud.cs` (IsOverUI), README.
+- Visuels inchangés (placeholders procéduraux). Aucun asset approuvé touché.
+
 ## v0.9.10 — 15/12/2026 — « Le chemin de la repentance » devient la seule musique du jeu
 
 Demande d'Elie : « je veux que Chemin de la repentance soit le son par défaut du jeu, qu'il remplace toutes les chansons et qu'il joue dès le lancement du jeu ».

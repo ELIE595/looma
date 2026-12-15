@@ -45,7 +45,14 @@ namespace Looma
         float _distSmooth;
 
         // Carte « au doigt » : le point saisi reste sous le doigt, élan au lâcher, bords souples, double-toucher = recentrer.
-        Vector3 _home; float _homeDist;
+        Vector3 _home; float _homeDist, _homeYaw;
+
+        // Rotation à 360° (v0.9.11) : le diorama tourne sous les doigts, avec élan ; les boutons tournent par pas lissés.
+        float _yawVel;               // élan de rotation (degrés/s)
+        float? _yawGoal;             // rotation animée (boutons, recentrage)
+        public float yawDamping = 4f;
+        /// <summary>Vrai pendant qu'un geste fait tourner la vue (pas de lissage, pas d'élan).</summary>
+        public bool Rotating { get; private set; }
         Vector3 _vel;                 // élan (m/s)
         bool _held;                   // un doigt tient la carte
         bool _recentering;            // seul cas encore lissé (retour au centre)
@@ -67,7 +74,7 @@ namespace Looma
             _cam = cam;
             _targetSmooth = target;
             _distSmooth = distance;
-            _home = target; _homeDist = distance;
+            _home = target; _homeDist = distance; _homeYaw = yaw;
             Apply(0f);
         }
 
@@ -112,9 +119,41 @@ namespace Looma
             if (_vel.magnitude > 30f) _vel = _vel.normalized * 30f;
         }
 
+        /// <summary>Tourne la vue de deg degrés autour du point visé, sans retard (geste à deux doigts, souris).</summary>
+        public void RotateBy(float deg, float dt)
+        {
+            Rotating = true;
+            _yawGoal = null;
+            yaw += deg;
+            _yawVel = Mathf.Lerp(_yawVel, deg / Mathf.Max(dt, 1e-3f), 0.5f);
+        }
+
+        /// <summary>Fin du geste de rotation : l'élan continue puis s'arrête doucement.</summary>
+        public void EndRotate()
+        {
+            Rotating = false;
+            _yawVel = Mathf.Clamp(_yawVel, -240f, 240f);
+            if (Mathf.Abs(_yawVel) < 8f) _yawVel = 0f;
+        }
+
+        /// <summary>Rotation animée (bouton) : ajoute deg à la cible, la vue y glisse en douceur.</summary>
+        public void RotateStep(float deg)
+        {
+            _yawVel = 0f;
+            _yawGoal = (_yawGoal ?? yaw) + deg;
+        }
+
+        /// <summary>Orientation de la vue par rapport au départ, entre -180 et 180 (boussole).</summary>
+        public float Heading => Mathf.DeltaAngle(_homeYaw, yaw);
+        /// <summary>Orientation de départ du niveau (degrés).</summary>
+        public float HomeYaw => _homeYaw;
+        /// <summary>Vrai tant que la vue n'est pas revenue à son orientation de départ.</summary>
+        public bool Turned => Mathf.Abs(Heading) > 2f || _yawGoal.HasValue;
+
         public void Recenter()
         {
             target = _home; distance = _homeDist; _vel = Vector3.zero; _recentering = true;
+            _yawVel = 0f; _yawGoal = _homeYaw + Mathf.Round((yaw - _homeYaw) / 360f) * 360f; // retour à l'orientation de départ par le plus court chemin
         }
 
         float Rubber(float from, float to, float min, float max)
@@ -158,6 +197,22 @@ namespace Looma
                 if (c.z != target.z) { _vel.z *= Mathf.Exp(-12f * dt); target.z = Mathf.Lerp(target.z, c.z, k); }
                 if (!_recentering) _targetSmooth = target;
             }
+            if (!Rotating)
+            {
+                if (_yawGoal.HasValue)
+                {
+                    float g = _yawGoal.Value;
+                    yaw = Mathf.Lerp(yaw, g, 1f - Mathf.Exp(-dt * 7f));
+                    if (Mathf.Abs(g - yaw) < 0.05f) { yaw = g; _yawGoal = null; }
+                }
+                else if (_yawVel != 0f)
+                {
+                    yaw += _yawVel * dt;
+                    _yawVel *= Mathf.Exp(-yawDamping * dt);
+                    if (Mathf.Abs(_yawVel) < 2f) _yawVel = 0f;
+                }
+            }
+            if (Mathf.Abs(yaw) > 3600f) { float w = Mathf.Repeat(yaw, 360f); if (_yawGoal.HasValue) _yawGoal += w - yaw; yaw = w; }
             Apply(dt);
         }
 
