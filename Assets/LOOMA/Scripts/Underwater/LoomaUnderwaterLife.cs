@@ -18,6 +18,9 @@ namespace Looma
             public Entry(SpeciesId id, LoomaAquaticCritter.Kind kind, Look look, float size, int count = 1) { this.id = id; this.kind = kind; this.look = look; this.size = size; this.count = count; }
         }
 
+        /// <summary>Agrandissement des animaux sous l'eau (retour d'Elie v0.9.7 : trop petits à l'écran).</summary>
+        public const float VisualScale = 1.8f;
+
         const LoomaAquaticCritter.Kind Sw = LoomaAquaticCritter.Kind.Swimmer, Bo = LoomaAquaticCritter.Kind.Bottom, Br = LoomaAquaticCritter.Kind.Breather,
             Je = LoomaAquaticCritter.Kind.Jelly, Ho = LoomaAquaticCritter.Kind.Hover, Se = LoomaAquaticCritter.Kind.Sessile;
 
@@ -75,6 +78,7 @@ namespace Looma
             foreach (var e in SpeciesFor(universe))
             {
                 var info = LoomaDiscovery.Info(e.id);
+                float size = e.size * VisualScale; // plus gros que nature : lisibles sur un écran de téléphone
                 Mesh body = null, tail = null, shell = null; float pivot = 0f;
                 bool translucent = false;
                 Color c = info.color;
@@ -83,25 +87,25 @@ namespace Looma
                     case Look.Fish:
                     case Look.LongFish:
                     case Look.Seahorse:
-                        LoomaCreatureMeshes.BuildFish(e.size, Color.Lerp(c, Color.black, 0.35f), Color.Lerp(c, Color.white, 0.6f), c, e.id == SpeciesId.Sculpin || e.id == SpeciesId.Koi || e.id == SpeciesId.ArcticChar, e.id.GetHashCode(),
+                        LoomaCreatureMeshes.BuildFish(size, Color.Lerp(c, Color.black, 0.35f), Color.Lerp(c, Color.white, 0.6f), c, e.id == SpeciesId.Sculpin || e.id == SpeciesId.Koi || e.id == SpeciesId.ArcticChar, e.id.GetHashCode(),
                             out body, out tail, out pivot);
                         break;
-                    case Look.Ray: body = LoomaUnderwaterMeshes.BuildRay(e.size, c); break;
-                    case Look.Crayfish: body = LoomaUnderwaterMeshes.BuildCrayfish(e.size, c); break;
-                    case Look.Crab: body = LoomaUnderwaterMeshes.BuildCrab(e.size, c); break;
-                    case Look.Shrimp: body = LoomaUnderwaterMeshes.Tinted(LoomaCreatureMeshes.BuildShrimp(e.size), c, 0.6f); break;
-                    case Look.Beetle: body = LoomaUnderwaterMeshes.BuildBeetle(e.size, c, false); break;
-                    case Look.Larva: body = LoomaUnderwaterMeshes.BuildBeetle(e.size, c, true); break;
-                    case Look.Newt: body = LoomaUnderwaterMeshes.Tinted(LoomaCreatureMeshes.BuildSalamander(e.size), c, 0.85f); break;
-                    case Look.Jelly: body = LoomaUnderwaterMeshes.BuildJelly(e.size, c); translucent = true; break;
-                    case Look.Star: body = LoomaUnderwaterMeshes.BuildStar(e.size, c); break;
+                    case Look.Ray: body = LoomaUnderwaterMeshes.BuildRay(size, c); break;
+                    case Look.Crayfish: body = LoomaUnderwaterMeshes.BuildCrayfish(size, c); break;
+                    case Look.Crab: body = LoomaUnderwaterMeshes.BuildCrab(size, c); break;
+                    case Look.Shrimp: body = LoomaUnderwaterMeshes.Tinted(LoomaCreatureMeshes.BuildShrimp(size), c, 0.6f); break;
+                    case Look.Beetle: body = LoomaUnderwaterMeshes.BuildBeetle(size, c, false); break;
+                    case Look.Larva: body = LoomaUnderwaterMeshes.BuildBeetle(size, c, true); break;
+                    case Look.Newt: body = LoomaUnderwaterMeshes.Tinted(LoomaCreatureMeshes.BuildSalamander(size), c, 0.85f); break;
+                    case Look.Jelly: body = LoomaUnderwaterMeshes.BuildJelly(size, c); translucent = true; break;
+                    case Look.Star: body = LoomaUnderwaterMeshes.BuildStar(size, c); break;
                     case Look.Clam:
-                        body = LoomaUnderwaterMeshes.BuildShellHalf(e.size, new Color(0.75f, 0.72f, 0.62f), c, false);
-                        shell = LoomaUnderwaterMeshes.BuildShellHalf(e.size, new Color(0.78f, 0.75f, 0.65f), c, true);
+                        body = LoomaUnderwaterMeshes.BuildShellHalf(size, new Color(0.75f, 0.72f, 0.62f), c, false);
+                        shell = LoomaUnderwaterMeshes.BuildShellHalf(size, new Color(0.78f, 0.75f, 0.65f), c, true);
                         break;
-                    case Look.Squid: body = LoomaUnderwaterMeshes.BuildCephalopod(e.size, c, false); break;
-                    case Look.Nautilus: body = LoomaUnderwaterMeshes.BuildCephalopod(e.size, c, true); break;
-                    case Look.Slug: body = LoomaUnderwaterMeshes.BuildSeaSlug(e.size, c); break;
+                    case Look.Squid: body = LoomaUnderwaterMeshes.BuildCephalopod(size, c, false); break;
+                    case Look.Nautilus: body = LoomaUnderwaterMeshes.BuildCephalopod(size, c, true); break;
+                    case Look.Slug: body = LoomaUnderwaterMeshes.BuildSeaSlug(size, c); break;
                 }
                 if (body == null) continue;
                 Material mat = lit;
@@ -119,7 +123,7 @@ namespace Looma
                     if (e.look == Look.LongFish) go.transform.localScale = new Vector3(0.6f, 0.6f, 1.5f);
                     Vector3 p = home + new Vector3((float)rng.NextDouble() - 0.5f, 0f, (float)rng.NextDouble() - 0.5f) * 0.6f * k;
                     var cr = go.AddComponent<LoomaAquaticCritter>();
-                    cr.Setup(e.id, e.kind, body, mat, e.size, p, tail, pivot, shell);
+                    cr.Setup(e.id, e.kind, body, mat, size, p, tail, pivot, shell);
                     if (e.look == Look.Seahorse) go.transform.rotation = Quaternion.Euler(-75f, 0f, 0f);
                 }
                 placed.Add(e.id);

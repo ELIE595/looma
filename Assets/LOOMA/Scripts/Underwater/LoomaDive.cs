@@ -263,7 +263,7 @@ namespace Looma
             _fromPos = _cam.transform.position; _fromRot = _cam.transform.rotation; _fromFov = _cam.fieldOfView;
             float bed = LoomaTerrainShape.Height(p.x, p.z), surf = SurfaceY(p);
             _focus = _focusGoal = new Vector3(p.x, Mathf.Lerp(bed, surf, 0.35f), p.z);
-            _yaw = _cam.transform.eulerAngles.y; _pitch = 14f; _dist = 1.5f; _yawVel = _pitchVel = 0f;
+            _yaw = _cam.transform.eulerAngles.y; _pitch = 12f; _dist = 1.05f; _yawVel = _pitchVel = 0f;
             // on arrive face à l'animal aquatique le plus proche (sinon l'écran ne montre que le fond)
             LoomaAquaticCritter near = null; float nd = 4.5f;
             foreach (var c in LoomaAquaticCritter.All)
@@ -276,7 +276,7 @@ namespace Looma
             {
                 Vector3 d = near.transform.position - p; d.y = 0f;
                 _yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
-                Vector3 f = p + d * Mathf.Clamp01((nd - 0.9f) / nd); // le point d'intérêt avance vers l'animal, à ~0,9 m de lui
+                Vector3 f = p + d * Mathf.Clamp01((nd - 0.35f) / nd); // le point d'intérêt avance jusqu'à l'animal (~0,35 m)
                 if (LoomaTerrainShape.WaterDepth(f.x, f.z) > 0.25f)
                 {
                     float fb = LoomaTerrainShape.Height(f.x, f.z), fs = SurfaceY(f);
@@ -431,7 +431,7 @@ namespace Looma
             // on traverse la surface : éclaboussure, ondes, gerbe de bulles
             _water?.Disturb(new Vector3(at.x, 0f, at.z), 0.6f, -0.16f);
             LoomaAudio.Play("splash", 0.9f, 0.05f);
-            Bubbles(at + _cam.transform.forward * 0.35f, 10);
+            Bubbles(at + _cam.transform.forward * 1.3f + Vector3.down * 0.25f, 6);
         }
 
         void ExitLook(Vector3 at)
@@ -467,7 +467,7 @@ namespace Looma
                 if (_live.Count >= 40) return;
                 Transform t = _pool.Count > 0 ? _pool.Pop() : NewBubble();
                 t.gameObject.SetActive(true);
-                var b = new Bubble { t = t, speed = Random.Range(0.22f, 0.45f), wob = Random.value * 6f, size = Random.Range(0.012f, 0.035f), drift = Random.insideUnitSphere * 0.05f };
+                var b = new Bubble { t = t, speed = Random.Range(0.22f, 0.45f), wob = Random.value * 6f, size = Random.Range(0.006f, 0.016f), drift = Random.insideUnitSphere * 0.05f };
                 t.position = at + Random.insideUnitSphere * 0.06f;
                 t.localScale = Vector3.one * b.size;
                 _live.Add(b);
@@ -492,9 +492,9 @@ namespace Looma
                 var b = _live[i];
                 b.wob += dt * 5f;
                 Vector3 p = b.t.position + (Vector3.up * b.speed + new Vector3(Mathf.Sin(b.wob), 0f, Mathf.Cos(b.wob * 0.8f)) * 0.04f + b.drift) * dt;
-                b.size = Mathf.Min(b.size + dt * 0.004f, 0.045f); // la bulle grossit en montant (moins de pression)
+                b.size = Mathf.Min(b.size + dt * 0.002f, 0.022f); // la bulle grossit en montant (moins de pression)
                 // une bulle collée à l'objectif deviendrait un grand disque flou : elle s'efface tout près de la caméra
-                float near = _cam != null ? Mathf.Clamp01(((p - _cam.transform.position).magnitude - 0.15f) / 0.35f) : 1f;
+                float near = _cam != null ? Mathf.Clamp01(((p - _cam.transform.position).magnitude - 0.35f) / 0.5f) : 1f;
                 b.t.localScale = Vector3.one * (b.size * near);
                 float surf = SurfaceY(p);
                 if (p.y >= surf - 0.01f)
