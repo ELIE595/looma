@@ -757,6 +757,14 @@ namespace Looma
         }
 
         /// <summary>Pouvoirs de révélation : position d'un animal de chaque espèce à découvrir pas encore trouvée ; fait sortir les animaux cachés.</summary>
+        /// <summary>Fait sortir de sa cachette l'espèce qu'un personnage vient chercher (« Va chercher ! »).</summary>
+        public void Unhide(SpeciesId id)
+        {
+            foreach (var g in _groups)
+                if (g != null && g.discoverable && g.species == id)
+                    for (int i = 0; i < g.a.Length; i++) g.a[i].hide = 0f;
+        }
+
         public void Reveal(List<Vector3> positions, bool unhide)
         {
             positions.Clear();

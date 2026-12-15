@@ -1,5 +1,16 @@
 # LOOMA — journal des changements visuels
 
+## v1.2 — 15/12/2026 — « Va chercher ! » : les personnages courent montrer l'animal introuvable (concept_review)
+
+Demande d'Elie : « tu peux demander aux personnages d'aller chercher l'objet que tu trouves pas, de petits avatars qui courent et qui iront chercher et montrer ».
+
+- Nouveau bouton rond en bas à droite (portrait du personnage, badge boussole), au-dessus des pouvoirs s'il y en a. Un toucher ouvre la liste des animaux encore à trouver (les rares ont une étoile) ; on en choisit un.
+- Un petit avatar du personnage apparaît devant la caméra, court jusqu'à l'animal (bonds avec ploufs au-dessus de l'eau), s'arrête à côté, saute et le montre du bras. Bulle « Ici ! » (ou « Là, dans l'eau ! ») avec son portrait, étoile dorée au-dessus de l'animal. S'il bouge, l'avatar le suit. Quand le joueur le touche : « Bravo ! », petite danse, puis l'avatar disparaît.
+- La caméra suit doucement le coureur ; elle s'arrête dès que le joueur reprend la carte au doigt. Hors de l'écran, le portrait du coureur reste collé au bord.
+- Équipe : les personnages gagnés (mission terminée), à tour de rôle ; tant qu'aucun n'est gagné, Stony et Dimerss servent de guides. Recharge de 12 s entre deux appels. Caché pendant la plongée.
+- Figurines provisoires (tenue à la couleur du personnage, peau, cheveux, chignon pour les filles), en attendant les modèles 3D animés de l'artiste. Ne remplacent aucun asset approuvé.
+- Fichiers : Gameplay/LoomaHelpers.cs (nouveau), Core/LoomaLevel.cs, UI/LoomaHud.cs, Gameplay/LoomaPowers.cs, Creatures/LoomaAmbientFauna.cs.
+
 ## v1.0 — 15/12/2026 — Les 66 niveaux se finissent tous (concept_review)
 
 Suite de « les animaux faciles à trouver, les gens sont trop bloqués » : examen des 21 niveaux signalés par la vérification automatique de la v0.9.3 (168 parties réussies sur 217).
