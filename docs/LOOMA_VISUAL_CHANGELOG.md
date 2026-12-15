@@ -1,6 +1,6 @@
 # LOOMA — journal des changements visuels
 
-## v0.9.5 — 15/12/2026 — Plongée sous l'eau — Zoomer dans l'eau pour voir l'écosystème (concept_review)
+## v0.9.7 — 15/12/2026 — Plongée sous l'eau — Zoomer dans l'eau pour voir l'écosystème (concept_review)
 
 Demande d'Elie : « Développe aussi l'eau, il faut que les gens zooment dedans et voient l'écosystème à l'intérieur. »
 
