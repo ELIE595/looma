@@ -1,6 +1,7 @@
 {
     "id": "stony_01",
     "universe": "stony",
+    "music": "music_chemin_de_la_repentance",
     "universeName": {
         "fr": "STONY",
         "en": "STONY",

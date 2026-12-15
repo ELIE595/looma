@@ -22,6 +22,7 @@ lancement de la scène (`LoomaLevel.universe` + `LoomaLevel.levelNumber`).
 | `minnows`, `trout`, `dragonflies`, `butterflies`, `kingfishers`, `turtles`, `herons`, `salamanders`, `lilyPads`, `reeds`, `frog`, `baskingRocks` | population et décor animé |
 | `shadedGlade` | sous-bois : canopée dense et rayons de soleil |
 | `palette` | soleil, lumière ambiante, brume, fond, teinte de l'herbe, couleurs de l'eau |
+| `music` | facultatif : morceau propre au niveau (nom du fichier de `Resources/LoomaAudio/Music`, sans extension, ex. `music_chemin_de_la_repentance`). Vide = thème de l'univers |
 
 ## Pour l'équipe
 

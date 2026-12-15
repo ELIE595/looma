@@ -38,8 +38,8 @@ namespace Looma
             _oneShot.playOnAwake = false;
 
             _ambience = MakeLoop("ambience_stony", ambienceVolume);
-            // musique : thème de l'univers du niveau, en fondu enchaîné (lecteur commun à toutes les scènes)
-            LoomaMusic.PlayUniverse(LoomaLayout.Current.universe);
+            // musique : morceau du niveau (ou thème de son univers), en fondu enchaîné (lecteur commun à toutes les scènes)
+            LoomaMusic.PlayLevel(LoomaLayout.Current);
             // Boucle du courant : seulement avec un vrai son fourni par l'équipe (l'ancien bruit provisoire est retiré).
             _current = MakeLoop("water_current", 0f);
             if (_current != null) _current.Stop();
