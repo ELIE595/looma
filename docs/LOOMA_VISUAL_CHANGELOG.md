@@ -553,3 +553,25 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
 - **Plein écran iPhone** (`WebGLTemplates/LOOMA/index.html`, `Plugins/WebGL/LoomaSafeArea.jslib`) : manifeste « fullscreen »,
   plein écran au premier toucher sur Android, invitation discrète (une fois) à ajouter LOOMA à l'écran d'accueil sur iPhone,
   seul moyen de cacher la barre de Safari. Les zones sûres (encoche, barre du bas) sont lues en CSS et données à l'interface.
+## 2026-12-14 — Personnages vivants et prêts pour la 3D (demande d'Elie : « des persos beaux, plus réalistes et présentables »)
+
+- **Quoi :** les personnages ne sont plus des images figées.
+  - Fiche de mission, écran « Nouveau personnage », collection : respiration, léger balancement, ombre au sol, halo,
+    petit saut quand on les touche (les non retrouvés restent assombris).
+  - Scène 3D prête : dès qu'un modèle `Resources/Characters/Models/CHR_xx` existe, il remplace le portrait (éclairage studio
+    chaud + contre-jour turquoise, animations Idle / Wave / Cheer, rotation au doigt).
+  - Version navigateur : portraits en 1024 px au lieu de 256 px (ils étaient flous en grand).
+  - Chaîne de fabrication des modèles : `docs/PERSONNAGES_3D.md`, script Blender `Tools/Blender/looma_character_cleanup.py`,
+    menu Unity **LOOMA ▸ Personnages ▸ Préparer les modèles 3D**.
+- **Fichiers :** `Scripts/Characters/LoomaCharacterView.cs` (nouveau), `Editor/LoomaCharacterImport.cs` (nouveau),
+  `UI/LoomaAppUI.cs`, `UI/LoomaHudUI.cs` (une ligne chacun), `Editor/LoomaBuild.cs` (plafond des portraits).
+- **Cohérence :** mêmes portraits de la planche (aucun asset remplacé), couleurs du design system. Statut concept_review.
+
+## 2026-12-15 — Premier personnage en 3D : Stony (CHR_11)
+
+- **Quoi :** modèle 3D texturé de Stony généré depuis la planche (TRELLIS, image vers 3D), nettoyé dans Blender
+  (5 422 triangles, 1,75 m, texture 1024 px intégrée). Déposé dans `Resources/Characters/Models/CHR_11.fbx` :
+  la fiche de mission et l'écran « Nouveau personnage » l'affichent en 3D (éclairage studio, rotation au doigt, respiration).
+  Pas encore de squelette : les animations viendront avec le rig Mixamo.
+- **Fichiers :** `Resources/Characters/Models/CHR_11.fbx`, `LOOMA_ASSET_MANIFEST.json`. Portrait 2D inchangé (vignettes, collection).
+- **Cohérence :** veste camel, t-shirt blanc, cargo noir, baskets moutarde, comme la planche. Statut concept_review, à valider par Elie.

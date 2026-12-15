@@ -401,7 +401,7 @@ namespace Looma
             }
             K.Tex(new Rect(center.x - pw * 0.7f, feet - pw * 0.12f, pw * 1.4f, pw * 0.24f), LoomaUITextures.SoftDot(), T.A(T.Secondary, 0.45f));
             K.Tex(K.Scale(pr, 1.1f), LoomaUITextures.SoftDot(), T.A(acc, 0.25f));
-            if (tex != null) K.Tex(pr, tex, Color.white, ScaleMode.ScaleToFit);
+            LoomaCharacterView.Draw(pr, c, tex, "newchar" + c.id, true);
 
             // Carte : nom, phrase, pouvoir ; bouton « Génial ! » à cheval sur le bord bas
             var card = new Rect(col.x, col.yMax - cardH - T.U(14f), col.width, cardH - T.U(14f));
