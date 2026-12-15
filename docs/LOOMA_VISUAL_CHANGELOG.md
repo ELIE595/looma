@@ -56,6 +56,7 @@ Choix d'Elie du 15/12 sur la carte de décision (« Bleu ciel (île flottante) �
 - **Thème (toute l'interface)** : fond bleu nuit #0E2A5C → #1A4C9C, verre bleu marine translucide, texte blanc et bleu clair #B9D3F0, secondaire cyan #3FD0FF / #A6E9FF, vert principal #2BD46A (profond #138A43, lumineux #6CFF9A). Bouton JOUER vert #3BE36B → #14B84A, bordure #B6FFC9, lueur verte. L'or reste pour les étoiles et les Éclats.
 - **Logo** : LOOMA en blanc avec ombre bleu nuit, anneau cyan incliné autour du second O avec une étincelle qui fait le tour, pousse verte lumineuse qui se balance, slogan encadré de deux traits.
 - Aucune fonction retirée : équipe, onglets, écran Test, niveaux et progression inchangés. Pas de boutique (jeu gratuit).
+- **Finition (15/12)** : barre d'onglets, pastilles des personnages à retrouver et cartes bloquées passent du vert sombre au bleu marine, pour que tout l'écran suive le thème bleu ciel.
 - Fichiers : UI/LoomaApp.cs, UI/LoomaMapProps.cs, UI/LoomaAppUI.cs, UI/Theme/LoomaTheme.cs, UI/Theme/LoomaUIKit.cs.
 - Visuels provisoires, à valider par Elie sur téléphone. Aucune référence de l'Art Bible modifiée.
 

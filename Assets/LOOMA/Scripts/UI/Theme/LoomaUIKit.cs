@@ -101,7 +101,7 @@ namespace Looma
                 case Surface.Selected: return LoomaUITextures.Panel(rad, new Color(63f / 255f, 208f / 255f, 255f / 255f, 0.28f), new Color(63f / 255f, 160f / 255f, 255f / 255f, 0.20f), LoomaTheme.SecondaryLight, 1.4f * LoomaTheme.K, 0.06f);
                 // carte « verre » très légère : blanc 6 %, bordure blanche 14 %
                 case Surface.Card: return LoomaUITextures.Panel(rad, new Color(1f, 1f, 1f, 0.075f), new Color(1f, 1f, 1f, 0.05f), LoomaTheme.Border, 1f * LoomaTheme.K, 0.03f);
-                case Surface.Locked: return LoomaUITextures.Panel(rad, new Color(0.24f, 0.27f, 0.26f, 0.82f), new Color(0.12f, 0.14f, 0.14f, 0.88f), new Color(1f, 1f, 1f, 0.12f), 1.2f * LoomaTheme.K, 0.04f);
+                case Surface.Locked: return LoomaUITextures.Panel(rad, new Color(0.24f, 0.28f, 0.36f, 0.82f), new Color(0.12f, 0.15f, 0.22f, 0.88f), new Color(1f, 1f, 1f, 0.12f), 1.2f * LoomaTheme.K, 0.04f);
                 case Surface.Light: return LoomaUITextures.Panel(rad, new Color(0.97f, 1f, 0.98f, 0.96f), new Color(0.86f, 0.95f, 0.91f, 0.96f), new Color(1f, 1f, 1f, 0.9f), 1.2f * LoomaTheme.K, 0f);
                 case Surface.Gold: return LoomaUITextures.Panel(rad, LoomaTheme.Sun, LoomaTheme.Accent, new Color(1f, 1f, 1f, 0.6f), 1.4f * LoomaTheme.K, 0.2f);
                 default: return LoomaUITextures.Panel(rad, LoomaTheme.SurfaceTop, LoomaTheme.SurfaceBottom, LoomaTheme.Border, 1.2f * LoomaTheme.K, 0.08f);

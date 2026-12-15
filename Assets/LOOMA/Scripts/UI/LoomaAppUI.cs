@@ -341,7 +341,7 @@ namespace Looma
             var bar = new Rect(safe.x, safe.yMax - TabBarHeight, safe.width, TabBarHeight + (UnityEngine.Screen.height - safe.yMax));
             int rad = K.Rad(26f);
             K.Shadow(bar, 26f, 0.3f);
-            K.Slice(bar, LoomaUITextures.Panel(rad, new Color(0.08f, 0.24f, 0.21f, 0.92f), new Color(0.03f, 0.12f, 0.10f, 0.96f), LoomaTheme.Border, 1.2f * T.K, 0.06f), rad + 2);
+            K.Slice(bar, LoomaUITextures.Panel(rad, new Color(0.09f, 0.22f, 0.46f, 0.92f), new Color(0.04f, 0.11f, 0.27f, 0.96f), LoomaTheme.Border, 1.2f * T.K, 0.06f), rad + 2);
             var tabs = new[] { (Page.Home, Icon.Home, "home"), (Page.Worlds, Icon.Compass, "worlds"), (Page.Team, Icon.People, "team"), (Page.Notebook, Icon.Book, "notebook"), (Page.Profile, Icon.ProfileCircle, "profile") };
             float w = Mathf.Min(bar.width, T.U(T.MaxColumn)), x0 = bar.center.x - w * 0.5f, tw = w / tabs.Length;
             int active = 0;
@@ -547,7 +547,7 @@ namespace Looma
                 float bd = T.U(20f);
                 var badge = new Rect(rr.xMax - bd * 0.85f, rr.yMax - bd * 0.85f, bd, bd);
                 K.Tex(K.Grow(badge, T.U(2f)), LoomaUITextures.Disc(), T.Background);
-                K.Tex(badge, LoomaUITextures.Disc(), won ? T.Primary : T.Hex(0x1E3F39));
+                K.Tex(badge, LoomaUITextures.Disc(), won ? T.Primary : T.Hex(0x1E3A6B));
                 if (won) K.IconAt(K.Scale(badge, 0.6f), Icon.Check, Color.white);
                 else K.Text(badge, "?", T.SizeCaption, K.Weight.Bold, T.Text, TextAnchor.MiddleCenter);
             }
