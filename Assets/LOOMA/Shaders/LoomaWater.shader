@@ -101,21 +101,27 @@ Shader "LOOMA/Water"
                 Light L = GetMainLight(TransformWorldToShadowCoord(p));
                 half shadow = L.shadowAttenuation;
                 float3 H = normalize(L.direction + V);
-                half spec = pow(saturate(dot(n, H)), _SpecPower) * 2.5 * shadow;
+                half spec = pow(saturate(dot(n, H)), _SpecPower) * 1.3 * shadow;
+                // petites étincelles de soleil sur les rides (fines, jamais de grande tache blanche)
+                float2 gq = p.xz * _DetailScale * 3.1;
+                float3 ng = normalize(n + float3(sin(gq.x + t * 2.3) * cos(gq.y * 1.3 - t * 1.9), 0.0, cos(gq.y + t * 2.1) * sin(gq.x * 0.8 + t * 1.7)) * 0.18);
+                half glint = pow(saturate(dot(ng, H)), 900.0) * 2.2 * shadow;
 
                 half3 col = baseCol.rgb * lerp(0.75, 1.05, saturate(dot(n, L.direction)));
                 col *= lerp(0.72, 1.0, shadow);
                 col = lerp(col, _SkyColor.rgb, fres * 0.6);
-                col += spec * L.color;
+                col += (spec + glint) * L.color;
 
                 // Écume : bord de la rive + crêtes des vagues
-                half foamNoise = sin(p.x * 7.1 + t * 1.1) * sin(p.z * 6.3 - t * 0.9) * 0.5 + 0.5;
-                half shoreFoam = saturate(shore * (0.6 + 0.6 * foamNoise) - 0.3);
-                half crest = saturate(height * 8.0 - 0.35);
+                // Écume en dentelle : une bande fine contre la rive, découpée par un motif qui bouge doucement
+                half band = saturate((shore - 0.45) * 2.0);
+                half lace = saturate(sin(p.x * 13.0 + t * 0.8 + sin(p.z * 9.0)) * sin(p.z * 11.0 - t * 0.7 + sin(p.x * 7.0)) * 1.6 + 0.25);
+                half shoreFoam = band * lace * 0.85;
+                half crest = saturate(height * 6.0 - 0.45);
                 half foam = saturate(shoreFoam + crest);
-                col = lerp(col, _FoamColor.rgb, foam * 0.8);
+                col = lerp(col, _FoamColor.rgb, foam * 0.75);
 
-                half alpha = saturate(baseCol.a + fres * 0.35 + foam * 0.6 + spec);
+                half alpha = saturate(baseCol.a + fres * 0.35 + foam * 0.55 + (spec + glint) * 0.5);
                 col = MixFog(col, i.fogFactor);
                 return half4(col, alpha);
             }

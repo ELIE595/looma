@@ -1,7 +1,7 @@
 // LOOMA — sol texturé : 5 textures scannées CC0 mélangées (herbe, terre forestière, mousse, galets, vase).
 // Projection monde (XZ), poids des couches dans la couleur de sommet : R = terre, G = mousse, B = galets,
 // A = vase ; herbe = le reste. Mélange par hauteur (luminance) pour des transitions naturelles,
-// variation à grande échelle contre la répétition, caustiques sous l'eau. Même éclairage que LOOMA/StylizedLit.
+// variation à grande échelle contre la répétition, caustiques fines sous l'eau, herbe dorée / émeraude, berge mouillée. Même éclairage que LOOMA/StylizedLit.
 Shader "LOOMA/Terrain"
 {
     Properties
@@ -72,14 +72,52 @@ Shader "LOOMA/Terrain"
                 return o;
             }
 
+            // Caustiques : réseau fin de lignes lumineuses (bords de cellules de Voronoï animées), deux couches.
+            // Remplace l'ancien motif en sinus, trop large, qui faisait de grosses taches blanches au fond de l'eau.
+            float2 LoomaHash2(float2 q)
+            {
+                q = float2(dot(q, float2(127.1, 311.7)), dot(q, float2(269.5, 183.3)));
+                return frac(sin(q) * 43758.5453);
+            }
+
+            half CausticLayer(float2 uv, float t)
+            {
+                float2 ci = floor(uv);
+                float2 cf = frac(uv);
+                float d1 = 8.0, d2 = 8.0;
+                [unroll] for (int y = -1; y <= 1; y++)
+                [unroll] for (int x = -1; x <= 1; x++)
+                {
+                    float2 g = float2(x, y);
+                    float2 o = 0.5 + 0.45 * sin(t + 6.2831 * LoomaHash2(ci + g));
+                    float d = length(g + o - cf);
+                    if (d < d1) { d2 = d1; d1 = d; }
+                    else if (d < d2) { d2 = d; }
+                }
+                return 1.0 - smoothstep(0.0, 0.14, d2 - d1);
+            }
+
             half Caustics(float3 p)
             {
                 float t = _Time.y;
-                float2 uv = p.xz * 1.7;
-                float a = sin(uv.x + t * 0.9 + sin(uv.y * 1.3 + t * 0.7));
-                float b = sin(uv.y * 1.1 - t * 0.8 + sin(uv.x * 1.7 - t * 0.6));
-                float lines = saturate(1.0 - abs(a + b) * 1.4);
-                return lines * lines * lines;
+                float2 uv = p.xz * 2.4;
+                half a = CausticLayer(uv + float2(t * 0.06, 0.0), t * 0.55);
+                half b = CausticLayer(uv * 1.35 + float2(3.7, -t * 0.05), t * 0.45 + 1.7);
+                half c = saturate(a * 0.6 + b * 0.45);
+                return c * c;
+            }
+
+            // Bruit de valeur lisse (variations de teinte de l'herbe à grande échelle)
+            half LoomaVNoise(float2 q)
+            {
+                float2 qi = floor(q);
+                float2 qf = frac(q);
+                qf = qf * qf * (3.0 - 2.0 * qf);
+                half a = LoomaHash2(qi).x;
+                half b = LoomaHash2(qi + float2(1.0, 0.0)).x;
+                half c = LoomaHash2(qi + float2(0.0, 1.0)).x;
+                half d = LoomaHash2(qi + float2(1.0, 1.0)).x;
+                return lerp(lerp(a, b, qf.x), lerp(c, d, qf.x), qf.y);
             }
 
             half Luma(half3 c) { return dot(c, half3(0.3, 0.59, 0.11)); }
@@ -90,6 +128,13 @@ Shader "LOOMA/Terrain"
                 // rotation légère par couche : les motifs ne s'alignent pas
                 float2 uv2 = float2(uv.x * 0.8 - uv.y * 0.6, uv.x * 0.6 + uv.y * 0.8) * 1.15;
                 half3 grass = SAMPLE_TEXTURE2D(_GrassMap, sampler_GrassMap, uv).rgb * _GrassTint.rgb;
+                // Herbe vivante : un peu moins saturée, zones dorées (herbe sèche au soleil) et zones émeraude profond
+                grass = lerp(Luma(grass).xxx, grass, 0.86);
+                half tone = LoomaVNoise(i.positionWS.xz * 0.16) * 0.65 + LoomaVNoise(i.positionWS.xz * 0.47 + 17.0) * 0.35;
+                half dry = smoothstep(0.56, 0.86, tone);
+                half lush = smoothstep(0.44, 0.16, tone);
+                grass = lerp(grass, grass * half3(1.16, 1.0, 0.62) + half3(0.025, 0.018, 0.0), dry * 0.6);
+                grass *= lerp(half3(1.0, 1.0, 1.0), half3(0.74, 0.9, 0.8), lush * 0.65);
                 half3 soil = SAMPLE_TEXTURE2D(_SoilMap, sampler_GrassMap, uv2).rgb;
                 half3 moss = SAMPLE_TEXTURE2D(_MossMap, sampler_GrassMap, uv * 1.3).rgb;
                 half3 pebble = SAMPLE_TEXTURE2D(_PebbleMap, sampler_GrassMap, uv * 1.6).rgb;
@@ -111,6 +156,10 @@ Shader "LOOMA/Terrain"
                 half macro = SAMPLE_TEXTURE2D(_GrassMap, sampler_GrassMap, i.positionWS.xz * 0.045).g;
                 albedo *= lerp(0.82, 1.18, saturate(macro * 1.6 - 0.2));
 
+                // Berge mouillée : la terre fonce juste au-dessus de l'eau
+                half wet = 1.0 - smoothstep(0.0, 0.28, i.positionWS.y - _WaterLevel);
+                albedo *= lerp(1.0, 0.7, wet * step(_WaterLevel, i.positionWS.y));
+
                 float3 n = normalize(i.normalWS);
                 float4 shadowCoord = TransformWorldToShadowCoord(i.positionWS);
                 Light light = GetMainLight(shadowCoord);
@@ -124,7 +173,9 @@ Shader "LOOMA/Terrain"
                 {
                     half under = saturate(depth / 1.5);
                     col = lerp(col, col * half3(0.55, 0.85, 0.85), under * 0.6);
-                    col += Caustics(i.positionWS) * _CausticStrength * (1.0 - under * 0.6) * light.color * shadow;
+                    // pas de caustiques dans les tout petits fonds (évite les plaques blanches sur les gués et les rapides)
+                    half shallow = smoothstep(0.05, 0.3, depth);
+                    col += Caustics(i.positionWS) * _CausticStrength * shallow * (1.0 - under * 0.65) * light.color * shadow;
                 }
                 col = MixFog(col, i.fogFactor);
                 return half4(col, 1.0);
