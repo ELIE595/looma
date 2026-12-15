@@ -1,5 +1,23 @@
 # LOOMA — journal des changements visuels
 
+## 2026-12-15 — Les 21 autres personnages en 3D (tous les joueurs)
+
+- **Quoi :** demande d'Elie « Fais le pour tout les joueurs aussi » et « Trouve d'autres moyens pour finir les personnages ».
+  Les services gratuits en ligne ne donnaient qu'un personnage par jour : Hunyuan3D-2mini (turbo, open source, gratuit)
+  tourne maintenant sur notre serveur de travail, environ 3 min par personnage. Les 21 personnages restants sont faits :
+  Annette, Nora, Leya, Kassy, Keys, Hadassa, Tegra, Kelly, Nima (CHR_02 à CHR_10) et Dimerss, Van, Berry, Denver,
+  Kenan, Emogie, Emile, Alea, Kevin, Benji, Franck, Kira (CHR_12 à CHR_23). Même chaîne qu'Inova : texture peinte
+  depuis la planche (face + dos), 15 000 triangles, 1,75 m, squelette 19 os aux noms Unity.
+- **Animations :** les bras de ces modèles sont collés au corps ; quand ils bougeaient, les manches se déchiraient.
+  Idle / Wave / Cheer animent maintenant la tête, le bassin (tout le corps se balance d'un bloc) et de petits sauts.
+  Bras immobiles : aucune déchirure. Les vrais gestes de bras viendront avec les modèles de l'artiste 3D.
+- **Limites connues :** côtés du corps un peu étirés (projection de face) ; petites taches sombres sur Kelly et Nima ;
+  filles et garçons à la même taille (1,75 m).
+- **Fichiers :** `Resources/Characters/Models/CHR_02…CHR_10.fbx`, `CHR_12…CHR_23.fbx` (nouveaux), `LOOMA_ASSET_MANIFEST.json`,
+  `Tools/Blender/looma_character_rig.py` (couture bras / corps lissée, animations sans bras), `looma_render_anim.py`,
+  `docs/PERSONNAGES_3D.md`. Inova et Stony inchangés.
+- **Cohérence :** tenues, couleurs et coiffures de la planche CHR_01 à CHR_23. Statut concept_review, à valider par Elie.
+
 ## v1.2 — 15/12/2026 — « Va chercher ! » : les personnages courent montrer l'animal introuvable (concept_review)
 
 Demande d'Elie : « tu peux demander aux personnages d'aller chercher l'objet que tu trouves pas, de petits avatars qui courent et qui iront chercher et montrer ».
