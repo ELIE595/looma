@@ -62,6 +62,8 @@ namespace Looma
         /// <summary>Meilleur score d'un niveau (Éclats de la meilleure partie), 0 s'il n'a jamais été réussi.</summary>
         public static int BestShards(string universe, int number) => Record(LoomaLayout.IdFor(universe, number), false)?.shards ?? 0;
         /// <summary>Total des étoiles gagnées dans tout le jeu (sert au niveau du joueur affiché sur l'accueil).</summary>
+        /// <summary>Nombre de niveaux réussis (au moins une étoile).</summary>
+        public static int CompletedLevels { get { int n = 0; foreach (var r in Data.levels) if (r.stars > 0) n++; return n; } }
         public static int TotalStars { get { int n = 0; foreach (var r in Data.levels) n += r.stars; return n; } }
         public static int SpeciesCount => Data.species.Count;
 
