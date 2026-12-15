@@ -1999,6 +1999,405 @@
    "source": "forme générée par Hunyuan3D-2 (image vers 3D, Hugging Face, gratuit) depuis la planche CHR_01 ; texture projetée avec Tools/Blender/looma_texture_from_planche.py + looma_project_texture.py",
    "rig": "squelette automatique LOOMA (19 os, noms Unity), bras décollés du corps, animations Idle / Wave / Cheer (Tools/Blender/looma_character_rig.py)",
    "date": "2026-12-15"
+  },
+  {
+   "nom": "CHR_02_Annette",
+   "categorie": "personnage",
+   "phase": 1,
+   "fichier": "../Resources/Characters/Models/CHR_02.fbx",
+   "triangles_lod0": 14999,
+   "dimensions_m": [
+    0.63,
+    0.36,
+    1.75
+   ],
+   "textures": [
+    "texture couleur 1024 px intégrée au FBX, peinte d'après la planche (face + dos)"
+   ],
+   "statut": "provisoire — non approuvé (concept_review)",
+   "source": "forme générée par Hunyuan3D-2mini turbo (gratuit, open source, lancé sur notre serveur de travail) depuis la planche CHR_02 ; texture projetée avec Tools/Blender/looma_texture_from_planche.py + looma_project_texture.py",
+   "rig": "squelette automatique LOOMA (19 os, noms Unity), animations Idle / Wave / Cheer « langage du corps » (Tools/Blender/looma_character_rig.py)",
+   "date": "2026-12-15"
+  },
+  {
+   "nom": "CHR_03_Nora",
+   "categorie": "personnage",
+   "phase": 1,
+   "fichier": "../Resources/Characters/Models/CHR_03.fbx",
+   "triangles_lod0": 15000,
+   "dimensions_m": [
+    0.63,
+    0.35,
+    1.75
+   ],
+   "textures": [
+    "texture couleur 1024 px intégrée au FBX, peinte d'après la planche (face + dos)"
+   ],
+   "statut": "provisoire — non approuvé (concept_review)",
+   "source": "forme générée par Hunyuan3D-2mini turbo (gratuit, open source, lancé sur notre serveur de travail) depuis la planche CHR_03 ; texture projetée avec Tools/Blender/looma_texture_from_planche.py + looma_project_texture.py",
+   "rig": "squelette automatique LOOMA (19 os, noms Unity), animations Idle / Wave / Cheer « langage du corps » (Tools/Blender/looma_character_rig.py)",
+   "date": "2026-12-15"
+  },
+  {
+   "nom": "CHR_04_Leya",
+   "categorie": "personnage",
+   "phase": 1,
+   "fichier": "../Resources/Characters/Models/CHR_04.fbx",
+   "triangles_lod0": 14999,
+   "dimensions_m": [
+    0.56,
+    0.32,
+    1.75
+   ],
+   "textures": [
+    "texture couleur 1024 px intégrée au FBX, peinte d'après la planche (face + dos)"
+   ],
+   "statut": "provisoire — non approuvé (concept_review)",
+   "source": "forme générée par Hunyuan3D-2mini turbo (gratuit, open source, lancé sur notre serveur de travail) depuis la planche CHR_04 ; texture projetée avec Tools/Blender/looma_texture_from_planche.py + looma_project_texture.py",
+   "rig": "squelette automatique LOOMA (19 os, noms Unity), animations Idle / Wave / Cheer « langage du corps » (Tools/Blender/looma_character_rig.py)",
+   "date": "2026-12-15"
+  },
+  {
+   "nom": "CHR_05_Kassy",
+   "categorie": "personnage",
+   "phase": 1,
+   "fichier": "../Resources/Characters/Models/CHR_05.fbx",
+   "triangles_lod0": 15000,
+   "dimensions_m": [
+    0.6,
+    0.34,
+    1.75
+   ],
+   "textures": [
+    "texture couleur 1024 px intégrée au FBX, peinte d'après la planche (face + dos)"
+   ],
+   "statut": "provisoire — non approuvé (concept_review)",
+   "source": "forme générée par Hunyuan3D-2mini turbo (gratuit, open source, lancé sur notre serveur de travail) depuis la planche CHR_05 ; texture projetée avec Tools/Blender/looma_texture_from_planche.py + looma_project_texture.py",
+   "rig": "squelette automatique LOOMA (19 os, noms Unity), animations Idle / Wave / Cheer « langage du corps » (Tools/Blender/looma_character_rig.py)",
+   "date": "2026-12-15"
+  },
+  {
+   "nom": "CHR_06_Keys",
+   "categorie": "personnage",
+   "phase": 1,
+   "fichier": "../Resources/Characters/Models/CHR_06.fbx",
+   "triangles_lod0": 15000,
+   "dimensions_m": [
+    0.6,
+    0.36,
+    1.75
+   ],
+   "textures": [
+    "texture couleur 1024 px intégrée au FBX, peinte d'après la planche (face + dos)"
+   ],
+   "statut": "provisoire — non approuvé (concept_review)",
+   "source": "forme générée par Hunyuan3D-2mini turbo (gratuit, open source, lancé sur notre serveur de travail) depuis la planche CHR_06 ; texture projetée avec Tools/Blender/looma_texture_from_planche.py + looma_project_texture.py",
+   "rig": "squelette automatique LOOMA (19 os, noms Unity), animations Idle / Wave / Cheer « langage du corps » (Tools/Blender/looma_character_rig.py)",
+   "date": "2026-12-15"
+  },
+  {
+   "nom": "CHR_07_Hadassa",
+   "categorie": "personnage",
+   "phase": 1,
+   "fichier": "../Resources/Characters/Models/CHR_07.fbx",
+   "triangles_lod0": 15000,
+   "dimensions_m": [
+    0.59,
+    0.32,
+    1.75
+   ],
+   "textures": [
+    "texture couleur 1024 px intégrée au FBX, peinte d'après la planche (face + dos)"
+   ],
+   "statut": "provisoire — non approuvé (concept_review)",
+   "source": "forme générée par Hunyuan3D-2mini turbo (gratuit, open source, lancé sur notre serveur de travail) depuis la planche CHR_07 ; texture projetée avec Tools/Blender/looma_texture_from_planche.py + looma_project_texture.py",
+   "rig": "squelette automatique LOOMA (19 os, noms Unity), animations Idle / Wave / Cheer « langage du corps » (Tools/Blender/looma_character_rig.py)",
+   "date": "2026-12-15"
+  },
+  {
+   "nom": "CHR_08_Tegra",
+   "categorie": "personnage",
+   "phase": 1,
+   "fichier": "../Resources/Characters/Models/CHR_08.fbx",
+   "triangles_lod0": 14999,
+   "dimensions_m": [
+    0.61,
+    0.38,
+    1.75
+   ],
+   "textures": [
+    "texture couleur 1024 px intégrée au FBX, peinte d'après la planche (face + dos)"
+   ],
+   "statut": "provisoire — non approuvé (concept_review)",
+   "source": "forme générée par Hunyuan3D-2mini turbo (gratuit, open source, lancé sur notre serveur de travail) depuis la planche CHR_08 ; texture projetée avec Tools/Blender/looma_texture_from_planche.py + looma_project_texture.py",
+   "rig": "squelette automatique LOOMA (19 os, noms Unity), animations Idle / Wave / Cheer « langage du corps » (Tools/Blender/looma_character_rig.py)",
+   "date": "2026-12-15"
+  },
+  {
+   "nom": "CHR_09_Kelly",
+   "categorie": "personnage",
+   "phase": 1,
+   "fichier": "../Resources/Characters/Models/CHR_09.fbx",
+   "triangles_lod0": 14999,
+   "dimensions_m": [
+    0.59,
+    0.39,
+    1.75
+   ],
+   "textures": [
+    "texture couleur 1024 px intégrée au FBX, peinte d'après la planche (face + dos)"
+   ],
+   "statut": "provisoire — non approuvé (concept_review)",
+   "source": "forme générée par Hunyuan3D-2mini turbo (gratuit, open source, lancé sur notre serveur de travail) depuis la planche CHR_09 ; texture projetée avec Tools/Blender/looma_texture_from_planche.py + looma_project_texture.py",
+   "rig": "squelette automatique LOOMA (19 os, noms Unity), animations Idle / Wave / Cheer « langage du corps » (Tools/Blender/looma_character_rig.py)",
+   "date": "2026-12-15"
+  },
+  {
+   "nom": "CHR_10_Nima",
+   "categorie": "personnage",
+   "phase": 1,
+   "fichier": "../Resources/Characters/Models/CHR_10.fbx",
+   "triangles_lod0": 15000,
+   "dimensions_m": [
+    0.58,
+    0.42,
+    1.75
+   ],
+   "textures": [
+    "texture couleur 1024 px intégrée au FBX, peinte d'après la planche (face + dos)"
+   ],
+   "statut": "provisoire — non approuvé (concept_review)",
+   "source": "forme générée par Hunyuan3D-2mini turbo (gratuit, open source, lancé sur notre serveur de travail) depuis la planche CHR_10 ; texture projetée avec Tools/Blender/looma_texture_from_planche.py + looma_project_texture.py",
+   "rig": "squelette automatique LOOMA (19 os, noms Unity), animations Idle / Wave / Cheer « langage du corps » (Tools/Blender/looma_character_rig.py)",
+   "date": "2026-12-15"
+  },
+  {
+   "nom": "CHR_12_Dimerss",
+   "categorie": "personnage",
+   "phase": 1,
+   "fichier": "../Resources/Characters/Models/CHR_12.fbx",
+   "triangles_lod0": 15000,
+   "dimensions_m": [
+    0.61,
+    0.35,
+    1.75
+   ],
+   "textures": [
+    "texture couleur 1024 px intégrée au FBX, peinte d'après la planche (face + dos)"
+   ],
+   "statut": "provisoire — non approuvé (concept_review)",
+   "source": "forme générée par Hunyuan3D-2mini turbo (gratuit, open source, lancé sur notre serveur de travail) depuis la planche CHR_12 ; texture projetée avec Tools/Blender/looma_texture_from_planche.py + looma_project_texture.py",
+   "rig": "squelette automatique LOOMA (19 os, noms Unity), animations Idle / Wave / Cheer « langage du corps » (Tools/Blender/looma_character_rig.py)",
+   "date": "2026-12-15"
+  },
+  {
+   "nom": "CHR_13_Van",
+   "categorie": "personnage",
+   "phase": 1,
+   "fichier": "../Resources/Characters/Models/CHR_13.fbx",
+   "triangles_lod0": 14999,
+   "dimensions_m": [
+    0.6,
+    0.32,
+    1.75
+   ],
+   "textures": [
+    "texture couleur 1024 px intégrée au FBX, peinte d'après la planche (face + dos)"
+   ],
+   "statut": "provisoire — non approuvé (concept_review)",
+   "source": "forme générée par Hunyuan3D-2mini turbo (gratuit, open source, lancé sur notre serveur de travail) depuis la planche CHR_13 ; texture projetée avec Tools/Blender/looma_texture_from_planche.py + looma_project_texture.py",
+   "rig": "squelette automatique LOOMA (19 os, noms Unity), animations Idle / Wave / Cheer « langage du corps » (Tools/Blender/looma_character_rig.py)",
+   "date": "2026-12-15"
+  },
+  {
+   "nom": "CHR_14_Berry",
+   "categorie": "personnage",
+   "phase": 1,
+   "fichier": "../Resources/Characters/Models/CHR_14.fbx",
+   "triangles_lod0": 15000,
+   "dimensions_m": [
+    0.56,
+    0.31,
+    1.75
+   ],
+   "textures": [
+    "texture couleur 1024 px intégrée au FBX, peinte d'après la planche (face + dos)"
+   ],
+   "statut": "provisoire — non approuvé (concept_review)",
+   "source": "forme générée par Hunyuan3D-2mini turbo (gratuit, open source, lancé sur notre serveur de travail) depuis la planche CHR_14 ; texture projetée avec Tools/Blender/looma_texture_from_planche.py + looma_project_texture.py",
+   "rig": "squelette automatique LOOMA (19 os, noms Unity), animations Idle / Wave / Cheer « langage du corps » (Tools/Blender/looma_character_rig.py)",
+   "date": "2026-12-15"
+  },
+  {
+   "nom": "CHR_15_Denver",
+   "categorie": "personnage",
+   "phase": 1,
+   "fichier": "../Resources/Characters/Models/CHR_15.fbx",
+   "triangles_lod0": 14999,
+   "dimensions_m": [
+    0.6,
+    0.36,
+    1.75
+   ],
+   "textures": [
+    "texture couleur 1024 px intégrée au FBX, peinte d'après la planche (face + dos)"
+   ],
+   "statut": "provisoire — non approuvé (concept_review)",
+   "source": "forme générée par Hunyuan3D-2mini turbo (gratuit, open source, lancé sur notre serveur de travail) depuis la planche CHR_15 ; texture projetée avec Tools/Blender/looma_texture_from_planche.py + looma_project_texture.py",
+   "rig": "squelette automatique LOOMA (19 os, noms Unity), animations Idle / Wave / Cheer « langage du corps » (Tools/Blender/looma_character_rig.py)",
+   "date": "2026-12-15"
+  },
+  {
+   "nom": "CHR_16_Kenan",
+   "categorie": "personnage",
+   "phase": 1,
+   "fichier": "../Resources/Characters/Models/CHR_16.fbx",
+   "triangles_lod0": 14999,
+   "dimensions_m": [
+    0.57,
+    0.3,
+    1.75
+   ],
+   "textures": [
+    "texture couleur 1024 px intégrée au FBX, peinte d'après la planche (face + dos)"
+   ],
+   "statut": "provisoire — non approuvé (concept_review)",
+   "source": "forme générée par Hunyuan3D-2mini turbo (gratuit, open source, lancé sur notre serveur de travail) depuis la planche CHR_16 ; texture projetée avec Tools/Blender/looma_texture_from_planche.py + looma_project_texture.py",
+   "rig": "squelette automatique LOOMA (19 os, noms Unity), animations Idle / Wave / Cheer « langage du corps » (Tools/Blender/looma_character_rig.py)",
+   "date": "2026-12-15"
+  },
+  {
+   "nom": "CHR_17_Emogie",
+   "categorie": "personnage",
+   "phase": 1,
+   "fichier": "../Resources/Characters/Models/CHR_17.fbx",
+   "triangles_lod0": 15000,
+   "dimensions_m": [
+    0.59,
+    0.32,
+    1.75
+   ],
+   "textures": [
+    "texture couleur 1024 px intégrée au FBX, peinte d'après la planche (face + dos)"
+   ],
+   "statut": "provisoire — non approuvé (concept_review)",
+   "source": "forme générée par Hunyuan3D-2mini turbo (gratuit, open source, lancé sur notre serveur de travail) depuis la planche CHR_17 ; texture projetée avec Tools/Blender/looma_texture_from_planche.py + looma_project_texture.py",
+   "rig": "squelette automatique LOOMA (19 os, noms Unity), animations Idle / Wave / Cheer « langage du corps » (Tools/Blender/looma_character_rig.py)",
+   "date": "2026-12-15"
+  },
+  {
+   "nom": "CHR_18_Emile",
+   "categorie": "personnage",
+   "phase": 1,
+   "fichier": "../Resources/Characters/Models/CHR_18.fbx",
+   "triangles_lod0": 14999,
+   "dimensions_m": [
+    0.55,
+    0.29,
+    1.75
+   ],
+   "textures": [
+    "texture couleur 1024 px intégrée au FBX, peinte d'après la planche (face + dos)"
+   ],
+   "statut": "provisoire — non approuvé (concept_review)",
+   "source": "forme générée par Hunyuan3D-2mini turbo (gratuit, open source, lancé sur notre serveur de travail) depuis la planche CHR_18 ; texture projetée avec Tools/Blender/looma_texture_from_planche.py + looma_project_texture.py",
+   "rig": "squelette automatique LOOMA (19 os, noms Unity), animations Idle / Wave / Cheer « langage du corps » (Tools/Blender/looma_character_rig.py)",
+   "date": "2026-12-15"
+  },
+  {
+   "nom": "CHR_19_Alea",
+   "categorie": "personnage",
+   "phase": 1,
+   "fichier": "../Resources/Characters/Models/CHR_19.fbx",
+   "triangles_lod0": 15000,
+   "dimensions_m": [
+    0.56,
+    0.3,
+    1.75
+   ],
+   "textures": [
+    "texture couleur 1024 px intégrée au FBX, peinte d'après la planche (face + dos)"
+   ],
+   "statut": "provisoire — non approuvé (concept_review)",
+   "source": "forme générée par Hunyuan3D-2mini turbo (gratuit, open source, lancé sur notre serveur de travail) depuis la planche CHR_19 ; texture projetée avec Tools/Blender/looma_texture_from_planche.py + looma_project_texture.py",
+   "rig": "squelette automatique LOOMA (19 os, noms Unity), animations Idle / Wave / Cheer « langage du corps » (Tools/Blender/looma_character_rig.py)",
+   "date": "2026-12-15"
+  },
+  {
+   "nom": "CHR_20_Kevin",
+   "categorie": "personnage",
+   "phase": 1,
+   "fichier": "../Resources/Characters/Models/CHR_20.fbx",
+   "triangles_lod0": 15000,
+   "dimensions_m": [
+    0.61,
+    0.33,
+    1.75
+   ],
+   "textures": [
+    "texture couleur 1024 px intégrée au FBX, peinte d'après la planche (face + dos)"
+   ],
+   "statut": "provisoire — non approuvé (concept_review)",
+   "source": "forme générée par Hunyuan3D-2mini turbo (gratuit, open source, lancé sur notre serveur de travail) depuis la planche CHR_20 ; texture projetée avec Tools/Blender/looma_texture_from_planche.py + looma_project_texture.py",
+   "rig": "squelette automatique LOOMA (19 os, noms Unity), animations Idle / Wave / Cheer « langage du corps » (Tools/Blender/looma_character_rig.py)",
+   "date": "2026-12-15"
+  },
+  {
+   "nom": "CHR_21_Benji",
+   "categorie": "personnage",
+   "phase": 1,
+   "fichier": "../Resources/Characters/Models/CHR_21.fbx",
+   "triangles_lod0": 15000,
+   "dimensions_m": [
+    0.59,
+    0.3,
+    1.75
+   ],
+   "textures": [
+    "texture couleur 1024 px intégrée au FBX, peinte d'après la planche (face + dos)"
+   ],
+   "statut": "provisoire — non approuvé (concept_review)",
+   "source": "forme générée par Hunyuan3D-2mini turbo (gratuit, open source, lancé sur notre serveur de travail) depuis la planche CHR_21 ; texture projetée avec Tools/Blender/looma_texture_from_planche.py + looma_project_texture.py",
+   "rig": "squelette automatique LOOMA (19 os, noms Unity), animations Idle / Wave / Cheer « langage du corps » (Tools/Blender/looma_character_rig.py)",
+   "date": "2026-12-15"
+  },
+  {
+   "nom": "CHR_22_Franck",
+   "categorie": "personnage",
+   "phase": 1,
+   "fichier": "../Resources/Characters/Models/CHR_22.fbx",
+   "triangles_lod0": 15000,
+   "dimensions_m": [
+    0.57,
+    0.32,
+    1.75
+   ],
+   "textures": [
+    "texture couleur 1024 px intégrée au FBX, peinte d'après la planche (face + dos)"
+   ],
+   "statut": "provisoire — non approuvé (concept_review)",
+   "source": "forme générée par Hunyuan3D-2mini turbo (gratuit, open source, lancé sur notre serveur de travail) depuis la planche CHR_22 ; texture projetée avec Tools/Blender/looma_texture_from_planche.py + looma_project_texture.py",
+   "rig": "squelette automatique LOOMA (19 os, noms Unity), animations Idle / Wave / Cheer « langage du corps » (Tools/Blender/looma_character_rig.py)",
+   "date": "2026-12-15"
+  },
+  {
+   "nom": "CHR_23_Kira",
+   "categorie": "personnage",
+   "phase": 1,
+   "fichier": "../Resources/Characters/Models/CHR_23.fbx",
+   "triangles_lod0": 14999,
+   "dimensions_m": [
+    0.57,
+    0.31,
+    1.75
+   ],
+   "textures": [
+    "texture couleur 1024 px intégrée au FBX, peinte d'après la planche (face + dos)"
+   ],
+   "statut": "provisoire — non approuvé (concept_review)",
+   "source": "forme générée par Hunyuan3D-2mini turbo (gratuit, open source, lancé sur notre serveur de travail) depuis la planche CHR_23 ; texture projetée avec Tools/Blender/looma_texture_from_planche.py + looma_project_texture.py",
+   "rig": "squelette automatique LOOMA (19 os, noms Unity), animations Idle / Wave / Cheer « langage du corps » (Tools/Blender/looma_character_rig.py)",
+   "date": "2026-12-15"
   }
  ]
 }

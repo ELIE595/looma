@@ -74,6 +74,13 @@ while z<ztop:
             if xs and xs[i]>max(0.45*xs[-1],shx*1.12) and g>=0.006*H and (best is None or g>best[0]): best=(g,(xs[i]+xs[i+1])/2)
         bands[(round(z,4),sg)]=best[1] if best else None
     z+=step
+# lissage : médiane sur 3 tranches voisines (les tranches fines d'un maillage réduit sont bruitées)
+for sg_ in (1,-1):
+    ks=sorted(k for k in bands if k[1]==sg_)
+    vals={k:bands[k] for k in ks}
+    for i,k in enumerate(ks):
+        win=[vals[ks[j]] for j in range(max(0,i-1),min(len(ks),i+2)) if vals[ks[j]] is not None]
+        if vals[k] is not None and len(win)>=2: bands[k]=sorted(win)[len(win)//2]
 zlow={sg:min([k[0] for k in bands if k[1]==sg and bands[k] is not None],default=ztop) for sg in (1,-1)}
 def bound(zv,sg):
     ks=sorted(k for k in bands if k[1]==sg and bands[k] is not None)
@@ -88,11 +95,31 @@ def is_arm_pt(co):
     if co.z>=ztop or co.z<zlow.get(sg,ztop)-0.015*H: return False
     return abs(co.x)>bound(co.z,sg)
 fcls={f.index:is_arm_pt(mw@f.calc_center_median()) for f in bm.faces}
+def neighbours(f): return {g for e in f.edges for g in e.link_faces if g is not f}
+for _ in range(3):  # vote à la majorité des faces voisines : bord plus net, moins d'éclats
+    new_={}
+    for f in bm.faces:
+        nb=neighbours(f)
+        if not nb: new_[f.index]=fcls[f.index]; continue
+        votes=sum(fcls[g.index] for g in nb)+fcls[f.index]
+        new_[f.index]=votes*2>len(nb)+1
+    fcls=new_
+# îlots : on ne garde que les gros morceaux de bras (un bras par côté), le reste retourne au corps
+seen=set()
+for f in bm.faces:
+    if not fcls[f.index] or f.index in seen: continue
+    comp=[]; stack=[f]; seen.add(f.index)
+    while stack:
+        h=stack.pop(); comp.append(h)
+        for g in neighbours(h):
+            if fcls[g.index] and g.index not in seen: seen.add(g.index); stack.append(g)
+    if len(comp)<60:
+        for h in comp: fcls[h.index]=False
 seams=[e for e in bm.edges if len(e.link_faces)==2 and fcls[e.link_faces[0].index]!=fcls[e.link_faces[1].index]]
 # on décolle le bras du corps le long de la frontière : rien ne manque au repos, rien ne s'étire en mouvement
 bmesh.ops.split_edges(bm,edges=seams)
 bm.faces.ensure_lookup_table()
-fcls={f.index:is_arm_pt(mw@f.calc_center_median()) for f in bm.faces}
+# split_edges garde les faces (mêmes index) : le classement lissé reste valable
 for v in bm.verts:
     if not v.link_faces: continue
     arm_v=sum(fcls[f.index] for f in v.link_faces)*2>len(v.link_faces)
@@ -128,15 +155,19 @@ def key(action,frames):
     track=rig.animation_data.nla_tracks.new(); track.name=action; track.strips.new(action,1,act)
     rig.animation_data.action=None
 # axes : bras « UpperArm » orienté vers le bas-extérieur ; rotation Y locale = torsion, X/Z = levée.
-idle=[(1,{'Chest':(1.5,0,0)}),(31,{'Chest':(-1,0,0),'Head':(0,0,2),'LeftUpperArm':(0,0,-2),'RightUpperArm':(0,0,2)}),(61,{'Chest':(1.5,0,0)})]
-wave=[(1,{}),(10,{'RightUpperArm':(0,0,150),'RightLowerArm':(0,0,20),'Head':(0,0,-6)}),
-      (18,{'RightUpperArm':(0,0,150),'RightLowerArm':(0,0,45),'Head':(0,0,-6)}),
-      (26,{'RightUpperArm':(0,0,150),'RightLowerArm':(0,0,5),'Head':(0,0,-6)}),
-      (34,{'RightUpperArm':(0,0,150),'RightLowerArm':(0,0,45),'Head':(0,0,-6)}),
-      (42,{'RightUpperArm':(0,0,150),'RightLowerArm':(0,0,10)}),(55,{})]
-cheer=[(1,{}),(8,{'LeftUpperArm':(0,0,-155),'RightUpperArm':(0,0,155),'Chest':(-6,0,0),'_hipsz':0.04}),
-       (16,{'LeftUpperArm':(0,0,-140),'RightUpperArm':(0,0,140),'_hipsz':0.0}),
-       (24,{'LeftUpperArm':(0,0,-155),'RightUpperArm':(0,0,155),'Chest':(-6,0,0),'_hipsz':0.04}),(36,{})]
+# Les bras des modèles IA sont collés au corps et décollés le long d'une couture : toute rotation du buste ou des bras
+# ouvre la couture. On anime donc seulement la tête et le bassin (Hips, racine : tout le corps suit d'un bloc),
+# plus de petits sauts. Résultat : aucune déchirure, et un personnage qui reste vivant.
+idle=[(1,{'Head':(1.5,0,0)}),(31,{'Head':(-1,0,2),'_hipsz':0.006}),(61,{'Head':(1.5,0,0)})]
+wave=[(1,{}),(8,{'Hips':(0,0,-3),'Head':(0,0,-10)}),
+      (16,{'Hips':(0,0,3),'Head':(0,0,8)}),
+      (24,{'Hips':(0,0,-3),'Head':(0,0,-10)}),
+      (32,{'Hips':(0,0,3),'Head':(0,0,8)}),
+      (40,{'Hips':(0,0,-1),'Head':(0,0,-4)}),(52,{})]
+cheer=[(1,{}),(6,{'Head':(-6,0,0),'_hipsz':0.12}),
+       (12,{'Head':(3,0,0),'_hipsz':0.0}),
+       (18,{'Head':(-6,0,0),'_hipsz':0.12}),
+       (24,{'Head':(3,0,0),'_hipsz':0.0}),(34,{})]
 key('Idle',idle); key('Wave',wave); key('Cheer',cheer)
 bpy.ops.object.mode_set(mode='OBJECT')
 print("RIG vgroups",ok,"H",round(H,2),"shx",round(shx,3),"handz",round(handz,3))
