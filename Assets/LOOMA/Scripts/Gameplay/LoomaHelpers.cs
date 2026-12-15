@@ -15,6 +15,7 @@ namespace Looma
     /// Bouton rond en bas à droite (portrait du prochain personnage, au-dessus des pouvoirs s'il y en a) : un toucher ouvre
     /// la liste des animaux encore à trouver ; on choisit, le personnage part. Petit temps de recharge entre deux appels.
     /// Équipe : les personnages gagnés (mission finie) ; tant qu'aucun n'est gagné, Stony et Dimerss servent de guides.
+    /// Le personnage choisi par le joueur (écran « Choisis ton personnage ») passe en tête.
     /// Les avatars sont des figurines simples, en attendant les modèles 3D animés des personnages.
     /// </summary>
     public class LoomaHelpers : MonoBehaviour
@@ -40,6 +41,9 @@ namespace Looma
             foreach (var c in LoomaMissions.All) if (LoomaMissions.IsComplete(c)) _team.Add(c);
             if (_team.Count == 0)
                 foreach (var c in LoomaMissions.All) if (c.name == "Stony" || c.name == "Dimerss") _team.Add(c);
+            // le personnage choisi par le joueur part toujours en premier
+            var me = LoomaPlayerChoice.Current;
+            if (me != null) { _team.Remove(me); _team.Insert(0, me); }
         }
 
         void OnDisable() { UiRects.Clear(); }
