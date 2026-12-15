@@ -264,6 +264,25 @@ namespace Looma
             float bed = LoomaTerrainShape.Height(p.x, p.z), surf = SurfaceY(p);
             _focus = _focusGoal = new Vector3(p.x, Mathf.Lerp(bed, surf, 0.35f), p.z);
             _yaw = _cam.transform.eulerAngles.y; _pitch = 14f; _dist = 1.5f; _yawVel = _pitchVel = 0f;
+            // on arrive face à l'animal aquatique le plus proche (sinon l'écran ne montre que le fond)
+            LoomaAquaticCritter near = null; float nd = 4.5f;
+            foreach (var c in LoomaAquaticCritter.All)
+            {
+                if (c == null || !c.isActiveAndEnabled) continue;
+                Vector3 d = c.transform.position - p; d.y = 0f;
+                if (d.magnitude < nd) { nd = d.magnitude; near = c; }
+            }
+            if (near != null && nd > 0.05f)
+            {
+                Vector3 d = near.transform.position - p; d.y = 0f;
+                _yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+                Vector3 f = p + d * Mathf.Clamp01((nd - 0.9f) / nd); // le point d'intérêt avance vers l'animal, à ~0,9 m de lui
+                if (LoomaTerrainShape.WaterDepth(f.x, f.z) > 0.25f)
+                {
+                    float fb = LoomaTerrainShape.Height(f.x, f.z), fs = SurfaceY(f);
+                    _focus = _focusGoal = new Vector3(f.x, Mathf.Lerp(fb, fs, 0.35f), f.z);
+                }
+            }
             UnderPose(_focus, _yaw, _pitch, _dist, out _toPos);
             _camPos = _toPos;
             _toRot = Quaternion.LookRotation(_focus - _toPos);
@@ -474,7 +493,9 @@ namespace Looma
                 b.wob += dt * 5f;
                 Vector3 p = b.t.position + (Vector3.up * b.speed + new Vector3(Mathf.Sin(b.wob), 0f, Mathf.Cos(b.wob * 0.8f)) * 0.04f + b.drift) * dt;
                 b.size = Mathf.Min(b.size + dt * 0.004f, 0.045f); // la bulle grossit en montant (moins de pression)
-                b.t.localScale = Vector3.one * b.size;
+                // une bulle collée à l'objectif deviendrait un grand disque flou : elle s'efface tout près de la caméra
+                float near = _cam != null ? Mathf.Clamp01(((p - _cam.transform.position).magnitude - 0.15f) / 0.35f) : 1f;
+                b.t.localScale = Vector3.one * (b.size * near);
                 float surf = SurfaceY(p);
                 if (p.y >= surf - 0.01f)
                 {
