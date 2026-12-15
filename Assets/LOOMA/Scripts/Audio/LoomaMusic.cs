@@ -15,6 +15,9 @@ namespace Looma
     public class LoomaMusic : MonoBehaviour
     {
         public const string MainTheme = "music_main_theme";
+        /// <summary>Musique de l'accueil (menu et carte) : « Le chemin de la repentance » (Esaï Smiss feat. Elie Stone).
+        /// Absente = repli sur le thème principal.</summary>
+        public const string HomeTheme = "music_chemin_de_la_repentance";
         public static readonly string[] UniverseThemes =
         {
             "music_stony", "music_dimerss", "music_wild_jungle", "music_coral_kingdom", "music_frozen_highlands",
@@ -38,6 +41,7 @@ namespace Looma
             get
             {
                 yield return MainTheme;
+                yield return HomeTheme;
                 foreach (var t in UniverseThemes) yield return t;
                 foreach (var j in Jingles) yield return j;
                 yield return "music_extra_provisoire_1";
@@ -95,6 +99,16 @@ namespace Looma
         /// <summary>Thème de l'univers (ex. « stony » → music_stony).</summary>
         public static void PlayUniverse(string universe) => Play("music_" + (string.IsNullOrEmpty(universe) ? "stony" : universe));
         public static void PlayMainTheme() => Play(MainTheme);
+        /// <summary>Accueil (menu, carte du monde).</summary>
+        public static void PlayHome() => Play(HomeTheme);
+
+        /// <summary>Musique d'un niveau : son morceau propre (champ « music » du JSON) s'il en a un, sinon le thème de l'univers.</summary>
+        public static void PlayLevel(LoomaLayout layout)
+        {
+            if (layout == null) { PlayUniverse(null); return; }
+            if (!string.IsNullOrEmpty(layout.music)) Play(layout.music);
+            else PlayUniverse(layout.universe);
+        }
 
         /// <summary>Après une mise à jour de l'espace admin : recharge le morceau en cours (sans effet s'il n'a pas changé de fichier).</summary>
         public static void ReloadCurrent()

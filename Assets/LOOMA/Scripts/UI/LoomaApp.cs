@@ -62,7 +62,7 @@ namespace Looma
             if (!string.IsNullOrEmpty(OpenUniverse)) _ui.OpenUniverse(OpenUniverse);
             else if (OpenOnMap) _ui.Open(LoomaAppUI.Page.Worlds, false);
             OpenOnMap = false; OpenUniverse = null;
-            if (!LoomaSplash.Active) LoomaMusic.PlayMainTheme();
+            if (!LoomaSplash.Active) LoomaMusic.PlayHome(); // accueil : « Le chemin de la repentance »
         }
 
         // ------------------------------------------------------------------ Carte isométrique (formes provisoires)

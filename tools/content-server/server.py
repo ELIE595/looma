@@ -37,7 +37,7 @@ MAX_BODY = 25 * 1024 * 1024
 
 UNIVERSES = ["stony", "dimerss", "wild_jungle", "coral_kingdom", "frozen_highlands", "mangrove_world",
              "amberfen", "moonlit_lake", "deep_blue", "forgotten_waters", "skyfall_springs"]
-AUDIO_SLOTS = ["music_main_theme"] + ["music_" + u for u in UNIVERSES] + [
+AUDIO_SLOTS = ["music_main_theme", "music_chemin_de_la_repentance"] + ["music_" + u for u in UNIVERSES] + [
     "jingle_discovery", "jingle_level_complete", "jingle_universe_complete", "jingle_character_found", "jingle_medal"]
 AUDIO_EXT = {"mp3": "audio/mpeg", "ogg": "audio/ogg", "wav": "audio/wav"}
 LEVEL_ID = re.compile(r"^(%s)_0[1-6]$" % "|".join(UNIVERSES))

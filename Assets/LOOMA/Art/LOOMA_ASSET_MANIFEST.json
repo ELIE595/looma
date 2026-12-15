@@ -1663,6 +1663,18 @@
    "remplacable_admin": true
   },
   {
+   "nom": "music_chemin_de_la_repentance",
+   "categorie": "musique",
+   "phase": 8,
+   "fichier": "Resources/LoomaAudio/Music/music_chemin_de_la_repentance.mp3",
+   "description": "Le chemin de la repentance (Esaï Smiss feat. Elie Stone) : accueil, Stony 01 et Dimerss 01. Converti de m4a, volume aligné sur les autres musiques",
+   "source": "Elie (fourni le 15/12/2026)",
+   "licence": "LOOMA",
+   "statut": "provisoire — non approuvé",
+   "audio_provisoire": false,
+   "remplacable_admin": true
+  },
+  {
    "nom": "music_main_theme",
    "categorie": "musique",
    "phase": 8,

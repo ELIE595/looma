@@ -94,6 +94,7 @@ namespace Looma
         public float waterDamping = 0.986f; // plus proche de 1 = les ondulations portent plus loin (eau calme)
         public bool shadedGlade;            // sous-bois : rayons doux, canopée dense
         public LoomaLevelPalette palette = new LoomaLevelPalette();
+        public string music;                // morceau propre au niveau (ex. « music_chemin_de_la_repentance ») ; vide = thème de l'univers
 
         [NonSerialized] SpeciesId[] _ids;
         public SpeciesId[] SpeciesIds

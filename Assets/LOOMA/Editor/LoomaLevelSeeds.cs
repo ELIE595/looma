@@ -45,7 +45,7 @@ namespace Looma.EditorTools
         /// <summary>Stony 01 « The Green Entrance » : petit ruisseau, cascade, bassin aux nénuphars.</summary>
         public static LoomaLayout Stony01() => new LoomaLayout
         {
-            id = "stony_01", scene = "Stony_01_TheGreenEntrance", universe = "stony", universeName = new LoomaText { fr = "STONY", en = "STONY", es = "STONY" },
+            id = "stony_01", scene = "Stony_01_TheGreenEntrance", universe = "stony", music = "music_chemin_de_la_repentance", universeName = new LoomaText { fr = "STONY", en = "STONY", es = "STONY" },
             title = new LoomaText { fr = "01 — The Green Entrance", en = "01 — The Green Entrance", es = "01 — The Green Entrance" },
             completeText = new LoomaText { fr = "Tu as découvert toutes les espèces de The Green Entrance.", en = "You discovered every species in The Green Entrance.", es = "Descubriste todas las especies de The Green Entrance." },
             mainDiscovery = new LoomaText { fr = "Toucher l'eau fait naître des vagues qui réveillent la vie du bassin.", en = "Touching the water makes waves that wake up the life of the pool.", es = "Tocar el agua crea olas que despiertan la vida del estanque." },

@@ -1,5 +1,15 @@
 # LOOMA — journal des changements visuels
 
+## v0.9.6 — 15/12/2026 — Musique « Le chemin de la repentance » sur l'accueil, Stony 01 et Dimerss 01
+
+Demande d'Elie : « mets du son sur la page accueil et aussi dans le premier jeu de Stony et celui de Dimerss », avec le morceau « Le chemin de la repentance » (Esaï Smiss feat. Elie Stone).
+
+- **Morceau** : m4a converti en mp3 (192 kb/s, 44,1 kHz) dans Resources/LoomaAudio/Music/music_chemin_de_la_repentance.mp3. Volume baissé de 4,3 dB (−9,8 → −14,3 LUFS) pour être au même niveau que les autres musiques, fondu de 0,8 s au début et 2,4 s à la fin pour une boucle douce.
+- **Accueil** (menu et carte du monde) : joue ce morceau au lieu de « The Family Game ». Celui-ci reste pour l'écran d'ouverture Stony AI et sert de repli si le morceau manque.
+- **Stony 01 et Dimerss 01** : nouveau champ facultatif `music` dans le JSON d'un niveau (LoomaLayout.music, LoomaMusic.PlayLevel). Les niveaux 02 à 06 gardent le thème de leur univers.
+- **Espace admin** : nouvel emplacement `music_chemin_de_la_repentance`, remplaçable en direct comme les autres musiques.
+- Fichiers : Audio/LoomaMusic.cs, Audio/LoomaAudio.cs, UI/LoomaApp.cs, UI/LoomaSplash.cs, Core/LoomaLayout.cs, Editor/LoomaLevelSeeds.cs, LoomaLevels/stony_01.json et dimerss_01.json, tools/content-server, MUSIQUES.md, LOOMA_ASSET_MANIFEST.json, LOOMA_LEVEL_DATA.md.
+
 ## v0.9.3 — 15/12/2026 — Niveau 3 débloqué, animaux faciles à trouver, nouvel accueil (concept_review)
 
 Demandes d'Elie : bloqué au niveau 3 de Stony ; « les animaux faciles à trouver, les gens sont trop bloqués ».
