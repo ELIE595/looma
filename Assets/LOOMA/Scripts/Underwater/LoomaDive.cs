@@ -416,11 +416,12 @@ namespace Looma
             for (int i = 0; i < 12; i++)
             {
                 Vector3 p = focus - rot * Vector3.forward * d;
-                if (SurfaceY(p) - LoomaTerrainShape.Height(p.x, p.z) > 0.16f) { pos = p; break; }
+                if (SurfaceY(p) - LoomaTerrainShape.Height(p.x, p.z) > 0.26f) { pos = p; break; }
                 d *= 0.8f;
             }
             float b = LoomaTerrainShape.Height(pos.x, pos.z), s = SurfaceY(pos);
-            pos.y = Mathf.Clamp(pos.y, b + 0.06f, Mathf.Max(b + 0.06f, s - 0.07f));
+            // v1.1 : 16 cm sous la surface au minimum, sinon le plan proche de la caméra coupe la surface (bande floue en haut de l'écran près des berges)
+            pos.y = Mathf.Clamp(pos.y, b + 0.06f, Mathf.Max(b + 0.06f, s - 0.16f));
         }
 
         void CheckSurfaceCrossing(Vector3 camPos)

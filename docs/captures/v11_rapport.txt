@@ -1,0 +1,28 @@
+LOOMA v1.1 — test rotation 360°, plein écran, zoom et plongée (15/12/2026 18:22)
+stony_01 :
+     0° : cap 0°, vide visible 0.0 % (bas de l'écran 0.0 %), animaux en vue 7, taille médiane 207 px
+    90° : cap 90°, vide visible 0.0 % (bas de l'écran 0.0 %), animaux en vue 14, taille médiane 92 px
+   180° : cap 180°, vide visible 0.0 % (bas de l'écran 0.0 %), animaux en vue 13, taille médiane 95 px
+   270° : cap -90°, vide visible 0.0 % (bas de l'écran 0.0 %), animaux en vue 12, taille médiane 121 px
+   après 4 × 90° : cap 0.0° (revenu au départ, OK)
+   zoom au plus près (distance 3.2) : vide 0.0 %, animaux en vue 2, taille médiane 335 px
+   plongée en (0.0, 0.0), profondeur 1.21 m
+   sous l'eau : cap 108°, rotation de 90° demandée
+   après rotation et nage : cap -162°, sous l'eau=True, caméra y=-0.60 (fond -1.44, surface 0.00)
+   animaux en vue sous l'eau 1, taille médiane 321 px
+   retour en surface : OK
+   aucune erreur ni exception dans le log
+coral_kingdom_01 :
+     0° : cap 0°, vide visible 0.0 % (bas de l'écran 0.0 %), animaux en vue 3, taille médiane 103 px
+    90° : cap 90°, vide visible 0.0 % (bas de l'écran 0.0 %), animaux en vue 4, taille médiane 145 px
+   180° : cap 180°, vide visible 0.0 % (bas de l'écran 0.0 %), animaux en vue 3, taille médiane 78 px
+   270° : cap -90°, vide visible 0.0 % (bas de l'écran 0.0 %), animaux en vue 3, taille médiane 152 px
+   après 4 × 90° : cap 0.0° (revenu au départ, OK)
+   zoom au plus près (distance 3.2) : vide 0.0 %, animaux en vue 1, taille médiane 114 px
+   plongée en (0.0, 0.0), profondeur 1.21 m
+   sous l'eau : cap 23°, rotation de 90° demandée
+   après rotation et nage : cap 113°, sous l'eau=True, caméra y=-0.31 (fond -0.94, surface -0.01)
+   animaux en vue sous l'eau 1, taille médiane 233 px
+   retour en surface : OK
+   aucune erreur ni exception dans le log
+RÉSULTAT : tout est bon.

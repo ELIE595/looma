@@ -14,7 +14,10 @@ Demande d'Elie : « je veux être capable de tourner la plateforme à 360°, je 
   - En portrait, la plateforme remplit l'écran en hauteur (moins de recul, on coupe un peu les côtés au lieu de laisser du vide), et le niveau démarre 12 % plus près.
   - Zoom bien plus proche (distance minimale 3,2 m au lieu de 6,5 m) ; la molette zoome vers le point sous le curseur, en douceur (`LoomaCameraRig.ZoomAt`) ; le pincement reste ancré entre les deux doigts.
   - Fichiers en plus : `Scripts/Core/LoomaLevel.cs`, `Scripts/Creatures/LoomaAmbientFauna.cs`.
+- Vérification (15/12/2026, Unity en mode Play, stony_01 et coral_kingdom_01) : test de plongée OK ; nouveau test `Editor/LoomaRotateTest.cs` : rotation 4 × 90° revenue à 0°, aucun vide visible derrière la plateforme à 0°, 90°, 180° et 270° (mesure sur fond magenta), plateforme plein écran en portrait 1080×1920, 3 à 17 animaux en vue (taille médiane 80 à 150 px sur 1920, 290 à 335 px au zoom 3,2), plongée + rotation 90° + nage sans sortir de l'eau, aucune erreur dans le log. Captures `docs/captures/v11_*.png`, rapport `docs/captures/v11_rapport.txt`. Build web testé dans WebKit (profil iPhone).
+- Correctif trouvé par le test : sous l'eau, en nageant vers une berge, la caméra pouvait remonter à 6 cm sous la surface ; le plan proche de la caméra coupait alors la surface (bande floue en haut de l'écran). Elle reste maintenant à 16 cm sous la surface au minimum (`LoomaDive.UnderPose`).
 - Visuels inchangés (placeholders procéduraux). Aucun asset approuvé touché.
+
 ## v1.0 — 15/12/2026 — Les 66 niveaux se finissent tous (concept_review)
 
 Suite de « les animaux faciles à trouver, les gens sont trop bloqués » : examen des 21 niveaux signalés par la vérification automatique de la v0.9.3 (168 parties réussies sur 217).
