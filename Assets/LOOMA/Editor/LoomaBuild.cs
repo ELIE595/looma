@@ -73,7 +73,12 @@ namespace Looma.EditorTools
                 options = BuildOptions.None,
                 extraScriptingDefines = new[] { TestDefine },
             };
-            Report(BuildPipeline.BuildPlayer(opts), "WebGL (iPhone / navigateur)");
+            // v1.3 : pas de déformation « GPU (Batched) » dans le navigateur (shaders de calcul absents en WebGL :
+            // les personnages 3D animés s'affichaient en silhouette rose). Le réglage du projet est remis après le build.
+            var deformation = PlayerSettings.meshDeformation;
+            PlayerSettings.meshDeformation = MeshDeformation.CPU;
+            try { Report(BuildPipeline.BuildPlayer(opts), "WebGL (iPhone / navigateur)"); }
+            finally { PlayerSettings.meshDeformation = deformation; }
         }
 
         /// <summary>
