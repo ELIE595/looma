@@ -10,6 +10,17 @@ Demande d'Elie : « je veux être capable de tourner la plateforme à 360°, je 
 - Sous l'eau : garder le doigt posé fait nager vers ce point (la caméra vire doucement vers le doigt) ; deux doigts tournent la vue à 360° et la déplacent ; toucher un animal aquatique le fait suivre par la caméra pendant 6 s ; une flèche au bord de l'écran montre l'animal caché le plus proche, la toucher y emmène. Ordinateur : flèche haut / bas (W / S) pour nager. On glisse le long des berges sans jamais sortir de l'eau, et les rayons de soleil suivent le nageur.
 - Fichiers : `Scripts/Camera/LoomaCameraRig.cs` (RotateBy, EndRotate, RotateStep, Heading, recentrage de l'orientation), `Scripts/Input/LoomaGestures.cs` (rotation à deux doigts, souris, clavier ; DoTap inchangé), `Scripts/Underwater/LoomaDive.cs`, nouveau `Scripts/UI/LoomaCameraControls.cs`, une ligne de `Scripts/UI/LoomaHud.cs` (IsOverUI), README.
 - Visuels inchangés (placeholders procéduraux). Aucun asset approuvé touché.
+## v1.0 — 15/12/2026 — Les 66 niveaux se finissent tous (concept_review)
+
+Suite de « les animaux faciles à trouver, les gens sont trop bloqués » : examen des 21 niveaux signalés par la vérification automatique de la v0.9.3 (168 parties réussies sur 217).
+
+- **Cause principale** : les animaux perchés (chouettes, engoulevent, ibijau, tichodrome, paresseux, nasique, iguane, loir) et les oiseaux en vol ne se découvraient pas au toucher. Le jeu comparait la distance au point touché *au sol*, qui tombe loin derrière un animal à 1,5 m de haut vu en plongée ; et un oiseau qui s'envolait ne pouvait plus être découvert.
+- **Correctif** : toucher l'animal à l'écran suffit. Le jeu regarde le long de la ligne de visée du doigt (0,55 m + taille de l'animal), pour les animaux d'ambiance comme pour les animaux principaux (`LoomaAmbientFauna.DiscoverAlongRay`, `LoomaGestures.DiscoverAlongRay`). Un oiseau parti hors de l'écran n'est pas compté.
+- **Animaux de tronc dans la zone visible** : ils choisissent un arbre où la caméra peut aller ; s'il n'y en a pas, un rocher ou un talus de la rive dans la zone de défilement.
+- **Étoile d'aide** : elle montre l'animal le plus visible, dans la zone visible, jamais un oiseau en train de partir (elle vise alors son perchoir).
+- **Grotte de cristal (Stony 06)** : la crevette n'avait aucun creux de racines où apparaître (le jeu la retirait de la liste). Elle a maintenant un creux de secours dans l'eau de la zone visible.
+- **Vérification** : 217 parties sur 217 réussies, 66 niveaux, niveau suivant débloqué à chaque fois, aucun animal hors de vue (`docs/audits/audit_v10_tous_niveaux.txt`). Le test accepte 7 m hors cadre pour les animaux qui volent (au lieu de 4 m), car ils reviennent.
+- Fichiers : Creatures/LoomaAmbientFauna.cs, Input/LoomaGestures.cs, Core/LoomaLevel.cs, Editor/LoomaLevelAudit.cs.
 
 ## v0.9.10 — 15/12/2026 — « Le chemin de la repentance » devient la seule musique du jeu
 

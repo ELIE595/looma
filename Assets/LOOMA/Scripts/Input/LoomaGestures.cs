@@ -389,6 +389,7 @@ namespace Looma
             }
             if (best != null) best.OnTouched();
             if (WorldPoint(screen, out Vector3 near, out _)) DiscoverNear(near, best);
+            DiscoverAlongRay(ray, best);
             // 2) L'eau ou le sol
             if (WorldPoint(screen, out Vector3 world, out bool onWater))
             {
@@ -419,6 +420,21 @@ namespace Looma
                 LoomaDiscovery.Discover(c.species);
             }
             LoomaAmbientFauna.Instance?.DiscoverNear(p, r);
+        }
+
+        /// <summary>v1.0 : l'animal obligatoire que le doigt couvre à l'écran est découvert, même en hauteur (le point au sol peut être loin).</summary>
+        void DiscoverAlongRay(Ray ray, LoomaCreature already)
+        {
+            const float r = 0.55f;
+            foreach (var c in FindObjectsByType<LoomaCreature>(FindObjectsSortMode.None))
+            {
+                if (c == already || !LoomaDiscovery.InLevel(c.species) || LoomaDiscovery.IsFound(c.species)) continue;
+                Vector3 to = c.transform.position - ray.origin;
+                if (Vector3.Dot(to, ray.direction) <= 0f || Vector3.Cross(ray.direction, to).magnitude > r) continue;
+                c.OnTouched();
+                LoomaDiscovery.Discover(c.species);
+            }
+            LoomaAmbientFauna.Instance?.DiscoverAlongRay(ray, r);
         }
 
         void DoWave()

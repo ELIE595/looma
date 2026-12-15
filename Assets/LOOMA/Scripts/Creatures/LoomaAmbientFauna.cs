@@ -79,6 +79,33 @@ namespace Looma
             return false;
         }
 
+        /// <summary>
+        /// Toucher le long du rayon (v1.0) : découvre l'animal obligatoire pas encore trouvé que le doigt couvre à l'écran,
+        /// même perché (tronc, paroi, oiseau en vol) ou à moitié caché. Le point touché au sol peut être loin d'un animal en hauteur.
+        /// </summary>
+        public bool DiscoverAlongRay(Ray ray, float radius)
+        {
+            Vector3 camPos = _cam != null ? _cam.transform.position : ray.origin;
+            foreach (var g in _groups)
+            {
+                if (g == null || !g.discoverable || g.Hidden || !LoomaDiscovery.InLevel(g.species) || LoomaDiscovery.IsFound(g.species)) continue;
+                float r = radius + g.size * 0.6f;
+                for (int i = 0; i < g.a.Length; i++)
+                {
+                    if (g.kind == Kind.Bird && g.a[i].state == 3) continue; // parti hors de l'écran
+                    Vector3 p = g.a[i].pos;
+                    if (g.kind == Kind.Trunk) { Vector3 t = camPos - p; t.y = 0f; if (t.sqrMagnitude > 1e-4f) p += t.normalized * 0.17f; }
+                    Vector3 to = p - ray.origin;
+                    if (Vector3.Dot(to, ray.direction) <= 0f) continue;
+                    if (Vector3.Cross(ray.direction, to).magnitude > r) continue;
+                    g.a[i].hide = 0f;
+                    LoomaDiscovery.Discover(g.species);
+                    return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>Repère d'aide : position d'un animal obligatoire pas encore trouvé (le plus visible du groupe), sinon faux.</summary>
         public bool HintPosition(SpeciesId id, out Vector3 pos)
         {
@@ -86,11 +113,23 @@ namespace Looma
             foreach (var g in _groups)
             {
                 if (g == null || !g.discoverable || g.Hidden || g.species != id || g.a.Length == 0) continue;
-                int best = 0;
-                for (int i = 1; i < g.a.Length; i++) if (g.a[i].hide < g.a[best].hide) best = i;
-                pos = g.a[best].pos;
+                // v1.0 : le plus visible, dans la zone où la caméra peut aller, pas un oiseau parti
+                int best = 0; float bestS = float.MaxValue;
+                for (int i = 0; i < g.a.Length; i++)
+                {
+                    float sc = g.a[i].hide + (InPan(g.a[i].pos, 1f) ? 0f : 1f) + (g.kind == Kind.Bird && g.a[i].state >= 2 ? 2f : 0f);
+                    if (sc < bestS) { bestS = sc; best = i; }
+                }
+                pos = g.kind == Kind.Bird && g.a[best].state >= 2 ? g.a[best].home : g.a[best].pos;
                 return true;
             }
+            return false;
+        }
+
+        /// <summary>Vrai si l'espèce se déplace en volant (oiseaux, nuées, papillons d'ambiance).</summary>
+        public bool IsFlying(SpeciesId id)
+        {
+            foreach (var g in _groups) if (g != null && g.discoverable && g.species == id && (g.kind == Kind.Bird || g.kind == Kind.Cloud || g.kind == Kind.Hover || g.kind == Kind.Flutter)) return true;
             return false;
         }
 
@@ -649,6 +688,13 @@ namespace Looma
             }
         }
 
+        static bool InPan(Vector3 p, float margin)
+        {
+            var L = LoomaLayout.Current;
+            if (L == null) return true;
+            return p.x >= L.panMin.x - margin && p.x <= L.panMax.x + margin && p.z >= L.panMin.y - margin && p.z <= L.panMax.y + margin;
+        }
+
         Vector3 TrunkPoint(int i)
         {
             var trees = _env != null ? _env.TreeBases : null;
@@ -659,7 +705,19 @@ namespace Looma
             {
                 var t = trees[(k + i * 5) % trees.Count];
                 float dist = LoomaTerrainShape.PoolDistance01(t.x, t.z);
+                if (!InPan(t, 1f)) dist += 10f; // v1.0 : un arbre où la caméra peut aller
                 if (dist < bestD && dist > 1.15f) { bestD = dist; best = t; }
+            }
+            // v1.0 : aucun arbre dans la zone visible → sur un rocher/talus de la rive, là où la caméra peut aller
+            if (!InPan(best, 1f))
+            {
+                var L = LoomaLayout.Current;
+                for (int k = 0; k < 60; k++)
+                {
+                    Vector3 sp = SpawnPoint(Kind.Walker);
+                    if (L == null || InPan(sp, 0f)) return sp + Vector3.up * 0.6f;
+                }
+                if (L != null) { float x = Mathf.Clamp(best.x, L.panMin.x, L.panMax.x), z = Mathf.Clamp(best.z, L.panMin.y, L.panMax.y); return new Vector3(x, H(x, z) + 0.6f, z); }
             }
             return best + Vector3.up * 1.5f;
         }
