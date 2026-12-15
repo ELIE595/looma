@@ -687,3 +687,16 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
 - **Fichiers :** `Resources/Characters/Models/CHR_11.fbx` (remplace la version statique du jour, non approuvée),
   `Scripts/Characters/LoomaCharacterView.cs` (lecture des animations du FBX), `Tools/Blender/looma_character_rig.py`.
 - **Cohérence :** même modèle et mêmes couleurs, statut concept_review.
+
+## 2026-12-15 — Inova (CHR_01) en 3D, avec un outil gratuit
+
+- **Quoi :** forme 3D d'Inova générée par Hunyuan3D-2 (gratuit, sans compte) depuis la planche : tresses, veste bomber
+  bleu et camel, crop top blanc, jean, baskets. Hunyuan ne colore pas : la texture est peinte depuis la planche
+  (face avant = planche, dos = planche en miroir avec l'arrière de la tête en couleur des cheveux), 1024 px.
+  Squelette et animations Idle / Wave / Cheer comme Stony. Le script de rig décolle maintenant les bras du corps
+  (bras collés aux flancs sur les modèles IA) : plus de grande nappe étirée quand elle lève les bras.
+- **Limites connues :** les côtés du corps sont un peu étirés (projection de face) ; bras levés un peu fins.
+- **Fichiers :** `Resources/Characters/Models/CHR_01.fbx` (nouveau), `LOOMA_ASSET_MANIFEST.json`,
+  `Tools/Blender/looma_texture_from_planche.py`, `looma_project_texture.py`, `looma_render_anim.py` (nouveaux),
+  `Tools/Blender/looma_character_rig.py` (séparation bras / corps). Stony inchangé.
+- **Cohérence :** couleurs et tenue de la planche CHR_01. Statut concept_review, à valider par Elie.

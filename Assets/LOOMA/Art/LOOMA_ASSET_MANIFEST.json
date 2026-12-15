@@ -1980,6 +1980,25 @@
    "source": "généré par TRELLIS (image vers 3D, Hugging Face) depuis la planche CHR_11, nettoyé avec Tools/Blender/looma_character_cleanup.py",
    "rig": "squelette automatique LOOMA (19 os, noms Unity) + animations Idle / Wave / Cheer (Tools/Blender/looma_character_rig.py)",
    "date": "2026-12-15"
+  },
+  {
+   "nom": "CHR_01_Inova",
+   "categorie": "personnage",
+   "phase": 1,
+   "fichier": "../Resources/Characters/Models/CHR_01.fbx",
+   "triangles_lod0": 14808,
+   "dimensions_m": [
+    0.58,
+    0.31,
+    1.75
+   ],
+   "textures": [
+    "texture couleur 1024 px intégrée au FBX, peinte d'après la planche (face + dos)"
+   ],
+   "statut": "provisoire — non approuvé (concept_review)",
+   "source": "forme générée par Hunyuan3D-2 (image vers 3D, Hugging Face, gratuit) depuis la planche CHR_01 ; texture projetée avec Tools/Blender/looma_texture_from_planche.py + looma_project_texture.py",
+   "rig": "squelette automatique LOOMA (19 os, noms Unity), bras décollés du corps, animations Idle / Wave / Cheer (Tools/Blender/looma_character_rig.py)",
+   "date": "2026-12-15"
   }
  ]
 }

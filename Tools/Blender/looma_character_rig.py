@@ -55,6 +55,59 @@ for n,p in parent.items():
 bpy.ops.object.mode_set(mode='OBJECT')
 bpy.ops.object.select_all(action='DESELECT'); mesh.select_set(True); rig.select_set(True); bpy.context.view_layer.objects.active=rig
 bpy.ops.object.parent_set(type='ARMATURE_AUTO')
+# ---- séparation bras / corps. Les modèles IA sont d'un seul tenant : bras collés aux flancs,
+# mains collées aux cuisses. On cherche, tranche par tranche, l'écart entre le corps et le bras
+# (le plus grand vide en X), puis : les sommets côté corps perdent l'influence des bras, ceux côté
+# bras ne suivent que le bras, et les faces qui enjambent la frontière sont coupées (invisible au repos).
+import bmesh
+armset=[s_+n for s_ in ('Left','Right') for n in ('UpperArm','LowerArm','Hand')]
+ztop=0.74*H; step=0.03*H
+bands={}
+z=0.30*H
+while z<ztop:
+    for sg in (1,-1):
+        xs=sorted(sg*v.x for v in vs if abs(v.z-z)<0.012*H and sg*v.x>0)
+        best=None
+        if not xs or xs[-1]<shx*1.55: bands[(round(z,4),sg)]=None; continue
+        for i in range(len(xs)-1):
+            g=xs[i+1]-xs[i]
+            if xs and xs[i]>max(0.45*xs[-1],shx*1.12) and g>=0.006*H and (best is None or g>best[0]): best=(g,(xs[i]+xs[i+1])/2)
+        bands[(round(z,4),sg)]=best[1] if best else None
+    z+=step
+zlow={sg:min([k[0] for k in bands if k[1]==sg and bands[k] is not None],default=ztop) for sg in (1,-1)}
+def bound(zv,sg):
+    ks=sorted(k for k in bands if k[1]==sg and bands[k] is not None)
+    if not ks: return 10.0
+    near=min(ks,key=lambda k:abs(k[0]-zv)); return bands[near]
+gidx={g.name:g.index for g in mesh.vertex_groups}
+armidx={gidx[n] for n in armset if n in gidx}
+bm=bmesh.new(); bm.from_mesh(mesh.data); dl=bm.verts.layers.deform.verify()
+mw=mesh.matrix_world
+def is_arm_pt(co):
+    sg=1 if co.x>0 else -1
+    if co.z>=ztop or co.z<zlow.get(sg,ztop)-0.015*H: return False
+    return abs(co.x)>bound(co.z,sg)
+fcls={f.index:is_arm_pt(mw@f.calc_center_median()) for f in bm.faces}
+seams=[e for e in bm.edges if len(e.link_faces)==2 and fcls[e.link_faces[0].index]!=fcls[e.link_faces[1].index]]
+# on décolle le bras du corps le long de la frontière : rien ne manque au repos, rien ne s'étire en mouvement
+bmesh.ops.split_edges(bm,edges=seams)
+bm.faces.ensure_lookup_table()
+fcls={f.index:is_arm_pt(mw@f.calc_center_median()) for f in bm.faces}
+for v in bm.verts:
+    if not v.link_faces: continue
+    arm_v=sum(fcls[f.index] for f in v.link_faces)*2>len(v.link_faces)
+    co=mw@v.co; sg=1 if co.x>0 else -1; sd='Left' if sg>0 else 'Right'
+    dv=v[dl]
+    if arm_v:
+        for k in [k for k in dv.keys() if k not in armidx]: del dv[k]
+        if not dv: dv[gidx[sd+('LowerArm' if co.z<0.62*H else 'UpperArm')]]=1.0
+    elif co.z<ztop:
+        for k in [k for k in dv.keys() if k in armidx]: del dv[k]
+        if sum(dv.values())<0.05:
+            dv[gidx['Chest' if co.z>0.68*H else ('Spine' if co.z>0.60*H else ('Hips' if co.z>0.50*H else sd+'UpperLeg'))]]=1.0
+cut=seams
+bm.to_mesh(mesh.data); bm.free()
+print("RIG frontière bras/corps :",{k:(round(v,3) if v else None) for k,v in bands.items() if k[1]==1},"arêtes décollées",len(cut))
 ok=len(mesh.vertex_groups)
 # ---- animations (rotations locales des os, en degrés)
 bpy.context.view_layer.objects.active=rig; bpy.ops.object.mode_set(mode='POSE')
