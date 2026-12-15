@@ -1,5 +1,17 @@
 # LOOMA — journal des changements visuels
 
+## v0.9.4 — 15/12/2026 — Accueil « Bleu ciel (île flottante) » (concept_review)
+
+Choix d'Elie du 15/12 sur la carte de décision (« Bleu ciel (île flottante) »), à partir de ses 4 images de référence (« Inspire toi de plusieurs choses ») : île flottante dans un ciel bleu avec cascade, cristaux et oiseaux, villages, logo blanc avec anneau cyan et pousse verte, bouton JOUER vert lumineux.
+
+- **Carte (3D, par le code)** : la mer turquoise est retirée, le fond est un ciel bleu (#5CB3F5). Chaque île flotte au-dessus d'une mer de nuages : dessous rocheux irrégulier qui pend en pointe, rochers suspendus sur les côtés. Le lac de chaque île ouverte déborde en cascade (ruisseau, rideau d'eau, écume, brume). Le phare devient une tour de pierre aux runes bleues, le ponton et les barques sont retirés. Les îles sont reliées par des ponts suspendus de planches et de cordes qui fléchissent au milieu. Des nuages dérivent entre les îles et des oiseaux tournent au-dessus des îles ouvertes en battant des ailes. Lumière ambiante plus claire et bleutée.
+- **Caméra d'accueil** : elle reste sur la dernière île ouverte et se balance doucement, au lieu de parcourir toute la chaîne.
+- **Thème (toute l'interface)** : fond bleu nuit #0E2A5C → #1A4C9C, verre bleu marine translucide, texte blanc et bleu clair #B9D3F0, secondaire cyan #3FD0FF / #A6E9FF, vert principal #2BD46A (profond #138A43, lumineux #6CFF9A). Bouton JOUER vert #3BE36B → #14B84A, bordure #B6FFC9, lueur verte. L'or reste pour les étoiles et les Éclats.
+- **Logo** : LOOMA en blanc avec ombre bleu nuit, anneau cyan incliné autour du second O avec une étincelle qui fait le tour, pousse verte lumineuse qui se balance, slogan encadré de deux traits.
+- Aucune fonction retirée : équipe, onglets, écran Test, niveaux et progression inchangés. Pas de boutique (jeu gratuit).
+- Fichiers : UI/LoomaApp.cs, UI/LoomaMapProps.cs, UI/LoomaAppUI.cs, UI/Theme/LoomaTheme.cs, UI/Theme/LoomaUIKit.cs.
+- Visuels provisoires, à valider par Elie sur téléphone. Aucune référence de l'Art Bible modifiée.
+
 ## v0.9.2 — 10/12/2026 — Carte au doigt et écran de jeu épuré réunis (concept_review)
 
 - Version web qui réunit la v0.9.1 (carte à un doigt, monde réactif, 60 i/s adaptatif, son sur iPhone) et le HUD épuré de la PR 3 (une seule pastille découvertes + cristaux, messages courts).
@@ -519,6 +531,28 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
 - Le petit bouton « Test » des versions de développement n'apparaît plus dans les niveaux (il restait sous le bouton pause).
   Il ne s'affiche que dans le menu, en haut au centre, en discret. Fichier : `UI/LoomaTestScreen.cs`. Les versions publiées n'ont toujours pas d'écran Test.
 
+## 2026-12-14 — Refonte de l'accueil et de l'écran Test (maquettes et CSS de référence d'Elie)
+
+- **Pourquoi :** demande d'Elie du 14/12 : un rendu propre, minimaliste, chaleureux et immersif, sans surcharge,
+  avec le jeu en plein écran sur iPhone.
+- **Palette** (`UI/Theme/LoomaTheme.cs`, `LoomaUIKit.cs`) reprise de son CSS : fond #0D2B25 → #143F36, verre blanc 6 %
+  bordé de blanc 14 %, émeraude #1DB982, menthe #38EF7D, bouton principal #3DF2A7 → #18A874 bordé de #A8FFDA, or #F3C96B,
+  texte #F4FBF9 et #9EC4BB. Nouvelle surface « Card » (cartes de niveaux, pastilles).
+- **Police :** Plus Jakarta Sans (OFL) à la place d'Outfit (Regular, SemiBold, ExtraBold dans `Resources/Fonts`).
+- **Accueil :** plus de rayons de lumière en surimpression ; logo crème liseré d'or, pousse menthe ; bouton JOUER avec
+  l'icône lecture ; « Prochain niveau : STONY · … » ; encart « Ton équipe 0 / 23 » avec pastilles « ? » sur les portraits ;
+  engrenage « Test » qui ouvre l'écran Test (versions de test), sinon les réglages.
+- **Carte du monde** (`UI/LoomaMapProps.cs`, `UI/LoomaApp.cs`) : chaque île ouverte devient un petit village
+  (2 à 3 maisons aux toits de tuiles ou de chaume, moulin aux ailes qui tournent, phare, potager clôturé, escalier et ponton
+  de bois, barques qui se balancent). Mer turquoise #3A9691 → #2B7A78. Formes simples par code, concept_review.
+- **Écran Test** (`UI/LoomaTestScreen.cs`, réécrit) : en-tête « LOOMA ✦ · Écran Test · FPS » et pastille dorée des Éclats ;
+  barre d'actions sur une ligne (Jouer normalement, 30 FPS ON/OFF, Réinitialiser avec confirmation) ; mondes en pastilles ;
+  niveaux en grille de 2 cartes avec miniature (Terminé + étoiles, Ouvert + Jouer, Bloqué avec cadenas). Les crochets
+  techniques ont disparu. Miniatures peintes par code (`LoomaUITextures.LevelArt`) ; une image déposée dans
+  `Resources/UI/Levels/<univers>_<numéro>` les remplace.
+- **Plein écran iPhone** (`WebGLTemplates/LOOMA/index.html`, `Plugins/WebGL/LoomaSafeArea.jslib`) : manifeste « fullscreen »,
+  plein écran au premier toucher sur Android, invitation discrète (une fois) à ajouter LOOMA à l'écran d'accueil sur iPhone,
+  seul moyen de cacher la barre de Safari. Les zones sûres (encoche, barre du bas) sont lues en CSS et données à l'interface.
 ## 2026-12-14 — Personnages vivants et prêts pour la 3D (demande d'Elie : « des persos beaux, plus réalistes et présentables »)
 
 - **Quoi :** les personnages ne sont plus des images figées.
