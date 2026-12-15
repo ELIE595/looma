@@ -6,6 +6,7 @@ Demande d'Elie : « je veux que Chemin de la repentance soit le son par défaut 
 
 - Audio/LoomaMusic.cs : `SingleSong = true` ; toute musique demandée (thème principal, accueil, thèmes d'univers, champ `music` d'un niveau) joue `music_chemin_de_la_repentance`. Le morceau continue sans recommencer d'une scène à l'autre. Les jingles et bruitages ne changent pas.
 - UI/LoomaApp.cs : la musique démarre en tout premier, pendant l'écran d'ouverture Stony AI, au lieu d'après la construction de la carte.
+- Musique continue sur tous les écrans (accueil, carte, page d'un univers, niveaux) : si le morceau n'a pas pu se charger ou s'est arrêté, il est relancé toutes les 3 s (LoomaMusic.Update).
 - Navigateur : le son ne peut démarrer qu'au premier toucher (règle des navigateurs, surtout sur iPhone).
 - Les autres musiques restent dans le projet, inutilisées (retour possible avec `SingleSong = false`). Pendant ce réglage, un remplacement de thème d'univers poussé par l'espace admin n'est pas joué ; un remplacement de `music_chemin_de_la_repentance` l'est.
 

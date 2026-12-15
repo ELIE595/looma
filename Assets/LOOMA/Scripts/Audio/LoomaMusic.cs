@@ -148,6 +148,7 @@ namespace Looma
             // Morceau absent (ex. version web allégée) : on garde le thème principal plutôt que le silence.
             if (clip == null && id != MainTheme) yield return LoadClip(MainTheme, c => clip = c);
             if (_currentId != id) yield break; // un autre morceau a été demandé entre-temps
+            if (clip == null && SingleSong) { _currentId = null; yield break; } // échec de chargement : on réessaiera (Update)
             if (clip != null && _a.clip == clip && _a.isPlaying) yield break; // déjà en cours (repli sur le même thème)
             if (_fade != null) StopCoroutine(_fade);
             _fade = StartCoroutine(Crossfade(clip, fade));
@@ -204,8 +205,17 @@ namespace Looma
         }
 #endif
 
+        float _retryAt;
+
         void Update()
         {
+            // Musique continue partout : si le morceau n'a pas pu être chargé (réseau) ou s'est arrêté, on le relance.
+            if (SingleSong && _fade == null && Time.unscaledTime > _retryAt)
+            {
+                _retryAt = Time.unscaledTime + 3f;
+                if (string.IsNullOrEmpty(_currentId)) Play(HomeTheme, 1.5f);
+                else if (_a != null && _a.clip != null && !_a.isPlaying) { _a.volume = Target; _a.Play(); }
+            }
             if (Mathf.Approximately(_duck, _duckTarget)) return;
             _duck = Mathf.MoveTowards(_duck, _duckTarget, Time.unscaledDeltaTime * 2f);
             ApplyVolume();
