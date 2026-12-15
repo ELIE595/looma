@@ -192,6 +192,152 @@ namespace Looma
         }
 
         /// <summary>
+        /// Miniature d'un niveau (16:10, coins arrondis) pour l'écran Test : sous-bois peint par code, avec le motif
+        /// du niveau d'après son titre (sentier, rivière, étang, racines, cascade, grotte de cristal, lac, récif…).
+        /// Une vraie image déposée dans Resources/UI/Levels/&lt;univers&gt;_&lt;numéro&gt; la remplace automatiquement.
+        /// </summary>
+        public static Texture2D LevelArt(string universe, int number, string title, Color main, Color water)
+        {
+            var custom = Resources.Load<Texture2D>("UI/Levels/" + universe + "_" + number);
+            if (custom != null) return custom;
+            string key = "level_" + universe + number;
+            if (Cache.TryGetValue(key, out var t) && t != null) return t;
+            const int w = 192, h = 120;
+            t = NewTex(w, h, true);
+            var px = new Color[w * h];
+            string tl = (title ?? "").ToLowerInvariant();
+            bool cave = tl.Contains("cave") || tl.Contains("crystal") || tl.Contains("grotte");
+            bool fall = tl.Contains("waterfall") || tl.Contains("falls") || tl.Contains("cascade");
+            bool pond = tl.Contains("pond") || tl.Contains("lake") || tl.Contains("lagoon") || tl.Contains("pool") || tl.Contains("étang");
+            bool river = !pond && (tl.Contains("river") || tl.Contains("stream") || tl.Contains("creek") || tl.Contains("rivière"));
+            bool roots = tl.Contains("root") || tl.Contains("racine");
+            bool reef = tl.Contains("reef") || tl.Contains("coral") || universe == "coral_kingdom" || universe == "deep_blue";
+            bool path = !cave && !fall && !pond && !river && !reef;
+            int seed = 7 + number * 131;
+            foreach (char ch in universe) seed = seed * 31 + ch;
+            var rng = new System.Random(seed);
+            float Rn() => (float)rng.NextDouble();
+            Color leaf = Color.Lerp(main, new Color(0.22f, 0.45f, 0.22f), 0.55f);
+            Color leafDark = leaf * 0.55f; leafDark.a = 1f;
+            Color grass = Color.Lerp(leaf, new Color(0.55f, 0.75f, 0.3f), 0.45f);
+            Color sky = Color.Lerp(new Color(0.85f, 0.92f, 0.72f), main, 0.12f);
+            Color wat = Color.Lerp(water, new Color(0.45f, 0.85f, 0.85f), 0.4f);
+            if (cave) { sky = new Color(0.10f, 0.16f, 0.22f); grass = new Color(0.16f, 0.22f, 0.26f); leaf = new Color(0.20f, 0.28f, 0.34f); leafDark = new Color(0.08f, 0.12f, 0.16f); }
+            if (reef) { sky = Color.Lerp(water, new Color(0.3f, 0.75f, 0.85f), 0.5f); grass = new Color(0.85f, 0.78f, 0.58f); }
+            float ph1 = Rn() * 6f, ph2 = Rn() * 6f, ph3 = Rn() * 6f;
+            // troncs du premier plan (gauche et droite)
+            float tL = 0.06f + Rn() * 0.08f, tR = 0.86f + Rn() * 0.06f;
+            for (int y = 0; y < h; y++)
+            {
+                float v = y / (float)(h - 1); // 0 = bas, 1 = haut
+                for (int x = 0; x < w; x++)
+                {
+                    float u = x / (float)(w - 1);
+                    // ciel / fond lumineux
+                    Color c = Color.Lerp(sky * 0.92f, sky, v);
+                    c.a = 1f;
+                    // lumière dorée au centre
+                    float glow = Mathf.Exp(-((u - 0.5f) * (u - 0.5f) * 6f + (v - 0.62f) * (v - 0.62f) * 10f));
+                    if (!cave) c = Color.Lerp(c, new Color(1f, 0.97f, 0.8f), glow * 0.35f);
+                    // lisières lointaines (deux rangées de feuillages)
+                    float far = 0.52f + 0.06f * Mathf.Sin(u * 13f + ph1) + 0.03f * Mathf.Sin(u * 31f + ph2);
+                    if (v < far) c = Color.Lerp(c, Color.Lerp(leaf, sky, 0.45f), 0.85f);
+                    float mid = 0.44f + 0.07f * Mathf.Sin(u * 9f + ph2) + 0.025f * Mathf.Sin(u * 41f + ph3);
+                    if (v < mid) c = Color.Lerp(leaf, sky, 0.15f);
+                    // sol
+                    float ground = 0.34f + 0.03f * Mathf.Sin(u * 5f + ph3);
+                    if (v < ground) c = Color.Lerp(grass * 0.8f, grass, v / ground);
+                    // motifs
+                    if (path)
+                    {
+                        float cx = 0.5f + 0.08f * Mathf.Sin(v * 9f + ph1);
+                        float half = Mathf.Lerp(0.16f, 0.015f, v / ground);
+                        if (v < ground && Mathf.Abs(u - cx) < half) c = Color.Lerp(c, new Color(0.82f, 0.72f, 0.52f), 0.8f);
+                    }
+                    if (river && v < ground)
+                    {
+                        float cx = 0.55f + 0.16f * Mathf.Sin(v * 11f + ph2);
+                        float half = Mathf.Lerp(0.14f, 0.02f, v / ground);
+                        if (Mathf.Abs(u - cx) < half) c = Color.Lerp(wat, Color.white, 0.25f * Mathf.Abs(Mathf.Sin(u * 60f + v * 40f)));
+                    }
+                    if (pond)
+                    {
+                        float dx = (u - 0.5f) / 0.36f, dy = (v - 0.17f) / 0.13f;
+                        float d = dx * dx + dy * dy;
+                        if (d < 1f) { c = Color.Lerp(wat * 0.85f, wat, dy * 0.5f + 0.5f); c.a = 1f; if (d > 0.82f) c = Color.Lerp(c, Color.white, 0.35f); }
+                    }
+                    if (fall)
+                    {
+                        float cliff = Mathf.Abs(u - 0.5f) < 0.2f + 0.02f * Mathf.Sin(v * 30f) && v > 0.2f && v < 0.82f ? 1f : 0f;
+                        if (cliff > 0f) c = Color.Lerp(new Color(0.45f, 0.47f, 0.48f), new Color(0.32f, 0.36f, 0.36f), Mathf.PerlinNoise(u * 20f, v * 20f));
+                        if (Mathf.Abs(u - 0.5f) < 0.07f && v > 0.18f && v < 0.8f) c = Color.Lerp(new Color(0.85f, 0.95f, 1f), Color.white, Mathf.PerlinNoise(u * 40f, v * 6f - Time.realtimeSinceStartup * 0f));
+                        float dx = (u - 0.5f) / 0.3f, dy = (v - 0.13f) / 0.09f;
+                        if (dx * dx + dy * dy < 1f) c = Color.Lerp(wat, Color.white, 0.2f);
+                    }
+                    if (cave)
+                    {
+                        // ouverture plus claire au fond et cristaux
+                        float dx = (u - 0.5f) / 0.32f, dy = (v - 0.5f) / 0.36f;
+                        if (dx * dx + dy * dy < 1f) c = Color.Lerp(c, new Color(0.25f, 0.42f, 0.5f), 0.6f * (1f - (dx * dx + dy * dy)));
+                    }
+                    if (reef && v < 0.3f)
+                    {
+                        float bump = 0.18f + 0.08f * Mathf.Abs(Mathf.Sin(u * 17f + ph1));
+                        if (v < bump) c = Color.Lerp(new Color(0.95f, 0.5f, 0.45f), new Color(0.98f, 0.7f, 0.4f), Mathf.PerlinNoise(u * 12f, v * 12f));
+                    }
+                    // troncs et racines
+                    if (!reef && !cave)
+                    {
+                        float tw = 0.045f;
+                        foreach (float tx in new[] { tL, tR })
+                        {
+                            float wob = 0.01f * Mathf.Sin(v * 20f + tx * 50f);
+                            float width = tw * (1f + (roots ? 1.6f : 0.6f) * Mathf.Max(0f, 0.3f - v) / 0.3f);
+                            if (Mathf.Abs(u - tx - wob) < width && v > 0.02f) c = Color.Lerp(new Color(0.30f, 0.22f, 0.15f), new Color(0.42f, 0.31f, 0.2f), Mathf.PerlinNoise(u * 60f, v * 8f));
+                        }
+                        // feuillage du haut
+                        float can = 0.86f + 0.06f * Mathf.Sin(u * 7f + ph3) + 0.03f * Mathf.Sin(u * 23f + ph1);
+                        if (v > can) c = Color.Lerp(leafDark, leaf, Mathf.PerlinNoise(u * 18f, v * 18f));
+                        if (roots && v < 0.2f)
+                        {
+                            float rr = Mathf.Abs(Mathf.Sin(u * 14f + Mathf.Sin(v * 12f) * 1.5f));
+                            if (rr < 0.12f) c = new Color(0.36f, 0.26f, 0.17f);
+                        }
+                    }
+                    px[y * w + x] = c;
+                }
+            }
+            // petits détails : fleurs, nénuphars, cristaux
+            int dots = cave ? 7 : 22;
+            for (int k = 0; k < dots; k++)
+            {
+                float cu = 0.1f + Rn() * 0.8f, cv = 0.04f + Rn() * (cave ? 0.4f : 0.26f);
+                Color dc = cave ? new Color(0.65f, 0.92f, 1f) : pond && Rn() < 0.6f ? new Color(0.35f, 0.62f, 0.3f) : (Rn() < 0.5f ? new Color(1f, 0.85f, 0.35f) : new Color(1f, 0.95f, 0.95f));
+                int r0 = cave ? 4 : 2;
+                int cx = Mathf.RoundToInt(cu * (w - 1)), cy = Mathf.RoundToInt(cv * (h - 1));
+                for (int yy = -r0 * (cave ? 3 : 1); yy <= r0; yy++)
+                    for (int xx = -r0; xx <= r0; xx++)
+                    {
+                        int X = cx + xx, Y = cy + yy;
+                        if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+                        bool inside = cave ? Mathf.Abs(xx) <= r0 * (1f - (yy + r0 * 3f) / (r0 * 4f + 1f)) : xx * xx + yy * yy <= r0 * r0;
+                        if (inside) px[Y * w + X] = Color.Lerp(px[Y * w + X], dc, 0.85f);
+                    }
+            }
+            // coins arrondis
+            float rad = 12f;
+            var halfBox = new Vector2(w * 0.5f, h * 0.5f);
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float d = RoundBox(new Vector2(x + 0.5f - w * 0.5f, y + 0.5f - h * 0.5f), halfBox, rad);
+                    var c = px[y * w + x]; c.a = Sat(0.5f - d); px[y * w + x] = c;
+                }
+            t.SetPixels(px); t.Apply(true, true);
+            return Cache[key] = t;
+        }
+
+        /// <summary>
         /// Illustration d'un univers pour sa carte (paysage stylisé : ciel, collines, eau, lumière), générée d'après
         /// ses couleurs. Une vraie image déposée dans Resources/UI/Worlds/&lt;univers&gt; la remplace automatiquement.
         /// </summary>
