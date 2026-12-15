@@ -1,5 +1,19 @@
 # LOOMA — journal des changements visuels
 
+## v1.3 web — 15/12/2026 — Personnages 3D corrigés dans le navigateur (concept_review)
+
+Elie : « Corriger le rose puis publier ».
+- **Quoi :** dans l'écran « Choisis ton personnage », Stony s'affichait en silhouette rose fluo, immobile.
+  - Stony (CHR_11) n'avait plus de matériau dans son FBX : sa texture existante est rebranchée au chargement
+    (`Resources/Characters/Textures/CHR_11.png`, la même image qu'avant, rien de redessiné). Vaut pour toutes les plateformes.
+  - Version navigateur : les personnages sont animés par le processeur (le mode « GPU (Batched) » du projet n'existe pas en WebGL ;
+    le réglage du projet reste inchangé pour Android et iPhone) et rendus avec un shader simple `LOOMA/CharacterLit`
+    (texture, lumière chaude douce, léger contre-jour turquoise), toujours présent dans le build.
+  - Écran de choix : une clé de texte en double (« to_find ») empêchait toute l'interface de s'ouvrir ; elle devient « choose_to_find ».
+- **Fichiers :** `Characters/LoomaCharacterView.cs`, `Resources/Shaders/LoomaCharacterLit.shader`, `Resources/Characters/Textures/CHR_11.png`,
+  `Editor/LoomaBuild.cs`, `UI/LoomaAppUI.cs`.
+- **Cohérence :** mêmes modèles, mêmes textures, même éclairage de la petite scène. Statut concept_review.
+
 ## 2026-12-15 — Les 21 autres personnages en 3D (tous les joueurs)
 
 - **Quoi :** demande d'Elie « Fais le pour tout les joueurs aussi » et « Trouve d'autres moyens pour finir les personnages ».

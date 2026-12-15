@@ -286,6 +286,10 @@ namespace Looma
             _model.name = c.code;
             SetLayer(_model.transform, LoomaCharacterView.StageLayer);
             foreach (var r in _model.GetComponentsInChildren<Renderer>(true)) { r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; }
+            FillMissingMaterials(_model, c.code);
+#if UNITY_WEBGL
+            WebMaterials(_model);
+#endif
 
             // Taille et position normalisées : 1,8 m, pieds au sol, centré.
             _pivot.localScale = Vector3.one;
@@ -360,6 +364,79 @@ namespace Looma
             _mixer.SetInputWeight(0, 1f - w);
             if (_shot.IsValid()) _mixer.SetInputWeight(1, w);
         }
+
+        static readonly Dictionary<string, Material> FillMats = new Dictionary<string, Material>();
+
+        /// <summary>
+        /// Un FBX sans matériau (emplacement vide) s'affiche en rose sur toutes les plateformes : c'était le cas de Stony (CHR_11),
+        /// dont la texture n'était plus reliée au modèle. On remplit l'emplacement avec LOOMA/CharacterLit et la texture
+        /// Resources/Characters/Textures/&lt;code&gt; (gris clair si elle manque).
+        /// </summary>
+        static void FillMissingMaterials(GameObject go, string code)
+        {
+            Material fill = null;
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                bool changed = false;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] != null) continue;
+                    if (fill == null && !FillMats.TryGetValue(code, out fill))
+                    {
+                        var sh = Resources.Load<Shader>("Shaders/LoomaCharacterLit");
+                        if (sh == null) return;
+                        fill = new Material(sh) { name = code + " (texture)" };
+                        var tex = Resources.Load<Texture2D>("Characters/Textures/" + code);
+                        if (tex != null) fill.SetTexture("_BaseMap", tex);
+                        else fill.SetColor("_BaseColor", new Color(0.8f, 0.8f, 0.8f));
+                        FillMats[code] = fill;
+                    }
+                    mats[i] = fill; changed = true;
+                }
+                if (changed) r.sharedMaterials = mats;
+            }
+        }
+
+#if UNITY_WEBGL
+        static Shader _webShader;
+        static readonly Dictionary<Material, Material> WebMats = new Dictionary<Material, Material>();
+
+        /// <summary>
+        /// Version navigateur : les matériaux URP Lit des FBX s'affichaient en rose (variantes élaguées au build WebGL).
+        /// On les remplace par LOOMA/CharacterLit (Resources/Shaders), en gardant la texture et la couleur.
+        /// </summary>
+        static void WebMaterials(GameObject go)
+        {
+            if (_webShader == null)
+            {
+                _webShader = Resources.Load<Shader>("Shaders/LoomaCharacterLit");
+                Debug.Log($"[LOOMA] Personnage 3D web : shader {(_webShader != null ? _webShader.name + (_webShader.isSupported ? " OK" : " non supporté") : "absent")}, compute {SystemInfo.supportsComputeShaders}");
+            }
+            if (_webShader == null || !_webShader.isSupported) return;
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var src = mats[i];
+                    if (src == null || src.shader == _webShader) continue;
+                    if (!WebMats.TryGetValue(src, out var m))
+                    {
+                        m = new Material(_webShader) { name = src.name + " (web)" };
+                        Texture tex = src.HasProperty("_BaseMap") ? src.GetTexture("_BaseMap") : null;
+                        if (tex == null && src.HasProperty("_MainTex")) tex = src.GetTexture("_MainTex");
+                        if (tex != null) m.SetTexture("_BaseMap", tex);
+                        Color col = src.HasProperty("_BaseColor") ? src.GetColor("_BaseColor") : src.HasProperty("_Color") ? src.GetColor("_Color") : Color.white;
+                        m.SetColor("_BaseColor", col);
+                        WebMats[src] = m;
+                    }
+                    mats[i] = m;
+                }
+                r.sharedMaterials = mats;
+            }
+        }
+#endif
 
         static Bounds Bounds(GameObject go)
         {
