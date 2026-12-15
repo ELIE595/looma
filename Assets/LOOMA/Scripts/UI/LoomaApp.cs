@@ -51,6 +51,7 @@ namespace Looma
 
         void Start()
         {
+            LoomaMusic.PlayHome();         // musique dès le lancement : « Le chemin de la repentance »
             LoomaContentSync.StartOnce();  // mises à jour de l'espace admin (désactivé tant qu'aucun serveur n'est en ligne)
             Application.targetFrameRate = PlayerPrefs.GetInt("looma_quality_30fps", 0) == 1 ? 30 : 60;
             Time.timeScale = 1f;           // au cas où l'on revient d'un niveau mis en pause
@@ -62,7 +63,6 @@ namespace Looma
             if (!string.IsNullOrEmpty(OpenUniverse)) _ui.OpenUniverse(OpenUniverse);
             else if (OpenOnMap) _ui.Open(LoomaAppUI.Page.Worlds, false);
             OpenOnMap = false; OpenUniverse = null;
-            if (!LoomaSplash.Active) LoomaMusic.PlayHome(); // accueil : « Le chemin de la repentance »
         }
 
         // ------------------------------------------------------------------ Carte isométrique (formes provisoires)

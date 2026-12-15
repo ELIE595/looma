@@ -18,6 +18,10 @@ namespace Looma
         /// <summary>Musique de l'accueil (menu et carte) : « Le chemin de la repentance » (Esaï Smiss feat. Elie Stone).
         /// Absente = repli sur le thème principal.</summary>
         public const string HomeTheme = "music_chemin_de_la_repentance";
+        /// <summary>Choix d'Elie (15/12/2026) : « Le chemin de la repentance » est la seule musique du jeu (ouverture, accueil,
+        /// tous les niveaux). Toute demande de musique (music_…) joue ce morceau, qui continue sans coupure d'une scène à l'autre.
+        /// Les jingles ne changent pas. Mettre à false pour revenir aux thèmes par univers.</summary>
+        public static bool SingleSong = true;
         public static readonly string[] UniverseThemes =
         {
             "music_stony", "music_dimerss", "music_wild_jungle", "music_coral_kingdom", "music_frozen_highlands",
@@ -124,6 +128,7 @@ namespace Looma
         public static void Play(string id, float fadeSeconds = 2.5f)
         {
             if (!Application.isPlaying) return; // captures et outils de l'éditeur : pas de musique
+            if (SingleSong && id != null && id.StartsWith("music_")) id = HomeTheme;
             Instance.StartCoroutine(Instance.PlayRoutine(id, fadeSeconds));
         }
 
@@ -143,6 +148,7 @@ namespace Looma
             // Morceau absent (ex. version web allégée) : on garde le thème principal plutôt que le silence.
             if (clip == null && id != MainTheme) yield return LoadClip(MainTheme, c => clip = c);
             if (_currentId != id) yield break; // un autre morceau a été demandé entre-temps
+            if (clip == null && SingleSong) { _currentId = null; yield break; } // échec de chargement : on réessaiera (Update)
             if (clip != null && _a.clip == clip && _a.isPlaying) yield break; // déjà en cours (repli sur le même thème)
             if (_fade != null) StopCoroutine(_fade);
             _fade = StartCoroutine(Crossfade(clip, fade));
@@ -199,8 +205,17 @@ namespace Looma
         }
 #endif
 
+        float _retryAt;
+
         void Update()
         {
+            // Musique continue partout : si le morceau n'a pas pu être chargé (réseau) ou s'est arrêté, on le relance.
+            if (SingleSong && _fade == null && Time.unscaledTime > _retryAt)
+            {
+                _retryAt = Time.unscaledTime + 3f;
+                if (string.IsNullOrEmpty(_currentId)) Play(HomeTheme, 1.5f);
+                else if (_a != null && _a.clip != null && !_a.isPlaying) { _a.volume = Target; _a.Play(); }
+            }
             if (Mathf.Approximately(_duck, _duckTarget)) return;
             _duck = Mathf.MoveTowards(_duck, _duckTarget, Time.unscaledDeltaTime * 2f);
             ApplyVolume();
