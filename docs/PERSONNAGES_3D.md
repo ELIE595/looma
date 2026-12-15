@@ -25,7 +25,12 @@ Version navigateur : les portraits passent de 256 à 1024 px (ils étaient flous
 3. **Nettoyage Blender** (PC d'Elie, Blender 5.3) :
    `blender -b --python Tools/Blender/looma_character_cleanup.py -- CHR_11.glb CHR_11_Stony.fbx`
    15 000 triangles, 1,75 m, pieds au sol, textures 1024 px, FBX prêt pour Mixamo.
-4. **Mixamo** (gratuit) : envoyer le FBX, placer les repères, télécharger le personnage riggé (*With Skin*, FBX).
+4. **Squelette et animations sans Mixamo** (recommandé) :
+   `blender -b --python Tools/Blender/looma_character_rig.py -- CHR_11.fbx CHR_11_rigge.fbx`
+   Squelette aux noms Unity, poids automatiques, animations Idle / Wave / Cheer rangées dans le FBX.
+   Déposer le résultat en `Resources/Characters/Models/CHR_11.fbx` : le jeu joue Idle en boucle et Wave / Cheer au toucher.
+
+   **Ou Mixamo** (gratuit, animations plus riches) : envoyer le FBX, placer les repères, télécharger le personnage riggé (*With Skin*, FBX).
    Télécharger aussi, une seule fois pour tous, les animations *Without Skin* : `Idle`, `Wave`, `Cheer` (noms de fichiers libres
    tant qu'ils contiennent ces mots).
 5. **Unity** :

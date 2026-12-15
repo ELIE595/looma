@@ -575,3 +575,12 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
   Pas encore de squelette : les animations viendront avec le rig Mixamo.
 - **Fichiers :** `Resources/Characters/Models/CHR_11.fbx`, `LOOMA_ASSET_MANIFEST.json`. Portrait 2D inchangé (vignettes, collection).
 - **Cohérence :** veste camel, t-shirt blanc, cargo noir, baskets moutarde, comme la planche. Statut concept_review, à valider par Elie.
+
+## 2026-12-15 — Stony s'anime : repos, salut, joie
+
+- **Quoi :** squelette automatique (19 os aux noms Unity) et trois animations faites dans Blender, sans Mixamo :
+  Idle (respiration, léger balancement, en boucle), Wave (salut de la main droite), Cheer (bras levés, petit saut).
+  En jeu : Idle en continu, un toucher = salut, le suivant = joie.
+- **Fichiers :** `Resources/Characters/Models/CHR_11.fbx` (remplace la version statique du jour, non approuvée),
+  `Scripts/Characters/LoomaCharacterView.cs` (lecture des animations du FBX), `Tools/Blender/looma_character_rig.py`.
+- **Cohérence :** même modèle et mêmes couleurs, statut concept_review.
