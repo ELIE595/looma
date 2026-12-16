@@ -4,6 +4,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
+using Looma;
 
 namespace Looma.EditorTools
 {
@@ -60,7 +61,9 @@ namespace Looma.EditorTools
             PlayerSettings.SetManagedStrippingLevel(UnityEditor.Build.NamedBuildTarget.WebGL, ManagedStrippingLevel.High);
             PlayerSettings.stripEngineCode = true;
             PlayerSettings.SplashScreen.show = false;            // l'ouverture Stony AI Production suffit (2,7 Mo de moins)
+            PlayerSettings.SplashScreen.showUnityLogo = false;   // v1.3.3 : le logo Unity (2,7 Mo) restait quand même dans le build
             CapWebTextures();
+            SlimCharacterModels();
             PlayerSettings.SetIl2CppCodeGeneration(UnityEditor.Build.NamedBuildTarget.WebGL, UnityEditor.Build.Il2CppCodeGeneration.OptimizeSize);
             PlayerSettings.defaultWebScreenWidth = 1280; PlayerSettings.defaultWebScreenHeight = 720;
             EditorUserBuildSettings.webGLBuildSubtarget = WebGLTextureSubtarget.ASTC; // textures comprimées lisibles par l'iPhone
@@ -77,8 +80,102 @@ namespace Looma.EditorTools
             // les personnages 3D animés s'affichaient en silhouette rose). Le réglage du projet est remis après le build.
             var deformation = PlayerSettings.meshDeformation;
             PlayerSettings.meshDeformation = MeshDeformation.CPU;
-            try { Report(BuildPipeline.BuildPlayer(opts), "WebGL (iPhone / navigateur)"); }
-            finally { PlayerSettings.meshDeformation = deformation; }
+            // v1.3.3 : les personnages 3D (plus de la moitié du téléchargement) sortent du build ; ils sont publiés
+            // à part dans <sortie>/characters/ et téléchargés en arrière-plan par le jeu (LoomaCharacterBundles).
+            bool moved = HoldCharacterModels();
+            BuildReport report;
+            try { report = BuildPipeline.BuildPlayer(opts); }
+            finally { PlayerSettings.meshDeformation = deformation; if (moved) RestoreCharacterModels(); }
+            if (report.summary.result == BuildResult.Succeeded) BuildCharacterBundles(Path.Combine(outDir, LoomaCharacterBundles.Folder));
+            Report(report, "WebGL (iPhone / navigateur)");
+        }
+
+        // ---------- Personnages 3D de la version navigateur ----------
+
+        const string ModelsDir = "Assets/LOOMA/Resources/Characters/Models";
+        const string HoldRoot = "Assets/LOOMA/WebHold";
+        const string HoldDir = HoldRoot + "/CharacterModels";
+
+        /// <summary>Met les modèles hors de Resources le temps du build (déplacement simple : mêmes GUID, pas de réimport).</summary>
+        static bool HoldCharacterModels()
+        {
+            if (!AssetDatabase.IsValidFolder(ModelsDir)) return false;
+            if (AssetDatabase.IsValidFolder(HoldDir)) throw new Exception("[LOOMA] " + HoldDir + " existe déjà (build précédent interrompu ?) : remettez son contenu dans " + ModelsDir + " avant de recommencer.");
+            if (!AssetDatabase.IsValidFolder(HoldRoot)) AssetDatabase.CreateFolder("Assets/LOOMA", "WebHold");
+            string err = AssetDatabase.MoveAsset(ModelsDir, HoldDir);
+            if (!string.IsNullOrEmpty(err)) throw new Exception("[LOOMA] Impossible de mettre de côté les personnages 3D : " + err);
+            Debug.Log("[LOOMA] Personnages 3D mis de côté pour le build web : " + HoldDir);
+            return true;
+        }
+
+        static void RestoreCharacterModels()
+        {
+            string err = AssetDatabase.MoveAsset(HoldDir, ModelsDir);
+            if (!string.IsNullOrEmpty(err)) { Debug.LogError("[LOOMA] À FAIRE À LA MAIN : remettre " + HoldDir + " dans " + ModelsDir + " (" + err + ")"); return; }
+            AssetDatabase.DeleteAsset(HoldRoot);
+            Debug.Log("[LOOMA] Personnages 3D remis dans Resources.");
+        }
+
+        /// <summary>
+        /// Un paquet par personnage (chr_01…) + un paquet commun (chr_shared : tout ce qui sert à plusieurs personnages,
+        /// les shaders surtout, pour ne pas les répéter 23 fois). Paquets non compressés : GitHub Pages les compresse à l'envoi.
+        /// </summary>
+        static void BuildCharacterBundles(string dir)
+        {
+            var models = AssetDatabase.FindAssets("t:Model", new[] { ModelsDir })
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Where(p => Path.GetFileNameWithoutExtension(p).StartsWith("CHR_"))
+                .OrderBy(p => p).ToList();
+            if (models.Count == 0) { Debug.LogWarning("[LOOMA] Aucun personnage 3D à publier."); return; }
+
+            // Dépendances utilisées par au moins deux personnages → paquet commun.
+            var uses = new System.Collections.Generic.Dictionary<string, int>();
+            foreach (var m in models)
+                foreach (var d in AssetDatabase.GetDependencies(m, true))
+                    if (d != m && !d.EndsWith(".cs")) uses[d] = uses.TryGetValue(d, out int n) ? n + 1 : 1;
+            var shared = uses.Where(kv => kv.Value > 1).Select(kv => kv.Key).ToArray();
+
+            var builds = new System.Collections.Generic.List<AssetBundleBuild>();
+            if (shared.Length > 0) builds.Add(new AssetBundleBuild { assetBundleName = LoomaCharacterBundles.SharedBundle, assetNames = shared });
+            foreach (var m in models)
+                builds.Add(new AssetBundleBuild { assetBundleName = Path.GetFileNameWithoutExtension(m).Substring(0, 6).ToLowerInvariant(), assetNames = new[] { m } });
+
+            if (Directory.Exists(dir)) Directory.Delete(dir, true);
+            Directory.CreateDirectory(dir);
+            var manifest = BuildPipeline.BuildAssetBundles(dir, builds.ToArray(),
+                BuildAssetBundleOptions.UncompressedAssetBundle | BuildAssetBundleOptions.StrictMode, BuildTarget.WebGL);
+            if (manifest == null) { Debug.LogError("[LOOMA] Échec des paquets des personnages 3D (le jeu web montrera les portraits)."); if (Application.isBatchMode) EditorApplication.Exit(1); return; }
+
+            // Fichiers inutiles sur le site (manifestes texte et paquet « characters » du dossier).
+            foreach (var f in Directory.GetFiles(dir, "*.manifest")) File.Delete(f);
+            string folderBundle = Path.Combine(dir, Path.GetFileName(dir));
+            if (File.Exists(folderBundle)) File.Delete(folderBundle);
+
+            File.WriteAllLines(Path.Combine(dir, LoomaCharacterBundles.IndexFile), models.Select(m => Path.GetFileNameWithoutExtension(m).Substring(0, 6)));
+            long total = Directory.GetFiles(dir).Sum(f => new FileInfo(f).Length);
+            Debug.Log($"[LOOMA] Personnages 3D web : {models.Count} paquets + commun ({shared.Length} éléments), {total / 1048576f:F1} Mo → {dir}");
+        }
+
+        /// <summary>
+        /// Modèles des personnages plus légers (toutes plateformes) : pas de tangentes (aucun shader des personnages
+        /// n'en a besoin) et maillage compressé (moyen). Ne touche qu'aux réglages d'import, jamais au fichier du modèle.
+        /// </summary>
+        [MenuItem("LOOMA/Personnages/Alléger les modèles 3D (téléchargement)", priority = 62)]
+        public static void SlimCharacterModels()
+        {
+            if (!AssetDatabase.IsValidFolder(ModelsDir)) return;
+            int changed = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { ModelsDir }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (!(AssetImporter.GetAtPath(path) is ModelImporter mi)) continue;
+                if (mi.importTangents == ModelImporterTangents.None && mi.meshCompression == ModelImporterMeshCompression.Medium) continue;
+                mi.importTangents = ModelImporterTangents.None;
+                mi.meshCompression = ModelImporterMeshCompression.Medium;
+                mi.SaveAndReimport();
+                changed++;
+            }
+            Debug.Log("[LOOMA] Personnages 3D allégés : " + changed);
         }
 
         /// <summary>
@@ -113,6 +210,7 @@ namespace Looma.EditorTools
             string version = Arg("-loomaVersion", "0.1");
             string outPath = Arg("-loomaOut", Path.GetFullPath($"Builds/LOOMA_test_v{version}.apk"));
             Common(version);
+            SlimCharacterModels();
             PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             EditorUserBuildSettings.buildAppBundle = false;

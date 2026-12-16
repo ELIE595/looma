@@ -37,6 +37,8 @@ namespace Looma
         {
             if (c == null || string.IsNullOrEmpty(c.code)) return null;
             if (!Models.TryGetValue(c.code, out var go)) Models[c.code] = go = Resources.Load<GameObject>(ModelsFolder + c.code);
+            // Navigateur : les modèles arrivent à part, après le démarrage (portrait en attendant).
+            if (go == null && LoomaCharacterBundles.Enabled) go = LoomaCharacterBundles.Get(c.code);
             return go;
         }
 
@@ -309,7 +311,7 @@ namespace Looma
             // jouées par un petit graphe (Idle en boucle, un geste par-dessus quand on touche le personnage).
             if (_anim != null && _anim.runtimeAnimatorController == null)
             {
-                _clips = Resources.LoadAll<AnimationClip>(LoomaCharacterView.ModelsFolder + c.code);
+                _clips = LoomaCharacterBundles.Clips(c.code) ?? Resources.LoadAll<AnimationClip>(LoomaCharacterView.ModelsFolder + c.code);
                 var idle = Find("idle");
                 if (idle != null)
                 {
