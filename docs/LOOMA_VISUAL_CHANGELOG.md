@@ -773,3 +773,11 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
 - **Cohérence :** palette de l'Art Bible (émeraude, turquoise, mousse, pierre, soleil chaud). Aucun asset approuvé touché
   (aucun ne l'est encore). Coût mobile : caustiques limitées aux pixels sous l'eau ; maillages construits une fois au chargement.
 - **À valider par Elie** sur Stony 01 (captures avant / après). Statut concept_review.
+
+### 2026-12-16 — Étape A, retouches après les premières captures
+
+- **Sentier** : il était coupé en un tronçon isolé, comme une tranchée. C'est maintenant un seul chemin continu : il entre
+  par l'avant du diorama, fait le tour du bassin du côté opposé au ruisseau et remonte le long du ruisseau jusqu'à la
+  cascade. Terre battue plus claire (terre + galets) au lieu d'une terre sombre.
+- **Rive naturelle** (`BuildShoreline`) : galets à moitié dans l'eau, parfois moussus, et touffes d'herbe qui penchent
+  au-dessus de l'eau tout le long de la ligne d'eau ; la bordure ne fait plus « bac en plastique ».
