@@ -83,9 +83,11 @@ namespace Looma.EditorTools
             // v1.3.3 : les personnages 3D (plus de la moitié du téléchargement) sortent du build ; ils sont publiés
             // à part dans <sortie>/characters/ et téléchargés en arrière-plan par le jeu (LoomaCharacterBundles).
             bool moved = HoldCharacterModels();
+            // Les musiques (52 Mo) sont lues depuis le dossier music/ du site (LoomaMusic) : hors du téléchargement de départ.
+            bool musicMoved = false;
             BuildReport report;
-            try { report = BuildPipeline.BuildPlayer(opts); }
-            finally { PlayerSettings.meshDeformation = deformation; if (moved) RestoreCharacterModels(); }
+            try { musicMoved = HoldMusic(); report = BuildPipeline.BuildPlayer(opts); }
+            finally { PlayerSettings.meshDeformation = deformation; if (musicMoved) RestoreMusic(); if (moved) RestoreCharacterModels(); }
             if (report.summary.result == BuildResult.Succeeded) BuildCharacterBundles(Path.Combine(outDir, LoomaCharacterBundles.Folder));
             Report(report, "WebGL (iPhone / navigateur)");
         }
@@ -101,18 +103,62 @@ namespace Looma.EditorTools
         {
             if (!AssetDatabase.IsValidFolder(ModelsDir)) return false;
             if (AssetDatabase.IsValidFolder(HoldDir)) throw new Exception("[LOOMA] " + HoldDir + " existe déjà (build précédent interrompu ?) : remettez son contenu dans " + ModelsDir + " avant de recommencer.");
-            if (!AssetDatabase.IsValidFolder(HoldRoot)) AssetDatabase.CreateFolder("Assets/LOOMA", "WebHold");
+            EnsureHoldRoot(HoldRoot);
             string err = AssetDatabase.MoveAsset(ModelsDir, HoldDir);
             if (!string.IsNullOrEmpty(err)) throw new Exception("[LOOMA] Impossible de mettre de côté les personnages 3D : " + err);
             Debug.Log("[LOOMA] Personnages 3D mis de côté pour le build web : " + HoldDir);
             return true;
         }
 
+        const string MusicDir = "Assets/LOOMA/Resources/LoomaAudio/Music";
+        const string MusicHoldRoot = "Assets/LOOMA/WebHoldMusic";
+        const string MusicHoldDir = MusicHoldRoot + "/Music";
+
+        /// <summary>Met les musiques hors de Resources le temps du build web (même principe que les personnages).</summary>
+        static bool HoldMusic()
+        {
+            if (!AssetDatabase.IsValidFolder(MusicDir)) return false;
+            if (AssetDatabase.IsValidFolder(MusicHoldDir)) throw new Exception("[LOOMA] " + MusicHoldDir + " existe déjà (build précédent interrompu ?) : remettez son contenu dans " + MusicDir + " avant de recommencer.");
+            EnsureHoldRoot(MusicHoldRoot);
+            string err = AssetDatabase.MoveAsset(MusicDir, MusicHoldDir);
+            if (!string.IsNullOrEmpty(err)) throw new Exception("[LOOMA] Impossible de mettre de côté les musiques : " + err);
+            Debug.Log("[LOOMA] Musiques mises de côté pour le build web (lues depuis music/ du site) : " + MusicHoldDir);
+            return true;
+        }
+
+        /// <summary>
+        /// Dossier d'attente connu de la base d'assets. Un dossier vide resté d'un build précédent pouvait exister sur le disque
+        /// sans être importé : MoveAsset échouait alors (« Destination parent directory does not exist »).
+        /// </summary>
+        static void EnsureHoldRoot(string root)
+        {
+            Directory.CreateDirectory(root);
+            AssetDatabase.ImportAsset(root, ImportAssetOptions.ForceSynchronousImport);
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            if (!AssetDatabase.IsValidFolder(root)) throw new Exception("[LOOMA] Dossier d'attente impossible à créer : " + root);
+        }
+
+        static void RemoveHoldRoot(string root)
+        {
+            AssetDatabase.DeleteAsset(root);
+            if (Directory.Exists(root) && !Directory.EnumerateFileSystemEntries(root).Any()) Directory.Delete(root);
+            if (File.Exists(root + ".meta") && !Directory.Exists(root)) File.Delete(root + ".meta");
+            AssetDatabase.Refresh();
+        }
+
+        static void RestoreMusic()
+        {
+            string err = AssetDatabase.MoveAsset(MusicHoldDir, MusicDir);
+            if (!string.IsNullOrEmpty(err)) { Debug.LogError("[LOOMA] À FAIRE À LA MAIN : remettre " + MusicHoldDir + " dans " + MusicDir + " (" + err + ")"); return; }
+            RemoveHoldRoot(MusicHoldRoot);
+            Debug.Log("[LOOMA] Musiques remises dans Resources.");
+        }
+
         static void RestoreCharacterModels()
         {
             string err = AssetDatabase.MoveAsset(HoldDir, ModelsDir);
             if (!string.IsNullOrEmpty(err)) { Debug.LogError("[LOOMA] À FAIRE À LA MAIN : remettre " + HoldDir + " dans " + ModelsDir + " (" + err + ")"); return; }
-            AssetDatabase.DeleteAsset(HoldRoot);
+            RemoveHoldRoot(HoldRoot);
             Debug.Log("[LOOMA] Personnages 3D remis dans Resources.");
         }
 
