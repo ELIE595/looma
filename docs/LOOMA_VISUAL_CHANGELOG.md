@@ -754,3 +754,35 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
 - **Fichiers :** `Scripts/Gameplay/LoomaPlayerChoice.cs` (nouveau), `UI/LoomaAppUI.cs`, `Gameplay/LoomaHelpers.cs`.
 - **Cohérence :** composants du design system (verre, bouton principal, pastilles), textes FR / EN / ES. Même clé de
   sauvegarde que l'ancien avatar : aucun choix perdu. Gratuit, rien à acheter.
+
+## 2026-12-15 — Étape A « effet waouh » : eau, sol, socle du diorama (demande d'Elie après l'analyse globale)
+
+- **Quoi, pourquoi :** l'analyse a montré de grosses plaques blanches au fond de l'eau, un sol vert citron uniforme et des
+  nénuphars vert pomme, loin des planches de l'Art Bible.
+  - **Caustiques** (`Shaders/LoomaTerrain.shader`) : l'ancien motif en sinus, très large, faisait les plaques blanches.
+    Remplacé par un réseau fin de lignes lumineuses animées (deux couches), absent des tout petits fonds (gués, rapides).
+  - **Eau** (`Shaders/LoomaWater.shader`) : reflet du soleil deux fois plus doux et qui ne rend plus l'eau opaque,
+    petites étincelles sur les rides, écume en dentelle fine contre la rive au lieu d'un voile, crêtes moins blanches.
+  - **Sol** (`Shaders/LoomaTerrain.shader`) : herbe un peu moins saturée, zones dorées (herbe sèche) et zones émeraude
+    profond à grande échelle, berge mouillée plus sombre juste au-dessus de l'eau.
+  - **Sentier de terre** (`World/LoomaEnvironmentBuilder.cs`, Stony et Dimerss seulement) : un chemin de terre battue longe
+    le ruisseau d'un côté et contourne le bassin ; rien n'y pousse.
+  - **Tranche du diorama** (`World/LoomaEnvironmentBuilder.cs`) : liseré d'herbe, terre sombre avec racines, terre claire et
+    cailloux, strates de pierre alternées avec des pierres qui dépassent (3 fois plus de bandes qu'avant).
+  - **Nénuphars** (`Creatures/LoomaCreatureMeshes.cs`) : vert olive varié, nervures, bord relevé, certains bordés de bronze.
+- **Cohérence :** palette de l'Art Bible (émeraude, turquoise, mousse, pierre, soleil chaud). Aucun asset approuvé touché
+  (aucun ne l'est encore). Coût mobile : caustiques limitées aux pixels sous l'eau ; maillages construits une fois au chargement.
+- **À valider par Elie** sur Stony 01 (captures avant / après). Statut concept_review.
+
+### 2026-12-16 — Étape A, retouches après les premières captures
+
+- **Sentier** : il était coupé en un tronçon isolé, comme une tranchée. C'est maintenant un seul chemin continu : il entre
+  par l'avant du diorama, fait le tour du bassin du côté opposé au ruisseau et remonte le long du ruisseau jusqu'à la
+  cascade. Terre battue plus claire (terre + galets) au lieu d'une terre sombre.
+- **Rive naturelle** (`BuildShoreline`) : galets à moitié dans l'eau, parfois moussus, et touffes d'herbe qui penchent
+  au-dessus de l'eau tout le long de la ligne d'eau ; la bordure ne fait plus « bac en plastique ».
+- **Plaques blanches (vraie cause trouvée sur les captures)** : c'était le reflet du soleil sur les rides lentes, gonflé
+  par la lueur (bloom), dans toute la zone de reflet du bassin. Reflet maintenant très serré, étincelles en petits points
+  qui scintillent, et ni l'eau ni le fond éclairé ne dépassent le seuil de lueur.
+- **Ligne d'eau fondue** : l'eau devient transparente juste contre la rive. **Sentier** en gravier clair et terre battue,
+  plus lisible. **Rive** : deux fois plus de galets et d'herbes.

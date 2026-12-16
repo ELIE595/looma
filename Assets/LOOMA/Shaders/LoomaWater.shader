@@ -101,21 +101,34 @@ Shader "LOOMA/Water"
                 Light L = GetMainLight(TransformWorldToShadowCoord(p));
                 half shadow = L.shadowAttenuation;
                 float3 H = normalize(L.direction + V);
-                half spec = pow(saturate(dot(n, H)), _SpecPower) * 2.5 * shadow;
-
+                // Reflet du soleil : très serré (les rides lentes faisaient de grandes plaques blanches dans toute la
+                // zone de reflet), plus de petites étincelles réparties en points, jamais au-dessus du seuil de lueur.
+                half spec = pow(saturate(dot(n, H)), _SpecPower * 4.0) * 0.7 * shadow;
+                float2 gq = p.xz * 9.0;
+                float2 gc = floor(gq);
+                half spark = step(0.86, frac(sin(dot(gc, float2(12.9898, 78.233))) * 43758.5453));
+                half twinkle = saturate(sin(t * 3.0 + dot(gc, float2(1.7, 2.3))) * 1.5 - 0.5);
+                half inDot = 1.0 - smoothstep(0.08, 0.22, length(frac(gq) - 0.5));
+                half glint = spark * twinkle * inDot * pow(saturate(dot(n, H)), 60.0) * 0.6 * shadow;
                 half3 col = baseCol.rgb * lerp(0.75, 1.05, saturate(dot(n, L.direction)));
                 col *= lerp(0.72, 1.0, shadow);
                 col = lerp(col, _SkyColor.rgb, fres * 0.6);
-                col += spec * L.color;
+                col += min(spec + glint, 0.6) * L.color;
 
                 // Écume : bord de la rive + crêtes des vagues
-                half foamNoise = sin(p.x * 7.1 + t * 1.1) * sin(p.z * 6.3 - t * 0.9) * 0.5 + 0.5;
-                half shoreFoam = saturate(shore * (0.6 + 0.6 * foamNoise) - 0.3);
-                half crest = saturate(height * 8.0 - 0.35);
+                // Écume en dentelle : une bande fine contre la rive, découpée par un motif qui bouge doucement
+                half band = saturate((shore - 0.45) * 2.0);
+                half lace = saturate(sin(p.x * 13.0 + t * 0.8 + sin(p.z * 9.0)) * sin(p.z * 11.0 - t * 0.7 + sin(p.x * 7.0)) * 1.6 + 0.25);
+                half shoreFoam = band * lace * 0.85;
+                half crest = saturate(height * 6.0 - 0.45);
                 half foam = saturate(shoreFoam + crest);
-                col = lerp(col, _FoamColor.rgb, foam * 0.8);
+                col = lerp(col, _FoamColor.rgb, foam * 0.75);
 
-                half alpha = saturate(baseCol.a + fres * 0.35 + foam * 0.6 + spec);
+                half alpha = saturate(baseCol.a + fres * 0.35 + foam * 0.55 + (spec + glint) * 0.3);
+                // bord de l'eau fondu : la ligne d'eau n'est plus un trait net
+                alpha *= 1.0 - smoothstep(0.75, 1.0, shore) * 0.7;
+                // l'eau ne dépasse jamais le seuil de lueur (pas de halo blanc avec le bloom)
+                col = min(col, half3(0.97, 0.97, 0.97));
                 col = MixFog(col, i.fogFactor);
                 return half4(col, alpha);
             }
