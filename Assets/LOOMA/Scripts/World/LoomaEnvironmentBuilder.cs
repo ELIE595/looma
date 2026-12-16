@@ -139,7 +139,7 @@ namespace Looma
             BuildIris(9);
             BuildMushrooms(12);
             BuildPebbles(110);
-            BuildShoreline(170);
+            BuildShoreline(280);
             BuildWaterPlants(28);
             BuildRapids();
             BuildGrass(Mathf.RoundToInt((_m.Terrain != null ? 520 : 1100) * LoomaWebProfile.GrassFactor)); // le sol texturé porte déjà le détail de l'herbe
@@ -243,8 +243,9 @@ namespace Looma
                 {
                     // terre battue au centre, quelques galets sur les bords, l'herbe reprend doucement
                     // terre battue claire (terre + un peu de galets), pas une tranchée sombre
-                    soil = Mathf.Max(soil, trail * 0.85f);
-                    pebble = Mathf.Max(pebble, trail * 0.35f + Mathf.Clamp01(trail * (1f - trail) * 2.2f) * n2 * 0.4f);
+                    // gravier clair et terre battue : le chemin se lit tout de suite
+                    pebble = Mathf.Max(pebble, trail * 0.75f);
+                    soil = Mathf.Max(soil, trail * 0.4f + Mathf.Clamp01(trail * (1f - trail) * 2.2f) * n2 * 0.3f);
                     moss *= 1f - trail;
                 }
             }
@@ -519,11 +520,11 @@ namespace Looma
         {
             Rect r = LoomaTerrainShape.WaterRect;
             int placed = 0;
-            for (int i = 0; i < count * 10 && placed < count; i++)
+            for (int i = 0; i < count * 30 && placed < count; i++)
             {
                 float x = R(r.xMin - 0.5f, r.xMax + 0.5f), z = R(r.yMin - 0.5f, r.yMax + 0.5f);
                 float h = LoomaTerrainShape.Height(x, z);
-                if (h < -0.07f || h > 0.09f) continue;              // juste sur la ligne d'eau
+                if (h < -0.08f || h > 0.1f) continue;               // juste sur la ligne d'eau
                 if (FallView(x, z) && R() < 0.7f) continue;          // vue sur la cascade dégagée
                 if (!Free(x, z, 0.22f)) continue;
                 placed++;

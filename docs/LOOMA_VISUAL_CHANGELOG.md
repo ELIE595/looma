@@ -781,3 +781,8 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
   cascade. Terre battue plus claire (terre + galets) au lieu d'une terre sombre.
 - **Rive naturelle** (`BuildShoreline`) : galets à moitié dans l'eau, parfois moussus, et touffes d'herbe qui penchent
   au-dessus de l'eau tout le long de la ligne d'eau ; la bordure ne fait plus « bac en plastique ».
+- **Plaques blanches (vraie cause trouvée sur les captures)** : c'était le reflet du soleil sur les rides lentes, gonflé
+  par la lueur (bloom), dans toute la zone de reflet du bassin. Reflet maintenant très serré, étincelles en petits points
+  qui scintillent, et ni l'eau ni le fond éclairé ne dépassent le seuil de lueur.
+- **Ligne d'eau fondue** : l'eau devient transparente juste contre la rive. **Sentier** en gravier clair et terre battue,
+  plus lisible. **Rive** : deux fois plus de galets et d'herbes.

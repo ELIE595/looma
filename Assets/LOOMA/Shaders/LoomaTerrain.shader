@@ -176,6 +176,7 @@ Shader "LOOMA/Terrain"
                     // pas de caustiques dans les tout petits fonds (évite les plaques blanches sur les gués et les rapides)
                     half shallow = smoothstep(0.05, 0.3, depth);
                     col += Caustics(i.positionWS) * _CausticStrength * shallow * (1.0 - under * 0.65) * light.color * shadow;
+                    col = min(col, half3(0.95, 0.97, 0.97)); // pas de halo de bloom sous l'eau
                 }
                 col = MixFog(col, i.fogFactor);
                 return half4(col, 1.0);
