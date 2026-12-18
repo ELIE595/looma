@@ -761,3 +761,12 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
 - **Pourquoi** : préparer la validation de la vitrine Stony 01 et relever les écarts de noms entre manifeste et données du jeu.
 - **Statut** : audit et proposition en attente de validation. Aucun rendu ni asset de jeu modifié.
 - **Fichiers** : `docs/LOOMA_AUDIT_VISUEL_STONY01.md`, `docs/captures/stony01_audit_v2_avant_portrait.png`, `docs/captures/stony01_audit_v2_avant_detail.png`, `docs/captures/portraits_jeu_controle_audit_v2.png`.
+
+## 2026-12-18 — Vitrine visuelle Stony 01 v2
+
+- **Quoi** — scène optative, profil et LUT Stony, lumière et brume, eau réactive avec réfraction en qualité Haut, sol et feuillage versionnés. Ajout de végétation instanciée, de roches de rive texturées et de nouveaux maillages pour les nénuphars, la grenouille, l’escargot et la libellule.
+- **Pourquoi** — rendre le bassin plus lisible, limiter les reflets blancs et enrichir les silhouettes et la profondeur du diorama.
+- **Cohérence** — palette émeraude, turquoise, mousse, pierre et soleil doré. La scène originale, ses assets et les autres univers restent inchangés. Le jeu reste gratuit et la musique est conservée.
+- **Contrôle** — captures Unity comparables en portrait et au zoom, test du mode Jeu en Bas, Moyen et Haut. La cible de 60 images/s sur téléphone reste à mesurer.
+- **Statut** — vitrine à valider par Elie. Les personnages, l’interface et les autres mondes attendent leur étape.
+- **Fichiers** — `docs/LOOMA_STONY01_V2.md`, `docs/captures/stony01_v2_*.png`, scène `Stony_01_TheGreenEntrance_v2.unity`, dossier `Assets/LOOMA/Visuals/Stony01_v2/`, scripts et shaders Stony v2.
