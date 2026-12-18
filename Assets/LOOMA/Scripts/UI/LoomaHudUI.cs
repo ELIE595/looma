@@ -89,7 +89,7 @@ namespace Looma
         {
             LoomaApp.OpenUniverse = LoomaLayout.Current.universe;
             LoomaApp.OpenOnMap = true;
-            LoadScene(LoomaApp.SceneName);
+            LoadScene(LoomaStudioModeV3.AppScene);
         }
 
         static bool MapAvailable => Application.CanStreamedLevelBeLoaded(LoomaApp.SceneName);

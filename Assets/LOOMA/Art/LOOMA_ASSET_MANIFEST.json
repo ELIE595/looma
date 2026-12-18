@@ -3,8 +3,47 @@
  "univers": "Stony",
  "niveau": "Stony 01 à 04",
  "version": "faune-progression",
- "note": "Assets provisoires : aucun n'est approuvé. Licence CC0 (Poly Haven), attribution non obligatoire mais conservée.",
+ "note": "Assets provisoires. Les assets nature Poly Haven sont sous licence CC0, attribution conservée. Les créations Studio Stony v3 sont en revue.",
  "assets": [
+  {
+   "nom": "CHR_11_Stony_v3",
+   "categorie": "personnage",
+   "fichier": "../Resources/StudioStonyV3/CHR_11_Stony_v3.fbx",
+   "triangles_lod0": 39547,
+   "source_blender": "Tools/Blender/Source/CHR_11_Stony_v3.blend",
+   "source": "Création LOOMA à partir du portrait CHR_11_Stony existant",
+   "rig": "Idle / Wave / Cheer",
+   "statut": "provisoire — non approuvé (concept_review)",
+   "date": "2026-12-18"
+  },
+  {
+   "nom": "Stony_Frog_v3",
+   "categorie": "faune",
+   "fichier": "../Resources/StudioStonyV3/Stony_Frog_v3.fbx",
+   "triangles_lod0": 11665,
+   "source_blender": "Tools/Blender/Source/Stony_Frog_v3.blend",
+   "source": "Création LOOMA pour la vitrine Stony 01",
+   "statut": "provisoire — non approuvé (concept_review)",
+   "date": "2026-12-18"
+  },
+  {
+   "nom": "Stony_Accueil_v3",
+   "categorie": "interface",
+   "fichier": "../Resources/StudioStonyV3/HomePortrait_v3.png",
+   "source_blender": "Tools/Blender/Source/Stony_Accueil_v3.blend",
+   "source": "Diorama LOOMA original, rendu portrait et paysage",
+   "statut": "provisoire — non approuvé (concept_review)",
+   "date": "2026-12-18"
+  },
+  {
+   "nom": "LogoMesh_v3",
+   "categorie": "interface",
+   "fichier": "../Resources/StudioStonyV3/LogoMesh_v3.fbx",
+   "source_blender": "Tools/Blender/Source/Stony_Logo_v3.blend",
+   "source": "Modelé à partir du logo Stony AI fourni par LOOMA",
+   "statut": "provisoire — non approuvé (concept_review)",
+   "date": "2026-12-18"
+  },
   {
    "nom": "SM_Branches_A",
    "categorie": "nature",

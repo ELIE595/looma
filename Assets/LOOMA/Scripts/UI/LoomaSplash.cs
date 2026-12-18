@@ -16,6 +16,9 @@ namespace Looma
         public float hold = 2.6f;
         public float fadeOut = 0.7f;
 
+        public float Visibility => Mathf.Clamp01(_t / Mathf.Max(.001f, fadeIn)) *
+            (1f - Mathf.Clamp01((_t - fadeIn - hold) / Mathf.Max(.001f, fadeOut)));
+
         Texture2D _logo, _white;
         GUIStyle _text;
         float _t;
@@ -47,6 +50,7 @@ namespace Looma
 
         void OnGUI()
         {
+            if (LoomaStudioModeV3.Enabled) return;
             if (_text == null)
             {
                 _text = new GUIStyle(GUI.skin.label)

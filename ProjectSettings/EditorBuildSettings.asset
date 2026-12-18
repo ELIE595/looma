@@ -206,6 +206,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/LOOMA/Scenes/skyfall_springs/SkyfallSprings_06_SkySource.unity
     guid: 8fc5e3272dcb65748b15e23540fc9505
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/App/LOOMA_App_StonyPreview_v3.unity
+    guid: 569baa63cb94a8643a78b50933999323
+  - enabled: 1
+    path: Assets/LOOMA/Scenes/Stony_01_TheGreenEntrance_v3.unity
+    guid: 517a77e7cab922e4ca72ddad0a044e33
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

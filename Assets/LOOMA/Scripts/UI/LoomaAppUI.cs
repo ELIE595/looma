@@ -206,7 +206,7 @@ namespace Looma
         {
             if (l == null) return;
             LoomaDiscovery.Reset();
-            SceneManager.LoadScene(l.scene);
+            SceneManager.LoadScene(LoomaStudioModeV3.LevelScene(l));
         }
 
         static int UniverseIndex(string u) => System.Array.IndexOf(LoomaLayout.UniverseOrder, u);
@@ -289,6 +289,7 @@ namespace Looma
             var e = Event.current;
             if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) { Back(); e.Use(); }
 
+            if (_page == Page.Home) LoomaStudioModeV3.DrawHome();
             // Décor : la carte 3D vit derrière ; vignette pour la lisibilité, voile plus fort sur les pages de contenu.
             bool content = _page == Page.Choose || _page == Page.Team || _page == Page.Notebook || _page == Page.Profile || _page == Page.Settings || _page == Page.Credits;
             K.Vignette(_page == Page.Home ? 0.55f : 0.7f, _page == Page.Levels ? 0.55f : _page == Page.Home ? 0.5f : 0.8f);

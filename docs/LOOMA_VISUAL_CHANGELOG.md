@@ -1,5 +1,12 @@
 # LOOMA — journal des changements visuels
 
+## 18/12/2026 — Studio Stony v3 (concept_review)
+
+- **Quoi :** nouvelle ouverture Stony AI Production avec logo 3D, fond d’accueil issu d’un diorama 3D, modèle et animations de Stony `CHR_11`, grenouille témoin redessinée dans la vitrine Stony 01.
+- **Pourquoi :** améliorer les volumes, les matières et la lisibilité sur téléphone tout en conservant la direction artistique LOOMA.
+- **Statut :** vitrine soumise à validation. Les performances sur téléphone physique restent à mesurer.
+- **Fichiers :** `Tools/Blender/Source/`, `Tools/Blender/looma_studio_stony_v3.py`, `Tools/Blender/looma_studio_logo_v3.py`, `Assets/LOOMA/Resources/StudioStonyV3/`, `Assets/LOOMA/Visuals/StonyStudio_v3/`, manifeste, scènes et composants Studio v3, `docs/LOOMA_STUDIO_STONY_V3.md`.
+
 ## v1.3 web — 15/12/2026 — Personnages 3D corrigés dans le navigateur (concept_review)
 
 Elie : « Corriger le rose puis publier ».
