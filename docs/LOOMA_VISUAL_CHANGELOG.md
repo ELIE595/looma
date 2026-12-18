@@ -754,3 +754,10 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
 - **Fichiers :** `Scripts/Gameplay/LoomaPlayerChoice.cs` (nouveau), `UI/LoomaAppUI.cs`, `Gameplay/LoomaHelpers.cs`.
 - **Cohérence :** composants du design system (verre, bouton principal, pastilles), textes FR / EN / ES. Même clé de
   sauvegarde que l'ancien avatar : aucun choix perdu. Gratuit, rien à acheter.
+
+## 2026-12-18 — Audit visuel de Stony 01
+
+- **Quoi** : audit de la branche dev, captures Unity de référence en portrait et en vue rapprochée, planche de contrôle des portraits actuels.
+- **Pourquoi** : préparer la validation de la vitrine Stony 01 et relever les écarts de noms entre manifeste et données du jeu.
+- **Statut** : audit et proposition en attente de validation. Aucun rendu ni asset de jeu modifié.
+- **Fichiers** : `docs/LOOMA_AUDIT_VISUEL_STONY01.md`, `docs/captures/stony01_audit_v2_avant_portrait.png`, `docs/captures/stony01_audit_v2_avant_detail.png`, `docs/captures/portraits_jeu_controle_audit_v2.png`.
