@@ -19,7 +19,8 @@ Elie : « commence par le visuel » (améliorations n° 11 et 21 de l'analyse du
     de lisière » ; couronne plafonnée à 30 arbres, sans débord du socle ; les arbres intérieurs passent de 20 à 10 (de 30 à 20 en sous-bois) pour garder le budget mobile.
 - **Pourquoi :** captures « avant » (`docs/captures/visuel_avant/`) : la tranche du diorama n'était jamais visible et les
   arbres, épars, n'encadraient pas le niveau, loin de la planche `design/stony/LOOMA_stony_6_niveaux_planche.png`.
-- **Statut :** à valider par Elie sur les captures avant / après. Mêmes assets d'arbres qu'avant, rien de nouveau ni d'écrasé.
+- **Statut :** validé par Elie le 21/12/2026 (« vas-y », après la 4e passe de captures), fusionné dans dev (PR 25).
+  Restes notés : sur Stony 06, des arbres cachent un peu la cascade en vue diorama ; pierres un peu floues de près. Mêmes assets d'arbres qu'avant, rien de nouveau ni d'écrasé.
 - **Fichiers :** `Camera/LoomaCameraRig.cs`, `World/LoomaEnvironmentBuilder.cs` (BuildTreeCrown), `Editor/LoomaCapture.cs`
   (`-loomaDiorama`), `Resources/LoomaLevels/stony_01.json` à `stony_05.json` (couleur de fond).
 
