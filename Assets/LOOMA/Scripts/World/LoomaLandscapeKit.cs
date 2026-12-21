@@ -808,8 +808,8 @@ namespace Looma
                 }
                 case LoomaTown.Sky:
                 {
-                    // haute tour de guet, toit bleu pointu, girouette dorée
-                    float h = size * 2.8f;
+                    // tour de guet, toit bleu pointu, girouette dorée (assez basse pour tenir dans la vue portrait)
+                    float h = size * 2.1f;
                     Cylinder(b, p, size * 0.4f, h, 12, st.wall, st.wall);
                     Cylinder(b, p + Vector3.up * h, size * 0.48f, size * 0.12f, 12, st.trim, st.trim);
                     Cone(b, p + Vector3.up * (h + size * 0.12f), size * 0.52f, size * 0.9f, 12, st.roof, st.roofShade);
