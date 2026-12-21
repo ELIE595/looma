@@ -79,6 +79,34 @@ namespace Looma.EditorTools
         }
 
         /// <summary>
+        /// Plusieurs niveaux en un seul lancement d'Unity (le PC de test est lent à démarrer) : vue de jeu et vue diorama
+        /// de chaque scène. -loomaScenes "Assets/…/A.unity;Assets/…/B.unity" -loomaOutDir dossier [-loomaNoLandscape]
+        /// </summary>
+        public static void BatchScenes()
+        {
+            string[] args = System.Environment.GetCommandLineArgs();
+            string scenes = null, outDir = Path.GetFullPath("docs/captures/paysages");
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == "-loomaScenes") scenes = args[i + 1];
+                if (args[i] == "-loomaOutDir") outDir = args[i + 1];
+            }
+            if (System.Array.IndexOf(args, "-loomaNoLandscape") >= 0) LoomaEnvironmentBuilder.LandscapeDisabled = true;
+            if (System.Array.IndexOf(args, "-loomaNoFauna") >= 0) LoomaAmbientFauna.Disabled = true;
+            if (string.IsNullOrEmpty(scenes)) { Debug.LogError("[LOOMA] BatchScenes : -loomaScenes manquant."); return; }
+            AssetDatabase.Refresh();
+            foreach (string sc in scenes.Split(';'))
+            {
+                if (string.IsNullOrWhiteSpace(sc)) continue;
+                SceneToUse = sc.Trim();
+                string name = Path.GetFileNameWithoutExtension(SceneToUse);
+                Capture(Path.Combine(outDir, name + "_jeu.png"), 1280, 720, false);
+                Capture(Path.Combine(outDir, name + "_jeu_portrait.png"), 720, 1280, false);
+                Capture(Path.Combine(outDir, name + "_diorama.png"), 1600, 900, false, 1f, false, true);
+            }
+        }
+
+        /// <summary>
         /// Mesure indicative du coût de rendu (vue de jeu, 1280x720, 60 images rendues à la suite sur ce PC) :
         /// décor d'origine (procédural) contre décor réaliste. Sert à comparer, pas à prédire les fps d'un téléphone.
         /// </summary>

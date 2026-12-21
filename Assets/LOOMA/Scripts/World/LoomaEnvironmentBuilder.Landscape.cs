@@ -1,0 +1,207 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Looma
+{
+    /// <summary>
+    /// Paysage du niveau (21/12/2026, demande d'Elie : « plus de paysages, montagnes et villes ») : une chaîne de
+    /// montagnes au fond et sur le côté droit du diorama, une forêt sur ses pentes, et un village ou une petite ville
+    /// propre à l'univers sur un côté, avec son bâtiment repère et ses champs. Le paysage reste hors de la zone de jeu
+    /// (eau, sentier, cascade, premier plan) : il encadre le niveau sans rien cacher.
+    /// </summary>
+    public partial class LoomaEnvironmentBuilder
+    {
+        /// <summary>Niveaux sans paysage extérieur : grottes et grands fonds (on ne voit pas le ciel).</summary>
+        static readonly HashSet<string> NoLandscape = new HashSet<string> { "stony_06", "forgotten_waters_05", "deep_blue_04", "deep_blue_05" };
+
+        /// <summary>Désactive le paysage (comparaisons avant / après, mesures de performance).</summary>
+        public static bool LandscapeDisabled;
+
+        List<LoomaLandscapeKit.Peak> _peaks;
+        LoomaLandStyle _landStyle;
+
+        /// <summary>Relief des montagnes ajouté au sol en (x, z), 0 sans paysage.</summary>
+        float LandRelief(float x, float z)
+        {
+            if (_peaks == null) return 0f;
+            return LoomaLandscapeKit.Relief(_peaks, x, z, out _) * LandFade(x, z);
+        }
+
+        /// <summary>Le relief s'efface près de l'eau, du sentier, de la cascade et de la zone de jeu de la caméra.</summary>
+        float LandFade(float x, float z)
+        {
+            float f = 1f;
+            float ds = LoomaTerrainShape.DistanceToStream(x, z, out float t, out _) - LoomaTerrainShape.StreamWidth(t) * 0.5f;
+            f = Mathf.Min(f, Mathf.Clamp01((ds - 1.4f) / 2.2f));
+            float pd = LoomaTerrainShape.PoolDistance01(x, z);
+            f = Mathf.Min(f, Mathf.Clamp01((pd - 1.35f) / 0.6f));
+            Vector3 lip = LoomaTerrainShape.FallLip;
+            float dl = Vector2.Distance(new Vector2(x, z), new Vector2(lip.x, lip.z));
+            f = Mathf.Min(f, Mathf.Clamp01((dl - 2.6f) / 2.4f));
+            if (HasTrail) f = Mathf.Min(f, 1f - Mathf.Clamp01(TrailMask(x, z) * 1.5f));
+            return f * f * (3f - 2f * f);
+        }
+
+        void BuildLandscape()
+        {
+            var lay = LoomaLayout.Current;
+            if (LandscapeDisabled || NoLandscape.Contains(lay.id ?? "") || lay.crystals > 0) return;
+
+            int seed = 17;
+            foreach (char ch in lay.id ?? "level") seed = seed * 31 + ch;
+            var rng = new System.Random(seed);
+            _landStyle = LoomaLandscapeKit.StyleFor(lay.universe);
+            _peaks = LoomaLandscapeKit.PeaksFor(_landStyle, seed);
+
+            var mb = new MeshBuilder();
+            float half = LoomaTerrainShape.HalfSize;
+            System.Func<float, float, float> ground = LoomaTerrainShape.Height;
+            LoomaLandscapeKit.BuildRange(mb, _peaks, _landStyle, ground, LandFade, half, 0.32f);
+            LoomaLandscapeKit.AddSlopeForest(mb, _peaks, _landStyle, ground, LandFade, half, LoomaWebProfile.Light ? 70 : 120, rng);
+
+            // Les montagnes réservent leur place : ni arbre ni rocher du niveau ne pousse dedans.
+            for (float x = -half; x <= half; x += 0.7f)
+                for (float z = -half; z <= half; z += 0.7f)
+                    if (LandRelief(x, z) > 0.3f) _occupied.Add(new Vector2(x, z));
+
+            BuildTown(mb, rng);
+
+            var mat = new Material(_m.Props) { name = "LOOMA_Landscape" };
+            mat.SetFloat("_CausticStrength", 0f);
+            Spawn("Landscape", mb.ToMesh("LOOMA_Landscape"), mat, true);
+            Debug.Log($"[LOOMA] Paysage {_landStyle.relief} / {_landStyle.town} : {_peaks.Count} sommets, {mb.VertexCount} sommets de maillage.");
+        }
+
+        /// <summary>Emplacement plat, sec, libre, hors des montagnes, de l'eau, du sentier et de la cascade.</summary>
+        bool TownSpotOk(float x, float z, float spacing, float footprint)
+        {
+            if (!LoomaTerrainShape.InsideIsland(x, z, footprint + 0.3f)) return false;
+            if (LoomaTerrainShape.Height(x, z) < 0.3f || NearWater(x, z, footprint + 1.4f)) return false;
+            if (1f - LoomaTerrainShape.Normal(x, z, footprint * 0.5f).y > 0.16f) return false;
+            if (LandRelief(x, z) > 0.05f || LandRelief(x + footprint, z) > 0.05f || LandRelief(x - footprint, z) > 0.05f) return false;
+            if (TrailMask(x, z) > 0.1f || FallView(x, z)) return false;
+            return Free(x, z, spacing);
+        }
+
+        /// <summary>
+        /// Village ou petite ville sur un côté du diorama (droite ou gauche selon le niveau), hors du champ central :
+        /// un bâtiment repère, des maisons orientées vers l'avant, des champs et quelques arbres de village.
+        /// </summary>
+        void BuildTown(MeshBuilder mb, System.Random rng)
+        {
+            float half = LoomaTerrainShape.HalfSize;
+            float Rn(float a, float b) => a + (float)rng.NextDouble() * (b - a);
+            var st = _landStyle;
+
+            // Côté : celui qui offre le plus de place (essai rapide sur une grille).
+            int Count(float sx)
+            {
+                int c = 0;
+                for (float z = -half + 1.5f; z < 4f; z += 1f)
+                    for (float x = 0f; x < 3f; x += 1f)
+                        if (TownSpotOk(sx * (half - 1.2f - x), z, 0f, 0.6f)) c++;
+                return c;
+            }
+            float side = Count(1f) >= Count(-1f) ? 1f : -1f;
+            float X(float inward) => side * (half - inward);
+
+            float Ground(float x, float z) => LoomaTerrainShape.Height(x, z);
+            void Plinth(Vector3 p, float w, float d, float yaw)
+            {
+                // socle de pierre qui rattrape la pente sous la maison
+                var q = Quaternion.Euler(0f, yaw, 0f);
+                float lo = p.y, hi = p.y;
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector3 o = p + q * new Vector3((i % 2 == 0 ? -0.5f : 0.5f) * w, 0f, (i < 2 ? -0.5f : 0.5f) * d);
+                    float g = Ground(o.x, o.z);
+                    lo = Mathf.Min(lo, g); hi = Mathf.Max(hi, g);
+                }
+                LoomaLandscapeKit.Box(mb, new Vector3(p.x, lo - 0.15f, p.z), new Vector3(w * 1.06f, hi - lo + 0.18f, d * 1.06f), q,
+                                      LoomaPalette.Stone, LoomaPalette.StoneDark);
+            }
+            float Top(float x, float z, float w, float d, float yaw)
+            {
+                var q = Quaternion.Euler(0f, yaw, 0f);
+                float hi = Ground(x, z);
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector3 o = new Vector3(x, 0f, z) + q * new Vector3((i % 2 == 0 ? -0.5f : 0.5f) * w, 0f, (i < 2 ? -0.5f : 0.5f) * d);
+                    hi = Mathf.Max(hi, Ground(o.x, o.z));
+                }
+                return hi + 0.03f;
+            }
+            float FaceYaw(float x, float z) => Mathf.Clamp(-side * 25f + Rn(-15f, 15f), -45f, 45f); // façades vers l'avant, un peu vers le centre
+
+            // 1. Bâtiment repère, au milieu de la bande.
+            bool landmark = false;
+            for (int tries = 0; tries < 80 && !landmark; tries++)
+            {
+                float x = X(Rn(1.6f, 2.6f)), z = Rn(-6f, 2f);
+                if (!TownSpotOk(x, z, 2.4f, 1.1f)) continue;
+                float yaw = FaceYaw(x, z), size = 1.0f;
+                var p = new Vector3(x, Top(x, z, 1.6f, 1.6f, yaw), z);
+                Plinth(p, 1.5f, 1.5f, yaw);
+                LoomaLandscapeKit.Landmark(mb, p, yaw, size, st);
+                Occupy(p); _occupied.Add(new Vector2(x + 0.7f, z)); _occupied.Add(new Vector2(x - 0.7f, z));
+                landmark = true;
+            }
+
+            // 2. Maisons : une ville serrée le long du bord, en deux rangées.
+            int want = LoomaWebProfile.Light ? 8 : 11, houses = 0;
+            for (int tries = 0; tries < 400 && houses < want; tries++)
+            {
+                float x = X(Rn(0.9f, 3.4f)), z = Rn(-half + 1.2f, 4.5f);
+                float size = Rn(0.75f, 1.05f);
+                if (!TownSpotOk(x, z, 1.35f * size + 0.2f, 0.55f * size)) continue;
+                float yaw = FaceYaw(x, z);
+                var p = new Vector3(x, Top(x, z, size, size, yaw), z);
+                Plinth(p, size, size * 0.9f, yaw);
+                LoomaLandscapeKit.House(mb, p, yaw, size, st, houses, rng);
+                Occupy(p);
+                houses++;
+            }
+
+            // 3. Champs, vergers ou terrasses autour (côté intérieur de la ville).
+            if (st.fields)
+            {
+                int fields = 0;
+                for (int tries = 0; tries < 120 && fields < 3; tries++)
+                {
+                    float x = X(Rn(2.2f, 4.2f)), z = Rn(-half + 2f, 3f);
+                    float w = Rn(1.6f, 2.4f), d = Rn(1.1f, 1.6f);
+                    if (!TownSpotOk(x, z, 1.6f, w * 0.5f) || !TownSpotOk(x, z + d * 0.5f, 0f, 0.4f) || !TownSpotOk(x, z - d * 0.5f, 0f, 0.4f)) continue;
+                    float yaw = Rn(-12f, 12f);
+                    bool rows = fields % 2 == 0;
+                    LoomaLandscapeKit.Field(mb, new Vector3(x, 0f, z), w, d, yaw, st.field1, st.field2, rows, Ground);
+                    // haie basse autour
+                    var q = Quaternion.Euler(0f, yaw, 0f);
+                    for (int k = 0; k < 6; k++)
+                    {
+                        Vector3 o = new Vector3(x, 0f, z) + q * new Vector3(Rn(-0.5f, 0.5f) * w, 0f, (k % 2 == 0 ? -0.5f : 0.5f) * d * 1.08f);
+                        o.y = Ground(o.x, o.z);
+                        LoomaLandscapeKit.Bush(mb, o + Vector3.up * 0.12f, Rn(0.14f, 0.22f), LoomaPalette.Moss);
+                    }
+                    Occupy(new Vector3(x, 0f, z)); _occupied.Add(new Vector2(x + w * 0.4f, z)); _occupied.Add(new Vector2(x - w * 0.4f, z));
+                    fields++;
+                }
+            }
+
+            // 4. Arbres de village et lampadaires entre les maisons.
+            for (int i = 0, tries = 0; i < 8 && tries < 120; tries++)
+            {
+                float x = X(Rn(0.6f, 3.8f)), z = Rn(-half + 1f, 4.5f);
+                if (!TownSpotOk(x, z, 0.8f, 0.3f)) continue;
+                var p = new Vector3(x, Ground(x, z), z);
+                Color leaf = st.town == LoomaTown.Pagoda ? new Color(0.92f, 0.66f, 0.76f) : Color.Lerp(LoomaPalette.Emerald, LoomaPalette.MossLight, Rn(0f, 0.6f));
+                float h = Rn(0.7f, 1.2f);
+                LoomaLandscapeKit.Cylinder(mb, p - Vector3.up * 0.05f, 0.05f, h * 0.6f, 5, LoomaPalette.Bark, LoomaPalette.Bark);
+                if (st.conifers) LoomaLandscapeKit.Cone(mb, p + Vector3.up * h * 0.3f, h * 0.32f, h * 1.1f, 7, LoomaPalette.EmeraldDeep, LoomaPalette.EmeraldDeep);
+                else LoomaLandscapeKit.Bush(mb, p + Vector3.up * h * 0.75f, h * 0.34f, leaf);
+                Occupy(p); i++;
+            }
+            Debug.Log($"[LOOMA] Village ({(side > 0 ? "droite" : "gauche")}) : {houses} maisons, repère {(landmark ? "oui" : "non")}.");
+        }
+    }
+}

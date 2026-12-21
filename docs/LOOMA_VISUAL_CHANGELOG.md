@@ -833,3 +833,25 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
   qui scintillent, et ni l'eau ni le fond éclairé ne dépassent le seuil de lueur.
 - **Ligne d'eau fondue** : l'eau devient transparente juste contre la rive. **Sentier** en gravier clair et terre battue,
   plus lisible. **Rive** : deux fois plus de galets et d'herbes.
+
+## 2026-12-21 — Paysages : montagnes et villages dans les 11 univers (demande d'Elie)
+
+- **Quoi :** chaque niveau reçoit un paysage autour de la zone de jeu (`World/LoomaLandscapeKit.cs`,
+  `World/LoomaEnvironmentBuilder.Landscape.cs`).
+  - **Montagnes** au fond et sur le côté droit du diorama, « coupées » par le bord du socle comme sur les études de
+    relief (paroi en strates). Une famille de relief par univers : Stony montagnes vertes boisées (un peu de neige au
+    plus haut), Dimerss collines de cerisiers et grand cône enneigé, Wild Jungle pitons calcaires couverts de jungle,
+    Coral Kingdom île volcanique, Frozen Highlands sommets enneigés, Mangrove et Amberfen collines basses (dorées à
+    Amberfen), Moonlit Lake montagnes bleu nuit, Deep Blue îlots rocheux, Forgotten Waters plateaux de grès en strates,
+    Skyfall Springs aiguilles rocheuses. Petite forêt sur les pentes (conifères dans les univers froids).
+  - **Village ou petite ville** sur un côté (celui qui a le plus de place) : un bâtiment repère (église, pagode à cinq
+    étages, phare, temple à coupole de cuivre, moulin, chapelle de montagne, tour de guet, maison commune sur pilotis),
+    8 à 11 maisons propres à l'univers, champs ou terrasses de thé, arbres de village.
+  - **Carte du monde :** une petite montagne du même relief sur chaque île ouverte.
+- **Pourquoi :** Elie veut « plus de paysages, montagnes et villes ».
+- **Cohérence :** rien dans l'eau, sur le sentier, près de la cascade ni au premier plan (le relief s'efface près de
+  l'eau). Les montagnes réservent leur place : arbres et rochers du niveau poussent autour. Pas de paysage dans la grotte
+  de Stony 06, la grotte de Forgotten Waters 05 et les grands fonds de Deep Blue 04-05. Formes par code (concept_review),
+  en attendant les modèles Blender. Coût : un seul maillage de plus par niveau (≈ 8 000 sommets).
+- **Statut :** à valider par Elie (captures avant / après). Désactivable pour comparer : `LoomaEnvironmentBuilder.LandscapeDisabled`.
+- **Vérifier :** `-executeMethod Looma.EditorTools.LoomaCapture.BatchScenes -loomaScenes "scène1;scène2" -loomaOutDir dossier`.

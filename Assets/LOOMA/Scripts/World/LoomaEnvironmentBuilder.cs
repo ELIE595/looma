@@ -32,7 +32,7 @@ namespace Looma
     /// buissons, herbes, fougères, fleurs, champignons, tronc mort, galets et herbiers.
     /// Les maillages statiques sont fusionnés par matériau pour limiter les draw calls sur mobile.
     /// </summary>
-    public class LoomaEnvironmentBuilder
+    public partial class LoomaEnvironmentBuilder
     {
         readonly LoomaMaterials _m;
         readonly System.Random _rng;
@@ -110,6 +110,7 @@ namespace Looma
             FindSalamanderHomes(LoomaLayout.Current.salamanders);
             BuildRootMaze(LoomaLayout.Current.rootWalls);
             if (LoomaLayout.Current.universe == "dimerss") BuildDimerssProps(); // avant le reste : il réserve sa place
+            BuildLandscape(); // montagnes et village : avant les rochers et les arbres, ils réservent leur place
             BuildRocks(46);
             BuildStreamStones(26);
             if (LoomaLayout.Current.universe == "skyfall_springs") BuildFloatingIslets(9); // îlots flottants autour de l'île
