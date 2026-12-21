@@ -48,6 +48,44 @@ namespace Looma.EditorTools
                 Check(LoomaProgress.HasSpecies(SpeciesId.Robin), "carnet : rouge-gorge noté");
                 Check(LoomaProgress.LastUnlocked().id == "stony_02", "dernier niveau débloqué = stony_02 — " + LoomaProgress.LastUnlocked().id);
                 Check(LoomaLayout.Load("stony", 4).ambient.Length > 5, "Stony 04 : faune d'ambiance dans les données");
+
+                // Récompenses (v1.4) : médailles, vente, badges, zone cachée
+                var med = LoomaRewards.MedalOf("stony", 1);
+                Check(med.tier == LoomaRewards.Tier.Silver && !med.sold, "médaille : 2 étoiles = argent");
+                int before = LoomaProgress.Shards;
+                Check(LoomaRewards.Sell("stony", 1) == 40 && LoomaProgress.Shards == before + 40, "vendre l'argent rapporte 40 Éclats");
+                Check(LoomaRewards.MedalOf("stony", 1).sold && LoomaRewards.Sell("stony", 1) == 0, "une médaille vendue ne se revend pas");
+                Check(LoomaProgress.IsComplete("stony", 1) && LoomaProgress.Stars("stony", 1) == 2, "la vente garde les étoiles et le niveau");
+                bool firstSale = false, firstSpecies = false;
+                foreach (var bd in LoomaRewards.Badges()) { if (bd.id == "badge_first_sale") firstSale = bd.Earned; if (bd.id == "badge_first_species") firstSpecies = bd.Earned; }
+                Check(firstSale && firstSpecies, "badges « Marchand » et « Premier regard » gagnés");
+                Check(LoomaRewards.ZoneExists("stony") && !LoomaProgress.IsUnlocked("stony", LoomaRewards.ZoneNumber), "zone cachée de Stony : existe, fermée");
+                Check(!LoomaRewards.CanBuyZone("stony"), "zone cachée pas achetable avant le niveau 06");
+                for (int n = 2; n <= LoomaProgress.LevelsPerUniverse; n++) LoomaProgress.RecordLevel(LoomaLayout.Load("stony", n), 1, 1, 0, new SpeciesId[0]);
+                LoomaProgress.AddShards(LoomaRewards.ZoneCost);
+                int beforeZone = LoomaProgress.Shards;
+                Check(LoomaRewards.BuyZone("stony") && LoomaProgress.Shards == beforeZone - LoomaRewards.ZoneCost, "achat de la zone cachée : " + LoomaRewards.ZoneCost + " Éclats");
+                Check(LoomaProgress.IsUnlocked("stony", LoomaRewards.ZoneNumber) && !LoomaRewards.BuyZone("stony"), "zone ouverte, pas d'achat en double");
+                bool explorer = false;
+                foreach (var tr in LoomaRewards.Trophies()) if (tr.id == "trophy_explorer_stony") explorer = tr.Earned;
+                Check(explorer, "trophée « Explorateur de Stony » après les 6 niveaux");
+                foreach (var u in LoomaLayout.UniverseOrder)
+                {
+                    var z = LoomaLayout.Load(u, LoomaRewards.ZoneNumber);
+                    var b3 = LoomaLayout.Load(u, 3);
+                    Check(z.IsHiddenZone && z.DecorNumber == 3 && z.scene == b3.scene && string.IsNullOrEmpty(z.nextScene), "zone cachée " + u + " : scène " + z.scene);
+                }
+
+                // Textes des personnages en trois langues
+                var lang = LoomaLoc.Current;
+                foreach (var c in LoomaMissions.All)
+                {
+                    LoomaLoc.Current = LoomaLang.EN; string en = LoomaMissions.Riddle(c); int nEn = LoomaMissions.Steps(c).Length;
+                    LoomaLoc.Current = LoomaLang.ES; string es = LoomaMissions.Riddle(c);
+                    LoomaLoc.Current = LoomaLang.FR; string fr = LoomaMissions.Riddle(c);
+                    Check(en != fr && es != fr && es != en && nEn == c.quest.steps_fr.Length, "énigme de " + c.name + " en FR / EN / ES");
+                }
+                LoomaLoc.Current = lang;
             }
             finally
             {

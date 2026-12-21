@@ -1,5 +1,21 @@
 # LOOMA — journal des changements visuels
 
+## v1.4 — 21/12/2026 — Récompenses et zones cachées (concept_review, provisoire)
+
+Elie : « vasy en ordre » (améliorations n° 51 à 54 et 48 de l'analyse du 21/12).
+- **Quoi :**
+  - Médailles : une par niveau réussi, selon les étoiles (1 = bronze, 2 = argent, 3 = or). Vendables contre des Éclats
+    (20 / 40 / 80) ; les étoiles et le niveau restent acquis. Trophées par univers (Explorateur, Maître) et « Gardien de LOOMA ».
+    13 badges de collection. Nouvel écran « Récompenses » depuis le Profil (onglets Médailles / Trophées / Badges, pastille « Nouveau »).
+  - Zones cachées : une par univers (niveau 07), achetable 250 Éclats quand le niveau 06 est réussi. Elle reprend la scène
+    et le décor du niveau 03 de l'univers à « l'heure dorée » (lumière et brume plus chaudes). Nœud doré à côté du niveau 06.
+- **Pourquoi :** promesses validées le 9/12 (médailles, trophées, badges, vente de médaille, zones cachées), absentes du code.
+- **Statut :** règles et palette provisoires, à valider par Elie. Les zones cachées n'ont pas encore de décor propre :
+  ce sont des variantes du niveau 03, en attendant des niveaux conçus pour elles.
+- **Fichiers :** `Gameplay/LoomaRewards.cs` (nouveau), `Gameplay/LoomaProgress.cs`, `Core/LoomaLayout.cs` (decorFrom),
+  `Core/LoomaLevel.cs`, `World/LoomaEnvironmentBuilder.cs`, `UI/LoomaAppUI.cs`, `UI/LoomaHudUI.cs`, `Audio/LoomaAudio.cs`,
+  `Resources/LoomaLevels/*_07.json` (11 fichiers), `Editor/LoomaSelfTest.cs`.
+
 ## 18/12/2026 — Reliefs et cité des univers (concept_review)
 
 - **Quoi** — Audit des formes de niveaux et études Blender de Frozen Highlands 01 et Forgotten Waters 02. Proposition d’une identité et d’un parcours visuel pour chacun des 11 univers.

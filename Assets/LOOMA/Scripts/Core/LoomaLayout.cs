@@ -55,6 +55,11 @@ namespace Looma
         public string levelKey;          // titre du niveau (LoomaLoc)
         public string completeKey;       // texte de l'écran de fin
         public string nextScene;         // scène du niveau suivant (null = dernier niveau prêt)
+        public int decorFrom;            // zone cachée (niveau 07) : numéro du niveau dont elle reprend la scène et le décor ; 0 = lui-même
+
+        /// <summary>Numéro qui décide du décor propre à un niveau (ponts, lotus, truites…) : celui du niveau d'origine pour une zone cachée.</summary>
+        public int DecorNumber => decorFrom > 0 ? decorFrom : number;
+        public bool IsHiddenZone => number > LoomaProgress.LevelsPerUniverse;
 
         // Eau courante : de la source (cascade) jusqu'au bassin
         public Vector2[] streamPath;

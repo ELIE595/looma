@@ -1,0 +1,238 @@
+{
+    "id": "dimerss_07",
+    "universe": "dimerss",
+    "universeName": {
+        "fr": "DIMERSS",
+        "en": "DIMERSS",
+        "es": "DIMERSS"
+    },
+    "title": {
+        "fr": "07 — Zone cachée",
+        "en": "07 — Hidden Area",
+        "es": "07 — Zona oculta"
+    },
+    "completeText": {
+        "fr": "Tu as percé le secret de Lotus Marsh à l'heure dorée.",
+        "en": "You uncovered the secret of Lotus Marsh at golden hour.",
+        "es": "Descubriste el secreto de Lotus Marsh a la hora dorada."
+    },
+    "mainDiscovery": {
+        "fr": "Lotus Marsh à l'heure dorée : un passage secret ouvert avec tes Éclats.",
+        "en": "Lotus Marsh at golden hour: a secret passage opened with your Shards.",
+        "es": "Lotus Marsh a la hora dorada: un pasaje secreto abierto con tus Fragmentos."
+    },
+    "scene": "Dimerss_03_LotusMarsh",
+    "number": 7,
+    "levelKey": "",
+    "completeKey": "",
+    "nextScene": "",
+    "streamPath": [
+        {
+            "x": -8.199999809265137,
+            "y": 9.199999809265137
+        },
+        {
+            "x": -6.400000095367432,
+            "y": 7.599999904632568
+        },
+        {
+            "x": -4.599999904632568,
+            "y": 6.400000095367432
+        },
+        {
+            "x": -3.0,
+            "y": 4.599999904632568
+        },
+        {
+            "x": -1.7999999523162842,
+            "y": 3.0
+        }
+    ],
+    "widthStart": 0.6000000238418579,
+    "widthEnd": 0.8999999761581421,
+    "bedDepth": 0.3499999940395355,
+    "streamSpeed": 0.25,
+    "rapids": [],
+    "fordSegment": 1,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 0.6000000238418579,
+        "y": -0.4000000059604645
+    },
+    "poolRadii": {
+        "x": 5.400000095367432,
+        "y": 4.300000190734863
+    },
+    "poolDepth": 1.600000023841858,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -11.0,
+        "y": -6.599999904632568,
+        "width": 18.799999237060547,
+        "height": 17.600000381469727
+    },
+    "fallHeight": 0.699999988079071,
+    "logA": {
+        "x": 4.599999904632568,
+        "y": 0.0,
+        "z": 4.599999904632568
+    },
+    "logB": {
+        "x": 7.199999809265137,
+        "y": 0.0,
+        "z": 2.799999952316284
+    },
+    "camTarget": {
+        "x": 0.4000000059604645,
+        "y": 0.0,
+        "z": -0.6000000238418579
+    },
+    "camYaw": -14.0,
+    "camDistance": 12.5,
+    "panMin": {
+        "x": -7.0,
+        "y": -6.0
+    },
+    "panMax": {
+        "x": 7.0,
+        "y": 7.5
+    },
+    "species": [
+        "Heron",
+        "PondTurtle",
+        "LittleEgret",
+        "Loach"
+    ],
+    "minnows": 0,
+    "trout": 0,
+    "dragonflies": 0,
+    "butterflies": 0,
+    "kingfishers": 0,
+    "lilyPads": 9,
+    "reeds": 36,
+    "frog": false,
+    "turtles": 0,
+    "herons": 1,
+    "salamanders": 0,
+    "baskingRocks": 2,
+    "waterDamping": 0.9940000176429749,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 1.0,
+            "g": 0.812,
+            "b": 0.634,
+            "a": 1.0
+        },
+        "sunIntensity": 1.312,
+        "shadowStrength": 0.7,
+        "ambientSky": {
+            "r": 0.762,
+            "g": 0.684,
+            "b": 0.653,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.692,
+            "g": 0.572,
+            "b": 0.499,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.32,
+            "g": 0.28,
+            "b": 0.24,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.955,
+            "g": 0.805,
+            "b": 0.717,
+            "a": 1.0
+        },
+        "fogStart": 24.0,
+        "fogEnd": 70.0,
+        "background": {
+            "r": 0.965,
+            "g": 0.838,
+            "b": 0.765,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.677,
+            "g": 0.833,
+            "b": 0.492,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.45,
+            "g": 0.92,
+            "b": 0.88,
+            "a": 0.3
+        },
+        "waterDeep": {
+            "r": 0.05,
+            "g": 0.42,
+            "b": 0.5,
+            "a": 0.8
+        }
+    },
+    "ambient": [
+        {
+            "look": "pond_turtle",
+            "count": 3,
+            "groups": 2,
+            "discover": "PondTurtle"
+        },
+        {
+            "look": "little_egret",
+            "count": 2,
+            "groups": 2,
+            "discover": "LittleEgret"
+        },
+        {
+            "look": "loach",
+            "count": 5,
+            "groups": 2,
+            "discover": "Loach"
+        },
+        {
+            "look": "tadpole",
+            "count": 20,
+            "groups": 3,
+            "discover": ""
+        },
+        {
+            "look": "strider",
+            "count": 12,
+            "groups": 3,
+            "discover": ""
+        },
+        {
+            "look": "red_dragonfly",
+            "count": 6,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "tree_frog",
+            "count": 3,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "midges",
+            "count": 30,
+            "groups": 2,
+            "discover": ""
+        }
+    ],
+    "petals": 60,
+    "crystals": 0,
+    "troutLeap": false,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0,
+    "decorFrom": 3
+}

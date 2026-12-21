@@ -34,6 +34,8 @@ namespace Looma
 
         /// <summary>Mis à vrai par l'écran Test juste avant d'ouvrir un niveau bloqué.</summary>
         public static bool BypassLockOnce;
+        /// <summary>Zone cachée : numéro du niveau à charger à la place de celui de la scène (la zone reprend une scène existante).</summary>
+        public static int NumberOverride;
         public int seed = 7;
         /// <summary>Tests (LOOMA > Vérifier les niveaux) : force une autre graine de construction.</summary>
         public static int SeedOverride = int.MinValue;
@@ -57,7 +59,9 @@ namespace Looma
             Application.targetFrameRate = LoomaAmbientFauna.QualityScale < 1f ? 30 : 60;
             LoomaWebProfile.Apply(); // navigateur : profil allégé (30 i/s, rendu 70 %, ombres courtes…)
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
-            LoomaLayout.Current = LoomaLayout.Load(string.IsNullOrEmpty(universe) ? "stony" : universe, levelNumber);
+            int number = NumberOverride > 0 ? NumberOverride : levelNumber;
+            NumberOverride = 0;
+            LoomaLayout.Current = LoomaLayout.Load(string.IsNullOrEmpty(universe) ? "stony" : universe, number);
             var layout = LoomaLayout.Current;
             // niveau bloqué lancé directement (hors éditeur) : retour au dernier niveau débloqué
             bool bypass = BypassLockOnce; BypassLockOnce = false; // l'écran Test ouvre aussi les niveaux bloqués
@@ -466,12 +470,12 @@ namespace Looma
             {
                 var go = new GameObject("Trout");
                 go.transform.SetParent(root, false);
-                bool river = LoomaLayout.Current.number >= 2; // Little River : les truites tiennent le courant
+                bool river = LoomaLayout.Current.DecorNumber >= 2; // Little River : les truites tiennent le courant
                 go.transform.position = RandomWaterPoint(river ? 0.42f : 0.8f, !river);
                 var f = go.AddComponent<LoomaFish>();
                 f.cruiseSpeed = Random.Range(0.4f, 0.55f);
                 f.maxSpeed = 2.6f;
-                f.minDepth = LoomaLayout.Current.number >= 2 ? 0.35f : 0.5f;
+                f.minDepth = LoomaLayout.Current.DecorNumber >= 2 ? 0.35f : 0.5f;
                 f.canRise = true;
                 f.Setup(SpeciesId.Trout, troutBody, troutTail, troutPivot, _mats.Creatures, 0.62f);
             }

@@ -22,6 +22,10 @@ namespace Looma
             public int shards;
             public List<LevelRecord> levels = new List<LevelRecord>();
             public List<string> species = new List<string>();
+            // Récompenses (v1.4) : médailles vendues (« id_niveau:palier »), zones cachées achetées, récompenses déjà annoncées
+            public List<string> soldMedals = new List<string>();
+            public List<string> hiddenZones = new List<string>();
+            public List<string> seenRewards = new List<string>();
         }
 
         static SaveData _data;
@@ -69,6 +73,7 @@ namespace Looma
 
         public static bool IsUnlocked(string universe, int number)
         {
+            if (number > LevelsPerUniverse) return LoomaRewards.IsZoneOpen(universe); // zone cachée : achetée avec des Éclats
             if (number > 1) return IsComplete(universe, number - 1);
             int u = Array.IndexOf(LoomaLayout.UniverseOrder, universe);
             if (u <= 0) return true; // Stony 01, ou univers inconnu (contenu de test)
@@ -147,6 +152,36 @@ namespace Looma
             Save();
             Changed?.Invoke();
             return true;
+        }
+
+        // ------------------------------------------------------------------ Récompenses (données brutes ; règles dans LoomaRewards)
+
+        public static bool HasLevelRecord(string levelId) => Record(levelId, false)?.stars > 0;
+        public static int StarsOf(string levelId) => Record(levelId, false)?.stars ?? 0;
+        public static IEnumerable<string> CompletedLevelIds { get { foreach (var r in Data.levels) if (r.stars > 0) yield return r.id; } }
+
+        public static bool Has(string list, string value) => List(list).Contains(value);
+        public static IReadOnlyList<string> Items(string list) => List(list);
+
+        /// <summary>Ajoute une valeur à une liste de récompenses et des Éclats en une seule sauvegarde.</summary>
+        public static void AddItem(string list, string value, int shards = 0)
+        {
+            var l = List(list);
+            if (!l.Contains(value)) l.Add(value);
+            if (shards > 0) Data.shards += shards;
+            Save();
+            Changed?.Invoke();
+        }
+
+        static List<string> List(string name)
+        {
+            var d = Data;
+            switch (name)
+            {
+                case "sold": return d.soldMedals ?? (d.soldMedals = new List<string>());
+                case "zones": return d.hiddenZones ?? (d.hiddenZones = new List<string>());
+                default: return d.seenRewards ?? (d.seenRewards = new List<string>());
+            }
         }
 
         public static void ResetAll()

@@ -683,7 +683,7 @@ namespace Looma
                 if (InFrontView(p.x, p.z) || FallView(p.x, p.z)) continue;
                 // pas trop au milieu de la vue : surtout au fond et sur les côtés
                 // (Little River : la rivière occupe déjà le centre, on garde des arbres sur ses berges)
-                float clear = LoomaLayout.Current.shadedGlade ? 0.4f : LoomaLayout.Current.number >= 2 ? 1.2f : 3.8f;
+                float clear = LoomaLayout.Current.shadedGlade ? 0.4f : LoomaLayout.Current.DecorNumber >= 2 ? 1.2f : 3.8f;
                 if (p.z < CamT.z + clear && Mathf.Abs(p.x - CamT.x - 0.4f) < 6.5f) continue;
                 if (!PlaceRealTree(p)) AddTree(p, R(3.4f, 6.2f), placed);
                 _res.TreeBases.Add(p);
@@ -1029,7 +1029,7 @@ namespace Looma
         /// <summary>Pont rouge en arc (Red Bridge Pond, Tea House Stream), lanternes de pierre, lotus (Lotus Marsh).</summary>
         void BuildDimerssProps()
         {
-            int n = LoomaLayout.Current.number;
+            int n = LoomaLayout.Current.DecorNumber;
             if (n == 2 || n == 4) BuildRedBridge(n == 2 ? 0.55f : 0.4f);
             int lanterns = n == 6 ? 3 : 4;
             for (int i = 0, tries = 0; i < lanterns && tries < 60; tries++)

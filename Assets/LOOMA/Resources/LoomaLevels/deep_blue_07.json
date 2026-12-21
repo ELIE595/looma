@@ -1,0 +1,237 @@
+{
+    "id": "deep_blue_07",
+    "universe": "deep_blue",
+    "universeName": {
+        "fr": "DEEP BLUE",
+        "en": "DEEP BLUE",
+        "es": "AZUL PROFUNDO"
+    },
+    "title": {
+        "fr": "07 — Zone cachée",
+        "en": "07 — Hidden Area",
+        "es": "07 — Zona oculta"
+    },
+    "completeText": {
+        "fr": "Tu as percé le secret de Blue Wall à l'heure dorée.",
+        "en": "You uncovered the secret of Blue Wall at golden hour.",
+        "es": "Descubriste el secreto de Blue Wall a la hora dorada."
+    },
+    "mainDiscovery": {
+        "fr": "Blue Wall à l'heure dorée : un passage secret ouvert avec tes Éclats.",
+        "en": "Blue Wall at golden hour: a secret passage opened with your Shards.",
+        "es": "Blue Wall a la hora dorada: un pasaje secreto abierto con tus Fragmentos."
+    },
+    "scene": "DeepBlue_03_BlueWall",
+    "number": 7,
+    "levelKey": "",
+    "completeKey": "",
+    "nextScene": "",
+    "streamPath": [
+        {
+            "x": -8.4,
+            "y": 8.6
+        },
+        {
+            "x": -6.6,
+            "y": 6.8
+        },
+        {
+            "x": -5.0,
+            "y": 4.8
+        },
+        {
+            "x": -3.4,
+            "y": 3.0
+        }
+    ],
+    "widthStart": 1.1,
+    "widthEnd": 1.4,
+    "bedDepth": 0.55,
+    "streamSpeed": 0.6,
+    "rapids": [
+        0.5
+    ],
+    "fordSegment": 2,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 1.2,
+        "y": -0.4
+    },
+    "poolRadii": {
+        "x": 5.6,
+        "y": 4.2
+    },
+    "poolDepth": 1.5,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -11.0,
+        "y": -6.0,
+        "width": 19.0,
+        "height": 17.0
+    },
+    "fallHeight": 2.6,
+    "logA": {
+        "x": 5.599999904632568,
+        "y": 0.0,
+        "z": 2.200000047683716
+    },
+    "logB": {
+        "x": 8.399999618530273,
+        "y": 0.0,
+        "z": 0.4000000059604645
+    },
+    "camTarget": {
+        "x": -1.6,
+        "y": 0.6,
+        "z": 1.6
+    },
+    "camYaw": -10.0,
+    "camDistance": 13.5,
+    "panMin": {
+        "x": -7.5,
+        "y": -5.5
+    },
+    "panMax": {
+        "x": 7.0,
+        "y": 8.0
+    },
+    "species": [
+        "ReefShark",
+        "Nautilus",
+        "Barracuda",
+        "Sailfish"
+    ],
+    "minnows": 0,
+    "trout": 0,
+    "dragonflies": 0,
+    "butterflies": 0,
+    "kingfishers": 0,
+    "lilyPads": 0,
+    "reeds": 24,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 2,
+    "waterDamping": 0.982,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 0.955,
+            "g": 0.835,
+            "b": 0.698,
+            "a": 1.0
+        },
+        "sunIntensity": 1.208,
+        "shadowStrength": 0.6,
+        "ambientSky": {
+            "r": 0.58,
+            "g": 0.607,
+            "b": 0.66,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.545,
+            "g": 0.537,
+            "b": 0.541,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.15,
+            "g": 0.2,
+            "b": 0.28,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.61,
+            "g": 0.649,
+            "b": 0.71,
+            "a": 1.0
+        },
+        "fogStart": 22.0,
+        "fogEnd": 70.0,
+        "background": {
+            "r": 0.615,
+            "g": 0.677,
+            "b": 0.765,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.618,
+            "g": 0.604,
+            "b": 0.535,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.15,
+            "g": 0.55,
+            "b": 0.8,
+            "a": 0.35
+        },
+        "waterDeep": {
+            "r": 0.01,
+            "g": 0.08,
+            "b": 0.3,
+            "a": 0.92
+        }
+    },
+    "ambient": [
+        {
+            "look": "reef_shark",
+            "count": 2,
+            "groups": 1,
+            "discover": "ReefShark"
+        },
+        {
+            "look": "nautilus",
+            "count": 2,
+            "groups": 1,
+            "discover": "Nautilus"
+        },
+        {
+            "look": "barracuda",
+            "count": 10,
+            "groups": 1,
+            "discover": "Barracuda"
+        },
+        {
+            "look": "sailfish",
+            "count": 1,
+            "groups": 1,
+            "discover": "Sailfish"
+        },
+        {
+            "look": "trevally",
+            "count": 8,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "butterflyfish",
+            "count": 6,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "sea_turtle",
+            "count": 1,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "sardine",
+            "count": 20,
+            "groups": 2,
+            "discover": ""
+        }
+    ],
+    "troutLeap": false,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0,
+    "petals": 0,
+    "crystals": 0,
+    "statut": "concept_review ; fiche docs/design/deep_blue_niveaux_prompts_v1.md ; décor encore en île + bassin (pas de bloc d'océan) ; Carte lumineuse et Sonar pas encore jouables",
+    "decorFrom": 3
+}

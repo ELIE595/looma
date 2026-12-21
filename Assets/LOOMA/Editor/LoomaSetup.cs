@@ -196,7 +196,7 @@ namespace Looma.EditorTools
             PlayerSettings.productName = "LOOMA";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.stonyai.looma");
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, "com.stonyai.looma");
-            PlayerSettings.bundleVersion = "0.1.0";
+            LoomaVersion.ApplyCurrent();
 
             // Portrait uniquement (décision d'Elie, 10/12/2026)
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;

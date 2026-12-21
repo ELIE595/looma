@@ -8,17 +8,22 @@ namespace Looma
 {
     /// <summary>
     /// Missions des personnages (première version). Les personnages, leurs pouvoirs et leurs quêtes viennent du fichier
-    /// Resources/Characters/looma_characters.json (PR 1, pas encore fusionnée) : sans ce fichier, il n'y a pas de mission.
+    /// Resources/Characters/looma_characters.json : sans ce fichier, il n'y a pas de mission. Textes en FR / EN / ES (v1.1 du fichier).
     /// Les étapes « Découvrir … » sont reliées automatiquement aux espèces du carnet et se cochent toutes seules ;
     /// les autres étapes (rythmes, mélodies, appuis longs…) sont affichées « à venir » tant que leur mécanique n'existe pas.
     /// </summary>
     public static class LoomaMissions
     {
-        [Serializable] public class Power { public string name; public string effect; }
-        [Serializable] public class Quest { public string riddle_fr; public string[] steps_fr; public int difficulty; public string difficulty_label; public int base_points; }
+        [Serializable] public class Power { public string name, effect, name_en, effect_en, name_es, effect_es; }
+        [Serializable] public class Quest
+        {
+            public string riddle_fr, riddle_en, riddle_es; public string[] steps_fr, steps_en, steps_es;
+            public int difficulty; public string difficulty_label; public int base_points;
+        }
         [Serializable] public class Character
         {
-            public string id, code, name, universe, universe_name, accent_color, portrait, personality_fr, companion_species, approval_status;
+            public string id, code, name, universe, universe_name, accent_color, portrait, personality_fr, personality_en, personality_es,
+                companion_species, companion_en, companion_es, approval_status;
             public Power helper_power; public Quest quest;
         }
         [Serializable] class File { public string version; public Character[] characters; }
@@ -60,13 +65,35 @@ namespace Looma
             return list;
         }
 
+        // ------------------------------------------------------------------ Textes dans la langue du joueur (FR / EN / ES)
+        // Le français reste la référence : si une traduction manque, on affiche le français.
+
+        static string Pick(string fr, string en, string es)
+        {
+            string t = LoomaLoc.Current == LoomaLang.EN ? en : LoomaLoc.Current == LoomaLang.ES ? es : fr;
+            return string.IsNullOrEmpty(t) ? fr : t;
+        }
+
+        public static string Riddle(Character c) => c.quest == null ? null : Pick(c.quest.riddle_fr, c.quest.riddle_en, c.quest.riddle_es);
+        public static string Personality(Character c) => Pick(c.personality_fr, c.personality_en, c.personality_es);
+        public static string Companion(Character c) => Pick(c.companion_species, c.companion_en, c.companion_es);
+        public static string PowerName(Character c) => c.helper_power == null ? null : Pick(c.helper_power.name, c.helper_power.name_en, c.helper_power.name_es);
+        public static string PowerEffect(Character c) => c.helper_power == null ? null : Pick(c.helper_power.effect, c.helper_power.effect_en, c.helper_power.effect_es);
+
+        /// <summary>Étapes de la mission. Le lien avec les espèces se fait toujours sur le texte français ; le texte affiché suit la langue.</summary>
         public static Step[] Steps(Character c)
         {
-            if (_steps.TryGetValue(c.id, out var s)) return s;
+            string key = c.id + "|" + LoomaLoc.Current;
+            if (_steps.TryGetValue(key, out var s)) return s;
             var src = c.quest?.steps_fr ?? new string[0];
+            var shown = LoomaLoc.Current == LoomaLang.EN ? c.quest?.steps_en : LoomaLoc.Current == LoomaLang.ES ? c.quest?.steps_es : null;
             s = new Step[src.Length];
-            for (int i = 0; i < src.Length; i++) s[i] = new Step { text = src[i], species = MatchSpecies(src[i]) };
-            return _steps[c.id] = s;
+            for (int i = 0; i < src.Length; i++)
+            {
+                string text = shown != null && i < shown.Length && !string.IsNullOrEmpty(shown[i]) ? shown[i] : src[i];
+                s[i] = new Step { text = text, species = MatchSpecies(src[i]) };
+            }
+            return _steps[key] = s;
         }
 
         public static bool IsDone(Step s) => s.species.HasValue && LoomaProgress.HasSpecies(s.species.Value);

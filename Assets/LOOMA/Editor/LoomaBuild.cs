@@ -10,7 +10,7 @@ namespace Looma.EditorTools
 {
     /// <summary>
     /// Versions de test pour téléphone, avec l'écran « Test » (choix de n'importe quel niveau, fps, remise à zéro).
-    /// Ligne de commande : -executeMethod Looma.EditorTools.LoomaBuild.WebGL (ou .Android) -loomaOut chemin -loomaVersion 0.1
+    /// Ligne de commande : -executeMethod Looma.EditorTools.LoomaBuild.WebGL (ou .Android) -loomaOut chemin [-loomaVersion X.Y.Z, sinon LoomaVersion.Current]
     /// </summary>
     public static class LoomaBuild
     {
@@ -25,7 +25,7 @@ namespace Looma.EditorTools
 
         static void Common(string version)
         {
-            PlayerSettings.bundleVersion = version;
+            LoomaVersion.Apply(version);
             PlayerSettings.companyName = "Stony AI";
             PlayerSettings.productName = "LOOMA";
             PlayerSettings.SplashScreen.show = false; // l'ouverture est celle de Stony AI (LoomaSplash)
@@ -43,7 +43,7 @@ namespace Looma.EditorTools
         [MenuItem("LOOMA/Version test/Construire pour iPhone (navigateur Safari, WebGL)", priority = 60)]
         public static void WebGL()
         {
-            string version = Arg("-loomaVersion", "0.1");
+            string version = Arg("-loomaVersion", LoomaVersion.Current);
             string outDir = Arg("-loomaOut", Path.GetFullPath("Builds/WebGL_test"));
             Common(version);
             // v0.8.3 : pas de compression Unity. GitHub Pages compresse lui-même à l'envoi (en-tête Content-Encoding), et
@@ -253,7 +253,7 @@ namespace Looma.EditorTools
         [MenuItem("LOOMA/Version test/Construire l'APK Android", priority = 61)]
         public static void Android()
         {
-            string version = Arg("-loomaVersion", "0.1");
+            string version = Arg("-loomaVersion", LoomaVersion.Current);
             string outPath = Arg("-loomaOut", Path.GetFullPath($"Builds/LOOMA_test_v{version}.apk"));
             Common(version);
             SlimCharacterModels();

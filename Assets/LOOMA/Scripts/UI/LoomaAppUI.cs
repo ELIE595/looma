@@ -34,7 +34,7 @@ namespace Looma
     /// </summary>
     public class LoomaAppUI
     {
-        public enum Page { Home, Worlds, Levels, Team, Notebook, Profile, Settings, Credits, Choose }
+        public enum Page { Home, Worlds, Levels, Team, Notebook, Profile, Settings, Credits, Choose, Rewards }
 
         readonly ILoomaMapHost _map;
         Page _page = Page.Home;
@@ -50,6 +50,9 @@ namespace Looma
         LoomaMissions.Character _choosePreview; // écran « Choisis ton personnage »
         bool _chooseThenPlay;                    // choix fait avant la première partie
         bool _confirmReset;
+        int _rewardsTab;                         // 0 médailles, 1 trophées, 2 badges
+        LoomaRewards.Medal? _sellMedal;          // médaille choisie pour la vente (confirmation)
+        readonly HashSet<string> _freshRewards = new HashSet<string>(); // « Nouveau » pendant la visite de la vitrine
 
         public Page Current => _page;
 
@@ -130,6 +133,21 @@ namespace Looma
             { "choose_to_find", new[] { "Se débloque au niveau réussi n° {0}", "Unlocks when you clear level {0}", "Se desbloquea al superar el nivel {0}" } },
             { "playable", new[] { "Débloqué, jouable", "Unlocked, ready to play", "Desbloqueado, listo para jugar" } },
             { "all_done", new[] { "Tout est réussi !", "Everything completed!", "¡Todo completado!" } },
+            { "rewards", new[] { "Récompenses", "Rewards", "Recompensas" } },
+            { "medals", new[] { "Médailles", "Medals", "Medallas" } },
+            { "trophies", new[] { "Trophées", "Trophies", "Trofeos" } },
+            { "badges", new[] { "Badges", "Badges", "Insignias" } },
+            { "medal", new[] { "Médaille", "Medal", "Medalla" } },
+            { "sold", new[] { "Vendue", "Sold", "Vendida" } },
+            { "sell", new[] { "Vendre", "Sell", "Vender" } },
+            { "sell_q", new[] { "Vendre la médaille {0} de {1} contre {2} Éclats ? Tes étoiles restent acquises.", "Sell the {0} medal of {1} for {2} Shards? You keep your stars.", "¿Vender la medalla de {0} de {1} por {2} Fragmentos? Conservas tus estrellas." } },
+            { "tap_to_sell", new[] { "Touche une médaille pour la vendre contre des Éclats.", "Tap a medal to sell it for Shards.", "Toca una medalla para venderla por Fragmentos." } },
+            { "no_medal", new[] { "Réussis un niveau pour gagner ta première médaille : 1 étoile = bronze, 2 = argent, 3 = or.", "Clear a level to win your first medal: 1 star = bronze, 2 = silver, 3 = gold.", "Supera un nivel para ganar tu primera medalla: 1 estrella = bronce, 2 = plata, 3 = oro." } },
+            { "fresh", new[] { "Nouveau", "New", "Nuevo" } },
+            { "zone", new[] { "Zone cachée", "Hidden area", "Zona oculta" } },
+            { "zone_open", new[] { "OUVRIR · {0}", "OPEN · {0}", "ABRIR · {0}" } },
+            { "zone_need6", new[] { "Réussis le niveau 06 pour trouver le passage.", "Clear level 06 to find the passage.", "Supera el nivel 06 para encontrar el pasaje." } },
+            { "zone_need_shards", new[] { "Il te faut {0} Éclats. Rejoue des niveaux pour en gagner.", "You need {0} Shards. Replay levels to earn more.", "Necesitas {0} Fragmentos. Vuelve a jugar niveles para ganar más." } },
         };
 
         static string L(string key) => Tx.TryGetValue(key, out var a) ? a[(int)LoomaLoc.Current] : key;
@@ -206,6 +224,7 @@ namespace Looma
         {
             if (l == null) return;
             LoomaDiscovery.Reset();
+            if (l.IsHiddenZone) LoomaLevel.NumberOverride = l.number; // la zone cachée reprend la scène d'un autre niveau
             SceneManager.LoadScene(l.scene);
         }
 
@@ -236,7 +255,7 @@ namespace Looma
             Open(Page.Levels, false);
         }
 
-        static int Depth(Page p) => p == Page.Home ? 0 : p == Page.Levels || p == Page.Settings || p == Page.Credits ? 2 : 1;
+        static int Depth(Page p) => p == Page.Home ? 0 : p == Page.Levels || p == Page.Settings || p == Page.Credits || p == Page.Rewards ? 2 : 1;
 
         void Back()
         {
@@ -266,6 +285,15 @@ namespace Looma
                     _map.FocusUniverse(LoomaLayout.UniverseOrder[_worldIndex], 0f);
                     break;
                 case Page.Levels: _map.FocusUniverse(_universe, 0f); break;
+                case Page.Rewards:
+                    // ce qui est nouveau reste marqué pendant la visite, puis est considéré comme vu
+                    _freshRewards.Clear();
+                    foreach (var m in LoomaRewards.AllMedals()) if (LoomaRewards.IsNew(LoomaRewards.MedalKey(m))) _freshRewards.Add(LoomaRewards.MedalKey(m));
+                    foreach (var r in LoomaRewards.Trophies()) if (r.Earned && LoomaRewards.IsNew(r.id)) _freshRewards.Add(r.id);
+                    foreach (var r in LoomaRewards.Badges()) if (r.Earned && LoomaRewards.IsNew(r.id)) _freshRewards.Add(r.id);
+                    LoomaRewards.MarkAllSeen();
+                    _sellMedal = null;
+                    break;
             }
         }
 
@@ -290,7 +318,7 @@ namespace Looma
             if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) { Back(); e.Use(); }
 
             // Décor : la carte 3D vit derrière ; vignette pour la lisibilité, voile plus fort sur les pages de contenu.
-            bool content = _page == Page.Choose || _page == Page.Team || _page == Page.Notebook || _page == Page.Profile || _page == Page.Settings || _page == Page.Credits;
+            bool content = _page == Page.Choose || _page == Page.Team || _page == Page.Notebook || _page == Page.Profile || _page == Page.Settings || _page == Page.Credits || _page == Page.Rewards;
             K.Vignette(_page == Page.Home ? 0.55f : 0.7f, _page == Page.Levels ? 0.55f : _page == Page.Home ? 0.5f : 0.8f);
             if (content) K.Dim(K.Smooth("dim", 0.72f, 6f)); else K.Smooth("dim", 0f, 6f);
             K.Motes(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), _page == Page.Home ? 18 : 10, 0.5f);
@@ -311,6 +339,7 @@ namespace Looma
                 case Page.Settings: DrawSettings(); break;
                 case Page.Credits: DrawCredits(); break;
                 case Page.Choose: DrawChoose(); break;
+                case Page.Rewards: DrawRewards(); break;
             }
             GUI.matrix = m;
             K.EndScreen();
@@ -799,7 +828,22 @@ namespace Looma
                     K.Tex(new Rect(q.x - d * 0.5f, q.y - d * 0.5f, d, d), dot, T.A(walked ? T.SecondaryLight : Color.white, flow));
                 }
             }
-            for (int n = 1; n <= N; n++) DrawLevelNode(pts[n - 1], u, n);
+            // Zone cachée (niveau 07) : à côté du dernier niveau, reliée par des pointillés discrets
+            if (LoomaRewards.ZoneExists(u))
+            {
+                var last = pts[N - 1];
+                float side = last.x < pathArea.center.x ? 1f : -1f;
+                var zp = new Vector2(Mathf.Clamp(last.x + side * pathArea.width * 0.34f, pathArea.x + T.U(40f), pathArea.xMax - T.U(40f)), last.y + T.U(18f));
+                bool shown = LoomaProgress.IsComplete(u, N);
+                for (int s = 1; s < 6; s++)
+                {
+                    var q = Vector2.Lerp(last, zp, s / 6f);
+                    float d = T.U(6f);
+                    K.Tex(new Rect(q.x - d * 0.5f, q.y - d * 0.5f, d, d), dot, T.A(T.Sun, shown ? 0.55f : 0.18f));
+                }
+                DrawLevelNode(zp, u, LoomaRewards.ZoneNumber);
+                if (!LoomaRewards.IsZoneOpen(u)) K.IconAt(new Rect(zp.x - T.U(9f), zp.y + T.U(26f), T.U(18f), T.U(18f)), Icon.Sparkle, T.A(T.Sun, shown ? 0.9f : 0.35f));
+            }
 
             DrawLevelSheet(sheet, u, _selectedLevel);
         }
@@ -865,7 +909,8 @@ namespace Looma
             string title = l.Title;
             int dash = title.IndexOf('—');
             string num = n.ToString("00"), name = dash >= 0 ? title.Substring(dash + 1).Trim() : title;
-            K.Text(new Rect(inner.x, inner.y, inner.width * 0.65f, T.U(16f)), (UniverseName(u) + " · " + num).ToUpperInvariant(), T.SizeCaption - 1f, K.Weight.Bold, T.SecondaryLight);
+            string kicker = n > LoomaProgress.LevelsPerUniverse ? UniverseName(u) + " · " + L("zone") : UniverseName(u) + " · " + num;
+            K.Text(new Rect(inner.x, inner.y, inner.width * 0.65f, T.U(16f)), kicker.ToUpperInvariant(), T.SizeCaption - 1f, K.Weight.Bold, n > LoomaProgress.LevelsPerUniverse ? T.Sun : T.SecondaryLight);
             K.Text(new Rect(inner.x, inner.y + T.U(16f), inner.width * 0.68f, T.U(32f)), name, T.SizeTitle, K.Weight.Bold, T.Text);
             float nw = K.TextWidth(name, T.SizeTitle, K.Weight.Bold);
             if (nw < inner.width * 0.62f) K.IconAt(new Rect(inner.x + nw + T.U(8f), inner.y + T.U(23f), T.U(18f), T.U(18f)), Icon.Drop, T.A(T.Text, 0.7f));
@@ -892,6 +937,19 @@ namespace Looma
             {
                 int prad = K.Rad(31f);
                 K.Slice(K.Grow(br, T.U(2.5f)), LoomaUITextures.Panel(prad, T.Sun, Color.Lerp(T.Accent, T.Sun, 0.3f), Color.clear, 0f, 0f), prad + 2);
+            }
+            if (n > LoomaProgress.LevelsPerUniverse && !open)
+            {
+                // Zone cachée fermée : on l'achète avec des Éclats (gagnés uniquement en jouant)
+                bool ready = LoomaRewards.CanBuyZone(u), afford = LoomaRewards.CanAffordZone;
+                if (!ready || !afford)
+                {
+                    string why = !ready ? L("zone_need6") : string.Format(L("zone_need_shards"), LoomaRewards.ZoneCost);
+                    K.Text(new Rect(inner.x, br.y - T.U(40f), inner.width, T.U(36f)), why, T.SizeCaption + 1f, K.Weight.Regular, T.TextMuted, TextAnchor.MiddleCenter, false, true);
+                }
+                if (K.PrimaryButton(br, string.Format(L("zone_open"), LoomaRewards.ZoneCost), Icon.Shard, ready && afford, ready && afford, "lv_zone") && LoomaRewards.BuyZone(u))
+                    K.ResetAge("in_sheet");
+                return;
             }
             if (K.PrimaryButton(br, L("play"), Icon.Compass, open, open, "lv_play")) StartLevel(l);
         }
@@ -1104,16 +1162,17 @@ namespace Looma
             K.Chip(new Rect(x, y, Mathf.Min(chw, w), T.U(24f)), uname, T.A(T.Primary, 0.9f), Color.white, Icon.Worlds);
             y += T.U(32f);
             if (won) { K.Chip(new Rect(x, y, Mathf.Min(K.ChipWidth(L("in_team"), T.U(24f), true), w), T.U(24f)), L("in_team"), T.Accent, T.TextDark, Icon.Check); y += T.U(32f); }
-            if (!string.IsNullOrEmpty(c.personality_fr))
+            string persona = LoomaMissions.Personality(c);
+            if (!string.IsNullOrEmpty(persona))
             {
-                float h = Mathf.Min(K.TextHeight(c.personality_fr, T.SizeBody - 1f, K.Weight.Regular, w), T.U(60f));
-                K.Text(new Rect(x, y, w, h), c.personality_fr, T.SizeBody - 1f, K.Weight.Regular, T.TextMuted, TextAnchor.UpperLeft, false, true);
+                float h = Mathf.Min(K.TextHeight(persona, T.SizeBody - 1f, K.Weight.Regular, w), T.U(60f));
+                K.Text(new Rect(x, y, w, h), persona, T.SizeBody - 1f, K.Weight.Regular, T.TextMuted, TextAnchor.UpperLeft, false, true);
                 y += h + T.U(8f);
             }
             if (!string.IsNullOrEmpty(c.companion_species))
             {
                 K.Text(new Rect(x, y, w, T.U(14f)), L("companion").ToUpperInvariant(), T.SizeCaption - 2f, K.Weight.Bold, T.SecondaryLight);
-                K.Text(new Rect(x, y + T.U(14f), w, T.U(20f)), c.companion_species, T.SizeBody, K.Weight.SemiBold, T.Text);
+                K.Text(new Rect(x, y + T.U(14f), w, T.U(20f)), LoomaMissions.Companion(c), T.SizeBody, K.Weight.SemiBold, T.Text);
             }
             // difficulté et points
             var q = c.quest;
@@ -1131,8 +1190,9 @@ namespace Looma
             var view = new Rect(r.x + T.U(14f), y, r.width - T.U(28f), r.yMax - y - T.U(78f));
             float content = 0f;
             float iw = view.width;
-            string riddle = q != null && !string.IsNullOrEmpty(q.riddle_fr) ? "« " + q.riddle_fr + " »" : null;
-            string power = c.helper_power != null ? c.helper_power.name + " — " + c.helper_power.effect : null;
+            string rtext = LoomaMissions.Riddle(c);
+            string riddle = !string.IsNullOrEmpty(rtext) ? (LoomaLoc.Current == LoomaLang.EN ? "“" + rtext + "”" : "« " + rtext + " »") : null;
+            string power = c.helper_power != null ? LoomaMissions.PowerName(c) + " — " + LoomaMissions.PowerEffect(c) : null;
             var steps = LoomaMissions.Steps(c);
             float rh = riddle != null ? K.TextHeight(riddle, T.SizeBody, K.Weight.SemiBold, iw - T.U(28f)) + T.U(44f) : 0f;
             float ph = power != null ? K.TextHeight(power, T.SizeBody - 1f, K.Weight.Regular, iw - T.U(28f)) + T.U(44f) : 0f;
@@ -1326,9 +1386,153 @@ namespace Looma
 
             // Réglages et crédits
             float bh = T.U(50f), bw = (col.width - T.U(10f)) / 2f;
-            float by = Mathf.Max(y + T.U(8f), col.yMax - bh);
+            float by = Mathf.Max(y + T.U(8f) + bh + T.U(10f), col.yMax - bh);
+            var rwb = new Rect(col.x, by - bh - T.U(10f), col.width, bh);
+            int unseen = LoomaRewards.UnseenCount();
+            if (K.GlassButton(rwb, L("rewards") + "  ·  " + LoomaRewards.MedalCount() + " " + L("medals").ToLowerInvariant(), Icon.Medal, true, unseen > 0, "prof_rew")) Open(Page.Rewards);
+            if (unseen > 0)
+            {
+                string nb = unseen.ToString();
+                float cw = K.ChipWidth(nb, T.U(22f));
+                K.Chip(new Rect(rwb.xMax - cw - T.U(10f), rwb.center.y - T.U(11f), cw, T.U(22f)), nb, T.Bloom, Color.white);
+            }
             if (K.GlassButton(new Rect(col.x, by, bw, bh), L("settings"), Icon.Gear, key: "prof_set")) Open(Page.Settings);
             if (K.GlassButton(new Rect(col.x + bw + T.U(10f), by, bw, bh), L("credits"), Icon.Info, key: "prof_cred")) Open(Page.Credits);
+        }
+
+        // ================================================================== RÉCOMPENSES
+        // Vitrine : médailles (une par niveau réussi, vendables contre des Éclats), trophées par univers, badges de collection.
+        // Les règles sont dans LoomaRewards ; ici, seulement l'affichage.
+
+        void DrawRewards()
+        {
+            var col = ContentArea();
+            var medals = LoomaRewards.AllMedals();
+            var trophies = LoomaRewards.Trophies();
+            var badges = LoomaRewards.Badges();
+            int tWon = 0, bWon = 0;
+            foreach (var r in trophies) if (r.Earned) tWon++;
+            foreach (var r in badges) if (r.Earned) bWon++;
+            Header(col, L("rewards"), true);
+
+            // Onglets : Médailles / Trophées / Badges
+            var seg = new Rect(col.x, col.y + T.U(62f), col.width, T.U(48f));
+            K.Panel(seg, K.Surface.Glass, 24f);
+            string[] labels = { L("medals") + " " + LoomaRewards.MedalCount(), L("trophies") + " " + tWon + "/" + trophies.Count, L("badges") + " " + bWon + "/" + badges.Count };
+            float sw = (seg.width - T.U(8f)) / 3f;
+            for (int i = 0; i < 3; i++)
+            {
+                var b = new Rect(seg.x + T.U(4f) + i * sw, seg.y + T.U(4f), sw, seg.height - T.U(8f));
+                if (K.GlassButton(b, labels[i], null, true, _rewardsTab == i, "rw_tab" + i, T.SizeCaption + 1f) && _rewardsTab != i)
+                { _rewardsTab = i; _sellMedal = null; K.ResetScroll("rw"); K.ResetAgesWithPrefix("in_rw"); }
+            }
+
+            float bottom = _sellMedal.HasValue ? T.U(150f) : 0f;
+            var view = new Rect(col.x - T.U(4f), seg.yMax + T.U(12f), col.width + T.U(8f), col.yMax - seg.yMax - T.U(12f) - bottom);
+            if (_rewardsTab == 0) DrawMedalGrid(view, medals);
+            else DrawRewardList(view, _rewardsTab == 1 ? trophies : badges, _rewardsTab == 1 ? Icon.Trophy : Icon.Medal);
+
+            if (_sellMedal.HasValue) DrawSellConfirm(new Rect(col.x, col.yMax - bottom + T.U(10f), col.width, bottom - T.U(10f)), _sellMedal.Value);
+        }
+
+        void DrawMedalGrid(Rect view, List<LoomaRewards.Medal> medals)
+        {
+            if (medals.Count == 0)
+            {
+                K.Text(K.Inset(view, 16f), L("no_medal"), T.SizeBody, K.Weight.Regular, T.TextMuted, TextAnchor.UpperCenter, false, true);
+                return;
+            }
+            float hintH = T.U(30f);
+            K.Text(new Rect(view.x + T.U(4f), view.y, view.width - T.U(8f), hintH), L("tap_to_sell"), T.SizeCaption + 1f, K.Weight.Regular, T.TextMuted, TextAnchor.MiddleCenter, false, true);
+            view = new Rect(view.x, view.y + hintH, view.width, view.height - hintH);
+            int cols = view.width > T.U(440f) ? 4 : 3;
+            float gap = T.U(10f), cw = (view.width - T.U(8f) - (cols - 1) * gap) / cols, ch = cw * 1.15f;
+            float off = K.Scroll("rw", view, Mathf.Ceil(medals.Count / (float)cols) * (ch + gap) + T.U(10f));
+            GUI.BeginGroup(view);
+            for (int i = 0; i < medals.Count; i++)
+            {
+                var m = medals[i];
+                var r = new Rect(T.U(4f) + (i % cols) * (cw + gap), (i / cols) * (ch + gap) - off, cw, ch);
+                if (r.yMax < 0 || r.y > view.height) continue;
+                float pop = K.EaseOutBack(K.Appear("in_rw" + i, Mathf.Min(i, 12) * 0.03f, 0.35f));
+                bool chosen = _sellMedal.HasValue && _sellMedal.Value.levelId == m.levelId;
+                if (K.ButtonLogic(r, "rwm" + i, out float p) && !m.sold) { _sellMedal = chosen ? (LoomaRewards.Medal?)null : m; K.ResetAge("in_sell"); }
+                var rr = K.Scale(r, pop * (1f - 0.05f * p));
+                Color tc = LoomaRewards.TierColor(m.tier);
+                K.Panel(rr, m.sold ? K.Surface.Locked : chosen ? K.Surface.Selected : K.Surface.Glass, 16f);
+                float d = rr.width * 0.46f;
+                var dr = new Rect(rr.center.x - d * 0.5f, rr.y + T.U(12f), d, d);
+                if (!m.sold) K.Tex(K.Scale(dr, 1.5f), LoomaUITextures.SoftDot(), T.A(tc, 0.45f));
+                K.Tex(dr, LoomaUITextures.Disc(), m.sold ? new Color(1f, 1f, 1f, 0.1f) : tc);
+                K.IconAt(K.Scale(dr, 0.55f), Icon.Medal, m.sold ? T.A(T.Text, 0.35f) : T.TextDark);
+                var lay = Lay(m.universe, m.number);
+                string where = (lay != null ? UniverseName(m.universe) : m.universe) + " " + m.number.ToString("00");
+                K.Text(new Rect(rr.x + T.U(4f), dr.yMax + T.U(4f), rr.width - T.U(8f), T.U(20f)), where, T.SizeCaption, K.Weight.SemiBold, m.sold ? T.TextMuted : T.Text, TextAnchor.MiddleCenter, false, true);
+                K.Text(new Rect(rr.x + T.U(4f), dr.yMax + T.U(22f), rr.width - T.U(8f), T.U(18f)), m.sold ? L("sold") : LoomaRewards.TierName(m.tier), T.SizeCaption - 1f, K.Weight.Regular, m.sold ? T.TextMuted : tc, TextAnchor.MiddleCenter);
+                if (_freshRewards.Contains(LoomaRewards.MedalKey(m)) && !m.sold)
+                {
+                    float cw2 = K.ChipWidth(L("fresh"), T.U(20f));
+                    K.Chip(new Rect(rr.xMax - cw2 - T.U(4f), rr.y + T.U(4f), cw2, T.U(20f)), L("fresh"), T.Bloom, Color.white);
+                }
+            }
+            GUI.EndGroup();
+        }
+
+        void DrawSellConfirm(Rect r, LoomaRewards.Medal m)
+        {
+            float a = K.EaseOutCubic(K.Appear("in_sell", 0f, 0.25f));
+            r.y += (1f - a) * T.U(20f);
+            K.Panel(r, K.Surface.Glass, 18f);
+            int price = LoomaRewards.SellPrice(m.tier);
+            string where = UniverseName(m.universe) + " " + m.number.ToString("00");
+            string q = string.Format(L("sell_q"), LoomaRewards.TierName(m.tier).ToLowerInvariant(), where, price);
+            K.Text(new Rect(r.x + T.U(16f), r.y + T.U(10f), r.width - T.U(32f), T.U(56f)), q, T.SizeBody - 1f, K.Weight.Regular, T.Text, TextAnchor.MiddleLeft, false, true);
+            float hw = (r.width - T.U(40f)) / 2f;
+            if (K.GlassButton(new Rect(r.x + T.U(16f), r.yMax - T.U(62f), hw, T.U(48f)), L("cancel"), null, key: "sell_no")) _sellMedal = null;
+            if (K.GlassButton(new Rect(r.x + T.U(24f) + hw, r.yMax - T.U(62f), hw, T.U(48f)), L("sell") + " · " + price, Icon.Shard, true, true, "sell_yes"))
+            {
+                LoomaRewards.Sell(m.universe, m.number);
+                _sellMedal = null;
+                LoomaRewards.MarkAllSeen(); // le badge « Marchand » éventuel est montré tout de suite, sans pastille au profil
+            }
+        }
+
+        void DrawRewardList(Rect view, List<LoomaRewards.Reward> list, Icon icon)
+        {
+            // gagnés d'abord, puis par avancement
+            var items = new List<LoomaRewards.Reward>(list);
+            items.Sort((x, y) => x.Earned != y.Earned ? (x.Earned ? -1 : 1) : y.Ratio.CompareTo(x.Ratio));
+            float rowH = T.U(78f), gap = T.U(8f);
+            float off = K.Scroll("rw", view, items.Count * (rowH + gap) + T.U(10f));
+            GUI.BeginGroup(view);
+            for (int i = 0; i < items.Count; i++)
+            {
+                var it = items[i];
+                var r = new Rect(T.U(4f), i * (rowH + gap) - off, view.width - T.U(8f), rowH);
+                if (r.yMax < 0 || r.y > view.height) continue;
+                float pop = K.EaseOutBack(K.Appear("in_rw" + i, Mathf.Min(i, 12) * 0.03f, 0.35f));
+                r = K.Scale(r, pop);
+                K.Panel(r, it.Earned ? K.Surface.Selected : K.Surface.Glass, 16f);
+                var ir = new Rect(r.x + T.U(12f), r.center.y - T.U(24f), T.U(48f), T.U(48f));
+                if (it.Earned) K.Tex(K.Scale(ir, 1.5f), LoomaUITextures.SoftDot(), T.A(T.Sun, 0.4f));
+                K.Tex(ir, LoomaUITextures.Disc(), it.Earned ? T.Sun : new Color(1f, 1f, 1f, 0.1f));
+                K.IconAt(K.Scale(ir, 0.55f), it.Earned ? icon : Icon.Lock, it.Earned ? T.TextDark : T.A(T.Text, 0.45f));
+                float tx = ir.xMax + T.U(12f), tw = r.xMax - tx - T.U(12f);
+                K.Text(new Rect(tx, r.y + T.U(8f), tw, T.U(22f)), it.title, T.SizeBody, K.Weight.Bold, it.Earned ? T.Text : T.A(T.Text, 0.8f), TextAnchor.MiddleLeft, false, true);
+                K.Text(new Rect(tx, r.y + T.U(30f), tw, T.U(18f)), it.desc, T.SizeCaption, K.Weight.Regular, T.TextMuted, TextAnchor.MiddleLeft, false, true);
+                if (it.Earned) K.IconAt(new Rect(tx, r.yMax - T.U(22f), T.U(14f), T.U(14f)), Icon.Check, T.Accent);
+                else
+                {
+                    K.Progress(new Rect(tx, r.yMax - T.U(19f), tw - T.U(64f), T.U(8f)), it.Ratio, "rwp" + it.id);
+                    K.Text(new Rect(r.xMax - T.U(72f), r.yMax - T.U(26f), T.U(60f), T.U(20f)), Mathf.Min(it.have, it.need) + "/" + it.need, T.SizeCaption, K.Weight.SemiBold, T.SecondaryLight, TextAnchor.MiddleRight);
+                }
+                if (_freshRewards.Contains(it.id))
+                {
+                    float cw = K.ChipWidth(L("fresh"), T.U(20f));
+                    K.Chip(new Rect(r.xMax - cw - T.U(8f), r.y + T.U(8f), cw, T.U(20f)), L("fresh"), T.Bloom, Color.white);
+                }
+            }
+            GUI.EndGroup();
         }
 
         // ================================================================== RÉGLAGES
