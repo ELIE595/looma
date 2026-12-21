@@ -1,0 +1,18 @@
+<!--
+  v1.3.3 : dans la version web, les personnages 3D ne sont plus dans le build (paquets téléchargés après le démarrage).
+  Sans cette liste, Unity retire du moteur les composants qu'ils utilisent (SkinnedMeshRenderer, Animation…)
+  et les paquets se chargent sans rien afficher (« Could not produce class with ID 137 / 111 »).
+-->
+<linker>
+  <assembly fullname="UnityEngine.CoreModule">
+    <type fullname="UnityEngine.SkinnedMeshRenderer" preserve="all" />
+    <type fullname="UnityEngine.Mesh" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.AnimationModule">
+    <type fullname="UnityEngine.Animation" preserve="all" />
+    <type fullname="UnityEngine.Animator" preserve="all" />
+    <type fullname="UnityEngine.Avatar" preserve="all" />
+    <type fullname="UnityEngine.AnimationClip" preserve="all" />
+    <type fullname="UnityEngine.RuntimeAnimatorController" preserve="all" />
+  </assembly>
+</linker>
