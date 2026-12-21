@@ -1104,16 +1104,17 @@ namespace Looma
             K.Chip(new Rect(x, y, Mathf.Min(chw, w), T.U(24f)), uname, T.A(T.Primary, 0.9f), Color.white, Icon.Worlds);
             y += T.U(32f);
             if (won) { K.Chip(new Rect(x, y, Mathf.Min(K.ChipWidth(L("in_team"), T.U(24f), true), w), T.U(24f)), L("in_team"), T.Accent, T.TextDark, Icon.Check); y += T.U(32f); }
-            if (!string.IsNullOrEmpty(c.personality_fr))
+            string persona = LoomaMissions.Personality(c);
+            if (!string.IsNullOrEmpty(persona))
             {
-                float h = Mathf.Min(K.TextHeight(c.personality_fr, T.SizeBody - 1f, K.Weight.Regular, w), T.U(60f));
-                K.Text(new Rect(x, y, w, h), c.personality_fr, T.SizeBody - 1f, K.Weight.Regular, T.TextMuted, TextAnchor.UpperLeft, false, true);
+                float h = Mathf.Min(K.TextHeight(persona, T.SizeBody - 1f, K.Weight.Regular, w), T.U(60f));
+                K.Text(new Rect(x, y, w, h), persona, T.SizeBody - 1f, K.Weight.Regular, T.TextMuted, TextAnchor.UpperLeft, false, true);
                 y += h + T.U(8f);
             }
             if (!string.IsNullOrEmpty(c.companion_species))
             {
                 K.Text(new Rect(x, y, w, T.U(14f)), L("companion").ToUpperInvariant(), T.SizeCaption - 2f, K.Weight.Bold, T.SecondaryLight);
-                K.Text(new Rect(x, y + T.U(14f), w, T.U(20f)), c.companion_species, T.SizeBody, K.Weight.SemiBold, T.Text);
+                K.Text(new Rect(x, y + T.U(14f), w, T.U(20f)), LoomaMissions.Companion(c), T.SizeBody, K.Weight.SemiBold, T.Text);
             }
             // difficulté et points
             var q = c.quest;
@@ -1131,8 +1132,9 @@ namespace Looma
             var view = new Rect(r.x + T.U(14f), y, r.width - T.U(28f), r.yMax - y - T.U(78f));
             float content = 0f;
             float iw = view.width;
-            string riddle = q != null && !string.IsNullOrEmpty(q.riddle_fr) ? "« " + q.riddle_fr + " »" : null;
-            string power = c.helper_power != null ? c.helper_power.name + " — " + c.helper_power.effect : null;
+            string rtext = LoomaMissions.Riddle(c);
+            string riddle = !string.IsNullOrEmpty(rtext) ? (LoomaLoc.Current == LoomaLang.EN ? "“" + rtext + "”" : "« " + rtext + " »") : null;
+            string power = c.helper_power != null ? LoomaMissions.PowerName(c) + " — " + LoomaMissions.PowerEffect(c) : null;
             var steps = LoomaMissions.Steps(c);
             float rh = riddle != null ? K.TextHeight(riddle, T.SizeBody, K.Weight.SemiBold, iw - T.U(28f)) + T.U(44f) : 0f;
             float ph = power != null ? K.TextHeight(power, T.SizeBody - 1f, K.Weight.Regular, iw - T.U(28f)) + T.U(44f) : 0f;

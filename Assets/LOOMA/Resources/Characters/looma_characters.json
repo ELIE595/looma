@@ -1,6 +1,6 @@
 {
- "version": "1.0",
- "date": "2026-12-09",
+ "version": "1.1",
+ "date": "2026-12-21",
  "source": [
   "LOOMA_personnages_planche_v2.3.json",
   "LOOMA_personnages_quetes_v0.2.json"
@@ -18,10 +18,18 @@
    "portrait": "Characters/Portraits/CHR_01_Inova",
    "portrait_source": "planche d'Elie (découpe)",
    "personality_fr": "curieuse, inventive, bavarde, rit fort",
+   "personality_en": "curious, inventive, chatty, laughs loudly",
+   "personality_es": "curiosa, inventiva, habladora, se ríe fuerte",
    "companion_species": "écureuil roux",
+   "companion_en": "red squirrel",
+   "companion_es": "ardilla roja",
    "helper_power": {
     "name": "Pousse-vite",
-    "effect": "Fait pousser un pont de lianes ou un massif de fleurs qui attire les insectes pendant 30 s. Recharge 45 s."
+    "effect": "Fait pousser un pont de lianes ou un massif de fleurs qui attire les insectes pendant 30 s. Recharge 45 s.",
+    "name_en": "Quick Sprout",
+    "effect_en": "Grows a vine bridge or a flower bed that attracts insects for 30 s. Recharge 45 s.",
+    "name_es": "Brote rápido",
+    "effect_es": "Hace crecer un puente de lianas o un macizo de flores que atrae insectos durante 30 s. Recarga 45 s."
    },
    "signature_accessory": "loupe en laiton en collier, bracelet de graines",
    "quest": {
@@ -31,17 +39,25 @@
      "Découvrir la salamandre tachetée (après la pluie ou la nuit)",
      "Appui long derrière la Grande Cascade (niveau 05)"
     ],
+    "riddle_en": "I sleep where the water falls. Only one who walks slowly through the night of leaves can wake me.",
+    "steps_en": [
+     "Watch the snail until the end of its path",
+     "Discover the fire salamander (after rain or at night)",
+     "Long press behind the Great Waterfall (level 05)"
+    ],
+    "riddle_es": "Duermo donde cae el agua. Solo quien camina despacio en la noche de las hojas sabrá despertarme.",
+    "steps_es": [
+     "Observar al caracol hasta el final de su camino",
+     "Descubrir la salamandra común (después de la lluvia o de noche)",
+     "Pulsación larga detrás de la Gran Cascada (nivel 05)"
+    ],
     "difficulty": 2,
     "difficulty_label": "Moyen",
     "base_points": 250
    },
    "outfit_fr": "bomber bleu ciel à empiècements moutarde sur crop top blanc, jean slim marine, baskets moutarde",
    "hair_fr": "nattes collées prolongées en longues tresses",
-   "approval_status": "concept_review",
-   "i18n_todo": [
-    "en",
-    "es"
-   ]
+   "approval_status": "concept_review"
   },
   {
    "id": "keys",
@@ -54,10 +70,18 @@
    "portrait": "Characters/Portraits/CHR_02_Keys",
    "portrait_source": "planche d'Elie (découpe)",
    "personality_fr": "calme, sûre d'elle, musicienne, mystérieuse",
+   "personality_en": "calm, confident, musical, mysterious",
+   "personality_es": "tranquila, segura de sí, música, misteriosa",
    "companion_species": "baleine à bosse",
+   "companion_en": "humpback whale",
+   "companion_es": "ballena jorobada",
    "helper_power": {
     "name": "Carte lumineuse",
-    "effect": "Allume la bioluminescence : chemins et créatures cachées des profondeurs visibles 20 s. Recharge 75 s."
+    "effect": "Allume la bioluminescence : chemins et créatures cachées des profondeurs visibles 20 s. Recharge 75 s.",
+    "name_en": "Glowing Map",
+    "effect_en": "Lights up bioluminescence: hidden paths and deep-sea creatures are visible for 20 s. Recharge 75 s.",
+    "name_es": "Mapa luminoso",
+    "effect_es": "Enciende la bioluminiscencia: caminos y criaturas ocultas de las profundidades visibles durante 20 s. Recarga 75 s."
    },
    "signature_accessory": "pendentif clé ancienne bioluminescente",
    "quest": {
@@ -67,17 +91,25 @@
      "Découvrir la raie manta",
      "Rejouer la phrase du chant par des vagues, puis ajouter la note qui manque"
     ],
+    "riddle_en": "The giant sings a song no one has ever finished. Play her the missing note.",
+    "steps_en": [
+     "Discover the humpback whale",
+     "Discover the manta ray",
+     "Replay the song's phrase with waves, then add the missing note"
+    ],
+    "riddle_es": "La gigante canta una canción que nadie ha terminado. Tócale la nota que falta.",
+    "steps_es": [
+     "Descubrir la ballena jorobada",
+     "Descubrir la manta raya",
+     "Repetir la frase del canto con olas y añadir la nota que falta"
+    ],
     "difficulty": 5,
     "difficulty_label": "Légendaire",
     "base_points": 1000
    },
    "outfit_fr": "bomber bordeaux sur crop top blanc, jogger cargo vert olive, baskets montantes bordeaux et blanches",
    "hair_fr": "longues tresses",
-   "approval_status": "concept_review",
-   "i18n_todo": [
-    "en",
-    "es"
-   ]
+   "approval_status": "concept_review"
   },
   {
    "id": "nora",
@@ -90,10 +122,18 @@
    "portrait": "Characters/Portraits/CHR_03_Nora",
    "portrait_source": "planche d'Elie (découpe)",
    "personality_fr": "déterminée, compétitive, loyale",
+   "personality_en": "determined, competitive, loyal",
+   "personality_es": "decidida, competitiva, leal",
    "companion_species": "harfang des neiges",
+   "companion_en": "snowy owl",
+   "companion_es": "búho nival",
    "helper_power": {
     "name": "Aurore",
-    "effect": "La nuit, illumine la scène 15 s : traces d'animaux et passages secrets deviennent visibles. Recharge 90 s."
+    "effect": "La nuit, illumine la scène 15 s : traces d'animaux et passages secrets deviennent visibles. Recharge 90 s.",
+    "name_en": "Aurora",
+    "effect_en": "At night, lights up the scene for 15 s: animal tracks and secret passages become visible. Recharge 90 s.",
+    "name_es": "Aurora",
+    "effect_es": "De noche, ilumina la escena 15 s: huellas de animales y pasajes secretos se vuelven visibles. Recarga 90 s."
    },
    "signature_accessory": "mitaines motif flocon, broche harfang",
    "quest": {
@@ -104,17 +144,27 @@
      "Découvrir la loutre de rivière en train de glisser",
      "Suivre les trois traces jusqu'au lac gelé"
     ],
+    "riddle_en": "When the sky dances green and purple, the white owl lands where I skate. Three tracks, three animals, one single path.",
+    "steps_en": [
+     "Wait for night and the aurora",
+     "Discover the snowy owl",
+     "Discover the river otter while it slides",
+     "Follow the three tracks to the frozen lake"
+    ],
+    "riddle_es": "Cuando el cielo baila verde y violeta, el búho blanco se posa donde patino. Tres huellas, tres animales, un solo camino.",
+    "steps_es": [
+     "Esperar la noche y la aurora",
+     "Descubrir el búho nival",
+     "Descubrir la nutria de río mientras se desliza",
+     "Seguir las tres huellas hasta el lago helado"
+    ],
     "difficulty": 4,
     "difficulty_label": "Expert",
     "base_points": 700
    },
    "outfit_fr": "veste verte ouverte sur crop top noir, short en jean, chaussettes blanches, baskets vert-gris",
    "hair_fr": "nattes collées courtes",
-   "approval_status": "concept_review",
-   "i18n_todo": [
-    "en",
-    "es"
-   ]
+   "approval_status": "concept_review"
   },
   {
    "id": "annette",
@@ -127,10 +177,18 @@
    "portrait": "Characters/Portraits/CHR_04_Annette",
    "portrait_source": "planche d'Elie (découpe)",
    "personality_fr": "douce, attentionnée, têtue quand il le faut",
+   "personality_en": "gentle, caring, stubborn when needed",
+   "personality_es": "dulce, atenta, terca cuando hace falta",
    "companion_species": "héron cendré",
+   "companion_en": "grey heron",
+   "companion_es": "garza real",
    "helper_power": {
     "name": "Eau calme",
-    "effect": "Apaise l'eau pendant 20 s : les animaux prudents se laissent approcher sans fuir. Recharge 60 s."
+    "effect": "Apaise l'eau pendant 20 s : les animaux prudents se laissent approcher sans fuir. Recharge 60 s.",
+    "name_en": "Still Water",
+    "effect_en": "Calms the water for 20 s: shy animals let you come close without fleeing. Recharge 60 s.",
+    "name_es": "Agua en calma",
+    "effect_es": "Calma el agua durante 20 s: los animales prudentes se dejan acercar sin huir. Recarga 60 s."
    },
    "signature_accessory": "thermos de thé en bandoulière",
    "quest": {
@@ -141,17 +199,27 @@
      "Découvrir la salamandre géante du Japon",
      "Entrer dans le pavillon de thé"
     ],
+    "riddle_en": "The great guardian of the deep only comes out when the water stops trembling. Listen to the heron: it knows how to wait.",
+    "steps_en": [
+     "Watch the grey heron fishing",
+     "Stay 15 s without a gesture by the deep pool",
+     "Discover the Japanese giant salamander",
+     "Enter the tea pavilion"
+    ],
+    "riddle_es": "El gran guardián del fondo solo sale cuando el agua deja de temblar. Escucha a la garza: ella sabe esperar.",
+    "steps_es": [
+     "Observar a la garza real pescando",
+     "Quedarse 15 s sin tocar nada junto al estanque profundo",
+     "Descubrir la salamandra gigante japonesa",
+     "Entrar en el pabellón de té"
+    ],
     "difficulty": 3,
     "difficulty_label": "Difficile",
     "base_points": 450
    },
    "outfit_fr": "tee-shirt blanc, mini-jupe noire, baskets blanches",
    "hair_fr": "deux puffs afro",
-   "approval_status": "concept_review",
-   "i18n_todo": [
-    "en",
-    "es"
-   ]
+   "approval_status": "concept_review"
   },
   {
    "id": "tegra",
@@ -164,10 +232,18 @@
    "portrait": "Characters/Portraits/CHR_05_Tegra",
    "portrait_source": "planche d'Elie (découpe)",
    "personality_fr": "meneuse, courageuse, protectrice",
+   "personality_en": "leader, brave, protective",
+   "personality_es": "líder, valiente, protectora",
    "companion_species": "lamantin",
+   "companion_en": "manatee",
+   "companion_es": "manatí",
    "helper_power": {
     "name": "Maîtresse des marées",
-    "effect": "Fait monter ou descendre la marée 20 s pour ouvrir ou fermer des passages. Recharge 90 s."
+    "effect": "Fait monter ou descendre la marée 20 s pour ouvrir ou fermer des passages. Recharge 90 s.",
+    "name_en": "Tide Master",
+    "effect_en": "Raises or lowers the tide for 20 s to open or close passages. Recharge 90 s.",
+    "name_es": "Señora de las mareas",
+    "effect_es": "Sube o baja la marea durante 20 s para abrir o cerrar pasajes. Recarga 90 s."
    },
    "signature_accessory": "boussole ancienne au cou, bracelet en corde de marin",
    "quest": {
@@ -177,17 +253,25 @@
      "Attendre la marée haute",
      "Découvrir le lamantin"
     ],
+    "riddle_en": "The gentle giant of the roots grazes when the sea comes back. Follow the pink flight and wait for high tide.",
+    "steps_en": [
+     "Discover the roseate spoonbill",
+     "Wait for high tide",
+     "Discover the manatee"
+    ],
+    "riddle_es": "El gigante amable de las raíces pasta cuando vuelve el mar. Sigue el vuelo rosa y espera la marea alta.",
+    "steps_es": [
+     "Descubrir la espátula rosada",
+     "Esperar la marea alta",
+     "Descubrir el manatí"
+    ],
     "difficulty": 4,
     "difficulty_label": "Expert",
     "base_points": 700
    },
    "outfit_fr": "hoodie zippé rose sur crop top blanc, jogger cargo anthracite, baskets roses",
    "hair_fr": "chignon haut sur nattes collées",
-   "approval_status": "concept_review",
-   "i18n_todo": [
-    "en",
-    "es"
-   ]
+   "approval_status": "concept_review"
   },
   {
    "id": "nima",
@@ -200,10 +284,18 @@
    "portrait": "Characters/Portraits/CHR_06_Nima",
    "portrait_source": "planche d'Elie (découpe)",
    "personality_fr": "sereine, chanteuse, sage, taquine",
+   "personality_en": "serene, singer, wise, teasing",
+   "personality_es": "serena, cantante, sabia, bromista",
    "companion_species": "méduse lanterne",
+   "companion_en": "lantern jellyfish",
+   "companion_es": "medusa linterna",
    "helper_power": {
     "name": "Reflet de lune",
-    "effect": "Révèle les chemins visibles seulement dans le reflet de l'eau. Recharge 75 s."
+    "effect": "Révèle les chemins visibles seulement dans le reflet de l'eau. Recharge 75 s.",
+    "name_en": "Moon Reflection",
+    "effect_en": "Reveals paths that can only be seen in the water's reflection. Recharge 75 s.",
+    "name_es": "Reflejo de luna",
+    "effect_es": "Revela los caminos que solo se ven en el reflejo del agua. Recarga 75 s."
    },
    "signature_accessory": "pince à cheveux croissant de lune, bracelets fins en argent",
    "quest": {
@@ -213,17 +305,25 @@
      "Découvrir le castor et son barrage",
      "Faire vibrer 4 nénuphars dans l'ordre pour jouer la mélodie du lac"
     ],
+    "riddle_en": "What you seek is not on the shore, but in its reflection. Make the lake sing and the moon will open the door.",
+    "steps_en": [
+     "Discover the lantern jellyfish",
+     "Discover the beaver and its dam",
+     "Make 4 water lilies vibrate in order to play the lake's melody"
+    ],
+    "riddle_es": "Lo que buscas no está en la orilla, sino en su reflejo. Haz cantar al lago y la luna te abrirá la puerta.",
+    "steps_es": [
+     "Descubrir la medusa linterna",
+     "Descubrir el castor y su presa",
+     "Hacer vibrar 4 nenúfares en orden para tocar la melodía del lago"
+    ],
     "difficulty": 4,
     "difficulty_label": "Expert",
     "base_points": 700
    },
    "outfit_fr": "hoodie violet, jean slim bleu, baskets violettes",
    "hair_fr": "tresses teintées bordeaux",
-   "approval_status": "concept_review",
-   "i18n_todo": [
-    "en",
-    "es"
-   ]
+   "approval_status": "concept_review"
   },
   {
    "id": "kassy",
@@ -236,10 +336,18 @@
    "portrait": "Characters/Portraits/CHR_07_Kassy",
    "portrait_source": "planche d'Elie (découpe)",
    "personality_fr": "courageuse, franche, protectrice des animaux",
+   "personality_en": "brave, frank, protector of animals",
+   "personality_es": "valiente, franca, protectora de los animales",
    "companion_species": "dauphin rose de l'Amazone",
+   "companion_en": "Amazon river dolphin",
+   "companion_es": "delfín rosado del Amazonas",
    "helper_power": {
     "name": "Appel sauvage",
-    "effect": "Attire les animaux proches vers le joueur pendant 10 s. Recharge 75 s."
+    "effect": "Attire les animaux proches vers le joueur pendant 10 s. Recharge 75 s.",
+    "name_en": "Wild Call",
+    "effect_en": "Draws nearby animals toward the player for 10 s. Recharge 75 s.",
+    "name_es": "Llamada salvaje",
+    "effect_es": "Atrae a los animales cercanos hacia el jugador durante 10 s. Recarga 75 s."
    },
    "signature_accessory": "sifflet en bois sculpté, bandana à feuilles de monstera noué au poignet",
    "quest": {
@@ -249,17 +357,25 @@
      "Découvrir le toucan",
      "Répondre au chant du dauphin par 3 ondulations au bon rythme"
     ],
+    "riddle_en": "In the tea-coloured river swims a pink friend who sings. Answer it three times.",
+    "steps_en": [
+     "Discover the Amazon river dolphin",
+     "Discover the toucan",
+     "Answer the dolphin's song with 3 ripples in rhythm"
+    ],
+    "riddle_es": "En el río color de té nada un amigo rosa que canta. Respóndele tres veces.",
+    "steps_es": [
+     "Descubrir el delfín rosado del Amazonas",
+     "Descubrir el tucán",
+     "Responder al canto del delfín con 3 ondas al ritmo correcto"
+    ],
     "difficulty": 4,
     "difficulty_label": "Expert",
     "base_points": 700
    },
    "outfit_fr": "veste en jean moutarde courte sur crop top noir, jupe plissée violette, chaussettes blanches, boots noires",
    "hair_fr": "chignon haut avec mèches libres",
-   "approval_status": "concept_review",
-   "i18n_todo": [
-    "en",
-    "es"
-   ]
+   "approval_status": "concept_review"
   },
   {
    "id": "leya",
@@ -272,10 +388,18 @@
    "portrait": "Characters/Portraits/CHR_08_Leya",
    "portrait_source": "planche d'Elie (découpe)",
    "personality_fr": "joyeuse, optimiste, un peu tête en l'air",
+   "personality_en": "joyful, optimistic, a bit scatterbrained",
+   "personality_es": "alegre, optimista, algo despistada",
    "companion_species": "marmotte",
+   "companion_en": "marmot",
+   "companion_es": "marmota",
    "helper_power": {
     "name": "Pluie fine",
-    "effect": "Fait pleuvoir 15 s : les plantes repoussent, grenouilles et escargots sortent, la clarté de l'eau monte. Recharge 90 s."
+    "effect": "Fait pleuvoir 15 s : les plantes repoussent, grenouilles et escargots sortent, la clarté de l'eau monte. Recharge 90 s.",
+    "name_en": "Gentle Rain",
+    "effect_en": "Makes it rain for 15 s: plants grow back, frogs and snails come out, water clarity rises. Recharge 90 s.",
+    "name_es": "Lluvia fina",
+    "effect_es": "Hace llover 15 s: las plantas rebrotan, salen ranas y caracoles, el agua se aclara. Recarga 90 s."
    },
    "signature_accessory": "pendentif anémomètre, barrettes en forme de nuage",
    "quest": {
@@ -285,17 +409,25 @@
      "Découvrir l'aigle royal (la marmotte siffle à son passage)",
      "Lancer une vague dans la brume face au soleil pour créer un arc-en-ciel"
     ],
+    "riddle_en": "When the marmot whistles three times, the sky cries with joy. Under the arch of colours, I wait for you.",
+    "steps_en": [
+     "Discover the marmot",
+     "Discover the golden eagle (the marmot whistles when it flies by)",
+     "Send a wave into the mist facing the sun to make a rainbow"
+    ],
+    "riddle_es": "Cuando la marmota silba tres veces, el cielo llora de alegría. Bajo el arco de colores, te espero.",
+    "steps_es": [
+     "Descubrir la marmota",
+     "Descubrir el águila real (la marmota silba cuando pasa)",
+     "Lanzar una ola en la bruma frente al sol para crear un arcoíris"
+    ],
     "difficulty": 3,
     "difficulty_label": "Difficile",
     "base_points": 450
    },
    "outfit_fr": "varsity bleu et crème sur crop top blanc, jogger cargo beige, baskets beiges",
    "hair_fr": "locs mi-longues",
-   "approval_status": "concept_review",
-   "i18n_todo": [
-    "en",
-    "es"
-   ]
+   "approval_status": "concept_review"
   },
   {
    "id": "kelly",
@@ -308,10 +440,18 @@
    "portrait": "Characters/Portraits/CHR_09_Kelly",
    "portrait_source": "planche d'Elie (découpe)",
    "personality_fr": "solaire, bavarde, note tous les poissons dans son carnet",
+   "personality_en": "sunny, chatty, writes every fish in her notebook",
+   "personality_es": "radiante, habladora, anota todos los peces en su cuaderno",
    "companion_species": "poisson-clown",
+   "companion_en": "clownfish",
+   "companion_es": "pez payaso",
    "helper_power": {
     "name": "Bulle d'air",
-    "effect": "Plongée prolongée et bulle protectrice : les poissons farouches ne fuient plus pendant 20 s. Recharge 60 s."
+    "effect": "Plongée prolongée et bulle protectrice : les poissons farouches ne fuient plus pendant 20 s. Recharge 60 s.",
+    "name_en": "Air Bubble",
+    "effect_en": "Longer dive and a protective bubble: shy fish stop fleeing for 20 s. Recharge 60 s.",
+    "name_es": "Burbuja de aire",
+    "effect_es": "Inmersión más larga y burbuja protectora: los peces asustadizos no huyen durante 20 s. Recarga 60 s."
    },
    "signature_accessory": "montre de plongée, barrette étoile de mer",
    "quest": {
@@ -321,17 +461,25 @@
      "Découvrir le poisson-clown dans son anémone",
      "Découvrir l'étoile de mer"
     ],
+    "riddle_en": "I count everything that swims. I'm missing three friends: the shrimp that cleans, the orange one that hides, the star that walks on the sand.",
+    "steps_en": [
+     "Discover the cleaner shrimp",
+     "Discover the clownfish in its anemone",
+     "Discover the starfish"
+    ],
+    "riddle_es": "Cuento todo lo que nada. Me faltan tres amigos: la gamba que limpia, el naranja que se esconde, la estrella que camina por la arena.",
+    "steps_es": [
+     "Descubrir la gamba limpiadora",
+     "Descubrir el pez payaso en su anémona",
+     "Descubrir la estrella de mar"
+    ],
     "difficulty": 4,
     "difficulty_label": "Expert",
     "base_points": 700
    },
    "outfit_fr": "débardeur jaune, jupe plissée marine, baskets beiges",
    "hair_fr": "afro volumineuse avec bandeau tressé rose",
-   "approval_status": "concept_review",
-   "i18n_todo": [
-    "en",
-    "es"
-   ]
+   "approval_status": "concept_review"
   },
   {
    "id": "hadassa",
@@ -344,10 +492,18 @@
    "portrait": "Characters/Portraits/CHR_10_Hadassa",
    "portrait_source": "planche d'Elie (découpe)",
    "personality_fr": "brillante, posée, passionnée de mystères",
+   "personality_en": "brilliant, composed, loves mysteries",
+   "personality_es": "brillante, serena, apasionada por los misterios",
    "companion_species": "axolotl",
+   "companion_en": "axolotl",
+   "companion_es": "ajolote",
    "helper_power": {
     "name": "Mémoire d'ambre",
-    "effect": "Une fois par mission, donne un indice qui ne baisse pas la cote. Révèle aussi les fossiles cachés."
+    "effect": "Une fois par mission, donne un indice qui ne baisse pas la cote. Révèle aussi les fossiles cachés.",
+    "name_en": "Amber Memory",
+    "effect_en": "Once per mission, gives a hint that doesn't lower your rating. Also reveals hidden fossils.",
+    "name_es": "Memoria de ámbar",
+    "effect_es": "Una vez por misión, da una pista que no baja la puntuación. También revela fósiles ocultos."
    },
    "signature_accessory": "lunettes rondes dorées, pendentif d'ambre",
    "quest": {
@@ -357,17 +513,25 @@
      "Découvrir l'agrion jouvencelle",
      "Vague douce sur la tourbe pour dégager l'ambre au message"
     ],
+    "riddle_en": "I always smile and never quite grow up. Find me, and the bog will tell you its secret.",
+    "steps_en": [
+     "Discover the axolotl",
+     "Discover the azure damselfly",
+     "Gentle wave on the peat to uncover the amber with the message"
+    ],
+    "riddle_es": "Siempre sonrío y nunca crezco del todo. Encuéntrame, y la turbera te contará su secreto.",
+    "steps_es": [
+     "Descubrir el ajolote",
+     "Descubrir el caballito del diablo",
+     "Ola suave sobre la turba para sacar el ámbar con el mensaje"
+    ],
     "difficulty": 4,
     "difficulty_label": "Expert",
     "base_points": 700
    },
    "outfit_fr": "veste beige sur top noir, mini-jupe en jean, chaussettes blanches, baskets montantes noires",
    "hair_fr": "boucles volumineuses aux épaules",
-   "approval_status": "concept_review",
-   "i18n_todo": [
-    "en",
-    "es"
-   ]
+   "approval_status": "concept_review"
   },
   {
    "id": "stony",
@@ -380,10 +544,18 @@
    "portrait": "Characters/Portraits/CHR_11_Stony",
    "portrait_source": "planche d'Elie (découpe)",
    "personality_fr": "calme, protecteur, observateur, humour pince-sans-rire",
+   "personality_en": "calm, protective, observant, deadpan humour",
+   "personality_es": "tranquilo, protector, observador, humor seco",
    "companion_species": "martin-pêcheur",
+   "companion_en": "kingfisher",
+   "companion_es": "martín pescador",
    "helper_power": {
     "name": "Écho des racines",
-    "effect": "Touche le sol : les animaux cachés dans un rayon de 15 m brillent pendant 10 s. Recharge 60 s."
+    "effect": "Touche le sol : les animaux cachés dans un rayon de 15 m brillent pendant 10 s. Recharge 60 s.",
+    "name_en": "Root Echo",
+    "effect_en": "Touches the ground: hidden animals within 15 m glow for 10 s. Recharge 60 s.",
+    "name_es": "Eco de las raíces",
+    "effect_es": "Toca el suelo: los animales ocultos en un radio de 15 m brillan durante 10 s. Recarga 60 s."
    },
    "signature_accessory": "pendentif goutte d'eau en pierre turquoise",
    "quest": {
@@ -394,17 +566,27 @@
      "Découvrir le papillon citron",
      "Une ondulation douce sous la grande racine (niveau 04 Living Roots)"
     ],
+    "riddle_en": "Where water is born without a sound, under the oldest root, I count three songs: the one that dives, the one that croaks, the one that shines in the sun.",
+    "steps_en": [
+     "Discover the kingfisher",
+     "Discover the green frog",
+     "Discover the brimstone butterfly",
+     "A gentle ripple under the great root (level 04 Living Roots)"
+    ],
+    "riddle_es": "Donde el agua nace sin ruido, bajo la raíz más vieja, cuento tres cantos: el que se zambulle, el que croa, el que brilla al sol.",
+    "steps_es": [
+     "Descubrir el martín pescador",
+     "Descubrir la rana verde",
+     "Descubrir la mariposa limonera",
+     "Una onda suave bajo la gran raíz (nivel 04 Living Roots)"
+    ],
     "difficulty": 1,
     "difficulty_label": "Facile",
     "base_points": 100
    },
    "outfit_fr": "veste de travail camel sur tee blanc, cargo anthracite, boots camel",
    "hair_fr": "dégradé court avec raie",
-   "approval_status": "concept_review",
-   "i18n_todo": [
-    "en",
-    "es"
-   ]
+   "approval_status": "concept_review"
   },
   {
    "id": "berry",
@@ -417,10 +599,18 @@
    "portrait": "Characters/Portraits/CHR_12_Berry",
    "portrait_source": "planche d'Elie (découpe)",
    "personality_fr": "gourmand, joyeux, patient, aime ce qui pousse",
+   "personality_en": "food lover, cheerful, patient, loves things that grow",
+   "personality_es": "glotón, alegre, paciente, ama lo que crece",
    "companion_species": "cistude d'Europe",
+   "companion_en": "European pond turtle",
+   "companion_es": "galápago europeo",
    "helper_power": {
     "name": "Filtre d'ambre",
-    "effect": "Clarifie l'eau d'une zone 30 s : l'Harmonie monte, les espèces sensibles reviennent. Recharge 90 s."
+    "effect": "Clarifie l'eau d'une zone 30 s : l'Harmonie monte, les espèces sensibles reviennent. Recharge 90 s.",
+    "name_en": "Amber Filter",
+    "effect_en": "Clears the water in an area for 30 s: Harmony rises, sensitive species come back. Recharge 90 s.",
+    "name_es": "Filtro de ámbar",
+    "effect_es": "Aclara el agua de una zona durante 30 s: la Armonía sube, vuelven las especies sensibles. Recarga 90 s."
    },
    "signature_accessory": "sacoche à bocaux d'échantillons",
    "quest": {
@@ -430,17 +620,25 @@
      "Découvrir le butor étoilé (son grave dans les roseaux)",
      "Clarifier 3 mares"
     ],
+    "riddle_en": "I keep the water clean the way the marsh keeps time. Find the turtle sleeping in the sun and the shadow that booms in the reeds.",
+    "steps_en": [
+     "Discover the pond turtle in the sun",
+     "Discover the Eurasian bittern (deep sound in the reeds)",
+     "Clear 3 ponds"
+    ],
+    "riddle_es": "Mantengo el agua limpia como el pantano guarda el tiempo. Encuentra la tortuga que duerme al sol y la sombra que muge entre los juncos.",
+    "steps_es": [
+     "Descubrir el galápago al sol",
+     "Descubrir el avetoro (sonido grave entre los juncos)",
+     "Aclarar 3 charcas"
+    ],
     "difficulty": 3,
     "difficulty_label": "Difficile",
     "base_points": 450
    },
    "outfit_fr": "hoodie bordeaux, cargo marron, baskets noires",
    "hair_fr": "coupe courte haute",
-   "approval_status": "concept_review",
-   "i18n_todo": [
-    "en",
-    "es"
-   ]
+   "approval_status": "concept_review"
   },
   {
    "id": "dimerss",
@@ -453,10 +651,18 @@
    "portrait": "Characters/Portraits/CHR_13_Dimerss",
    "portrait_source": "planche d'Elie (découpe)",
    "personality_fr": "rêveur, artiste, élégant, parle peu mais juste",
+   "personality_en": "dreamy, artistic, elegant, says little but says it right",
+   "personality_es": "soñador, artista, elegante, habla poco pero justo",
    "companion_species": "carpe koï",
+   "companion_en": "koi carp",
+   "companion_es": "carpa koi",
    "helper_power": {
     "name": "Vent de pétales",
-    "effect": "Un souffle crée un courant doux qui guide poissons et nénuphars vers un point et révèle les traces au sol. Recharge 40 s."
+    "effect": "Un souffle crée un courant doux qui guide poissons et nénuphars vers un point et révèle les traces au sol. Recharge 40 s.",
+    "name_en": "Petal Wind",
+    "effect_en": "A breath creates a gentle current that guides fish and water lilies to a point and reveals tracks on the ground. Recharge 40 s.",
+    "name_es": "Viento de pétalos",
+    "effect_es": "Un soplo crea una corriente suave que guía peces y nenúfares hacia un punto y revela huellas en el suelo. Recarga 40 s."
    },
    "signature_accessory": "pinceau de calligraphie dans une sacoche de cuir, bague-pétale",
    "quest": {
@@ -466,17 +672,25 @@
      "Découvrir le canard mandarin",
      "Guider 5 pétales jusqu'au pont rouge avec des glissés doux (une vague trop forte les fait couler : on recommence, sans pénalité)"
     ],
+    "riddle_en": "A thousand petals fall on the water. Whoever makes them dance without drowning them will see my reflection under the red bridge.",
+    "steps_en": [
+     "Discover the koi carp",
+     "Discover the mandarin duck",
+     "Guide 5 petals to the red bridge with gentle swipes (a wave that's too strong sinks them: try again, no penalty)"
+    ],
+    "riddle_es": "Mil pétalos caen sobre el agua. Quien los haga bailar sin hundirlos verá mi reflejo bajo el puente rojo.",
+    "steps_es": [
+     "Descubrir la carpa koi",
+     "Descubrir el pato mandarín",
+     "Guiar 5 pétalos hasta el puente rojo con deslizamientos suaves (una ola demasiado fuerte los hunde: se vuelve a empezar, sin penalización)"
+    ],
     "difficulty": 2,
     "difficulty_label": "Moyen",
     "base_points": 250
    },
    "outfit_fr": "bomber noir à manches grises sur tee blanc, cargo beige, baskets noires et blanches",
    "hair_fr": "twists courts à pointes cuivrées",
-   "approval_status": "concept_review",
-   "i18n_todo": [
-    "en",
-    "es"
-   ]
+   "approval_status": "concept_review"
   },
   {
    "id": "denver",
@@ -489,10 +703,18 @@
    "portrait": "Characters/Portraits/CHR_14_Denver",
    "portrait_source": "planche d'Elie (découpe)",
    "personality_fr": "calme, fort, gentil, fait des blagues nulles",
+   "personality_en": "calm, strong, kind, tells terrible jokes",
+   "personality_es": "tranquilo, fuerte, amable, cuenta chistes malos",
    "companion_species": "renard polaire",
+   "companion_en": "arctic fox",
+   "companion_es": "zorro ártico",
    "helper_power": {
     "name": "Pont de givre",
-    "effect": "Gèle une bande d'eau 20 s pour traverser ou bloquer un courant. Recharge 60 s."
+    "effect": "Gèle une bande d'eau 20 s pour traverser ou bloquer un courant. Recharge 60 s.",
+    "name_en": "Frost Bridge",
+    "effect_en": "Freezes a strip of water for 20 s to cross it or block a current. Recharge 60 s.",
+    "name_es": "Puente de escarcha",
+    "effect_es": "Congela una franja de agua 20 s para cruzar o bloquear una corriente. Recarga 60 s."
    },
    "signature_accessory": "bonnet tricoté à oreillettes et pompon blanc",
    "quest": {
@@ -502,17 +724,25 @@
      "Découvrir l'omble chevalier sous la glace",
      "Appui long sur la glace qui chante"
     ],
+    "riddle_en": "Under the singing ice, a fish as red as an ember waits. The fox knows where to dig.",
+    "steps_en": [
+     "Follow the arctic fox's tracks",
+     "Discover the Arctic char under the ice",
+     "Long press on the singing ice"
+    ],
+    "riddle_es": "Bajo el hielo que canta, espera un pez rojo como una brasa. El zorro sabe dónde cavar.",
+    "steps_es": [
+     "Seguir las huellas del zorro ártico",
+     "Descubrir el salvelino ártico bajo el hielo",
+     "Pulsación larga sobre el hielo que canta"
+    ],
     "difficulty": 3,
     "difficulty_label": "Difficile",
     "base_points": 450
    },
    "outfit_fr": "tee-shirt moutarde, jean marine, baskets blanches",
    "hair_fr": "coupe courte bouclée",
-   "approval_status": "concept_review",
-   "i18n_todo": [
-    "en",
-    "es"
-   ]
+   "approval_status": "concept_review"
   },
   {
    "id": "kenan",
@@ -525,10 +755,18 @@
    "portrait": "Characters/Portraits/CHR_15_Kenan",
    "portrait_source": "planche d'Elie (découpe)",
    "personality_fr": "aventurier, drôle, impulsif",
+   "personality_en": "adventurous, funny, impulsive",
+   "personality_es": "aventurero, gracioso, impulsivo",
    "companion_species": "toucan",
+   "companion_en": "toucan",
+   "companion_es": "tucán",
    "helper_power": {
     "name": "Grimpe-liane",
-    "effect": "Fait descendre une liane pour atteindre la canopée et les zones hautes. Recharge 40 s."
+    "effect": "Fait descendre une liane pour atteindre la canopée et les zones hautes. Recharge 40 s.",
+    "name_en": "Vine Climb",
+    "effect_en": "Lowers a vine to reach the canopy and high areas. Recharge 40 s.",
+    "name_es": "Trepa-lianas",
+    "effect_es": "Hace bajar una liana para llegar al dosel y a las zonas altas. Recarga 40 s."
    },
    "signature_accessory": "longue-vue en bambou, bracelet de perles aux couleurs du toucan",
    "quest": {
@@ -538,17 +776,25 @@
      "Observer la dendrobate sans la toucher",
      "Découvrir le morpho bleu dans la canopée"
     ],
+    "riddle_en": "The hanging sleeper knows the way, but takes its time. Follow it to the blue that flies.",
+    "steps_en": [
+     "Discover the sloth",
+     "Watch the poison dart frog without touching it",
+     "Discover the blue morpho in the canopy"
+    ],
+    "riddle_es": "El durmiente colgado conoce el camino, pero se toma su tiempo. Síguelo hasta el azul que vuela.",
+    "steps_es": [
+     "Descubrir el perezoso",
+     "Observar la rana dardo sin tocarla",
+     "Descubrir la morfo azul en el dosel"
+    ],
     "difficulty": 3,
     "difficulty_label": "Difficile",
     "base_points": 450
    },
    "outfit_fr": "hoodie marine, chino beige, baskets noires",
    "hair_fr": "coupe courte à plat",
-   "approval_status": "concept_review",
-   "i18n_todo": [
-    "en",
-    "es"
-   ]
+   "approval_status": "concept_review"
   },
   {
    "id": "emogie",
@@ -561,10 +807,18 @@
    "portrait": "Characters/Portraits/CHR_16_Emogie",
    "portrait_source": "planche d'Elie (découpe)",
    "personality_fr": "expressif, émotif, drôle, fait danser tout le monde",
+   "personality_en": "expressive, emotional, funny, gets everyone dancing",
+   "personality_es": "expresivo, emotivo, gracioso, hace bailar a todos",
    "companion_species": "crabe violoniste",
+   "companion_en": "fiddler crab",
+   "companion_es": "cangrejo violinista",
    "helper_power": {
     "name": "Rythme des marées",
-    "effect": "En tapotant un rythme, crabes et périophtalmes creusent et révèlent des objets enfouis. Recharge 45 s."
+    "effect": "En tapotant un rythme, crabes et périophtalmes creusent et révèlent des objets enfouis. Recharge 45 s.",
+    "name_en": "Tide Rhythm",
+    "effect_en": "By tapping a rhythm, crabs and mudskippers dig and reveal buried objects. Recharge 45 s.",
+    "name_es": "Ritmo de mareas",
+    "effect_es": "Al tocar un ritmo, cangrejos y saltarines del fango cavan y revelan objetos enterrados. Recarga 45 s."
    },
    "signature_accessory": "casque audio autour du cou, bracelets en corde",
    "quest": {
@@ -574,17 +828,25 @@
      "Découvrir le périophtalme",
      "Tapoter le rythme à 4 temps dans la vase"
     ],
+    "riddle_en": "At low tide, the fiddlers play. The one that jumps out of the water knows the beat.",
+    "steps_en": [
+     "Discover the fiddler crab",
+     "Discover the mudskipper",
+     "Tap the 4-beat rhythm in the mud"
+    ],
+    "riddle_es": "Con la marea baja, los violinistas tocan. El que salta fuera del agua conoce el compás.",
+    "steps_es": [
+     "Descubrir el cangrejo violinista",
+     "Descubrir el saltarín del fango",
+     "Tocar el ritmo de 4 tiempos en el fango"
+    ],
     "difficulty": 4,
     "difficulty_label": "Expert",
     "base_points": 700
    },
    "outfit_fr": "chemise verte ouverte sur tee moutarde, pantalon vert foncé, baskets beiges",
    "hair_fr": "courte bouclée aux reflets cuivrés",
-   "approval_status": "concept_review",
-   "i18n_todo": [
-    "en",
-    "es"
-   ]
+   "approval_status": "concept_review"
   },
   {
    "id": "van",
@@ -597,10 +859,18 @@
    "portrait": "Characters/Portraits/CHR_17_Van",
    "portrait_source": "planche d'Elie (découpe)",
    "personality_fr": "énergique, casse-cou, généreux, toujours pressé",
+   "personality_en": "energetic, daredevil, generous, always in a hurry",
+   "personality_es": "enérgico, temerario, generoso, siempre con prisa",
    "companion_species": "cincle plongeur",
+   "companion_en": "white-throated dipper",
+   "companion_es": "mirlo acuático",
    "helper_power": {
     "name": "Courant ascendant",
-    "effect": "Crée une colonne d'air qui soulève le joueur vers les îles flottantes et les zones hautes. Recharge 50 s."
+    "effect": "Crée une colonne d'air qui soulève le joueur vers les îles flottantes et les zones hautes. Recharge 50 s.",
+    "name_en": "Updraft",
+    "effect_en": "Creates a column of air that lifts the player toward floating islands and high areas. Recharge 50 s.",
+    "name_es": "Corriente ascendente",
+    "effect_es": "Crea una columna de aire que eleva al jugador hacia las islas flotantes y las zonas altas. Recarga 50 s."
    },
    "signature_accessory": "lunettes d'aviateur sur le front",
    "quest": {
@@ -610,17 +880,25 @@
      "Découvrir le martinet des nuées",
      "Ondulations sur les trois bassins pour faire jaillir une gerbe d'eau"
     ],
+    "riddle_en": "I play with the clouds where water falls upward. Follow the bird that walks under the waterfall.",
+    "steps_en": [
+     "Discover the white-throated dipper",
+     "Discover the cloud swift",
+     "Ripples on the three pools to make a spray of water burst out"
+    ],
+    "riddle_es": "Juego con las nubes donde el agua cae hacia arriba. Sigue al pájaro que camina bajo la cascada.",
+    "steps_es": [
+     "Descubrir el mirlo acuático",
+     "Descubrir el vencejo de las nubes",
+     "Ondas en los tres estanques para hacer brotar un chorro de agua"
+    ],
     "difficulty": 2,
     "difficulty_label": "Moyen",
     "base_points": 250
    },
    "outfit_fr": "varsity noir à manches grises sur hoodie gris, pantalon kaki, pas de barbe visible",
    "hair_fr": "twists courts en épis",
-   "approval_status": "concept_review",
-   "i18n_todo": [
-    "en",
-    "es"
-   ]
+   "approval_status": "concept_review"
   },
   {
    "id": "franck",
@@ -633,10 +911,18 @@
    "portrait": "Characters/Portraits/CHR_18_Franck",
    "portrait_source": "planche d'Elie (découpe)",
    "personality_fr": "énigmatique, sage, solitaire mais bienveillant",
+   "personality_en": "enigmatic, wise, solitary but kind",
+   "personality_es": "enigmático, sabio, solitario pero bondadoso",
    "companion_species": "Veilleur des eaux",
+   "companion_en": "Water Watcher",
+   "companion_es": "Vigía de las aguas",
    "helper_power": {
     "name": "Boussole des secrets",
-    "effect": "Indique la direction de la découverte la plus proche : espèce, indice ou zone cachée. Recharge 120 s."
+    "effect": "Indique la direction de la découverte la plus proche : espèce, indice ou zone cachée. Recharge 120 s.",
+    "name_en": "Compass of Secrets",
+    "effect_en": "Points toward the nearest discovery: species, clue or hidden area. Recharge 120 s.",
+    "name_es": "Brújula de los secretos",
+    "effect_es": "Indica la dirección del descubrimiento más cercano: especie, pista o zona oculta. Recarga 120 s."
    },
    "signature_accessory": "carte du monde roulée sur le dos, boussole des secrets",
    "quest": {
@@ -646,17 +932,25 @@
      "Retrouver les 22 autres Veilleurs",
      "Rejoindre le cœur de la carte du monde"
     ],
+    "riddle_en": "Eleven letters signed F. sleep in eleven universes. Gather them when the 22 others keep watch with you.",
+    "steps_en": [
+     "Find a letter signed F. in each of the 11 universes",
+     "Find the 22 other Watchers",
+     "Reach the heart of the world map"
+    ],
+    "riddle_es": "Once cartas firmadas F. duermen en once universos. Reúnelas cuando los otros 22 velen contigo.",
+    "steps_es": [
+     "Encontrar una carta firmada F. en cada uno de los 11 universos",
+     "Encontrar a los otros 22 Vigías",
+     "Llegar al corazón del mapa del mundo"
+    ],
     "difficulty": 5,
     "difficulty_label": "Légendaire",
     "base_points": 1000
    },
    "outfit_fr": "chemise à carreaux marron ouverte sur tee blanc, jean bleu retroussé, baskets blanches",
    "hair_fr": "locs courtes",
-   "approval_status": "concept_review",
-   "i18n_todo": [
-    "en",
-    "es"
-   ]
+   "approval_status": "concept_review"
   },
   {
    "id": "benji",
@@ -669,10 +963,18 @@
    "portrait": "Characters/Portraits/CHR_19_Benji",
    "portrait_source": "planche d'Elie (découpe)",
    "personality_fr": "bricoleur, espiègle, optimiste",
+   "personality_en": "handyman, mischievous, optimistic",
+   "personality_es": "manitas, travieso, optimista",
    "companion_species": "triops",
+   "companion_en": "triops",
+   "companion_es": "triops",
    "helper_power": {
     "name": "Réparation",
-    "effect": "Remet en marche vannes, roues à eau et ponts de pierre, et ouvre les zones cachées. Recharge 60 s."
+    "effect": "Remet en marche vannes, roues à eau et ponts de pierre, et ouvre les zones cachées. Recharge 60 s.",
+    "name_en": "Repair",
+    "effect_en": "Gets sluice gates, water wheels and stone bridges working again, and opens hidden areas. Recharge 60 s.",
+    "name_es": "Reparación",
+    "effect_es": "Pone en marcha compuertas, ruedas de agua y puentes de piedra, y abre las zonas ocultas. Recarga 60 s."
    },
    "signature_accessory": "ceinture à outils, clé à molette décorée de mousse",
    "quest": {
@@ -682,17 +984,25 @@
      "Guider le courant dans les 3 canaux, dans le bon ordre",
      "Ouvrir l'atelier"
     ],
+    "riddle_en": "The old wheels haven't turned since the Silence. Give them water in the right order, and I'll come out of my workshop.",
+    "steps_en": [
+     "Find the 3 water wheels",
+     "Guide the current through the 3 channels in the right order",
+     "Open the workshop"
+    ],
+    "riddle_es": "Las viejas ruedas no giran desde el Silencio. Dales agua en el orden correcto y saldré de mi taller.",
+    "steps_es": [
+     "Encontrar las 3 ruedas de agua",
+     "Guiar la corriente por los 3 canales en el orden correcto",
+     "Abrir el taller"
+    ],
     "difficulty": 5,
     "difficulty_label": "Légendaire",
     "base_points": 1000
    },
    "outfit_fr": "tee-shirt noir, cargo olive, baskets bordeaux",
    "hair_fr": "dessus décoloré blond, côtés courts",
-   "approval_status": "concept_review",
-   "i18n_todo": [
-    "en",
-    "es"
-   ]
+   "approval_status": "concept_review"
   },
   {
    "id": "kira",
@@ -705,10 +1015,18 @@
    "portrait": "Characters/Portraits/CHR_20_Kira",
    "portrait_source": "planche d'Elie (découpe)",
    "personality_fr": "mystérieux, poète, timide mais drôle avec ses amis",
+   "personality_en": "mysterious, poet, shy but funny with friends",
+   "personality_es": "misterioso, poeta, tímido pero gracioso con sus amigos",
    "companion_species": "chouette effraie",
+   "companion_en": "barn owl",
+   "companion_es": "lechuza común",
    "helper_power": {
     "name": "Vision de lune",
-    "effect": "Voir dans le noir 20 s : les animaux nocturnes apparaissent. Recharge 60 s."
+    "effect": "Voir dans le noir 20 s : les animaux nocturnes apparaissent. Recharge 60 s.",
+    "name_en": "Moon Sight",
+    "effect_en": "See in the dark for 20 s: nocturnal animals appear. Recharge 60 s.",
+    "name_es": "Visión de luna",
+    "effect_es": "Ver en la oscuridad durante 20 s: aparecen los animales nocturnos. Recarga 60 s."
    },
    "signature_accessory": "lanterne de poche qui attire les lucioles",
    "quest": {
@@ -718,17 +1036,25 @@
      "Découvrir la chouette effraie",
      "Ondulation au centre du lac à minuit (heure du jeu)"
     ],
+    "riddle_en": "I only talk to fireflies. When they write my name above the lake, it's already midnight.",
+    "steps_en": [
+     "Touch 5 swarms of fireflies",
+     "Discover the barn owl",
+     "Ripple in the middle of the lake at midnight (game time)"
+    ],
+    "riddle_es": "Solo hablo con las luciérnagas. Cuando escriben mi nombre sobre el lago, ya es medianoche.",
+    "steps_es": [
+     "Tocar 5 nubes de luciérnagas",
+     "Descubrir la lechuza común",
+     "Onda en el centro del lago a medianoche (hora del juego)"
+    ],
     "difficulty": 3,
     "difficulty_label": "Difficile",
     "base_points": 450
    },
    "outfit_fr": "varsity rouge et crème sur hoodie gris, jean marine, baskets rouges et blanches",
    "hair_fr": "boucles noires",
-   "approval_status": "concept_review",
-   "i18n_todo": [
-    "en",
-    "es"
-   ]
+   "approval_status": "concept_review"
   },
   {
    "id": "emile",
@@ -741,10 +1067,18 @@
    "portrait": "Characters/Portraits/CHR_21_Emile",
    "portrait_source": "planche d'Elie (découpe)",
    "personality_fr": "rêveur, conteur, nostalgique, gentil",
+   "personality_en": "dreamy, storyteller, nostalgic, kind",
+   "personality_es": "soñador, cuentacuentos, nostálgico, amable",
    "companion_species": "limule",
+   "companion_en": "horseshoe crab",
+   "companion_es": "cangrejo herradura",
    "helper_power": {
     "name": "Échos du passé",
-    "effect": "Montre le lieu avant le Grand Silence : où vivaient les espèces, où sont les mécanismes anciens. Recharge 90 s."
+    "effect": "Montre le lieu avant le Grand Silence : où vivaient les espèces, où sont les mécanismes anciens. Recharge 90 s.",
+    "name_en": "Echoes of the Past",
+    "effect_en": "Shows the place before the Great Silence: where species lived, where the old mechanisms are. Recharge 90 s.",
+    "name_es": "Ecos del pasado",
+    "effect_es": "Muestra el lugar antes del Gran Silencio: dónde vivían las especies, dónde están los mecanismos antiguos. Recarga 90 s."
    },
    "signature_accessory": "carnet relié de cuir, montre à gousset arrêtée à l'heure du Grand Silence",
    "quest": {
@@ -754,17 +1088,25 @@
      "Découvrir la limule",
      "Découvrir le triops"
     ],
+    "riddle_en": "What lived before the dinosaurs still swims here. Show me three survivors and I'll show you the hour when everything fell silent.",
+    "steps_en": [
+     "Discover the coelacanth",
+     "Discover the horseshoe crab",
+     "Discover the triops"
+    ],
+    "riddle_es": "Lo que vivía antes de los dinosaurios aún nada aquí. Muéstrame tres supervivientes y te mostraré la hora en que todo calló.",
+    "steps_es": [
+     "Descubrir el celacanto",
+     "Descubrir el cangrejo herradura",
+     "Descubrir el triops"
+    ],
     "difficulty": 5,
     "difficulty_label": "Légendaire",
     "base_points": 1000
    },
    "outfit_fr": "veste moutarde sur tee noir, jean noir, baskets noires",
    "hair_fr": "coupe courte",
-   "approval_status": "concept_review",
-   "i18n_todo": [
-    "en",
-    "es"
-   ]
+   "approval_status": "concept_review"
   },
   {
    "id": "alea",
@@ -777,10 +1119,18 @@
    "portrait": "Characters/Portraits/CHR_22_Alea",
    "portrait_source": "Gemini (Elie)",
    "personality_fr": "cool, optimiste, chanceux",
+   "personality_en": "cool, optimistic, lucky",
+   "personality_es": "tranquilo, optimista, afortunado",
    "companion_species": "tortue verte",
+   "companion_en": "green sea turtle",
+   "companion_es": "tortuga verde",
    "helper_power": {
     "name": "Souffle de corail",
-    "effect": "Soigne le corail blanchi d'une zone : les couleurs et les poissons reviennent. Recharge 90 s."
+    "effect": "Soigne le corail blanchi d'une zone : les couleurs et les poissons reviennent. Recharge 90 s.",
+    "name_en": "Coral Breath",
+    "effect_en": "Heals bleached coral in an area: colours and fish come back. Recharge 90 s.",
+    "name_es": "Soplo de coral",
+    "effect_es": "Cura el coral blanqueado de una zona: vuelven los colores y los peces. Recarga 90 s."
    },
    "signature_accessory": "collier de coquillages, masque de plongée sur la tête",
    "quest": {
@@ -790,17 +1140,25 @@
      "Découvrir le poulpe",
      "Suivre le poulpe jusqu'à la grotte"
     ],
+    "riddle_en": "The little horse of the sea hides where the grass sways. The eight-armed gardener will show you my cave.",
+    "steps_en": [
+     "Discover the seahorse in the seagrass",
+     "Discover the octopus",
+     "Follow the octopus to the cave"
+    ],
+    "riddle_es": "El caballito del mar se esconde donde la hierba ondula. El jardinero de ocho brazos te indicará mi cueva.",
+    "steps_es": [
+     "Descubrir el caballito de mar en la pradera marina",
+     "Descubrir el pulpo",
+     "Seguir al pulpo hasta la cueva"
+    ],
     "difficulty": 4,
     "difficulty_label": "Expert",
     "base_points": 700
    },
    "outfit_fr": "chemise bordeaux à manches courtes ouverte sur tee gris, jean gris-bleu, baskets bordeaux",
    "hair_fr": "locs",
-   "approval_status": "concept_review",
-   "i18n_todo": [
-    "en",
-    "es"
-   ]
+   "approval_status": "concept_review"
   },
   {
    "id": "kevin",
@@ -813,10 +1171,18 @@
    "portrait": "Characters/Portraits/CHR_23_Kevin",
    "portrait_source": "Gemini (Elie)",
    "personality_fr": "génie, introverti, très drôle quand on le connaît",
+   "personality_en": "genius, introverted, very funny once you know him",
+   "personality_es": "genio, introvertido, muy gracioso cuando lo conoces",
    "companion_species": "nautile",
+   "companion_en": "nautilus",
+   "companion_es": "nautilo",
    "helper_power": {
     "name": "Sonar",
-    "effect": "Envoie une onde qui affiche sur la mini-carte les animaux et objets dans un grand rayon. Recharge 60 s."
+    "effect": "Envoie une onde qui affiche sur la mini-carte les animaux et objets dans un grand rayon. Recharge 60 s.",
+    "name_en": "Sonar",
+    "effect_en": "Sends a wave that shows animals and objects within a wide radius on the mini-map. Recharge 60 s.",
+    "name_es": "Sonar",
+    "effect_es": "Envía una onda que muestra en el minimapa los animales y objetos en un gran radio. Recarga 60 s."
    },
    "signature_accessory": "tablette sonar maison en bandoulière, écouteurs",
    "quest": {
@@ -827,17 +1193,27 @@
      "Découvrir le nautile",
      "Descendre jusqu'au signal"
     ],
+    "riddle_en": "In total darkness, a little light fishes for food. Deeper still, the spiral shell keeps my signal.",
+    "steps_en": [
+     "Discover the deep-sea anglerfish",
+     "Discover the squid",
+     "Discover the nautilus",
+     "Go down to the signal"
+    ],
+    "riddle_es": "En la oscuridad total, una pequeña luz pesca para comer. Más abajo aún, la concha en espiral guarda mi señal.",
+    "steps_es": [
+     "Descubrir el rape abisal",
+     "Descubrir el calamar",
+     "Descubrir el nautilo",
+     "Bajar hasta la señal"
+    ],
     "difficulty": 5,
     "difficulty_label": "Légendaire",
     "base_points": 1000
    },
    "outfit_fr": "doudoune sans manches bleue sur tee blanc, capuche grise, cargo en jean, baskets blanches",
    "hair_fr": "coupe courte",
-   "approval_status": "concept_review",
-   "i18n_todo": [
-    "en",
-    "es"
-   ]
+   "approval_status": "concept_review"
   }
  ]
 }

@@ -427,8 +427,8 @@ namespace Looma
                 string lab = L("power") + " : ";
                 float lw2 = K.TextWidth(lab, T.SizeBody, K.Weight.SemiBold);
                 K.Text(new Rect(px, pb.y + T.U(8f), lw2 + T.U(2f), T.U(22f)), lab, T.SizeBody, K.Weight.SemiBold, Color.Lerp(T.Primary, Color.white, 0.4f));
-                K.Text(new Rect(px + lw2, pb.y + T.U(8f), pw2 - lw2, T.U(22f)), c.helper_power.name, T.SizeBody, K.Weight.Bold, T.Accent);
-                K.Text(new Rect(px, pb.y + T.U(30f), pw2, T.U(42f)), c.helper_power.effect, T.SizeCaption + 1f, K.Weight.Regular, T.TextMuted, TextAnchor.UpperLeft, false, true);
+                K.Text(new Rect(px + lw2, pb.y + T.U(8f), pw2 - lw2, T.U(22f)), LoomaMissions.PowerName(c), T.SizeBody, K.Weight.Bold, T.Accent);
+                K.Text(new Rect(px, pb.y + T.U(30f), pw2, T.U(42f)), LoomaMissions.PowerEffect(c), T.SizeCaption + 1f, K.Weight.Regular, T.TextMuted, TextAnchor.UpperLeft, false, true);
             }
             float bw = Mathf.Min(card.width * 0.6f, T.U(240f)), bh = T.U(56f);
             var br = new Rect(card.center.x - bw * 0.5f, card.yMax - bh * 0.5f, bw, bh);
