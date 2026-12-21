@@ -121,6 +121,19 @@ namespace Looma
             float side = Count(1f) >= Count(-1f) ? 1f : -1f;
             float X(float inward) => side * (half - inward);
 
+            // Choix d'Elie (21/12) : le village se voit pendant le jeu, près du bassin ou du ruisseau. On cherche d'abord
+            // une place pour le bâtiment repère dans le champ de la caméra de jeu, à moins de 3,5 m de l'eau (mais pas
+            // au premier plan) ; les maisons se groupent autour. Sans place, la ville reste sur le bord du diorama.
+            Vector3 ct = CamT;
+            bool near = false; Vector2 center = Vector2.zero;
+            (float x, float z) Spot(float bandMin, float bandMax, float zMin, float zMax, float ring)
+            {
+                if (!near) return (X(Rn(bandMin, bandMax)), Rn(zMin, zMax));
+                float a = Rn(0f, Mathf.PI * 2f), d = Rn(1.3f, ring);
+                return (center.x + Mathf.Cos(a) * d, center.y + Mathf.Sin(a) * d);
+            }
+            bool InGameView(float x, float z) => x > ct.x - 7.5f && x < ct.x + 7.5f && z > ct.z - 1.6f && z < ct.z + 7.5f && !InFrontView(x, z);
+
             float Ground(float x, float z) => LoomaTerrainShape.Height(x, z);
             void Plinth(Vector3 p, float w, float d, float yaw)
             {
@@ -147,14 +160,19 @@ namespace Looma
                 }
                 return hi + 0.03f;
             }
-            float FaceYaw(float x, float z) => Mathf.Clamp(-side * 25f + Rn(-15f, 15f), -45f, 45f); // façades vers l'avant, un peu vers le centre
+            float FaceYaw(float x, float z) => near ? LoomaLayout.Current.camYaw + Rn(-25f, 25f)              // façades vers la caméra de jeu
+                                                    : Mathf.Clamp(-side * 25f + Rn(-15f, 15f), -45f, 45f); // vers l'avant, un peu vers le centre
 
-            // 1. Bâtiment repère, au milieu de la bande.
+            // 1. Bâtiment repère : près de l'eau dans le champ de jeu, sinon au milieu de la bande du bord.
             bool landmark = false;
-            for (int tries = 0; tries < 80 && !landmark; tries++)
+            for (int tries = 0; tries < 260 && !landmark; tries++)
             {
-                float x = X(Rn(1.6f, 2.6f)), z = Rn(-6f, 2f);
+                bool tryNear = tries < 200;
+                float x = tryNear ? Rn(ct.x - 7.5f, ct.x + 7.5f) : X(Rn(1.6f, 2.6f));
+                float z = tryNear ? Rn(ct.z - 1.6f, ct.z + 7.5f) : Rn(-6f, 2f);
+                if (tryNear && (!InGameView(x, z) || !NearWater(x, z, 3.5f))) continue;
                 if (!TownSpotOk(x, z, 2.4f, 1.1f)) continue;
+                near = tryNear; center = new Vector2(x, z);
                 float yaw = FaceYaw(x, z), size = 1.0f;
                 var p = new Vector3(x, Top(x, z, 1.6f, 1.6f, yaw), z);
                 Plinth(p, 1.5f, 1.5f, yaw);
@@ -164,11 +182,12 @@ namespace Looma
             }
 
             // 2. Maisons : une ville serrée le long du bord, en deux rangées.
-            int want = LoomaWebProfile.Light ? 8 : 11, houses = 0;
+            int want = near ? (LoomaWebProfile.Light ? 6 : 8) : (LoomaWebProfile.Light ? 8 : 11), houses = 0;
             for (int tries = 0; tries < 400 && houses < want; tries++)
             {
-                float x = X(Rn(0.9f, 3.4f)), z = Rn(-half + 1.2f, 4.5f);
+                var (x, z) = Spot(0.9f, 3.4f, -half + 1.2f, 4.5f, 4.2f);
                 float size = Rn(0.75f, 1.05f);
+                if (near && InFrontView(x, z)) continue; // le premier plan reste dégagé
                 if (!TownSpotOk(x, z, 1.35f * size + 0.2f, 0.55f * size)) continue;
                 float yaw = FaceYaw(x, z);
                 var p = new Vector3(x, Top(x, z, size, size, yaw), z);
@@ -184,7 +203,8 @@ namespace Looma
                 int fields = 0;
                 for (int tries = 0; tries < 120 && fields < 3; tries++)
                 {
-                    float x = X(Rn(2.2f, 4.2f)), z = Rn(-half + 2f, 3f);
+                    var (x, z) = Spot(2.2f, 4.2f, -half + 2f, 3f, 5.5f);
+                    if (near && InFrontView(x, z)) continue;
                     float w = Rn(1.6f, 2.4f), d = Rn(1.1f, 1.6f);
                     if (!TownSpotOk(x, z, 1.6f, w * 0.5f) || !TownSpotOk(x, z + d * 0.5f, 0f, 0.4f) || !TownSpotOk(x, z - d * 0.5f, 0f, 0.4f)) continue;
                     float yaw = Rn(-12f, 12f);
@@ -206,7 +226,8 @@ namespace Looma
             // 4. Arbres de village et lampadaires entre les maisons.
             for (int i = 0, tries = 0; i < 8 && tries < 120; tries++)
             {
-                float x = X(Rn(0.6f, 3.8f)), z = Rn(-half + 1f, 4.5f);
+                var (x, z) = Spot(0.6f, 3.8f, -half + 1f, 4.5f, 4.8f);
+                if (near && InFrontView(x, z)) continue;
                 if (!TownSpotOk(x, z, 0.8f, 0.3f)) continue;
                 var p = new Vector3(x, Ground(x, z), z);
                 Color leaf = st.town == LoomaTown.Pagoda ? new Color(0.92f, 0.66f, 0.76f) : Color.Lerp(LoomaPalette.Emerald, LoomaPalette.MossLight, Rn(0f, 0.6f));
@@ -216,7 +237,7 @@ namespace Looma
                 else LoomaLandscapeKit.Bush(mb, p + Vector3.up * h * 0.75f, h * 0.34f, leaf);
                 Occupy(p); i++;
             }
-            Debug.Log($"[LOOMA] Village ({(side > 0 ? "droite" : "gauche")}) : {houses} maisons, repère {(landmark ? "oui" : "non")}.");
+            Debug.Log($"[LOOMA] Village ({(near ? $"près de l'eau, {center.x:F1} ; {center.y:F1}" : side > 0 ? "bord droit" : "bord gauche")}) : {houses} maisons, repère {(landmark ? "oui" : "non")}.");
         }
     }
 }

@@ -855,3 +855,6 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
   en attendant les modèles Blender. Coût : un seul maillage de plus par niveau (≈ 8 000 sommets).
 - **Statut :** à valider par Elie (captures avant / après). Désactivable pour comparer : `LoomaEnvironmentBuilder.LandscapeDisabled`.
 - **Vérifier :** `-executeMethod Looma.EditorTools.LoomaCapture.BatchScenes -loomaScenes "scène1;scène2" -loomaOutDir dossier`.
+- **21/12, choix d'Elie « villages près du bassin » :** le village se place maintenant dans le champ de la caméra de jeu,
+  à moins de 3,5 m de l'eau (bassin ou ruisseau), façades tournées vers la caméra, 6 à 8 maisons groupées autour du
+  bâtiment repère ; jamais au premier plan ni dans l'eau. S'il n'y a pas de place, il reste sur le bord du diorama.
