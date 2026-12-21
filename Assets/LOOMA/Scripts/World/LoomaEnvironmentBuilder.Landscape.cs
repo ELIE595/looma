@@ -80,10 +80,18 @@ namespace Looma
             ReserveTown(rng);
         }
 
+        /// <summary>
+        /// Dans le champ de la caméra de jeu tenue en portrait (le jeu se joue à la verticale) : derrière la visée,
+        /// dans un cône étroit autour de l'axe de la caméra (≈ 3 m de part et d'autre près du bassin, un peu plus au fond).
+        /// </summary>
         bool InGameView(float x, float z)
         {
             Vector3 ct = CamT;
-            return x > ct.x - 7.5f && x < ct.x + 7.5f && z > ct.z - 1.6f && z < ct.z + 7.5f && !InFrontView(x, z);
+            float yaw = LoomaLayout.Current.camYaw * Mathf.Deg2Rad;
+            Vector2 fwd = new Vector2(Mathf.Sin(yaw), Mathf.Cos(yaw)), right = new Vector2(fwd.y, -fwd.x);
+            Vector2 d = new Vector2(x - ct.x, z - ct.z);
+            float depth = Vector2.Dot(d, fwd), lateral = Mathf.Abs(Vector2.Dot(d, right));
+            return depth > 1.2f && depth < 8.5f && lateral < 2.6f + depth * 0.22f && !InFrontView(x, z);
         }
 
         /// <summary>
@@ -105,11 +113,11 @@ namespace Looma
             }
             _townSide = Count(1f) >= Count(-1f) ? 1f : -1f;
             Vector3 ct = CamT;
-            for (int tries = 0; tries < 320 && !_townLandmark; tries++)
+            for (int tries = 0; tries < 520 && !_townLandmark; tries++)
             {
-                bool tryNear = tries < 240;
-                float x = tryNear ? Rn(ct.x - 7.5f, ct.x + 7.5f) : _townSide * (half - Rn(1.6f, 2.6f));
-                float z = tryNear ? Rn(ct.z - 1.6f, ct.z + 7.5f) : Rn(-6f, 2f);
+                bool tryNear = tries < 440;
+                float x = tryNear ? Rn(ct.x - 6f, ct.x + 6f) : _townSide * (half - Rn(1.6f, 2.6f));
+                float z = tryNear ? Rn(ct.z, ct.z + 9f) : Rn(-6f, 2f);
                 if (tryNear && (!InGameView(x, z) || !NearWater(x, z, 3.5f))) continue;
                 if (!TownSpotOk(x, z, 2.4f, 1.1f)) continue;
                 _townNear = tryNear; _townCenter = new Vector2(x, z); _townLandmark = true;
@@ -217,9 +225,9 @@ namespace Looma
             int want = near ? (LoomaWebProfile.Light ? 6 : 8) : (LoomaWebProfile.Light ? 8 : 11), houses = 0;
             for (int tries = 0; tries < 400 && houses < want; tries++)
             {
-                var (x, z) = Spot(0.9f, 3.4f, -half + 1.2f, 4.5f, 4.2f);
+                var (x, z) = Spot(0.9f, 3.4f, -half + 1.2f, 4.5f, 3.6f);
                 float size = Rn(0.75f, 1.05f);
-                if (near && InFrontView(x, z)) continue; // le premier plan reste dégagé
+                if (near && !InGameView(x, z)) continue; // le premier plan reste dégagé
                 if (!TownSpotOk(x, z, 1.35f * size + 0.2f, 0.55f * size)) continue;
                 float yaw = FaceYaw(x, z);
                 var p = new Vector3(x, Top(x, z, size, size, yaw), z);
@@ -236,7 +244,7 @@ namespace Looma
                 for (int tries = 0; tries < 120 && fields < 3; tries++)
                 {
                     var (x, z) = Spot(2.2f, 4.2f, -half + 2f, 3f, 5.5f);
-                    if (near && InFrontView(x, z)) continue;
+                    if (near && !InGameView(x, z)) continue;
                     float w = Rn(1.6f, 2.4f), d = Rn(1.1f, 1.6f);
                     if (!TownSpotOk(x, z, 1.6f, w * 0.5f) || !TownSpotOk(x, z + d * 0.5f, 0f, 0.4f) || !TownSpotOk(x, z - d * 0.5f, 0f, 0.4f)) continue;
                     float yaw = Rn(-12f, 12f);
@@ -259,7 +267,7 @@ namespace Looma
             for (int i = 0, tries = 0; i < 8 && tries < 120; tries++)
             {
                 var (x, z) = Spot(0.6f, 3.8f, -half + 1f, 4.5f, 4.8f);
-                if (near && InFrontView(x, z)) continue;
+                if (near && !InGameView(x, z)) continue;
                 if (!TownSpotOk(x, z, 0.8f, 0.3f)) continue;
                 var p = new Vector3(x, Ground(x, z), z);
                 Color leaf = st.town == LoomaTown.Pagoda ? new Color(0.92f, 0.66f, 0.76f) : Color.Lerp(LoomaPalette.Emerald, LoomaPalette.MossLight, Rn(0f, 0.6f));
