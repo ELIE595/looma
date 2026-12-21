@@ -1,0 +1,237 @@
+{
+    "id": "frozen_highlands_07",
+    "universe": "frozen_highlands",
+    "universeName": {
+        "fr": "FROZEN HIGHLANDS",
+        "en": "FROZEN HIGHLANDS",
+        "es": "TIERRAS HELADAS"
+    },
+    "title": {
+        "fr": "07 — Zone cachée",
+        "en": "07 — Hidden Area",
+        "es": "07 — Zona oculta"
+    },
+    "completeText": {
+        "fr": "Tu as percé le secret de Salmon Leap à l'heure dorée.",
+        "en": "You uncovered the secret of Salmon Leap at golden hour.",
+        "es": "Descubriste el secreto de Salmon Leap a la hora dorada."
+    },
+    "mainDiscovery": {
+        "fr": "Salmon Leap à l'heure dorée : un passage secret ouvert avec tes Éclats.",
+        "en": "Salmon Leap at golden hour: a secret passage opened with your Shards.",
+        "es": "Salmon Leap a la hora dorada: un pasaje secreto abierto con tus Fragmentos."
+    },
+    "scene": "FrozenHighlands_03_SalmonLeap",
+    "number": 7,
+    "levelKey": "",
+    "completeKey": "",
+    "nextScene": "",
+    "streamPath": [
+        {
+            "x": -8.4,
+            "y": 8.6
+        },
+        {
+            "x": -6.6,
+            "y": 6.8
+        },
+        {
+            "x": -5.0,
+            "y": 4.8
+        },
+        {
+            "x": -3.4,
+            "y": 3.0
+        }
+    ],
+    "widthStart": 1.1,
+    "widthEnd": 1.4,
+    "bedDepth": 0.55,
+    "streamSpeed": 0.6,
+    "rapids": [
+        0.5
+    ],
+    "fordSegment": 2,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 1.2,
+        "y": -0.4
+    },
+    "poolRadii": {
+        "x": 5.6,
+        "y": 4.2
+    },
+    "poolDepth": 1.5,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -11.0,
+        "y": -6.0,
+        "width": 19.0,
+        "height": 17.0
+    },
+    "fallHeight": 2.4,
+    "logA": {
+        "x": 5.599999904632568,
+        "y": 0.0,
+        "z": 2.200000047683716
+    },
+    "logB": {
+        "x": 8.399999618530273,
+        "y": 0.0,
+        "z": 0.4000000059604645
+    },
+    "camTarget": {
+        "x": -1.6,
+        "y": 0.6,
+        "z": 1.6
+    },
+    "camYaw": -10.0,
+    "camDistance": 13.5,
+    "panMin": {
+        "x": -7.5,
+        "y": -5.5
+    },
+    "panMax": {
+        "x": 7.0,
+        "y": 8.0
+    },
+    "species": [
+        "AtlanticSalmon",
+        "BrownBear",
+        "Osprey",
+        "Stonefly"
+    ],
+    "minnows": 0,
+    "trout": 0,
+    "dragonflies": 0,
+    "butterflies": 0,
+    "kingfishers": 0,
+    "lilyPads": 0,
+    "reeds": 24,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 2,
+    "waterDamping": 0.982,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 1.0,
+            "g": 0.839,
+            "b": 0.661,
+            "a": 1.0
+        },
+        "sunIntensity": 1.312,
+        "shadowStrength": 0.65,
+        "ambientSky": {
+            "r": 0.804,
+            "g": 0.782,
+            "b": 0.765,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.734,
+            "g": 0.684,
+            "b": 0.639,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.4,
+            "g": 0.42,
+            "b": 0.46,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.909,
+            "g": 0.844,
+            "b": 0.781,
+            "a": 1.0
+        },
+        "fogStart": 24.0,
+        "fogEnd": 75.0,
+        "background": {
+            "r": 0.895,
+            "g": 0.852,
+            "b": 0.814,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.847,
+            "g": 0.859,
+            "b": 0.764,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.55,
+            "g": 0.85,
+            "b": 0.92,
+            "a": 0.3
+        },
+        "waterDeep": {
+            "r": 0.06,
+            "g": 0.3,
+            "b": 0.45,
+            "a": 0.85
+        }
+    },
+    "ambient": [
+        {
+            "look": "atlantic_salmon",
+            "count": 8,
+            "groups": 2,
+            "discover": "AtlanticSalmon"
+        },
+        {
+            "look": "brown_bear",
+            "count": 1,
+            "groups": 1,
+            "discover": "BrownBear"
+        },
+        {
+            "look": "osprey",
+            "count": 1,
+            "groups": 1,
+            "discover": "Osprey"
+        },
+        {
+            "look": "stonefly",
+            "count": 8,
+            "groups": 2,
+            "discover": "Stonefly"
+        },
+        {
+            "look": "wt_dipper",
+            "count": 2,
+            "groups": 1,
+            "discover": ""
+        },
+        {
+            "look": "arctic_char",
+            "count": 6,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "minnow",
+            "count": 20,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "snow_bunting",
+            "count": 4,
+            "groups": 1,
+            "discover": ""
+        }
+    ],
+    "troutLeap": false,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0,
+    "petals": 0,
+    "crystals": 0,
+    "statut": "concept_review ; provisoire — à valider (pas encore de fiche Frozen Highlands)",
+    "decorFrom": 3
+}

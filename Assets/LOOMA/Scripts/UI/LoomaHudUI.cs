@@ -82,6 +82,9 @@ namespace Looma
         {
             Time.timeScale = 1f;
             LoomaDiscovery.Reset();
+            // rejouer une zone cachée : même scène que son niveau d'origine, mais la définition du niveau 07
+            var cur = LoomaLayout.Current;
+            if (cur != null && cur.IsHiddenZone && scene == SceneManager.GetActiveScene().name) LoomaLevel.NumberOverride = cur.number;
             SceneManager.LoadScene(scene);
         }
 

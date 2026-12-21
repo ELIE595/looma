@@ -130,7 +130,7 @@ namespace Looma
         void OnCompleted()
         {
             // dernier niveau d'un univers : jingle « univers terminé », sinon « niveau réussi »
-            bool universeDone = LoomaLayout.Current.number >= 6;
+            bool universeDone = LoomaLayout.Current.number == LoomaProgress.LevelsPerUniverse;
             JingleOr(universeDone ? "jingle_universe_complete" : "jingle_level_complete", "complete");
         }
 

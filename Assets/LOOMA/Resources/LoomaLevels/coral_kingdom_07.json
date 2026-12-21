@@ -1,0 +1,239 @@
+{
+    "id": "coral_kingdom_07",
+    "universe": "coral_kingdom",
+    "universeName": {
+        "fr": "CORAL KINGDOM",
+        "en": "CORAL KINGDOM",
+        "es": "REINO DE CORAL"
+    },
+    "title": {
+        "fr": "07 — Zone cachée",
+        "en": "07 — Hidden Area",
+        "es": "07 — Zona oculta"
+    },
+    "completeText": {
+        "fr": "Tu as percé le secret de Turtle Bay à l'heure dorée.",
+        "en": "You uncovered the secret of Turtle Bay at golden hour.",
+        "es": "Descubriste el secreto de Turtle Bay a la hora dorada."
+    },
+    "mainDiscovery": {
+        "fr": "Turtle Bay à l'heure dorée : un passage secret ouvert avec tes Éclats.",
+        "en": "Turtle Bay at golden hour: a secret passage opened with your Shards.",
+        "es": "Turtle Bay a la hora dorada: un pasaje secreto abierto con tus Fragmentos."
+    },
+    "scene": "CoralKingdom_03_TurtleBay",
+    "number": 7,
+    "levelKey": "",
+    "completeKey": "",
+    "nextScene": "",
+    "streamPath": [
+        {
+            "x": -8.199999809265137,
+            "y": 9.199999809265137
+        },
+        {
+            "x": -6.400000095367432,
+            "y": 7.599999904632568
+        },
+        {
+            "x": -4.599999904632568,
+            "y": 6.400000095367432
+        },
+        {
+            "x": -3.0,
+            "y": 4.599999904632568
+        },
+        {
+            "x": -1.7999999523162842,
+            "y": 3.0
+        }
+    ],
+    "widthStart": 0.6000000238418579,
+    "widthEnd": 0.8999999761581421,
+    "bedDepth": 0.3499999940395355,
+    "streamSpeed": 0.25,
+    "rapids": [],
+    "fordSegment": 1,
+    "fordStones": 3,
+    "poolCenter": {
+        "x": 0.6000000238418579,
+        "y": -0.4000000059604645
+    },
+    "poolRadii": {
+        "x": 5.400000095367432,
+        "y": 4.300000190734863
+    },
+    "poolDepth": 1.600000023841858,
+    "waterRect": {
+        "serializedVersion": "2",
+        "x": -11.0,
+        "y": -6.599999904632568,
+        "width": 18.799999237060547,
+        "height": 17.600000381469727
+    },
+    "fallHeight": 0.699999988079071,
+    "logA": {
+        "x": 4.599999904632568,
+        "y": 0.0,
+        "z": 4.599999904632568
+    },
+    "logB": {
+        "x": 7.199999809265137,
+        "y": 0.0,
+        "z": 2.799999952316284
+    },
+    "camTarget": {
+        "x": 0.4000000059604645,
+        "y": 0.0,
+        "z": -0.6000000238418579
+    },
+    "camYaw": -14.0,
+    "camDistance": 12.5,
+    "panMin": {
+        "x": -7.0,
+        "y": -6.0
+    },
+    "panMax": {
+        "x": 7.0,
+        "y": 7.5
+    },
+    "species": [
+        "SeaTurtle",
+        "GardenEel",
+        "Pufferfish",
+        "GhostCrab"
+    ],
+    "minnows": 0,
+    "trout": 0,
+    "dragonflies": 0,
+    "butterflies": 0,
+    "kingfishers": 0,
+    "lilyPads": 0,
+    "reeds": 36,
+    "frog": false,
+    "turtles": 0,
+    "herons": 0,
+    "salamanders": 0,
+    "baskingRocks": 2,
+    "waterDamping": 0.9940000176429749,
+    "shadedGlade": false,
+    "palette": {
+        "sunColor": {
+            "r": 1.0,
+            "g": 0.839,
+            "b": 0.634,
+            "a": 1.0
+        },
+        "sunIntensity": 1.47,
+        "shadowStrength": 0.7,
+        "ambientSky": {
+            "r": 0.762,
+            "g": 0.768,
+            "b": 0.751,
+            "a": 1.0
+        },
+        "ambientEquator": {
+            "r": 0.72,
+            "g": 0.656,
+            "b": 0.541,
+            "a": 1.0
+        },
+        "ambientGround": {
+            "r": 0.36,
+            "g": 0.32,
+            "b": 0.26,
+            "a": 1.0
+        },
+        "fogColor": {
+            "r": 0.87,
+            "g": 0.857,
+            "b": 0.781,
+            "a": 1.0
+        },
+        "fogStart": 26.0,
+        "fogEnd": 80.0,
+        "background": {
+            "r": 0.825,
+            "g": 0.852,
+            "b": 0.821,
+            "a": 1.0
+        },
+        "grassTint": {
+            "r": 0.813,
+            "g": 0.808,
+            "b": 0.492,
+            "a": 1.0
+        },
+        "waterShallow": {
+            "r": 0.45,
+            "g": 0.95,
+            "b": 0.9,
+            "a": 0.25
+        },
+        "waterDeep": {
+            "r": 0.02,
+            "g": 0.45,
+            "b": 0.65,
+            "a": 0.8
+        }
+    },
+    "ambient": [
+        {
+            "look": "sea_turtle",
+            "count": 2,
+            "groups": 1,
+            "discover": "SeaTurtle"
+        },
+        {
+            "look": "garden_eel",
+            "count": 12,
+            "groups": 3,
+            "discover": "GardenEel"
+        },
+        {
+            "look": "pufferfish",
+            "count": 3,
+            "groups": 2,
+            "discover": "Pufferfish"
+        },
+        {
+            "look": "ghost_crab",
+            "count": 3,
+            "groups": 2,
+            "discover": "GhostCrab"
+        },
+        {
+            "look": "blue_chromis",
+            "count": 20,
+            "groups": 3,
+            "discover": ""
+        },
+        {
+            "look": "butterflyfish",
+            "count": 4,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "starfish",
+            "count": 3,
+            "groups": 2,
+            "discover": ""
+        },
+        {
+            "look": "fairy_tern",
+            "count": 2,
+            "groups": 1,
+            "discover": ""
+        }
+    ],
+    "petals": 0,
+    "crystals": 0,
+    "troutLeap": false,
+    "otters": 0,
+    "squirrels": 0,
+    "shrimpPockets": 0,
+    "rootWalls": 0,
+    "statut": "concept_review ; provisoire — à valider (pas encore de fiche Coral Kingdom)",
+    "decorFrom": 3
+}
