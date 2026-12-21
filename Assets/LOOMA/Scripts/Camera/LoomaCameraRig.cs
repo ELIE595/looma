@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace Looma
 {
@@ -17,6 +18,16 @@ namespace Looma
         public Vector2 panMin = new Vector2(-7f, -5.5f);
         public Vector2 panMax = new Vector2(7f, 7.5f);
         public float breathing = 0.12f;
+
+        /// <summary>v1.4 : au-delà de maxDistance, on continue de dézoomer vers la « vue diorama » : le niveau entier,
+        /// sa tranche de terre et de pierre comprise, posé sur le fond crème des planches de l'Art Bible.</summary>
+        public float dioramaSpan = 7f;
+        public float dioramaPitch = 33f;
+        public Vector3 dioramaCenter = new Vector3(0f, 0.2f, 0.6f);
+        /// <summary>Distance la plus éloignée permise par le zoom (vue de jeu + passage en vue diorama).</summary>
+        public float MaxZoomOut => maxDistance + dioramaSpan;
+        /// <summary>0 = vue de jeu, 1 = vue diorama complète.</summary>
+        public float Diorama01 => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(maxDistance, MaxZoomOut, _distSmooth));
 
         /// <summary>Champ vertical : 38° en paysage ; en portrait (le jeu se joue à la verticale) on l'ouvre et on recule
         /// pour garder le bassin entier en largeur, et la caméra plonge un peu plus pour montrer le diorama de haut en bas.</summary>
@@ -68,7 +79,7 @@ namespace Looma
         public bool Suspended;
         /// <summary>On continue de zoomer alors que la caméra est déjà au plus près (quantité 0..1 par geste) : sert à plonger.</summary>
         public static event System.Action<float> ZoomPushedIn;
-        public float Zoom01 => Mathf.InverseLerp(minDistance, maxDistance, distance);
+        public float Zoom01 => Mathf.InverseLerp(minDistance, maxDistance, Mathf.Min(distance, maxDistance));
 
         public void Init(Camera cam)
         {
@@ -78,13 +89,16 @@ namespace Looma
             distance = Mathf.Clamp(distance * 0.88f, minDistance, maxDistance); // départ un peu plus près : la plateforme occupe tout l'écran
             _distSmooth = distance;
             _home = target; _homeDist = distance; _homeYaw = yaw;
+            _fogStart = RenderSettings.fogStartDistance; _fogEnd = RenderSettings.fogEndDistance;
+            _urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            if (_urp != null) _shadowBase = _urp.shadowDistance;
             Apply(0f);
         }
 
         public void Zoom(float factor, bool immediate = false)
         {
             if (factor < 1f && distance <= minDistance + 0.01f) ZoomPushedIn?.Invoke(1f - factor);
-            distance = Mathf.Clamp(distance * factor, minDistance, maxDistance);
+            distance = Mathf.Clamp(distance * factor, minDistance, MaxZoomOut);
             if (immediate) _distSmooth = distance; // pincer : la vue suit les doigts sans retard
         }
 
@@ -93,7 +107,7 @@ namespace Looma
         {
             float before = distance;
             if (factor < 1f && distance <= minDistance + 0.01f) ZoomPushedIn?.Invoke(1f - factor);
-            distance = Mathf.Clamp(distance * factor, minDistance, maxDistance);
+            distance = Mathf.Clamp(distance * factor, minDistance, MaxZoomOut);
             float applied = distance / Mathf.Max(before, 1e-3f);
             if (Mathf.Abs(applied - 1f) < 1e-4f || !GroundPoint(screen, target.y, out Vector3 g)) return;
             Vector3 t = target + (g - target) * (1f - applied);
@@ -262,24 +276,84 @@ namespace Looma
                 if ((_targetSmooth - target).sqrMagnitude < 0.0001f) _recentering = false;
             }
             _distSmooth = Mathf.Lerp(_distSmooth, distance, k);
-            Pose(out var pos, out var rot, out var fov);
+            Pose(out var pos, out var rot, out var fov, out float camDist);
             _cam.fieldOfView = fov;
+            ApplyDistanceEffects(camDist);
             _cam.transform.SetPositionAndRotation(pos, rot);
         }
 
+        float _fogStart, _fogEnd, _shadowBase, _shadowSet = -1f;
+        UniversalRenderPipelineAsset _urp;
+
+        /// <summary>Place la caméra directement en vue diorama complète (captures).</summary>
+        public void SnapDiorama()
+        {
+            distance = MaxZoomOut; _distSmooth = distance;
+            _targetSmooth = target; _recentering = false;
+            Apply(0f);
+        }
+
+        /// <summary>Recul qui fait tenir tout le diorama (largeur et hauteur) dans l'écran, sans déformation de grand-angle.</summary>
+        float DioramaFitDistance(float fovDeg)
+        {
+            float vHalf = fovDeg * 0.5f * Mathf.Deg2Rad;
+            float hHalf = Mathf.Atan(Mathf.Tan(vHalf) * Aspect);
+            const float halfWidth = 16.5f;  // 26 m de côté vus en biais, avec la couronne d'arbres
+            const float halfHeight = 13.5f; // dessus incliné + tranche + cimes des arbres
+            float d = Mathf.Max(halfWidth / Mathf.Tan(hHalf), halfHeight / Mathf.Tan(vHalf)) * 1.04f;
+            return Mathf.Clamp(d, 24f, 72f);
+        }
+
+        /// <summary>Brouillard et ombres suivent le recul, pour que le diorama vu de loin garde ses ombres et reste net.</summary>
+        void ApplyDistanceEffects(float camDist)
+        {
+            float extra = Mathf.Max(0f, camDist - maxDistance * DistanceScale);
+            RenderSettings.fogStartDistance = _fogStart + extra;
+            RenderSettings.fogEndDistance = _fogEnd + extra * 1.3f;
+            if (_urp == null) return;
+            float want = extra > 0.5f ? Mathf.Max(_shadowBase, camDist + 22f) : _shadowBase;
+            if (Mathf.Abs(want - _shadowSet) > 0.5f) { _urp.shadowDistance = want; _shadowSet = want; }
+        }
+
+        void OnDestroy() => RestoreShadows();
+
+        /// <summary>Rend à l'asset URP (partagé) sa distance d'ombres d'origine.</summary>
+        public void RestoreShadows()
+        {
+            if (_urp != null && _shadowSet >= 0f) { _urp.shadowDistance = _shadowBase; _shadowSet = -1f; }
+        }
+
         void Pose(out Vector3 pos, out Quaternion rot, out float fov)
+        {
+            Pose(out pos, out rot, out fov, out _);
+        }
+
+        void Pose(out Vector3 pos, out Quaternion rot, out float fov, out float camDist)
         {
             float t = Time.time;
             float y = yaw + Mathf.Sin(t * 0.13f) * 1.6f * breathing / 0.12f;
             float p = pitch + Mathf.Sin(t * 0.17f + 1.3f) * 0.8f * breathing / 0.12f;
             // Plus on zoome, plus la caméra se redresse un peu (vue plus « à hauteur d'animal »)
-            float zoom01 = Mathf.InverseLerp(minDistance, maxDistance, _distSmooth);
+            float zoom01 = Mathf.InverseLerp(minDistance, maxDistance, Mathf.Min(_distSmooth, maxDistance));
             p = Mathf.Lerp(p - 8f, p + 6f, zoom01);
             if (Portrait) p += portraitPitchBonus;
             fov = Fov;
 
+            // Vue diorama : on glisse vers le centre du niveau, une plongée plus douce (trois-quarts des planches) et un recul
+            // qui fait tenir tout le niveau, tranche comprise.
+            float dio = Diorama01;
+            float dist = Mathf.Min(_distSmooth, maxDistance) * DistanceScale;
+            Vector3 aim = _targetSmooth + Vector3.up * 0.4f;
+            if (dio > 0f)
+            {
+                p = Mathf.Lerp(p, dioramaPitch + (Portrait ? 4f : 0f), dio);
+                dist = Mathf.Lerp(dist, DioramaFitDistance(fov), dio);
+                aim = Vector3.Lerp(aim, dioramaCenter, dio);
+            }
+            camDist = dist;
+
             rot = Quaternion.Euler(p, y, 0f);
-            pos = _targetSmooth + Vector3.up * 0.4f - rot * Vector3.forward * (_distSmooth * DistanceScale);
+            pos = aim - rot * Vector3.forward * dist;
         }
     }
 }

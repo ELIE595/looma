@@ -1,5 +1,23 @@
 # LOOMA — journal des changements visuels
 
+## v1.4 — 21/12/2026 — Vue diorama et couronne d'arbres, univers Stony (concept_review, à valider)
+
+Elie : « commence par le visuel » (améliorations n° 11 et 21 de l'analyse du 21/12).
+- **Quoi :**
+  - Vue diorama : en dézoomant au-delà de la vue de jeu, la caméra glisse vers le centre, plonge moins (33°) et recule
+    jusqu'à montrer le niveau entier avec sa tranche de terre et de pierre, comme sur les planches. Le brouillard et la
+    distance des ombres suivent le recul. Double-toucher ou « recentrer » ramène à la vue de jeu. Vaut pour tous les univers.
+  - Fond crème chaud (#F2E8D1) derrière les niveaux Stony 01 à 05, comme sur les planches (au lieu du gris-vert).
+    Le 06 (Crystal Cave, ambiance sombre) et la zone cachée 07 gardent leur fond.
+  - Couronne d'arbres (Stony 01 à 06 et zone 07) : une rangée continue de grands arbres au fond, une seconde rangée plus
+    basse, et des arbres sur les deux côtés jusqu'aux coins avant. Le devant reste dégagé. Elle remplace les 10 « arbres
+    de lisière » ; les arbres intérieurs passent de 20 à 14 (de 30 à 24 en sous-bois) pour garder le budget mobile.
+- **Pourquoi :** captures « avant » (`docs/captures/visuel_avant/`) : la tranche du diorama n'était jamais visible et les
+  arbres, épars, n'encadraient pas le niveau, loin de la planche `design/stony/LOOMA_stony_6_niveaux_planche.png`.
+- **Statut :** à valider par Elie sur les captures avant / après. Mêmes assets d'arbres qu'avant, rien de nouveau ni d'écrasé.
+- **Fichiers :** `Camera/LoomaCameraRig.cs`, `World/LoomaEnvironmentBuilder.cs` (BuildTreeCrown), `Editor/LoomaCapture.cs`
+  (`-loomaDiorama`), `Resources/LoomaLevels/stony_01.json` à `stony_05.json` (couleur de fond).
+
 ## v1.4 — 21/12/2026 — Récompenses et zones cachées (concept_review, provisoire)
 
 Elie : « vasy en ordre » (améliorations n° 51 à 54 et 48 de l'analyse du 21/12).

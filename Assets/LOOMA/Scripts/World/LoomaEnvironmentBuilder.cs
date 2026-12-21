@@ -122,8 +122,10 @@ namespace Looma
             bool frozen = LoomaLayout.Current.universe == "frozen_highlands"; // hautes terres : épicéas enneigés à la place des feuillus
             bool mangrove = LoomaLayout.Current.universe == "mangrove_world"; // palétuviers sur racines échasses au bord de l'eau
             bool ocean = LoomaLayout.Current.universe == "deep_blue"; // îlot du large : rochers, presque pas d'arbres, coraux et gorgones
-            BuildTrees(ocean ? 0 : reef || frozen || mangrove ? 5 : glade ? 30 : 20);
-            BuildEdgeTrees(ocean ? 2 : reef || frozen ? 6 : glade ? 16 : 10);
+            bool crown = LoomaLayout.Current.universe == "stony"; // v1.4 : couronne d'arbres qui encadre le diorama (planches Stony)
+            if (crown) BuildTreeCrown(); // d'abord : elle réserve le pourtour
+            BuildTrees(ocean ? 0 : reef || frozen || mangrove ? 5 : glade ? (crown ? 24 : 30) : crown ? 14 : 20);
+            if (!crown) BuildEdgeTrees(ocean ? 2 : reef || frozen ? 6 : glade ? 16 : 10);
             if (frozen) BuildSpruceAndIce();
             if (mangrove) BuildMangroves(22);
             if (LoomaLayout.Current.universe == "dimerss") BuildBlossoms();
@@ -1703,6 +1705,47 @@ namespace Looma
                 _woodSpots.Add(p - axis * 0.6f);
                 return;
             }
+        }
+
+        /// <summary>
+        /// Couronne d'arbres (v1.4, univers Stony) : comme sur les planches de l'Art Bible, une rangée continue de grands arbres
+        /// au fond, une seconde rangée plus basse juste devant, et des arbres sur les deux côtés jusqu'aux coins avant.
+        /// Le devant reste dégagé (vue de jeu, cascade, sentier, berges).
+        /// </summary>
+        void BuildTreeCrown()
+        {
+            float H = LoomaTerrainShape.HalfSize;
+            var spots = new List<(Vector2 p, float h)>();
+            for (float x = -H + 1.1f; x <= H - 1.1f; x += R(2.1f, 2.7f))          // fond : les plus grands
+                spots.Add((new Vector2(x + R(-0.3f, 0.3f), H - R(0.9f, 2.0f)), R(5.6f, 7.0f)));
+            for (float x = -H + 2.6f; x <= H - 2.6f; x += R(3.4f, 4.4f))          // seconde rangée, plus basse
+                spots.Add((new Vector2(x + R(-0.5f, 0.5f), H - R(3.0f, 4.0f)), R(4.2f, 5.4f)));
+            foreach (float side in new[] { -1f, 1f })                              // côtés, du fond jusqu'aux coins avant
+                for (float z = H - 3.2f; z >= -H + 1.6f; z -= R(2.3f, 3.0f))
+                    spots.Add((new Vector2(side * (H - R(0.9f, 2.1f)), z + R(-0.3f, 0.3f)), z > 0f ? R(4.8f, 6.2f) : R(3.8f, 5.0f)));
+
+            int placed = 0;
+            foreach (var (q, ht) in spots)
+            {
+                float h = LoomaTerrainShape.Height(q.x, q.y);
+                if (h < 0.3f || NearWater(q.x, q.y, 1.3f)) continue;               // ni dans l'eau ni sur la berge
+                if (1f - LoomaTerrainShape.Normal(q.x, q.y).y > 0.5f) continue;
+                if (InFrontView(q.x, q.y) || FallView(q.x, q.y)) continue;
+                if (TrailMask(q.x, q.y) > 0.25f || !Free(q.x, q.y, 1.5f)) continue;
+                var p = new Vector3(q.x, h, q.y);
+                if (_nat.Has(LoomaNatureRole.TreeOak))
+                {
+                    float r = R();
+                    var role = r < 0.42f ? LoomaNatureRole.TreeOak : r < 0.72f ? LoomaNatureRole.TreeAlder : LoomaNatureRole.TreeBirch;
+                    var a = _nat.Pick(role, _rng) ?? _nat.Pick(LoomaNatureRole.TreeOak, _rng);
+                    PlaceByHeight(a, p, ht, true, 0.02f);
+                    _treeSpots.Add(new Vector4(p.x, p.z, ht * 0.5f, 0f));
+                    Occupy(p);
+                }
+                else AddTree(p, ht * 0.85f, 70 + placed);
+                placed++;
+            }
+            Debug.Log($"[LOOMA] Couronne d'arbres : {placed} arbres sur {spots.Count} emplacements.");
         }
 
         /// <summary>Arbres de plus au fond et sur les côtés du diorama : un vrai sous-bois en arrière-plan.</summary>
