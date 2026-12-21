@@ -303,8 +303,8 @@ namespace Looma
         void DioramaFit(Quaternion rot, float fovDeg, out Vector3 aim, out float dist)
         {
             float H = LoomaTerrainShape.HalfSize;
-            for (int k = 0; k < 8; k++) // socle (bas de la tranche) et cimes des arbres
-                _box[k] = new Vector3((k & 1) == 0 ? -H : H, (k & 4) == 0 ? LoomaTerrainShape.SkirtBottom : 6.2f, (k & 2) == 0 ? -H : H);
+            for (int k = 0; k < 8; k++) // socle (bas de la tranche) et cimes des arbres du fond (collines + 7 m)
+                _box[k] = new Vector3((k & 1) == 0 ? -H : H, (k & 4) == 0 ? LoomaTerrainShape.SkirtBottom : 9f, (k & 2) == 0 ? -H : H);
             float tanV = Mathf.Tan(fovDeg * 0.5f * Mathf.Deg2Rad), tanH = tanV * Aspect;
             const float margin = 0.88f; // 6 % de marge de chaque côté
             Quaternion inv = Quaternion.Inverse(rot);
