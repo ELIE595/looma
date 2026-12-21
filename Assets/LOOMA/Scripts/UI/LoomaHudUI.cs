@@ -258,8 +258,58 @@ namespace Looma
             GUI.color = c;
         }
 
+        // ------------------------------------------------------------------ Tutoriel du premier niveau (amélioration n° 41)
+        // Stony 01, première partie : trois gestes guidés dans l'ordre (toucher l'eau, appui long, toucher un animal).
+        // La carte reste affichée jusqu'au geste attendu ; « Passer » l'arrête. Une seule fois par appareil.
+
+        public const string TutorialKey = "looma_tutorial_done";
+        float _tutoDoneAt = -1f;
+
+        bool TutorialActive => LoomaLayout.Current != null && LoomaLayout.Current.id == "stony_01" && PlayerPrefs.GetInt(TutorialKey, 0) == 0;
+
+        static void FinishTutorial() { PlayerPrefs.SetInt(TutorialKey, 1); PlayerPrefs.Save(); }
+
+        void DrawTutorial()
+        {
+            if (Time.unscaledTime - _levelStart < TitleShow * 0.6f) return; // après le titre du niveau
+            int step = !LoomaGestures.UsedTap ? 0 : !LoomaGestures.UsedLong ? 1 : LoomaDiscovery.Count == 0 ? 2 : 3;
+            if (step == 3 && _tutoDoneAt < 0f) { _tutoDoneAt = Time.unscaledTime; LoomaHaptics.Success(); }
+            if (step == 3 && Time.unscaledTime - _tutoDoneAt > 2.8f) { FinishTutorial(); return; }
+            string[] keys = { "tuto_tap", "tuto_long", "tuto_animal", "tuto_done" };
+            Icon[] icons = { Icon.Drop, Icon.Sparkle, Icon.Leaf, Icon.Check };
+            string text = LoomaLoc.Get(keys[step]);
+            var col = T.Column();
+            float w = Mathf.Min(col.width, T.U(360f)), h = T.U(92f);
+            float a = K.EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - _levelStart - TitleShow * 0.6f) * 2.5f));
+            var r = new Rect(col.center.x - w * 0.5f, T.Safe.yMax - T.U(150f) + (1f - a) * T.U(14f), w, h);
+            var c = GUI.color; GUI.color = new Color(c.r, c.g, c.b, c.a * a);
+            K.Panel(r, K.Surface.Glass, 22f);
+            float pulse = 1f + 0.14f * Mathf.Sin(Time.unscaledTime * 5f);
+            var ir = new Rect(r.x + T.U(14f), r.y + T.U(16f), T.U(40f), T.U(40f));
+            K.Tex(K.Scale(ir, 1.5f * pulse), LoomaUITextures.SoftDot(), T.A(T.Secondary, 0.35f));
+            K.IconAt(K.Scale(ir, 0.6f * pulse), icons[step], step == 3 ? T.Accent : T.SecondaryLight);
+            float tx = ir.xMax + T.U(12f), tw = r.xMax - tx - T.U(14f);
+            if (step < 3) K.Text(new Rect(tx, r.y + T.U(8f), tw, T.U(16f)), (step + 1) + " / 3", T.SizeCaption - 1f, K.Weight.Bold, T.SecondaryLight);
+            K.Text(new Rect(tx, r.y + T.U(24f), tw, T.U(40f)), text, T.SizeBody, K.Weight.SemiBold, T.Text, TextAnchor.MiddleLeft, false, true);
+            // points d'avancement
+            for (int i = 0; i < 3; i++)
+            {
+                float d = T.U(8f);
+                K.Tex(new Rect(tx + i * T.U(14f), r.yMax - T.U(18f), d, d), LoomaUITextures.Disc(), i < step ? T.Accent : i == step ? T.SecondaryLight : new Color(1f, 1f, 1f, 0.2f));
+            }
+            if (step < 3)
+            {
+                var sk = new Rect(r.xMax - T.U(84f), r.yMax - T.U(30f), T.U(76f), T.U(26f));
+                _register(K.Grow(sk, T.U(6f)));
+                if (K.ButtonLogic(sk, "tuto_skip", out float p)) FinishTutorial();
+                K.Text(sk, LoomaLoc.Get("tuto_skip"), T.SizeCaption, K.Weight.SemiBold, T.A(T.Text, 0.7f - 0.3f * p), TextAnchor.MiddleRight);
+            }
+            GUI.color = c;
+        }
+
         void DrawHint()
         {
+            if (TutorialActive && !Paused) { DrawTutorial(); return; }
             var hints = new List<string>();
             if (!LoomaGestures.UsedTap) hints.Add("hint_tap");
             if (!LoomaGestures.UsedLong) hints.Add("hint_long");

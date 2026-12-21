@@ -115,6 +115,7 @@ namespace Looma
             { "music", new[] { "Musique", "Music", "Música" } },
             { "sounds", new[] { "Sons", "Sounds", "Sonidos" } },
             { "fps30", new[] { "Économie de batterie", "Battery saver", "Ahorro de batería" } },
+            { "haptics", new[] { "Vibrations", "Vibrations", "Vibraciones" } },
             { "reset", new[] { "Effacer la progression", "Erase progress", "Borrar el progreso" } },
             { "reset_q", new[] { "Tout effacer ? Étoiles, Éclats et carnet repartent de zéro.", "Erase everything? Stars, Shards and notebook restart from zero.", "¿Borrar todo? Estrellas, Fragmentos y cuaderno vuelven a cero." } },
             { "yes", new[] { "Oui, effacer", "Yes, erase", "Sí, borrar" } },
@@ -1578,6 +1579,15 @@ namespace Looma
             if (nl != low) { PlayerPrefs.SetInt("looma_quality_30fps", nl ? 1 : 0); PlayerPrefs.Save(); Application.targetFrameRate = nl ? 30 : 60; }
             y = br.yMax + gap;
 
+            // Vibrations légères (toucher l'eau, découvertes)
+            var hr = new Rect(col.x, y, col.width, rowH);
+            K.Panel(hr, K.Surface.Glass, 18f);
+            K.Text(new Rect(hr.x + T.U(16f), hr.y, hr.width - T.U(90f), rowH), L("haptics"), T.SizeBody, K.Weight.SemiBold, T.Text);
+            bool hon = LoomaHaptics.Enabled;
+            bool nh = K.Switch(new Rect(hr.x, hr.y, hr.width - T.U(16f), rowH), hon, "sw_haptics");
+            if (nh != hon) { LoomaHaptics.Enabled = nh; if (nh) LoomaHaptics.Medium(); }
+            y = hr.yMax + gap;
+
             // Effacer la progression (avec confirmation)
             var rr = new Rect(col.x, y, col.width, _confirmReset ? rowH + T.U(64f) : rowH);
             if (!_confirmReset)
@@ -1593,7 +1603,7 @@ namespace Looma
                 if (K.GlassButton(new Rect(rr.x + T.U(24f) + hw, rr.yMax - T.U(62f), hw, T.U(48f)), L("yes"), Icon.Check, true, true, "reset_yes"))
                 {
                     LoomaProgress.ResetAll();
-                    PlayerPrefs.DeleteKey(AvatarKey); PlayerPrefs.DeleteKey("looma_team_seen");
+                    PlayerPrefs.DeleteKey(AvatarKey); PlayerPrefs.DeleteKey("looma_team_seen"); PlayerPrefs.DeleteKey(LoomaHudUI.TutorialKey);
                     _confirmReset = false;
                     _map.RebuildMap();
                 }

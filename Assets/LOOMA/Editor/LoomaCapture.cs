@@ -47,7 +47,7 @@ namespace Looma.EditorTools
         public static void BatchAll()
         {
             string[] args = System.Environment.GetCommandLineArgs();
-            string level = null, lineup = null, overview = null, fall = null;
+            string level = null, lineup = null, overview = null, fall = null, diorama = null;
             bool bench = false;
             for (int i = 0; i < args.Length - 1; i++)
             {
@@ -57,6 +57,7 @@ namespace Looma.EditorTools
                 if (args[i] == "-loomaBench") bench = true;
                 if (args[i] == "-loomaNoFauna") LoomaAmbientFauna.Disabled = true;
                 if (args[i] == "-loomaFall") fall = args[i + 1];
+                if (args[i] == "-loomaDiorama") diorama = args[i + 1];
                 if (args[i] == "-loomaScene") SceneToUse = args[i + 1];
             }
             AssetDatabase.Refresh();
@@ -64,6 +65,12 @@ namespace Looma.EditorTools
             if (overview != null) Capture(overview, 1920, 1080, false, 2.1f);
             if (lineup != null) Capture(lineup, 1920, 1080, true);
             if (fall != null) Capture(fall, 1920, 1080, false, 1f, true);
+            if (diorama != null)
+            {
+                // vue diorama (dézoom complet) en paysage, puis en portrait (le jeu se joue à la verticale)
+                Capture(diorama, 1920, 1080, false, 1f, false, true);
+                Capture(Path.ChangeExtension(diorama, null) + "_portrait" + Path.GetExtension(diorama), 1080, 1920, false, 1f, false, true);
+            }
             if (bench)
             {
                 Bench(false);
@@ -151,7 +158,7 @@ namespace Looma.EditorTools
 
         /// <param name="pullBack">Vue d'ensemble : recule la caméra (1 = vue de jeu).</param>
         /// <param name="fallView">Vue rapprochée de la petite cascade.</param>
-        public static void Capture(string path, int width, int height, bool lineup, float pullBack = 1f, bool fallView = false)
+        public static void Capture(string path, int width, int height, bool lineup, float pullBack = 1f, bool fallView = false, bool dioramaView = false)
         {
             EditorSceneManager.OpenScene(SceneToUse, OpenSceneMode.Single);
             var src = Object.FindFirstObjectByType<LoomaLevel>();
@@ -179,6 +186,12 @@ namespace Looma.EditorTools
                 cam.transform.LookAt(foot + Vector3.up * 0.75f);
                 cam.fieldOfView = 46f;
             }
+            LoomaCameraRig rig = cam.GetComponent<LoomaCameraRig>();
+            if (dioramaView && rig != null)
+            {
+                cam.aspect = width / (float)height;
+                rig.SnapDiorama();
+            }
             if (lineup) Lineup(level, cam);
             else if (pullBack != 1f && cam.transform.forward.y < -0.05f)
             {
@@ -200,6 +213,7 @@ namespace Looma.EditorTools
             tex.Apply();
             RenderTexture.active = null;
             cam.targetTexture = null;
+            if (rig != null) rig.RestoreShadows();
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             File.WriteAllBytes(path, tex.EncodeToPNG());
 

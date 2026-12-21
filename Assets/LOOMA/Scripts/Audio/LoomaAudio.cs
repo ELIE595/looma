@@ -122,16 +122,17 @@ namespace Looma
             if (Mathf.Abs(v - _current.volume) > 0.01f || v == 0f) _current.volume = v; // pas de micro-réglage à chaque image (grésillement sur navigateur)
         }
 
-        void OnTap(Vector3 p, bool onWater) { if (onWater) Play("water_tap", 0.8f, 0.12f); }
-        void OnWave(Vector3 p, float s, bool onWater) { if (onWater) Play("water_wave", 0.5f + 0.5f * s); }
+        void OnTap(Vector3 p, bool onWater) { if (onWater) { Play("water_tap", 0.8f, 0.12f); LoomaHaptics.Light(); } }
+        void OnWave(Vector3 p, float s, bool onWater) { if (onWater) { Play("water_wave", 0.5f + 0.5f * s); LoomaHaptics.Medium(); } }
         void OnDrag(Vector3 p, Vector3 v, bool onWater) { if (onWater) _currentTarget = Mathf.Clamp01(v.magnitude / 2.5f); }
-        void OnDiscovered(SpeciesInfo s) => JingleOr("jingle_discovery", "discovery");
+        void OnDiscovered(SpeciesInfo s) { JingleOr("jingle_discovery", "discovery"); LoomaHaptics.Success(); }
 
         void OnCompleted()
         {
             // dernier niveau d'un univers : jingle « univers terminé », sinon « niveau réussi »
             bool universeDone = LoomaLayout.Current.number == LoomaProgress.LevelsPerUniverse;
             JingleOr(universeDone ? "jingle_universe_complete" : "jingle_level_complete", "complete");
+            LoomaHaptics.Success();
         }
 
         /// <summary>Joue le jingle (la musique s'efface un instant) ; à défaut, le petit son équivalent.</summary>
