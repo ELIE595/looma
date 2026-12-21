@@ -177,7 +177,7 @@ namespace Looma
                 case LoomaRelief.Karst:
                 case LoomaRelief.Spires:
                 {
-                    float hk = r == LoomaRelief.Spires ? 1.3f : 1f;
+                    float hk = r == LoomaRelief.Spires ? 1.15f : 1f;
                     P(-9.0f, 13.6f, 2.0f, 1.8f, 5.0f * hk, r);
                     P(-5.4f, 12.6f, 1.8f, 1.7f, 6.4f * hk, r);
                     P(-2.0f, 13.8f, 2.3f, 2.0f, 7.6f * hk, r);

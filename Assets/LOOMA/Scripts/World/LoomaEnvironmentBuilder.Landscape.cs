@@ -20,6 +20,8 @@ namespace Looma
 
         List<LoomaLandscapeKit.Peak> _peaks;
         LoomaLandStyle _landStyle;
+        MeshBuilder _landMb;
+        System.Random _landRng;
 
         /// <summary>Relief des montagnes ajouté au sol en (x, z), 0 sans paysage.</summary>
         float LandRelief(float x, float z)
@@ -46,26 +48,39 @@ namespace Looma
         void BuildLandscape()
         {
             var lay = LoomaLayout.Current;
+            LoomaCameraRig.DioramaTop = LoomaCameraRig.DefaultDioramaTop;
             if (LandscapeDisabled || NoLandscape.Contains(lay.id ?? "") || lay.crystals > 0) return;
 
             int seed = 17;
             foreach (char ch in lay.id ?? "level") seed = seed * 31 + ch;
-            var rng = new System.Random(seed);
+            var rng = _landRng = new System.Random(seed);
             _landStyle = LoomaLandscapeKit.StyleFor(lay.universe);
             _peaks = LoomaLandscapeKit.PeaksFor(_landStyle, seed);
 
-            var mb = new MeshBuilder();
+            var mb = _landMb = new MeshBuilder();
             float half = LoomaTerrainShape.HalfSize;
             System.Func<float, float, float> ground = LoomaTerrainShape.Height;
             LoomaLandscapeKit.BuildRange(mb, _peaks, _landStyle, ground, LandFade, half, 0.32f);
             LoomaLandscapeKit.AddSlopeForest(mb, _peaks, _landStyle, ground, LandFade, half, LoomaWebProfile.Light ? 70 : 120, rng);
 
-            // Les montagnes réservent leur place : ni arbre ni rocher du niveau ne pousse dedans.
+            // Le cœur des montagnes réserve sa place ; sur le pied des pentes (moins de 1,5 m de relief), les arbres du
+            // niveau (couronne de Stony, palmiers…) restent où ils étaient : ils paraissent pousser sur la pente.
             for (float x = -half; x <= half; x += 0.7f)
                 for (float z = -half; z <= half; z += 0.7f)
-                    if (LandRelief(x, z) > 0.3f) _occupied.Add(new Vector2(x, z));
+                    if (LandRelief(x, z) > 1.5f) _occupied.Add(new Vector2(x, z));
 
-            BuildTown(mb, rng);
+            // Cadrage de la vue diorama : le plus haut sommet doit tenir dans l'écran.
+            float topY = 0f;
+            foreach (var v in mb.Vertices) topY = Mathf.Max(topY, v.y);
+            LoomaCameraRig.DioramaTop = Mathf.Max(LoomaCameraRig.DefaultDioramaTop, topY + 0.6f);
+        }
+
+        /// <summary>Village (après les arbres du niveau : il prend les places libres), puis le maillage du paysage.</summary>
+        void FinishLandscape()
+        {
+            if (_landMb == null) return;
+            var mb = _landMb;
+            BuildTown(mb, _landRng);
 
             var mat = new Material(_m.Props) { name = "LOOMA_Landscape" };
             mat.SetFloat("_CausticStrength", 0f);

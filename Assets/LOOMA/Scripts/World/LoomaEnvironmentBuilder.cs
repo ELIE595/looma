@@ -132,6 +132,7 @@ namespace Looma
             if (LoomaLayout.Current.universe == "dimerss") BuildBlossoms();
             if (LoomaLayout.Current.universe == "wild_jungle") BuildJungle();
             if (reef || ocean) BuildCoralAndPalms(); // coraux sous l'eau, cocotiers // lianes, grandes feuilles, héliconias // Dimerss : houppiers de cerisiers en fleurs
+            FinishLandscape(); // village dans les places laissées libres par les arbres
             BuildBushes(glade ? 42 : 36);
             BuildFerns(glade ? 85 : 70);
             BuildTreeUndergrowth(2);
@@ -984,6 +985,7 @@ namespace Looma
                 Vector2 q = LoomaTerrainShape.StreamSide(t, side, LoomaTerrainShape.StreamWidth(t) * 0.5f + R(1.2f, 3f));
                 if (t > 0.9f) { float a = R() * Mathf.PI * 2f; Vector2 pc = LoomaTerrainShape.PoolCenter, pr = LoomaTerrainShape.PoolRadii; q = pc + new Vector2(Mathf.Cos(a) * (pr.x + R(1f, 2.5f)), Mathf.Sin(a) * (pr.y + R(1f, 2.5f))); }
                 if (LoomaTerrainShape.IsWater(q.x, q.y, -0.05f) || !LoomaTerrainShape.InsideIsland(q.x, q.y, 1.5f) || !Free(q.x, q.y, 2.2f)) continue;
+                if (InFrontView(q.x, q.y)) continue; // un grand palmier au premier plan cacherait le bassin en vue de jeu
                 var p = new Vector3(q.x, LoomaTerrainShape.Height(q.x, q.y), q.y);
                 Vector2 toW = (LoomaTerrainShape.PoolCenter - q).normalized;
                 float h = R(3.2f, 4.6f);
