@@ -139,6 +139,7 @@ namespace Looma
             BuildIris(9);
             BuildMushrooms(12);
             BuildPebbles(110);
+            BuildShoreline(280);
             BuildWaterPlants(28);
             BuildRapids();
             BuildGrass(Mathf.RoundToInt((_m.Terrain != null ? 520 : 1100) * LoomaWebProfile.GrassFactor)); // le sol texturé porte déjà le détail de l'herbe
@@ -235,6 +236,19 @@ namespace Looma
                 moss = Mathf.Max(moss, wall * 0.35f * n2);
                 soil *= 1f - wall;
             }
+            if (h >= 0.22f)
+            {
+                float trail = TrailMask(x, z) * Mathf.Clamp01(1f - (slope - 0.25f) * 3f);
+                if (trail > 0f)
+                {
+                    // terre battue au centre, quelques galets sur les bords, l'herbe reprend doucement
+                    // terre battue claire (terre + un peu de galets), pas une tranchée sombre
+                    // gravier clair et terre battue : le chemin se lit tout de suite
+                    pebble = Mathf.Max(pebble, trail * 0.75f);
+                    soil = Mathf.Max(soil, trail * 0.4f + Mathf.Clamp01(trail * (1f - trail) * 2.2f) * n2 * 0.3f);
+                    moss *= 1f - trail;
+                }
+            }
             soil = Mathf.Clamp01(soil); moss = Mathf.Clamp01(moss);
             float sum = soil + moss + pebble + mud;
             if (sum > 1f) { soil /= sum; moss /= sum; pebble /= sum; mud /= sum; }
@@ -277,7 +291,7 @@ namespace Looma
             float half = LoomaTerrainShape.HalfSize;
             const float step = 0.2f;
             int n = Mathf.RoundToInt(2f * half / step) + 1;
-            const int rows = 8;
+            const int rows = 24; // bandes fines : herbe, terre, racines, strates de pierre
             float bottom = LoomaTerrainShape.SkirtBottom;
 
             void Side(System.Func<float, Vector2> pos, Vector3 outward)
@@ -292,7 +306,9 @@ namespace Looma
                         float t = r / (float)rows;
                         float y = Mathf.Lerp(top, bottom, t);
                         float wobble = (Mathf.PerlinNoise(p.x * 0.8f + p.y * 0.8f, y * 1.3f) - 0.5f) * 0.25f;
-                        Vector3 v = new Vector3(p.x, y, p.y) + outward * (wobble * t);
+                        // pierres qui dépassent dans les strates rocheuses
+                        float stone = top - y > 1.05f ? Mathf.Max(0f, Mathf.PerlinNoise(p.x * 2.3f + p.y * 2.3f + 50f, y * 3.1f) - 0.58f) * 0.6f : 0f;
+                        Vector3 v = new Vector3(p.x, y, p.y) + outward * (wobble * t + stone);
                         mb.AddVertex(v, outward, SkirtColor(y, top, p.x + p.y));
                     }
                 }
@@ -324,14 +340,34 @@ namespace Looma
             Spawn("Cliffs", mb.ToMesh("LOOMA_Cliffs"), _m.Ground, false);
         }
 
+        /// <summary>
+        /// Tranche du diorama, comme sur les planches de l'Art Bible : liseré d'herbe, terre sombre avec racines,
+        /// terre plus claire semée de cailloux, puis strates de pierre qui alternent.
+        /// </summary>
         Color SkirtColor(float y, float top, float seed)
         {
             float depth = top - y;
             float band = Mathf.PerlinNoise(seed * 0.3f, y * 2.2f);
+            float fine = Mathf.PerlinNoise(seed * 1.7f + 13f, y * 9f);
             Color c;
-            if (depth < 0.18f) c = LoomaPalette.Moss;
-            else if (depth < 1.0f) c = Color.Lerp(LoomaPalette.Soil, LoomaPalette.SoilDark, band);
-            else c = Color.Lerp(LoomaPalette.Stone, LoomaPalette.StoneDark, band * 0.8f + (depth - 1f) * 0.15f);
+            if (depth < 0.12f) c = Color.Lerp(LoomaPalette.Moss, LoomaPalette.MossLight, fine * 0.5f);
+            else if (depth < 0.55f)
+            {
+                c = Color.Lerp(LoomaPalette.SoilDark, LoomaPalette.Soil, band * 0.5f);
+                // racines claires qui pendent dans la terre
+                if (Mathf.PerlinNoise(seed * 3.1f, y * 1.2f) > 0.66f) c = Color.Lerp(c, new Color(0.56f, 0.43f, 0.3f), 0.75f);
+            }
+            else if (depth < 1.1f)
+            {
+                c = Color.Lerp(LoomaPalette.Soil, new Color(0.55f, 0.42f, 0.3f), band);
+                if (fine > 0.68f) c = Color.Lerp(c, LoomaPalette.Stone, 0.6f); // cailloux
+            }
+            else
+            {
+                int layer = Mathf.FloorToInt((depth - 1.1f) / 0.38f + band * 0.6f);
+                Color a = layer % 2 == 0 ? LoomaPalette.Stone : Color.Lerp(LoomaPalette.StoneDark, LoomaPalette.Soil, 0.25f);
+                c = Color.Lerp(a, LoomaPalette.StoneDark, fine * 0.35f + Mathf.Clamp01((depth - 1.1f) * 0.12f));
+            }
             c.a = 0f;
             return c;
         }
@@ -348,6 +384,7 @@ namespace Looma
                 if (h < minHeight) continue;
                 if (1f - LoomaTerrainShape.Normal(x, z).y > maxSlope) continue;
                 if (spacing > 0f && !Free(x, z, spacing)) continue;
+                if (TrailMask(x, z) > 0.25f) continue; // le sentier reste dégagé
                 p = new Vector3(x, h, z);
                 return true;
             }
@@ -364,6 +401,169 @@ namespace Looma
         }
 
         void Occupy(Vector3 p) => _occupied.Add(new Vector2(p.x, p.z));
+
+        // ------------------------------------------------------------------ Sentier de terre
+
+        /// <summary>Univers où un sentier de terre longe le ruisseau (comme sur les planches de l'Art Bible).</summary>
+        static bool HasTrail
+        {
+            get
+            {
+                string u = LoomaLayout.Current.universe;
+                return u == "stony" || u == "dimerss";
+            }
+        }
+
+        /// <summary>
+        /// Sentier de terre battue (0 à 1). Un seul chemin continu, comme sur les planches : il entre par l'avant
+        /// du diorama, fait le tour du bassin du côté opposé à l'arrivée du ruisseau, puis remonte le long du
+        /// ruisseau jusqu'au pied de la cascade. Il reste toujours à bonne distance de l'eau.
+        /// </summary>
+        public static float TrailMask(float x, float z)
+        {
+            if (!HasTrail) return 0f;
+            var path = TrailPath();
+            if (path == null || path.Count < 2) return 0f;
+            var q = new Vector2(x, z);
+            float best = float.MaxValue;
+            for (int i = 0; i < path.Count - 1; i++)
+            {
+                Vector2 a = path[i], ab = path[i + 1] - a;
+                float u = Mathf.Clamp01(Vector2.Dot(q - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-5f));
+                best = Mathf.Min(best, Vector2.Distance(q, a + ab * u));
+            }
+            float wob = (LoomaTerrainShape.Fbm(x * 0.6f + 21f, z * 0.6f + 8f) - 0.5f) * 0.35f;
+            float m = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 0.6f, best + wob));
+            if (m <= 0f) return 0f;
+            // jamais dans l'eau ni sur la berge humide
+            if (LoomaTerrainShape.Height(x, z) < 0.2f) return 0f;
+            float dStream = LoomaTerrainShape.DistanceToStream(x, z, out float t, out _);
+            m *= Mathf.Clamp01((dStream - LoomaTerrainShape.StreamWidth(t) - 0.6f) / 0.5f);
+            m *= Mathf.Clamp01((LoomaTerrainShape.PoolDistance01(x, z) - 1.15f) * 4f);
+            return Mathf.Clamp01(m);
+        }
+
+        static List<Vector2> _trail;
+        static string _trailFor;
+
+        static List<Vector2> TrailPath()
+        {
+            var l = LoomaLayout.Current;
+            if (_trail != null && _trailFor == l.id) return _trail;
+            _trailFor = l.id;
+            _trail = new List<Vector2>();
+            if (l.streamPath == null || l.streamPath.Length < 2) return _trail;
+            float half = LoomaTerrainShape.HalfSize - 0.3f;
+            Vector2 c = LoomaTerrainShape.PoolCenter, rad = LoomaTerrainShape.PoolRadii * 1.42f;
+
+            // côté du ruisseau qui reste le mieux à l'intérieur du diorama
+            float Room(float side)
+            {
+                float worst = float.MaxValue;
+                for (float t = 0.15f; t <= 0.9f; t += 0.075f)
+                {
+                    Vector2 p = LoomaTerrainShape.StreamSide(t, side, LoomaTerrainShape.StreamWidth(t) + 1.8f);
+                    worst = Mathf.Min(worst, half - Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.y)));
+                }
+                return worst;
+            }
+            float s = Room(1f) >= Room(-1f) ? 1f : -1f;
+
+            // 1. le long du ruisseau, du pied de la cascade vers le bassin (on s'arrête avant le bassin)
+            var along = new List<Vector2>();
+            for (float t = 0.16f; t <= 1.001f; t += 0.06f)
+            {
+                Vector2 p = LoomaTerrainShape.StreamSide(t, s, LoomaTerrainShape.StreamWidth(t) + 1.8f);
+                if (LoomaTerrainShape.PoolDistance01(p.x, p.y) < 1.42f) break;
+                along.Add(p);
+            }
+            if (along.Count == 0) along.Add(LoomaTerrainShape.StreamSide(0.3f, s, LoomaTerrainShape.StreamWidth(0.3f) + 1.8f));
+
+            // 2. demi-tour du bassin, du point le plus proche jusqu'à l'avant (côté caméra), sans croiser le ruisseau
+            Vector2 last = along[along.Count - 1] - c;
+            float aStart = Mathf.Atan2(last.y / rad.y, last.x / rad.x);
+            float aFront = -Mathf.PI * 0.5f;
+            Vector2 entry = LoomaTerrainShape.StreamPoint(0.97f, out _) - c;
+            float aEntry = Mathf.Atan2(entry.y / rad.y, entry.x / rad.x);
+            float Wrap(float a) { while (a > Mathf.PI) a -= 2f * Mathf.PI; while (a < -Mathf.PI) a += 2f * Mathf.PI; return a; }
+            float dPos = Wrap(aFront - aStart); if (dPos < 0f) dPos += 2f * Mathf.PI; // sens trigonométrique
+            float dNeg = dPos - 2f * Mathf.PI;                                       // sens horaire
+            float ePos = Wrap(aEntry - aStart); if (ePos < 0f) ePos += 2f * Mathf.PI;
+            float sweep = ePos < dPos ? dNeg : dPos; // le sens qui ne passe pas par l'arrivée du ruisseau
+            int steps = Mathf.Max(4, Mathf.CeilToInt(Mathf.Abs(sweep) / 0.18f));
+            var arc = new List<Vector2>();
+            for (int i = 1; i <= steps; i++)
+            {
+                float a = aStart + sweep * i / steps;
+                arc.Add(c + new Vector2(Mathf.Cos(a) * rad.x, Mathf.Sin(a) * rad.y));
+            }
+
+            // 3. sortie vers l'avant du diorama
+            Vector2 front = arc[arc.Count - 1];
+            var tail = new Vector2(front.x + 0.6f, -half);
+
+            // ordre final : avant → tour du bassin → ruisseau → cascade
+            _trail.Add(tail);
+            for (int i = arc.Count - 1; i >= 0; i--) _trail.Add(arc[i]);
+            for (int i = along.Count - 1; i >= 0; i--) _trail.Add(along[i]);
+            // on garde seulement ce qui tient dans le diorama
+            for (int i = 0; i < _trail.Count; i++)
+                _trail[i] = new Vector2(Mathf.Clamp(_trail[i].x, -half, half), Mathf.Clamp(_trail[i].y, -half, half));
+            return _trail;
+        }
+
+        /// <summary>
+        /// Rive naturelle : galets à moitié dans l'eau et touffes d'herbe qui penchent au-dessus de l'eau, tout le long
+        /// de la ligne d'eau (la bordure ne ressemble plus à un bac net et propre).
+        /// </summary>
+        void BuildShoreline(int count)
+        {
+            Rect r = LoomaTerrainShape.WaterRect;
+            int placed = 0;
+            for (int i = 0; i < count * 30 && placed < count; i++)
+            {
+                float x = R(r.xMin - 0.5f, r.xMax + 0.5f), z = R(r.yMin - 0.5f, r.yMax + 0.5f);
+                float h = LoomaTerrainShape.Height(x, z);
+                if (h < -0.08f || h > 0.1f) continue;               // juste sur la ligne d'eau
+                if (FallView(x, z) && R() < 0.7f) continue;          // vue sur la cascade dégagée
+                if (!Free(x, z, 0.22f)) continue;
+                placed++;
+                // direction de l'eau : vers le sol qui descend
+                Vector3 nrm = LoomaTerrainShape.Normal(x, z);
+                Vector3 toWater = new Vector3(nrm.x, 0f, nrm.z);
+                toWater = toWater.sqrMagnitude > 1e-4f ? toWater.normalized : Vector3.forward;
+                if (R() < 0.55f)
+                {
+                    int k = 2 + _rng.Next(3);
+                    for (int j = 0; j < k; j++)
+                    {
+                        Vector3 o = new Vector3(R(-0.18f, 0.18f), 0f, R(-0.18f, 0.18f));
+                        float hh = LoomaTerrainShape.Height(x + o.x, z + o.z);
+                        float sz = R(0.05f, 0.14f);
+                        var m = Matrix4x4.TRS(new Vector3(x + o.x, Mathf.Max(hh, -0.04f) + sz * 0.15f, z + o.z), Quaternion.Euler(R(-10f, 10f), R(0f, 360f), 0f), new Vector3(sz * 1.3f, sz * 0.65f, sz));
+                        Color pc = LoomaPalette.Vary(R() < 0.6f ? LoomaPalette.Stone : LoomaPalette.Sand, 0.16f, _rng);
+                        if (R() < 0.35f) pc = Color.Lerp(pc, LoomaPalette.Moss, 0.45f); // galet moussu
+                        _props.AddBlob(m, 0, 0.12f, 2f, 900 + placed * 5 + j, true, (dir, n2) => { var cc = pc; cc.a = 0f; return cc; });
+                    }
+                }
+                else
+                {
+                    int blades = 5 + _rng.Next(5);
+                    Color baseC = LoomaPalette.Vary(LoomaPalette.EmeraldDeep, 0.12f, _rng);
+                    Color tipC = LoomaPalette.Vary(R() < 0.5f ? LoomaPalette.MossLight : LoomaPalette.Moss, 0.12f, _rng);
+                    float hgt = R(0.28f, 0.6f);
+                    var bp = new Vector3(x, Mathf.Max(h, -0.02f), z);
+                    for (int b = 0; b < blades; b++)
+                    {
+                        float a = R(0f, Mathf.PI * 2f);
+                        Vector3 off = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * R(0f, 0.1f);
+                        Vector3 up = new Vector3(R(-0.2f, 0.2f), 1f, R(-0.2f, 0.2f));
+                        Vector3 bend = toWater * R(0.35f, 0.7f); // penche vers l'eau
+                        _foliage.AddBlade(bp + off - Vector3.up * 0.02f, up, bend, hgt * R(0.7f, 1.2f), R(0.03f, 0.05f), 3, baseC, tipC, 1f, MeshBuilder.GrassProfile);
+                    }
+                }
+            }
+        }
 
         float _lastRockTop; // hauteur du dernier rocher posé (perchoirs de la grenouille)
 
