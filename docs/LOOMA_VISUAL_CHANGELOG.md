@@ -16,6 +16,13 @@ Elie : « vasy en ordre » (améliorations n° 51 à 54 et 48 de l'analyse du 21
   `Core/LoomaLevel.cs`, `World/LoomaEnvironmentBuilder.cs`, `UI/LoomaAppUI.cs`, `UI/LoomaHudUI.cs`, `Audio/LoomaAudio.cs`,
   `Resources/LoomaLevels/*_07.json` (11 fichiers), `Editor/LoomaSelfTest.cs`.
 
+## 18/12/2026 — Reliefs et cité des univers (concept_review)
+
+- **Quoi** — Audit des formes de niveaux et études Blender de Frozen Highlands 01 et Forgotten Waters 02. Proposition d’une identité et d’un parcours visuel pour chacun des 11 univers.
+- **Pourquoi** — Les données de relief et d’eau se répètent entre de nombreux niveaux. Les études explorent une source alpine et une cité de canaux.
+- **Statut** — Études à valider. Les scènes et les assets de jeu existants restent inchangés. Les performances et les interactions restent à vérifier dans Unity.
+- **Fichiers** — `docs/LOOMA_PROPOSITION_EXPANSION_UNIVERS_v1.md`, `docs/design/expansion_v1/`, `docs/audits/world_shapes_v1.json`, `Tools/Blender/looma_world_studies_v1.py`, `Tools/Design/audit_world_shapes_v1.py`.
+
 ## v1.3 web — 15/12/2026 — Personnages 3D corrigés dans le navigateur (concept_review)
 
 Elie : « Corriger le rose puis publier ».
