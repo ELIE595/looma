@@ -339,7 +339,10 @@ namespace Looma
             Side(s => new Vector2(s, half), Vector3.forward);
             Side(s => new Vector2(-half, s), Vector3.left);
             Side(s => new Vector2(half, s), Vector3.right);
-            Spawn("Cliffs", mb.ToMesh("LOOMA_Cliffs"), _m.Ground, false);
+            // matériau à part : la tranche est sous le niveau de l'eau, mais elle est hors de l'eau (pas de teinte ni de caustiques)
+            var cliffs = new Material(_m.Ground) { name = "LOOMA_Cliffs" };
+            cliffs.SetFloat("_CausticStrength", 0f);
+            Spawn("Cliffs", mb.ToMesh("LOOMA_Cliffs"), cliffs, false);
         }
 
         /// <summary>
@@ -1725,13 +1728,19 @@ namespace Looma
                     spots.Add((new Vector2(side * (H - R(0.9f, 2.1f)), z + R(-0.3f, 0.3f)), z > 0f ? R(4.8f, 6.2f) : R(3.8f, 5.0f)));
 
             int placed = 0;
-            foreach (var (q, ht) in spots)
+            foreach (var (q0, ht) in spots)
             {
+                // emplacement pris (rocher, berge, sentier) : on essaie quelques voisins avant d'abandonner, pour éviter les trous
+                Vector2 q = q0;
+                bool ok = false;
+                for (int t = 0; t < 6 && !ok; t++)
+                {
+                    q = t == 0 ? q0 : q0 + new Vector2(R(-1.3f, 1.3f), R(-1.3f, 1.3f));
+                    if (!LoomaTerrainShape.InsideIsland(q.x, q.y, 0.6f)) continue;
+                    ok = CrownSpotOk(q);
+                }
+                if (!ok) continue;
                 float h = LoomaTerrainShape.Height(q.x, q.y);
-                if (h < 0.3f || NearWater(q.x, q.y, 1.3f)) continue;               // ni dans l'eau ni sur la berge
-                if (1f - LoomaTerrainShape.Normal(q.x, q.y).y > 0.5f) continue;
-                if (InFrontView(q.x, q.y) || FallView(q.x, q.y)) continue;
-                if (TrailMask(q.x, q.y) > 0.25f || !Free(q.x, q.y, 1.5f)) continue;
                 var p = new Vector3(q.x, h, q.y);
                 if (_nat.Has(LoomaNatureRole.TreeOak))
                 {
@@ -1746,6 +1755,15 @@ namespace Looma
                 placed++;
             }
             Debug.Log($"[LOOMA] Couronne d'arbres : {placed} arbres sur {spots.Count} emplacements.");
+        }
+
+        bool CrownSpotOk(Vector2 q)
+        {
+            float h = LoomaTerrainShape.Height(q.x, q.y);
+            if (h < 0.3f || NearWater(q.x, q.y, 1.1f)) return false;               // ni dans l'eau ni sur la berge
+            if (1f - LoomaTerrainShape.Normal(q.x, q.y).y > 0.5f) return false;
+            if (InFrontView(q.x, q.y) || FallView(q.x, q.y)) return false;
+            return TrailMask(q.x, q.y) <= 0.25f && Free(q.x, q.y, 1.4f);
         }
 
         /// <summary>Arbres de plus au fond et sur les côtés du diorama : un vrai sous-bois en arrière-plan.</summary>

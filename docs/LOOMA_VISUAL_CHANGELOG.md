@@ -5,8 +5,9 @@
 Elie : « commence par le visuel » (améliorations n° 11 et 21 de l'analyse du 21/12).
 - **Quoi :**
   - Vue diorama : en dézoomant au-delà de la vue de jeu, la caméra glisse vers le centre, plonge moins (33°) et recule
-    jusqu'à montrer le niveau entier avec sa tranche de terre et de pierre, comme sur les planches. Le brouillard et la
-    distance des ombres suivent le recul. Double-toucher ou « recentrer » ramène à la vue de jeu. Vaut pour tous les univers.
+    jusqu'à montrer le niveau entier avec sa tranche de terre et de pierre, comme sur les planches. Le cadrage projette les
+    coins du bloc pour le faire tenir entier à l'écran (portrait ou paysage, quelle que soit la rotation). Le brouillard et la
+    distance des ombres suivent le recul. La tranche a son propre matériau (plus de teinte bleue ni de caustiques d'eau). Double-toucher ou « recentrer » ramène à la vue de jeu. Vaut pour tous les univers.
   - Fond crème chaud (#F2E8D1) derrière les niveaux Stony 01 à 05, comme sur les planches (au lieu du gris-vert).
     Le 06 (Crystal Cave, ambiance sombre) et la zone cachée 07 gardent leur fond.
   - Couronne d'arbres (Stony 01 à 06 et zone 07) : une rangée continue de grands arbres au fond, une seconde rangée plus

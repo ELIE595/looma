@@ -293,15 +293,55 @@ namespace Looma
             Apply(0f);
         }
 
-        /// <summary>Recul qui fait tenir tout le diorama (largeur et hauteur) dans l'écran, sans déformation de grand-angle.</summary>
-        float DioramaFitDistance(float fovDeg)
+        static readonly Vector3[] _box = new Vector3[8];
+
+        /// <summary>
+        /// Cadrage de la vue diorama : on projette les 8 coins du bloc (socle compris, cimes des arbres comprises) et on cherche
+        /// le recul le plus court qui les fait tous tenir dans l'écran avec une marge, puis on recentre la visée sur le bloc.
+        /// Tient compte de la perspective (le coin le plus proche paraît plus gros), du sens de l'écran et de la rotation.
+        /// </summary>
+        void DioramaFit(Quaternion rot, float fovDeg, out Vector3 aim, out float dist)
         {
-            float vHalf = fovDeg * 0.5f * Mathf.Deg2Rad;
-            float hHalf = Mathf.Atan(Mathf.Tan(vHalf) * Aspect);
-            const float halfWidth = 16.5f;  // 26 m de côté vus en biais, avec la couronne d'arbres
-            const float halfHeight = 13.5f; // dessus incliné + tranche + cimes des arbres
-            float d = Mathf.Max(halfWidth / Mathf.Tan(hHalf), halfHeight / Mathf.Tan(vHalf)) * 1.04f;
-            return Mathf.Clamp(d, 24f, 72f);
+            float H = LoomaTerrainShape.HalfSize;
+            for (int k = 0; k < 8; k++) // socle (bas de la tranche) et cimes des arbres
+                _box[k] = new Vector3((k & 1) == 0 ? -H : H, (k & 4) == 0 ? LoomaTerrainShape.SkirtBottom : 6.2f, (k & 2) == 0 ? -H : H);
+            float tanV = Mathf.Tan(fovDeg * 0.5f * Mathf.Deg2Rad), tanH = tanV * Aspect;
+            const float margin = 0.88f; // 6 % de marge de chaque côté
+            Quaternion inv = Quaternion.Inverse(rot);
+            Vector3 right = rot * Vector3.right, up = rot * Vector3.up, fwd = rot * Vector3.forward;
+            Vector3 a = dioramaCenter; // les fonctions locales ne peuvent pas lire un paramètre out
+            float best = 40f;
+            for (int pass = 0; pass < 3; pass++)
+            {
+                // recul minimal (dichotomie) pour que tous les coins tiennent dans l'écran
+                float lo = 8f, hi = 160f;
+                for (int it = 0; it < 22; it++)
+                {
+                    float d = (lo + hi) * 0.5f;
+                    if (Fits(d, out _, out _)) hi = d; else lo = d;
+                }
+                best = hi;
+                // recentrage : on décale la visée vers le milieu de l'emprise à l'écran
+                Fits(best, out Vector2 min, out Vector2 max);
+                Vector2 c = (min + max) * 0.5f;
+                a += right * (c.x * tanH * best) + up * (c.y * tanV * best);
+            }
+
+            aim = a; dist = best;
+
+            bool Fits(float d, out Vector2 min, out Vector2 max)
+            {
+                Vector3 cam = a - fwd * d;
+                min = new Vector2(9f, 9f); max = new Vector2(-9f, -9f);
+                for (int i = 0; i < 8; i++)
+                {
+                    Vector3 v = inv * (_box[i] - cam);
+                    if (v.z < 0.5f) return false;
+                    var p = new Vector2(v.x / (v.z * tanH), v.y / (v.z * tanV));
+                    min = Vector2.Min(min, p); max = Vector2.Max(max, p);
+                }
+                return Mathf.Max(Mathf.Abs(min.x), Mathf.Abs(max.x)) <= margin && Mathf.Max(Mathf.Abs(min.y), Mathf.Abs(max.y)) <= margin;
+            }
         }
 
         /// <summary>Brouillard et ombres suivent le recul, pour que le diorama vu de loin garde ses ombres et reste net.</summary>
@@ -347,8 +387,9 @@ namespace Looma
             if (dio > 0f)
             {
                 p = Mathf.Lerp(p, dioramaPitch + (Portrait ? 4f : 0f), dio);
-                dist = Mathf.Lerp(dist, DioramaFitDistance(fov), dio);
-                aim = Vector3.Lerp(aim, dioramaCenter, dio);
+                DioramaFit(Quaternion.Euler(dioramaPitch + (Portrait ? 4f : 0f), y, 0f), fov, out Vector3 dAim, out float dDist);
+                dist = Mathf.Lerp(dist, dDist, dio);
+                aim = Vector3.Lerp(aim, dAim, dio);
             }
             camDist = dist;
 
