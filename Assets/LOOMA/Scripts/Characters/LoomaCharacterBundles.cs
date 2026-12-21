@@ -9,7 +9,7 @@ namespace Looma
     /// Version navigateur (v1.3.3) : les 23 personnages 3D ne sont plus dans le téléchargement de départ
     /// (ils pesaient plus de la moitié du fichier de données). Ils sont publiés à côté du jeu, dans le dossier
     /// <c>characters/</c> du site (un paquet par personnage + un paquet commun), et téléchargés en arrière-plan
-    /// une fois le jeu lancé. Tant qu'un modèle n'est pas arrivé, l'écran montre le portrait animé ; la 3D le
+    /// seulement quand un écran en a besoin (v1.3.4 : plus de préchargement des 23). Tant qu'un modèle n'est pas arrivé, l'écran montre le portrait animé ; la 3D le
     /// remplace toute seule dès qu'elle est prête. Un personnage demandé à l'écran passe en tête de la file.
     /// Ailleurs (éditeur, Android, iPhone natif) : rien ne change, les modèles restent dans Resources.
     /// </summary>
@@ -18,8 +18,6 @@ namespace Looma
         public const string Folder = "characters";      // dossier du site, à côté de index.html
         public const string SharedBundle = "chr_shared"; // shaders et éléments communs à plusieurs personnages
         public const string IndexFile = "index.txt";     // un code par ligne (CHR_01…), écrit au build
-
-        const float PrefetchDelay = 4f; // laisse d'abord démarrer l'accueil et la musique
 
         static LoomaCharacterBundles _runner;
         static readonly Dictionary<string, GameObject> Models = new Dictionary<string, GameObject>();
@@ -32,8 +30,6 @@ namespace Looma
 #if UNITY_WEBGL && !UNITY_EDITOR
         public static bool Enabled => true;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Boot() => Runner();
 #else
         public static bool Enabled => false;
 #endif
@@ -84,23 +80,8 @@ namespace Looma
 
         IEnumerator Start()
         {
-            yield return new WaitForSecondsRealtime(PrefetchDelay);
-
-            // Liste des personnages publiés : ils seront tous préparés à la suite, sans gêner le jeu.
-            using (var req = UnityWebRequest.Get(Url(IndexFile)))
-            {
-                yield return req.SendWebRequest();
-                if (req.result == UnityWebRequest.Result.Success)
-                {
-                    foreach (var line in req.downloadHandler.text.Split('\n'))
-                    {
-                        string code = line.Trim();
-                        if (code.Length > 0 && !Queue.Contains(code) && !Models.ContainsKey(code)) Queue.Add(code);
-                    }
-                }
-                else Debug.LogWarning("[LOOMA] Personnages 3D web : liste introuvable (" + req.error + ") ; portraits seulement.");
-            }
-
+            // v1.3.4 : plus aucun téléchargement au démarrage. Un personnage n'est téléchargé que lorsqu'un écran
+            // l'affiche (choix du personnage, fiche de mission…) ; son portrait est montré en attendant.
             while (true)
             {
                 if (Queue.Count == 0) { yield return null; continue; }
