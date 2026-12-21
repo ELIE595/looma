@@ -7,7 +7,7 @@ namespace Looma
     public enum LoomaRelief { Green, Alpine, Hills, Karst, Volcano, Mesa, Spires, Night, Islets, Golden, Lowland }
 
     /// <summary>Type de maisons d'un village (une famille par univers).</summary>
-    public enum LoomaTown { Stone, Pagoda, Stilts, Seaside, Chalet, Thatch, Lantern, Fisher, Ancient, Sky }
+    public enum LoomaTown { Stone, Pagoda, Stilts, Seaside, Chalet, Thatch, Lantern, Fisher, Ancient, Sky, Chinese }
 
     /// <summary>Couleurs et formes du paysage d'un univers : relief, roche, neige, maisons.</summary>
     public class LoomaLandStyle
@@ -21,6 +21,9 @@ namespace Looma
         public bool conifers;           // forêt de conifères sur les pentes (sinon feuillus en boule)
         public bool fields;             // champs, vergers ou terrasses autour du village
         public Color field1, field2;
+        public Color lantern = new Color(1f, 0.86f, 0.45f, 0f); // lanternes et lampadaires des ruelles
+        public Color path = new Color(0.66f, 0.62f, 0.56f, 0f); // dalles des ruelles
+        public bool bamboo;             // bosquets de bambous dans le village
     }
 
     /// <summary>
@@ -49,7 +52,7 @@ namespace Looma
             switch (universe)
             {
                 case "dimerss": // collines douces de cerisiers, un grand volcan enneigé au fond ; pagode et maisons de thé
-                    s.relief = LoomaRelief.Hills; s.town = LoomaTown.Pagoda;
+                    s.relief = LoomaRelief.Hills; s.town = LoomaTown.Chinese; s.bamboo = true; s.lantern = C(0.86f, 0.16f, 0.12f);
                     s.foot = C(0.52f, 0.66f, 0.38f); s.forest = C(0.86f, 0.62f, 0.72f); s.top = C(0.46f, 0.62f, 0.36f);
                     s.rock = C(0.56f, 0.52f, 0.54f); s.snowLine = 0.62f; s.treeLine = 0.55f;
                     s.wall = C(0.95f, 0.92f, 0.86f); s.wallShade = C(0.70f, 0.24f, 0.20f); s.roof = C(0.26f, 0.27f, 0.32f);
@@ -57,12 +60,12 @@ namespace Looma
                     s.field1 = C(0.36f, 0.58f, 0.30f); s.field2 = C(0.48f, 0.68f, 0.34f); // terrasses de thé
                     break;
                 case "wild_jungle": // pitons calcaires couverts de forêt ; cases sur pilotis au toit de palmes
-                    s.relief = LoomaRelief.Karst; s.town = LoomaTown.Stilts; s.snowLine = 2f;
+                    s.relief = LoomaRelief.Karst; s.town = LoomaTown.Chinese; s.snowLine = 2f; s.bamboo = true; s.lantern = C(0.86f, 0.16f, 0.12f);
                     s.foot = C(0.26f, 0.50f, 0.22f); s.forest = C(0.12f, 0.36f, 0.16f); s.top = C(0.20f, 0.46f, 0.20f);
                     s.rock = C(0.70f, 0.68f, 0.58f); s.rockDark = C(0.50f, 0.50f, 0.42f); s.treeLine = 0.3f;
-                    s.wall = C(0.66f, 0.50f, 0.32f); s.wallShade = C(0.52f, 0.38f, 0.24f); s.roof = C(0.80f, 0.66f, 0.38f);
-                    s.roofShade = C(0.62f, 0.50f, 0.28f); s.trim = C(0.40f, 0.28f, 0.18f); s.window = C(0.22f, 0.16f, 0.10f);
-                    s.fields = true; s.field1 = C(0.40f, 0.62f, 0.22f); s.field2 = C(0.30f, 0.54f, 0.20f);
+                    s.wall = C(0.86f, 0.70f, 0.48f); s.wallShade = C(0.70f, 0.54f, 0.36f); s.roof = C(0.30f, 0.30f, 0.32f);
+                    s.roofShade = C(0.22f, 0.22f, 0.24f); s.trim = C(0.46f, 0.30f, 0.18f); s.window = C(0.24f, 0.16f, 0.10f);
+                    s.fields = true; s.field1 = C(0.44f, 0.66f, 0.24f); s.field2 = C(0.62f, 0.74f, 0.30f); // rizières
                     break;
                 case "coral_kingdom": // île volcanique verte ; maisons blanches à coupoles bleues
                     s.relief = LoomaRelief.Volcano; s.town = LoomaTown.Seaside; s.snowLine = 2f;
@@ -596,6 +599,51 @@ namespace Looma
             float w = size, d = size * (0.72f + 0.12f * (variant % 3)), h = size * (0.68f + 0.1f * (variant % 2));
             switch (st.town)
             {
+                case LoomaTown.Chinese:
+                {
+                    // maison de village chinois : soubassement de pierre, bas de mur en brique grise, murs chaulés (ou terre
+                    // ocre au Guangxi), colonnes et porte rouges, fenêtres à croisillons, toit de tuiles sombres aux coins relevés,
+                    // épis de faîtage ; parfois un étage en retrait avec galerie, toujours deux lanternes à la porte.
+                    Color red = C(0.72f, 0.18f, 0.14f), brick = C(0.50f, 0.50f, 0.52f), tile = st.roof, tileS = st.roofShade;
+                    Box(b, p, new Vector3(w * 1.08f, h * 0.1f, d * 1.08f), q, C(0.62f, 0.60f, 0.56f), C(0.48f, 0.46f, 0.44f));
+                    Vector3 f0 = p + Vector3.up * h * 0.1f;
+                    Box(b, f0, new Vector3(w, h * 0.22f, d), q, brick, brick * 0.85f);
+                    Box(b, f0 + Vector3.up * h * 0.22f, new Vector3(w, h * 0.5f, d), q, st.wall, st.wallShade);
+                    for (int i = 0; i < 4; i++) // colonnes rouges aux angles, devant
+                    {
+                        Vector3 o = q * new Vector3((i % 2 == 0 ? -0.52f : 0.52f) * w, 0f, (i < 2 ? -0.56f : 0.5f) * d);
+                        Box(b, f0 + o, new Vector3(0.06f * size, h * 0.72f, 0.06f * size), q, red, red * 0.8f);
+                    }
+                    Vector3 fwd = q * Vector3.back, right = q * Vector3.right;
+                    Vector3 face = f0 + fwd * (d * 0.5f + 0.012f);
+                    Box(b, face, new Vector3(w * 0.24f, h * 0.5f, 0.025f), q, red, red);                       // porte
+                    Box(b, face + Vector3.up * h * 0.5f, new Vector3(w * 0.3f, h * 0.05f, 0.03f), q, st.trim, st.trim); // linteau
+                    for (int i = -1; i <= 1; i += 2)                                                             // fenêtres à croisillons
+                    {
+                        Vector3 wp = face + right * (i * w * 0.3f) + Vector3.up * h * 0.32f;
+                        Box(b, wp, new Vector3(w * 0.18f, h * 0.2f, 0.02f), q, st.window, st.window);
+                        Box(b, wp + fwd * 0.012f, new Vector3(w * 0.19f, h * 0.018f, 0.01f), q, red, red);
+                        Box(b, wp + fwd * 0.012f, new Vector3(h * 0.018f, h * 0.21f, 0.01f), q, red, red);
+                    }
+                    float roofY = h * 0.82f;
+                    Hip(b, p + Vector3.up * roofY, w * 1.42f, d * 1.48f, h * 0.42f, 0.55f, q, tile, tileS, h * 0.1f);
+                    // épis de faîtage relevés et faîtière claire
+                    Vector3 ridgeC = p + Vector3.up * (roofY + h * 0.42f);
+                    Box(b, ridgeC, new Vector3(w * 0.8f, 0.04f * size, 0.06f * size), q, tileS * 1.4f, tileS);
+                    for (int i = -1; i <= 1; i += 2)
+                        Cone(b, ridgeC + right * (i * w * 0.4f), 0.05f * size, 0.16f * size, 5, tileS * 1.4f, tileS);
+                    if (variant % 3 == 1) // étage en retrait avec balustrade
+                    {
+                        Vector3 up2 = p + Vector3.up * (roofY + h * 0.18f);
+                        Box(b, up2, new Vector3(w * 0.6f, h * 0.45f, d * 0.6f), q, st.wall, st.wallShade);
+                        Box(b, up2 + fwd * (d * 0.3f + 0.012f) + Vector3.up * h * 0.12f, new Vector3(w * 0.36f, h * 0.18f, 0.02f), q, st.window, st.window);
+                        Hip(b, up2 + Vector3.up * h * 0.45f, w * 0.95f, d * 0.98f, h * 0.36f, 0.4f, q, tile, tileS, h * 0.08f);
+                    }
+                    // lanternes rouges suspendues de chaque côté de la porte
+                    for (int i = -1; i <= 1; i += 2)
+                        Bush(b, face + fwd * 0.12f + right * (i * w * 0.22f) + Vector3.up * h * 0.6f, 0.06f * size, st.lantern);
+                    break;
+                }
                 case LoomaTown.Pagoda:
                 {
                     // maison de thé : murs blancs sur soubassement rouge, large toit en croupe sombre aux coins relevés
@@ -718,8 +766,22 @@ namespace Looma
             var q = Quaternion.Euler(0f, yaw, 0f);
             switch (st.town)
             {
+                case LoomaTown.Chinese:
                 case LoomaTown.Pagoda:
                 {
+                    if (st.town == LoomaTown.Chinese) // portique paifang devant la pagode (entrée du village)
+                    {
+                        Color red = C(0.74f, 0.18f, 0.14f);
+                        Vector3 gate = p + q * new Vector3(0f, 0f, -size * 1.25f), gr = q * Vector3.right;
+                        for (int i = -1; i <= 1; i += 2)
+                        {
+                            Box(b, gate + gr * (i * size * 0.55f), new Vector3(0.09f * size, size * 1.15f, 0.09f * size), q, red, red * 0.8f);
+                            Box(b, gate + gr * (i * size * 0.55f), new Vector3(0.18f * size, size * 0.1f, 0.18f * size), q, C(0.6f, 0.58f, 0.54f), C(0.48f, 0.46f, 0.44f));
+                        }
+                        Box(b, gate + Vector3.up * size * 0.92f, new Vector3(size * 1.35f, size * 0.08f, 0.08f * size), q, red, red * 0.8f);
+                        Box(b, gate + Vector3.up * size * 0.78f, new Vector3(size * 0.5f, size * 0.16f, 0.04f * size), q, C(0.12f, 0.24f, 0.36f), C(0.12f, 0.24f, 0.36f)); // tablette
+                        Hip(b, gate + Vector3.up * size * 1.0f, size * 1.55f, size * 0.32f, size * 0.2f, 0.7f, q, st.roof, st.roofShade, size * 0.06f);
+                    }
                     // pagode à cinq étages, toits sombres aux coins relevés, flèche dorée
                     float y = 0f, w = size;
                     Box(b, p, new Vector3(w * 1.3f, size * 0.16f, w * 1.3f), q, C(0.70f, 0.66f, 0.60f), C(0.56f, 0.52f, 0.48f));
@@ -857,6 +919,112 @@ namespace Looma
                         Bush(b, o + Vector3.up * 0.1f, 0.16f, a * 0.85f);
                     }
                 }
+        }
+
+        // ------------------------------------------------------------------ Mobilier et vie du village
+
+        /// <summary>Ruelle dallée qui suit le sol, de a à c (les tronçons dans l'eau sont sautés).</summary>
+        public static void Path(MeshBuilder b, Vector3 a, Vector3 c, float width, Color col, System.Func<float, float, float> ground,
+                                System.Func<float, float, bool> wet, int seed)
+        {
+            Vector3 dir = c - a; dir.y = 0f;
+            float len = Mathf.Sqrt(dir.x * dir.x + dir.z * dir.z);
+            if (len < 0.2f) return;
+            dir = dir / len;
+            Vector3 side = new Vector3(dir.z, 0f, -dir.x) * (width * 0.5f);
+            int n = Mathf.Max(1, Mathf.CeilToInt(len / 0.32f));
+            for (int i = 0; i < n; i++)
+            {
+                float t0 = i / (float)n * len, t1 = (i + 1) / (float)n * len - 0.03f; // joints entre les dalles
+                Vector3 p0 = a + dir * t0, p1 = a + dir * t1;
+                if (wet(p0.x, p0.z) || wet(p1.x, p1.z)) continue;
+                float jig = (Mathf.PerlinNoise(i * 0.7f + seed, seed * 0.3f) - 0.5f) * 0.1f;
+                Vector3 G(Vector3 v) { v.y = ground(v.x, v.z) + 0.035f; return v; }
+                float k = 0.88f + 0.24f * Mathf.PerlinNoise(i * 1.3f, seed * 0.7f);
+                Quad(b, G(p0 - side * (1f + jig)), G(p0 + side * (1f - jig)), G(p1 + side), G(p1 - side), col * k, Vector3.up);
+            }
+        }
+
+        /// <summary>Puits de pierre avec son petit toit de bois, sa poulie et son seau.</summary>
+        public static void Well(MeshBuilder b, Vector3 p, float yaw, LoomaLandStyle st)
+        {
+            var q = Quaternion.Euler(0f, yaw, 0f);
+            Color stone = C(0.62f, 0.60f, 0.56f), wood = C(0.46f, 0.32f, 0.20f);
+            Cylinder(b, p - Vector3.up * 0.05f, 0.26f, 0.36f, 12, stone, stone * 1.05f);
+            Cylinder(b, p + Vector3.up * 0.3f, 0.2f, 0.02f, 12, C(0.10f, 0.26f, 0.30f), C(0.12f, 0.34f, 0.40f)); // eau sombre
+            Vector3 r = q * Vector3.right;
+            for (int i = -1; i <= 1; i += 2) Box(b, p + r * (i * 0.27f), new Vector3(0.05f, 0.78f, 0.05f), q, wood, wood * 0.8f);
+            Box(b, p + Vector3.up * 0.62f, new Vector3(0.6f, 0.04f, 0.04f), q, wood, wood * 0.8f); // traverse
+            Gable(b, p + Vector3.up * 0.78f, 0.72f, 0.5f, 0.2f, q, st.roof, st.roofShade, wood);
+            Cylinder(b, p + Vector3.up * 0.4f, 0.05f, 0.08f, 6, wood, wood); // seau
+        }
+
+        /// <summary>Petit banc de bois (assise, pieds, dossier).</summary>
+        public static void Bench(MeshBuilder b, Vector3 p, float yaw)
+        {
+            var q = Quaternion.Euler(0f, yaw, 0f);
+            Color wood = C(0.58f, 0.40f, 0.24f), dark = C(0.40f, 0.27f, 0.16f);
+            Box(b, p + Vector3.up * 0.16f, new Vector3(0.56f, 0.04f, 0.16f), q, wood, dark);
+            Box(b, p + Vector3.up * 0.2f + q * new Vector3(0f, 0.1f, 0.07f), new Vector3(0.56f, 0.12f, 0.03f), q, wood, dark);
+            for (int i = 0; i < 4; i++)
+                Box(b, p + q * new Vector3((i % 2 == 0 ? -0.23f : 0.23f), 0f, (i < 2 ? -0.05f : 0.05f)), new Vector3(0.04f, 0.16f, 0.04f), q, dark, dark);
+        }
+
+        /// <summary>Poteau de ruelle avec sa lanterne (rouge en Chine, ambrée ailleurs).</summary>
+        public static void LanternPost(MeshBuilder b, Vector3 p, LoomaLandStyle st)
+        {
+            Color wood = C(0.36f, 0.26f, 0.18f);
+            Cylinder(b, p - Vector3.up * 0.05f, 0.025f, 0.95f, 5, wood, wood);
+            Box(b, p + Vector3.up * 0.88f + Vector3.right * 0.08f, new Vector3(0.18f, 0.025f, 0.025f), Quaternion.identity, wood, wood);
+            if (st.town == LoomaTown.Chinese) Bush(b, p + Vector3.up * 0.76f + Vector3.right * 0.15f, 0.07f, st.lantern);
+            else Box(b, p + Vector3.up * 0.72f + Vector3.right * 0.15f, new Vector3(0.09f, 0.12f, 0.09f), Quaternion.identity, st.lantern, st.lantern * 0.85f);
+        }
+
+        /// <summary>Bosquet de bambous : tiges fines à nœuds, feuillage léger en haut.</summary>
+        public static void Bamboo(MeshBuilder b, Vector3 p, System.Random rng)
+        {
+            int n = 5 + rng.Next(4);
+            for (int i = 0; i < n; i++)
+            {
+                float a = (float)rng.NextDouble() * Mathf.PI * 2f, d = (float)rng.NextDouble() * 0.22f;
+                Vector3 s = p + new Vector3(Mathf.Cos(a) * d, -0.05f, Mathf.Sin(a) * d);
+                float h = 1.1f + (float)rng.NextDouble() * 0.9f;
+                Color stem = C(0.44f + (float)rng.NextDouble() * 0.1f, 0.62f, 0.26f);
+                for (int k = 0; k < 4; k++) Cylinder(b, s + Vector3.up * (h * k / 4f), 0.025f, h / 4f - 0.015f, 5, stem, stem * 1.1f);
+                Bush(b, s + Vector3.up * h, 0.16f + (float)rng.NextDouble() * 0.08f, C(0.36f, 0.62f, 0.26f));
+            }
+        }
+
+        /// <summary>Pot de fleurs en terre cuite.</summary>
+        public static void FlowerPot(MeshBuilder b, Vector3 p, Color flower)
+        {
+            Color pot = C(0.70f, 0.38f, 0.24f);
+            Cylinder(b, p - Vector3.up * 0.02f, 0.08f, 0.14f, 8, pot, C(0.30f, 0.22f, 0.14f));
+            Bush(b, p + Vector3.up * 0.2f, 0.09f, C(0.30f, 0.55f, 0.24f));
+            Bush(b, p + Vector3.up * 0.26f, 0.05f, flower);
+        }
+
+        /// <summary>Poule (ou canard au bord de l'eau) : corps, tête, crête ou bec.</summary>
+        public static void Hen(MeshBuilder b, Vector3 p, float yaw, bool duck, System.Random rng)
+        {
+            var q = Quaternion.Euler(0f, yaw, 0f);
+            Color body = duck ? C(0.96f, 0.96f, 0.94f) : (rng.Next(2) == 0 ? C(0.96f, 0.94f, 0.88f) : C(0.66f, 0.40f, 0.20f));
+            Bush(b, p + Vector3.up * 0.09f, 0.08f, body);
+            Vector3 head = p + q * new Vector3(0f, 0.17f, -0.07f);
+            Bush(b, head, 0.045f, body);
+            Box(b, head + q * new Vector3(0f, 0f, -0.05f), new Vector3(0.025f, 0.02f, 0.04f), q, C(0.96f, 0.66f, 0.16f), C(0.86f, 0.56f, 0.12f));
+            if (!duck) Box(b, head + Vector3.up * 0.04f, new Vector3(0.012f, 0.035f, 0.04f), q, C(0.86f, 0.14f, 0.12f), C(0.86f, 0.14f, 0.12f));
+        }
+
+        /// <summary>Caisses empilées et botte de foin (marché du village).</summary>
+        public static void Crates(MeshBuilder b, Vector3 p, float yaw)
+        {
+            var q = Quaternion.Euler(0f, yaw, 0f);
+            Color wood = C(0.66f, 0.48f, 0.28f), dark = C(0.50f, 0.36f, 0.20f), hay = C(0.88f, 0.74f, 0.36f);
+            Box(b, p, new Vector3(0.24f, 0.2f, 0.24f), q, wood, dark);
+            Box(b, p + q * new Vector3(0.27f, 0f, 0.02f), new Vector3(0.22f, 0.18f, 0.22f), q, wood, dark);
+            Box(b, p + Vector3.up * 0.2f + q * new Vector3(0.12f, 0f, 0f), new Vector3(0.2f, 0.18f, 0.2f), q, wood * 1.05f, dark);
+            Cylinder(b, p + q * new Vector3(-0.32f, 0f, 0.05f), 0.16f, 0.2f, 9, hay, hay * 1.05f);
         }
 
         // ------------------------------------------------------------------ Carte du monde
