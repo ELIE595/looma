@@ -124,7 +124,7 @@ namespace Looma
             bool ocean = LoomaLayout.Current.universe == "deep_blue"; // îlot du large : rochers, presque pas d'arbres, coraux et gorgones
             bool crown = LoomaLayout.Current.universe == "stony"; // v1.4 : couronne d'arbres qui encadre le diorama (planches Stony)
             if (crown) BuildTreeCrown(); // d'abord : elle réserve le pourtour
-            BuildTrees(ocean ? 0 : reef || frozen || mangrove ? 5 : glade ? (crown ? 24 : 30) : crown ? 14 : 20);
+            BuildTrees(ocean ? 0 : reef || frozen || mangrove ? 5 : glade ? (crown ? 22 : 30) : crown ? 12 : 20);
             if (!crown) BuildEdgeTrees(ocean ? 2 : reef || frozen ? 6 : glade ? 16 : 10);
             if (frozen) BuildSpruceAndIce();
             if (mangrove) BuildMangroves(22);
@@ -286,34 +286,55 @@ namespace Looma
             return c;
         }
 
-        /// <summary>Falaises du diorama : strates de terre et de pierre sur les 4 côtés.</summary>
+        /// <summary>
+        /// Tranche du diorama sur les 4 côtés (v1.4, d'après les planches de l'Art Bible) : liseré d'herbe qui déborde un peu,
+        /// bande de terre sombre traversée de racines, puis terre brune où s'enchâssent de grosses pierres arrondies,
+        /// de plus en plus serrées et grosses vers le bas. Les pierres sont en relief (vrais sommets décalés, normales recalculées).
+        /// </summary>
         void BuildSkirt()
         {
-            var mb = new MeshBuilder();
             float half = LoomaTerrainShape.HalfSize;
-            const float step = 0.2f;
+            const float step = 0.12f;
             int n = Mathf.RoundToInt(2f * half / step) + 1;
-            const int rows = 24; // bandes fines : herbe, terre, racines, strates de pierre
+            const int rows = 40;
+            // matériau à part : la tranche est sous le niveau de l'eau, mais elle est hors de l'eau (pas de teinte ni de caustiques)
+            var cliffs = new Material(_m.Ground) { name = "LOOMA_Cliffs" };
+            cliffs.SetFloat("_CausticStrength", 0f);
             float bottom = LoomaTerrainShape.SkirtBottom;
+            var pos = new Vector3[n, rows + 1];
+            var col = new Color[n, rows + 1];
 
-            void Side(System.Func<float, Vector2> pos, Vector3 outward)
+            // un maillage par côté : en vue de jeu, les côtés hors champ ne sont pas dessinés
+            void Side(System.Func<float, Vector2> at, Vector3 outward, int sideSeed)
             {
-                int start = mb.VertexCount;
+                var mb = new MeshBuilder();
                 for (int i = 0; i < n; i++)
                 {
-                    Vector2 p = pos(-half + i * step);
+                    float u = -half + i * step;
+                    Vector2 p = at(u);
                     float top = LoomaTerrainShape.Height(p.x, p.y);
                     for (int r = 0; r <= rows; r++)
                     {
                         float t = r / (float)rows;
-                        float y = Mathf.Lerp(top, bottom, t);
-                        float wobble = (Mathf.PerlinNoise(p.x * 0.8f + p.y * 0.8f, y * 1.3f) - 0.5f) * 0.25f;
-                        // pierres qui dépassent dans les strates rocheuses
-                        float stone = top - y > 1.05f ? Mathf.Max(0f, Mathf.PerlinNoise(p.x * 2.3f + p.y * 2.3f + 50f, y * 3.1f) - 0.58f) * 0.6f : 0f;
-                        Vector3 v = new Vector3(p.x, y, p.y) + outward * (wobble * t + stone);
-                        mb.AddVertex(v, outward, SkirtColor(y, top, p.x + p.y));
+                        float y = Mathf.Lerp(top, bottom, Mathf.Pow(t, 1.15f)); // un peu plus de rangées en haut (herbe, racines)
+                        float bulge = SkirtSample(u, y, top, bottom, sideSeed, out Color c);
+                        float wobble = (Mathf.PerlinNoise(u * 0.7f + sideSeed * 9f, y * 1.1f) - 0.5f) * 0.12f * t;
+                        pos[i, r] = new Vector3(p.x, y, p.y) + outward * (bulge + wobble);
+                        col[i, r] = c;
                     }
                 }
+                const int start = 0;
+                for (int i = 0; i < n; i++)
+                    for (int r = 0; r <= rows; r++)
+                    {
+                        // normale par différences finies : les pierres en relief accrochent la lumière
+                        Vector3 du = pos[Mathf.Min(i + 1, n - 1), r] - pos[Mathf.Max(i - 1, 0), r];
+                        Vector3 dv = pos[i, Mathf.Min(r + 1, rows)] - pos[i, Mathf.Max(r - 1, 0)];
+                        Vector3 nrm = Vector3.Cross(du, dv).normalized;
+                        if (Vector3.Dot(nrm, outward) < 0f) nrm = -nrm;
+                        nrm = Vector3.Slerp(outward, nrm, 0.85f);
+                        mb.AddVertex(pos[i, r], nrm, col[i, r]);
+                    }
                 for (int i = 0; i < n - 1; i++)
                 for (int r = 0; r < rows; r++)
                 {
@@ -333,48 +354,75 @@ namespace Looma
                         mb.AddTriangle(c, d, b);
                     }
                 }
+                Spawn("Cliffs_" + sideSeed, mb.ToMesh("LOOMA_Cliffs_" + sideSeed), cliffs, false);
             }
 
-            Side(s => new Vector2(s, -half), Vector3.back);
-            Side(s => new Vector2(s, half), Vector3.forward);
-            Side(s => new Vector2(-half, s), Vector3.left);
-            Side(s => new Vector2(half, s), Vector3.right);
-            // matériau à part : la tranche est sous le niveau de l'eau, mais elle est hors de l'eau (pas de teinte ni de caustiques)
-            var cliffs = new Material(_m.Ground) { name = "LOOMA_Cliffs" };
-            cliffs.SetFloat("_CausticStrength", 0f);
-            Spawn("Cliffs", mb.ToMesh("LOOMA_Cliffs"), cliffs, false);
+            Side(s => new Vector2(s, -half), Vector3.back, 1);
+            Side(s => new Vector2(s, half), Vector3.forward, 2);
+            Side(s => new Vector2(-half, s), Vector3.left, 3);
+            Side(s => new Vector2(half, s), Vector3.right, 4);
         }
 
-        /// <summary>
-        /// Tranche du diorama, comme sur les planches de l'Art Bible : liseré d'herbe, terre sombre avec racines,
-        /// terre plus claire semée de cailloux, puis strates de pierre qui alternent.
-        /// </summary>
-        Color SkirtColor(float y, float top, float seed)
+        static float Hash(int a, int b, int c)
+        {
+            float h = Mathf.Sin(a * 12.9898f + b * 78.233f + c * 37.719f) * 43758.5453f;
+            return h - Mathf.Floor(h);
+        }
+
+        static readonly Color SkirtSoil = new Color(0.45f, 0.31f, 0.19f);
+        static readonly Color SkirtSoilDark = new Color(0.29f, 0.19f, 0.12f);
+        static readonly Color SkirtRoot = new Color(0.58f, 0.44f, 0.30f);
+        static readonly Color[] SkirtStones =
+        {
+            new Color(0.66f, 0.62f, 0.54f), new Color(0.58f, 0.56f, 0.52f), new Color(0.70f, 0.63f, 0.50f), new Color(0.52f, 0.50f, 0.46f),
+        };
+
+        /// <summary>Couleur d'un point de la tranche et son relief vers l'extérieur (pierres, liseré d'herbe).</summary>
+        float SkirtSample(float u, float y, float top, float bottom, int side, out Color c)
         {
             float depth = top - y;
-            float band = Mathf.PerlinNoise(seed * 0.3f, y * 2.2f);
-            float fine = Mathf.PerlinNoise(seed * 1.7f + 13f, y * 9f);
-            Color c;
-            if (depth < 0.12f) c = Color.Lerp(LoomaPalette.Moss, LoomaPalette.MossLight, fine * 0.5f);
-            else if (depth < 0.55f)
+            float fine = Mathf.PerlinNoise(u * 3.1f + side * 17f, y * 7f);
+            if (depth < 0.16f) // liseré d'herbe qui déborde un peu au-dessus de la terre
             {
-                c = Color.Lerp(LoomaPalette.SoilDark, LoomaPalette.Soil, band * 0.5f);
-                // racines claires qui pendent dans la terre
-                if (Mathf.PerlinNoise(seed * 3.1f, y * 1.2f) > 0.66f) c = Color.Lerp(c, new Color(0.56f, 0.43f, 0.3f), 0.75f);
+                c = Color.Lerp(LoomaPalette.Moss, LoomaPalette.MossLight, fine * 0.6f);
+                c.a = 0f;
+                return 0.07f * (1f - depth / 0.16f);
             }
-            else if (depth < 1.1f)
+            // terre : sombre sous l'herbe, plus chaude en dessous, avec des racines claires qui pendent
+            float soilT = Mathf.InverseLerp(0.16f, 1.1f, depth);
+            c = Color.Lerp(SkirtSoilDark, SkirtSoil, soilT * 0.8f + fine * 0.2f);
+            float root = Mathf.PerlinNoise(u * 4.3f + side * 5f, y * 0.9f);
+            if (depth < 1.2f && root > 0.72f) c = Color.Lerp(c, SkirtRoot, Mathf.InverseLerp(0.72f, 0.8f, root) * (1f - soilT * 0.6f));
+
+            // pierres arrondies enchâssées, en rangées décalées
+            float v = y - bottom;
+            const float rowH = 0.52f, cellW = 0.82f;
+            int row = Mathf.FloorToInt(v / rowH);
+            float uu = u + Hash(row, side, 7) * cellW;
+            int cell = Mathf.FloorToInt(uu / cellW);
+            float lu = uu / cellW - cell, lv = v / rowH - row;
+            float h1 = Hash(cell, row, side), h2 = Hash(cell + 31, row, side), h3 = Hash(cell, row + 17, side);
+            float cx = 0.5f + (h1 - 0.5f) * 0.22f, cy = 0.5f + (h2 - 0.5f) * 0.18f;
+            float rx = 0.40f + h3 * 0.09f, ry = 0.40f + h2 * 0.08f;
+            float dx = (lu - cx) / rx, dy = (lv - cy) / ry;
+            float d = Mathf.Sqrt(dx * dx + dy * dy) * (1f + (fine - 0.5f) * 0.18f);
+            // plus haut, les pierres se raréfient : quelques cailloux dans la terre
+            float density = Mathf.InverseLerp(0.75f, 1.9f, depth);
+            bool isStone = depth > 0.75f && Hash(cell, row, side + 50) < Mathf.Lerp(0.25f, 0.97f, density);
+            if (!isStone || d >= 1f)
             {
-                c = Color.Lerp(LoomaPalette.Soil, new Color(0.55f, 0.42f, 0.3f), band);
-                if (fine > 0.68f) c = Color.Lerp(c, LoomaPalette.Stone, 0.6f); // cailloux
+                if (depth > 0.75f) c = Color.Lerp(c, SkirtSoilDark, Mathf.Clamp01(1.25f - d) * 0.5f); // ombre au bord des pierres
+                c.a = 0f;
+                return 0f;
             }
-            else
-            {
-                int layer = Mathf.FloorToInt((depth - 1.1f) / 0.38f + band * 0.6f);
-                Color a = layer % 2 == 0 ? LoomaPalette.Stone : Color.Lerp(LoomaPalette.StoneDark, LoomaPalette.Soil, 0.25f);
-                c = Color.Lerp(a, LoomaPalette.StoneDark, fine * 0.35f + Mathf.Clamp01((depth - 1.1f) * 0.12f));
-            }
+            Color stone = SkirtStones[Mathf.Min(SkirtStones.Length - 1, (int)(Hash(cell, row, side + 90) * SkirtStones.Length))];
+            stone = Color.Lerp(stone, stone * 1.12f, Mathf.Clamp01(cy - lv + 0.3f)); // dessus plus clair
+            stone = Color.Lerp(stone, LoomaPalette.StoneDark, d * d * d * 0.55f + (fine - 0.5f) * 0.12f);
+            if (fine > 0.7f && dy > 0f) stone = Color.Lerp(stone, LoomaPalette.Moss, 0.35f); // un peu de mousse sur le dessus
+            c = stone;
             c.a = 0f;
-            return c;
+            float size = Mathf.Lerp(0.7f, 1f, density);
+            return Mathf.Sqrt(Mathf.Max(0f, 1f - d * d)) * 0.16f * size;
         }
 
         // ------------------------------------------------------------------ Placement
@@ -1719,7 +1767,7 @@ namespace Looma
         {
             float H = LoomaTerrainShape.HalfSize;
             var spots = new List<(Vector2 p, float h)>();
-            for (float x = -H + 1.1f; x <= H - 1.1f; x += R(2.1f, 2.7f))          // fond : les plus grands
+            for (float x = -H + 1.1f; x <= H - 1.1f; x += R(1.8f, 2.3f))          // fond : les plus grands, rangée serrée
                 spots.Add((new Vector2(x + R(-0.3f, 0.3f), H - R(0.9f, 2.0f)), R(5.6f, 7.0f)));
             for (float x = -H + 2.6f; x <= H - 2.6f; x += R(3.4f, 4.4f))          // seconde rangée, plus basse
                 spots.Add((new Vector2(x + R(-0.5f, 0.5f), H - R(3.0f, 4.0f)), R(4.2f, 5.4f)));
@@ -1733,9 +1781,9 @@ namespace Looma
                 // emplacement pris (rocher, berge, sentier) : on essaie quelques voisins avant d'abandonner, pour éviter les trous
                 Vector2 q = q0;
                 bool ok = false;
-                for (int t = 0; t < 6 && !ok; t++)
+                for (int t = 0; t < 12 && !ok; t++)
                 {
-                    q = t == 0 ? q0 : q0 + new Vector2(R(-1.3f, 1.3f), R(-1.3f, 1.3f));
+                    q = t == 0 ? q0 : q0 + new Vector2(R(-1.7f, 1.7f), R(-1.7f, 1.7f)) * (0.5f + t / 24f);
                     if (!LoomaTerrainShape.InsideIsland(q.x, q.y, 0.6f)) continue;
                     ok = CrownSpotOk(q);
                 }
@@ -1763,7 +1811,7 @@ namespace Looma
             if (h < 0.3f || NearWater(q.x, q.y, 1.1f)) return false;               // ni dans l'eau ni sur la berge
             if (1f - LoomaTerrainShape.Normal(q.x, q.y).y > 0.5f) return false;
             if (InFrontView(q.x, q.y) || FallView(q.x, q.y)) return false;
-            return TrailMask(q.x, q.y) <= 0.25f && Free(q.x, q.y, 1.4f);
+            return TrailMask(q.x, q.y) <= 0.25f && Free(q.x, q.y, 1.2f);
         }
 
         /// <summary>Arbres de plus au fond et sur les côtés du diorama : un vrai sous-bois en arrière-plan.</summary>

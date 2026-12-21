@@ -8,11 +8,15 @@ Elie : « commence par le visuel » (améliorations n° 11 et 21 de l'analyse du
     jusqu'à montrer le niveau entier avec sa tranche de terre et de pierre, comme sur les planches. Le cadrage projette les
     coins du bloc pour le faire tenir entier à l'écran (portrait ou paysage, quelle que soit la rotation). Le brouillard et la
     distance des ombres suivent le recul. La tranche a son propre matériau (plus de teinte bleue ni de caustiques d'eau). Double-toucher ou « recentrer » ramène à la vue de jeu. Vaut pour tous les univers.
-  - Fond crème chaud (#F2E8D1) derrière les niveaux Stony 01 à 05, comme sur les planches (au lieu du gris-vert).
+  - Tranche du socle refaite (2e version, demandée par Elie : « corrige et ameliore ») : liseré d'herbe qui déborde,
+    terre sombre avec racines claires, puis terre brune où s'enchâssent de grosses pierres arrondies en relief, de plus en
+    plus serrées vers le bas, comme sur la planche. Un maillage par côté (les côtés hors champ ne sont pas dessinés).
+  - Fond crème chaud (#FAEBCC) derrière les niveaux Stony 01 à 05, comme sur les planches (au lieu du gris-vert).
     Le 06 (Crystal Cave, ambiance sombre) et la zone cachée 07 gardent leur fond.
   - Couronne d'arbres (Stony 01 à 06 et zone 07) : une rangée continue de grands arbres au fond, une seconde rangée plus
-    basse, et des arbres sur les deux côtés jusqu'aux coins avant. Le devant reste dégagé. Elle remplace les 10 « arbres
-    de lisière » ; les arbres intérieurs passent de 20 à 14 (de 30 à 24 en sous-bois) pour garder le budget mobile.
+    basse, et des arbres sur les deux côtés jusqu'aux coins avant. Le devant reste dégagé. Rangée du fond resserrée et
+    emplacements de secours autour de chaque place prise, pour boucher les trous. Elle remplace les 10 « arbres
+    de lisière » ; les arbres intérieurs passent de 20 à 12 (de 30 à 22 en sous-bois) pour garder le budget mobile.
 - **Pourquoi :** captures « avant » (`docs/captures/visuel_avant/`) : la tranche du diorama n'était jamais visible et les
   arbres, épars, n'encadraient pas le niveau, loin de la planche `design/stony/LOOMA_stony_6_niveaux_planche.png`.
 - **Statut :** à valider par Elie sur les captures avant / après. Mêmes assets d'arbres qu'avant, rien de nouveau ni d'écrasé.
