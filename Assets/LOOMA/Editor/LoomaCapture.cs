@@ -220,6 +220,13 @@ namespace Looma.EditorTools
                 cam.aspect = width / (float)height;
                 rig.SnapDiorama();
             }
+            else if (rig != null && !fallView && !lineup)
+            {
+                // vue de jeu : le rig choisit champ et recul selon le format (portrait : 58° et recul) ; il faut lui donner
+                // le format de l'image avant de figer la pose, sinon le portrait n'est qu'un rognage de la vue horizontale
+                cam.aspect = width / (float)height;
+                rig.SnapPose();
+            }
             if (lineup) Lineup(level, cam);
             else if (pullBack != 1f && cam.transform.forward.y < -0.05f)
             {

@@ -286,6 +286,9 @@ namespace Looma
         UniversalRenderPipelineAsset _urp;
 
         /// <summary>Place la caméra directement en vue diorama complète (captures).</summary>
+        /// <summary>Applique tout de suite la pose (après un changement de format d'écran, pour les captures).</summary>
+        public void SnapPose() => Apply(0f);
+
         public void SnapDiorama()
         {
             distance = MaxZoomOut; _distSmooth = distance;
