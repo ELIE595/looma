@@ -876,3 +876,6 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
   absents dans 5). Limite droite intermédiaire, 4 maisons au moins par village (plus petites et un peu plus serrées s'il
   le faut), un puits au moins, façades dégagées sur 1,8 m côté caméra (plus de sapin ni de petit arbre devant). Lanternes
   de pierre de Dimerss : le chapeau est posé sur la lampe (il paraissait flotter).
+- **24/12, captures v8 :** 39 maisons sur 9 niveaux (4 ou 5 par village), un puits au moins partout, une seule maison
+  légèrement coupée (Stony 01), bassins dégagés. Le chapeau des lanternes de pierre flottait encore : il est maintenant fait
+  de cônes aux faces bien orientées (avec `AddTube`, seul l'intérieur était visible). Reste : bancs souvent cachés.
