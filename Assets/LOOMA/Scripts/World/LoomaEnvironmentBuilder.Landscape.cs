@@ -410,15 +410,21 @@ namespace Looma
 
             // Au moins un banc bien en vue, sur la place, face à la caméra (les captures du 23/12 n'en montraient pas
             // dans 5 villages sur 9).
-            for (int tries = 0; tries < 60 && benches == 0; tries++)
+            // (v8 : les bancs des ruelles restaient souvent cachés derrière une maison ; celui-ci est toujours posé, entre la
+            // place et la caméra.)
+            float camA = LoomaLayout.Current.camYaw * Mathf.Deg2Rad;
+            Vector2 toCam = new Vector2(-Mathf.Sin(camA), -Mathf.Cos(camA)), across = new Vector2(toCam.y, -toCam.x);
+            bool plazaBench = false;
+            for (int tries = 0; tries < 80 && !plazaBench; tries++)
             {
-                float a = Rn(0f, Mathf.PI * 2f), d = Rn(0.5f, 1.6f);
-                float x = square.x + Mathf.Cos(a) * d, z = square.z + Mathf.Sin(a) * d;
+                Vector2 o = tries < 50 ? toCam * Rn(0.6f, 1.5f) + across * Rn(-1.2f, 1.2f)
+                                       : new Vector2(Mathf.Cos(tries * 2.4f), Mathf.Sin(tries * 2.4f)) * Rn(0.5f, 1.6f);
+                float x = square.x + o.x, z = square.z + o.y;
                 if (near && !InGameView(x, z, true)) continue;
                 if (!Dry(x, z, 0.45f)) continue;
                 var p = new Vector3(x, Ground(x, z), z);
                 LoomaLandscapeKit.Bench(mb, p, _townYaw + Rn(-20f, 20f)); // assise tournée vers la caméra
-                Occupy(p); benches++;
+                Occupy(p); benches++; plazaBench = true;
             }
 
             // Puits sur la place, un second plus loin dans les grands villages.

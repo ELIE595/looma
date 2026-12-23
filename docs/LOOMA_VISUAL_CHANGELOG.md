@@ -878,4 +878,5 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
   de pierre de Dimerss : le chapeau est posé sur la lampe (il paraissait flotter).
 - **24/12, captures v8 :** 39 maisons sur 9 niveaux (4 ou 5 par village), un puits au moins partout, une seule maison
   légèrement coupée (Stony 01), bassins dégagés. Le chapeau des lanternes de pierre flottait encore : il est maintenant fait
-  de cônes aux faces bien orientées (avec `AddTube`, seul l'intérieur était visible). Reste : bancs souvent cachés.
+  de cônes aux faces bien orientées (avec `AddTube`, seul l'intérieur était visible). Bancs souvent cachés : chaque
+  village a maintenant un banc sur la place, entre la place et la caméra.
