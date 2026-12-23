@@ -868,3 +868,7 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
   neige), poules, et canards près de l'eau à Mangrove et Deep Blue. Les maisons réservent leur place avant les arbres
   (Dimerss et Wild Jungle n'avaient plus qu'une maison visible) et restent un peu en dedans du bord de l'écran.
   Remplace les anciens types (chalets, phare, temple, moulin…), qui restent dans le code.
+- **23/12, après les captures v6 :** le côté droit du champ portrait est plus serré (8 scènes sur 9 avaient une maison
+  coupée à droite) ; la façade de chaque maison reste dégagée côté caméra (un rocher la cachait à Skyfall) ; un banc
+  bien en vue sur la place de chaque village ; bambous et puits plus loin des façades ; les grands sapins de Frozen
+  Highlands et les palétuviers de Mangrove ne poussent plus entre la caméra de jeu et le bassin.

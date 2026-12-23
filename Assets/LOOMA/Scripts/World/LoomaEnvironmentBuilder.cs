@@ -60,6 +60,20 @@ namespace Looma
                 return new Vector2(l.camTarget.x - Mathf.Sin(yaw) * flat, l.camTarget.z - Mathf.Cos(yaw) * flat);
             }
         }
+        /// <summary>
+        /// Grand arbre entre la caméra de jeu et le bassin (vu de dessus) : il cacherait l'eau. Captures du 23/12 : un sapin
+        /// de Frozen Highlands et un palétuvier de Mangrove couvraient le bord du bassin.
+        /// </summary>
+        static bool HidesPool(float x, float z)
+        {
+            Vector2 cam = CamXZ, pc = LoomaTerrainShape.PoolCenter, to = pc - cam;
+            float len = to.magnitude;
+            if (len < 0.01f) return false;
+            Vector2 d = to / len, p = new Vector2(x, z) - cam;
+            float along = Vector2.Dot(p, d), perp = Mathf.Abs(p.x * -d.y + p.y * d.x);
+            float r = Mathf.Max(LoomaTerrainShape.PoolRadii.x, LoomaTerrainShape.PoolRadii.y);
+            return along > 0f && along < len && perp < r + 0.8f;
+        }
         static bool FallView(float x, float z)
         {
             Vector2 s = LoomaTerrainShape.SpringPos, p = new Vector2(x, z) - s;
@@ -866,7 +880,7 @@ namespace Looma
             {
                 float x = R(-LoomaTerrainShape.HalfSize, LoomaTerrainShape.HalfSize), z = R(-LoomaTerrainShape.HalfSize, LoomaTerrainShape.HalfSize);
                 float dep = LoomaTerrainShape.WaterDepth(x, z);
-                if (dep > 0.45f || dep < -0.6f || !LoomaTerrainShape.InsideIsland(x, z, 1f) || !Free(x, z, 1.6f)) continue; // au bord de l'eau, pied dans l'eau ou juste à côté
+                if (dep > 0.45f || dep < -0.6f || !LoomaTerrainShape.InsideIsland(x, z, 1f) || HidesPool(x, z) || !Free(x, z, 1.6f)) continue; // au bord de l'eau, pied dans l'eau ou juste à côté
                 float g = Mathf.Max(LoomaTerrainShape.Height(x, z), wl - 0.05f);
                 float lift = R(0.4f, 0.7f), h = R(1.5f, 2.3f);
                 var hub = new Vector3(x, g + lift, z);
@@ -908,7 +922,7 @@ namespace Looma
             for (int i = 0, tries = 0; i < 26 && tries < 600; tries++)
             {
                 float x = R(-LoomaTerrainShape.HalfSize, LoomaTerrainShape.HalfSize), z = R(-LoomaTerrainShape.HalfSize, LoomaTerrainShape.HalfSize);
-                if (!LoomaTerrainShape.InsideIsland(x, z, 0.8f) || LoomaTerrainShape.IsWater(x, z, -0.3f) || !Free(x, z, 1.8f)) continue;
+                if (!LoomaTerrainShape.InsideIsland(x, z, 0.8f) || LoomaTerrainShape.IsWater(x, z, -0.3f) || HidesPool(x, z) || !Free(x, z, 1.8f)) continue;
                 var p = new Vector3(x, LoomaTerrainShape.Height(x, z), z);
                 float h = R(2.4f, 4.4f), w = h * 0.3f;
                 _props.AddTube(p - Vector3.up * 0.1f, p + Vector3.up * h * 0.25f, w * 0.12f, w * 0.1f, 6, bark, bark);

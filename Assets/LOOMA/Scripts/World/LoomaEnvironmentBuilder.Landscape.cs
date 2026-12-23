@@ -92,11 +92,15 @@ namespace Looma
             float yaw = LoomaLayout.Current.camYaw * Mathf.Deg2Rad;
             Vector2 fwd = new Vector2(Mathf.Sin(yaw), Mathf.Cos(yaw)), right = new Vector2(fwd.y, -fwd.x);
             Vector2 d = new Vector2(x - ct.x, z - ct.z);
-            float depth = Vector2.Dot(d, fwd), lateral = Mathf.Abs(Vector2.Dot(d, right));
+            float depth = Vector2.Dot(d, fwd), side = Vector2.Dot(d, right), lateral = Mathf.Abs(side);
             // étroit : bâtiment repère près de l'axe ; large : maisons, champs, arbres (un peu en dedans des ≈ 4,5 m visibles au
             // bassin, pour qu'aucune maison ne soit coupée par le bord de l'écran)
-            return wide ? depth > 0.6f && depth < 9f && lateral < 3.6f + depth * 0.25f && !InFrontView(x, z)
-                        : depth > 1.2f && depth < 8.5f && lateral < 2.6f + depth * 0.22f && !InFrontView(x, z);
+            // Captures du 23/12 : 8 scènes sur 9 avaient une maison coupée par le bord DROIT de l'écran portrait ; le côté
+            // droit est donc plus serré que le gauche.
+            float limit = wide ? (side > 0f ? 2.5f + depth * 0.17f : 3.4f + depth * 0.24f)
+                               : (side > 0f ? 1.6f + depth * 0.12f : 2.2f + depth * 0.18f);
+            return wide ? depth > 0.6f && depth < 9f && lateral < limit && !InFrontView(x, z)
+                        : depth > 1.2f && depth < 8.5f && lateral < limit && !InFrontView(x, z);
         }
 
         /// <summary>
@@ -143,18 +147,21 @@ namespace Looma
             int want = LoomaWebProfile.Light ? 6 : 9;
             for (int tries = 0; tries < 1200 && _townPlots.Count < want; tries++)
             {
-                float a = Rn(0f, Mathf.PI * 2f), d = Rn(1.4f, tries < 600 ? 3.8f : 4.8f);
+                float a = Rn(0f, Mathf.PI * 2f), d = Rn(1.4f, tries < 600 ? 4.0f : 5.4f);
                 float x = _townCenter.x + Mathf.Cos(a) * d, z = _townCenter.y + Mathf.Sin(a) * d;
                 float size = Rn(0.72f, 0.98f);
                 if (!InGameView(x, z, true)) continue;
                 if (!TownSpotOk(x, z, 1.2f * size + 0.15f, 0.5f * size)) continue;
                 _townPlots.Add(new Vector3(x, z, size));
                 _occupied.Add(new Vector2(x, z));
-                for (int k = 0; k < 4; k++) // les arbres restent à distance du toit
+                for (int k = 0; k < 6; k++) // arbres et rochers restent à distance du toit
                 {
-                    float b = k * Mathf.PI * 0.5f + 0.785f;
-                    _occupied.Add(new Vector2(x + Mathf.Cos(b) * 0.55f * size, z + Mathf.Sin(b) * 0.55f * size));
+                    float b = k * Mathf.PI / 3f;
+                    _occupied.Add(new Vector2(x + Mathf.Cos(b) * 0.6f * size, z + Mathf.Sin(b) * 0.6f * size));
                 }
+                // et la façade reste dégagée côté caméra (un rocher de Skyfall la cachait)
+                float cy = LoomaLayout.Current.camYaw * Mathf.Deg2Rad;
+                _occupied.Add(new Vector2(x - Mathf.Sin(cy) * 1.0f * size, z - Mathf.Cos(cy) * 1.0f * size));
             }
         }
 
@@ -394,6 +401,19 @@ namespace Looma
                 }
             }
 
+            // Au moins un banc bien en vue, sur la place, face à la caméra (les captures du 23/12 n'en montraient pas
+            // dans 5 villages sur 9).
+            for (int tries = 0; tries < 60 && benches == 0; tries++)
+            {
+                float a = Rn(0f, Mathf.PI * 2f), d = Rn(0.5f, 1.6f);
+                float x = square.x + Mathf.Cos(a) * d, z = square.z + Mathf.Sin(a) * d;
+                if (near && !InGameView(x, z, true)) continue;
+                if (!Dry(x, z, 0.45f)) continue;
+                var p = new Vector3(x, Ground(x, z), z);
+                LoomaLandscapeKit.Bench(mb, p, _townYaw + Rn(-20f, 20f)); // assise tournée vers la caméra
+                Occupy(p); benches++;
+            }
+
             // Puits sur la place, un second plus loin dans les grands villages.
             Vector2 hub = new Vector2(square.x, square.z);
             Vector2 firstWell = hub;
@@ -403,7 +423,7 @@ namespace Looma
                 float a = Rn(0f, Mathf.PI * 2f), d = wells == 0 ? Rn(0.6f, 1.8f) : Rn(1.8f, 3.6f);
                 float x = hub.x + Mathf.Cos(a) * d, z = hub.y + Mathf.Sin(a) * d;
                 if (near && !InGameView(x, z, true)) continue;
-                if (!Dry(x, z, 0.75f)) continue;
+                if (!Dry(x, z, 1.0f)) continue;
                 if (wells == 1 && (new Vector2(x, z) - firstWell).sqrMagnitude < 2.4f * 2.4f) continue; // deux puits bien séparés
                 var p = new Vector3(x, Ground(x, z), z);
                 firstWell = new Vector2(x, z);
@@ -436,10 +456,10 @@ namespace Looma
             if (st.bamboo)
                 for (int n = 0, tries = 0; n < (light ? 2 : 4) && tries < 140; tries++)
                 {
-                    float a = Rn(0f, Mathf.PI * 2f), d = Rn(2.4f, 5f);
+                    float a = Rn(0f, Mathf.PI * 2f), d = Rn(2.8f, 5.4f);
                     float x = hub.x + Mathf.Cos(a) * d, z = hub.y + Mathf.Sin(a) * d;
                     if (near && !InGameView(x, z, true)) continue;
-                    if (!Dry(x, z, 0.7f)) continue;
+                    if (!Dry(x, z, 1.15f)) continue; // loin des façades et des puits
                     var p = new Vector3(x, Ground(x, z), z);
                     LoomaLandscapeKit.Bamboo(mb, p, rng);
                     Occupy(p); n++;
