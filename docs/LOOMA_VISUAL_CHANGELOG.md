@@ -858,3 +858,13 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
 - **21/12, choix d'Elie « villages près du bassin » :** le village se place maintenant dans le champ de la caméra de jeu,
   à moins de 3,5 m de l'eau (bassin ou ruisseau), façades tournées vers la caméra, 6 à 8 maisons groupées autour du
   bâtiment repère ; jamais au premier plan ni dans l'eau. S'il n'y a pas de place, il reste sur le bord du diorama.
+- **23/12, choix d'Elie « villages chinois dans tous les univers » :** toutes les maisons deviennent des maisons de
+  village chinois (soubassement de pierre, bas de mur en brique grise, colonnes et porte rouges, fenêtres à croisillons,
+  toit de tuiles aux coins relevés, lanternes à la porte, parfois un étage), avec un portique paifang devant une pagode à
+  cinq étages. Les couleurs restent celles de l'univers (tuiles bleues et murs blancs à Coral Kingdom et Skyfall, toits
+  enneigés à Frozen Highlands, murs ocre du Guangxi à Wild Jungle, tuiles vert-de-gris à Forgotten Waters, lanternes
+  orangées à Moonlit Lake…). Vie du village : ruelles dallées qui relient les portes au portique, lanternes sur poteaux,
+  bancs le long des ruelles, un ou deux puits, pots de fleurs aux portes, caisses, bosquets de bambous (sauf dans la
+  neige), poules, et canards près de l'eau à Mangrove et Deep Blue. Les maisons réservent leur place avant les arbres
+  (Dimerss et Wild Jungle n'avaient plus qu'une maison visible) et restent un peu en dedans du bord de l'écran.
+  Remplace les anciens types (chalets, phare, temple, moulin…), qui restent dans le code.

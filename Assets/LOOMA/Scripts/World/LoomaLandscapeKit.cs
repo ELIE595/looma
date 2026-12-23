@@ -23,7 +23,9 @@ namespace Looma
         public Color field1, field2;
         public Color lantern = new Color(1f, 0.86f, 0.45f, 0f); // lanternes et lampadaires des ruelles
         public Color path = new Color(0.66f, 0.62f, 0.56f, 0f); // dalles des ruelles
-        public bool bamboo;             // bosquets de bambous dans le village
+        public bool bamboo = true;      // bosquets de bambous dans le village (pas dans la neige)
+        public Color pagoda = new Color(0.70f, 0.20f, 0.16f, 0f); // murs des étages de la pagode
+        public bool ducks;              // canards plutôt que poules au bord de l'eau (villages lacustres)
     }
 
     /// <summary>
@@ -42,7 +44,7 @@ namespace Looma
         {
             var s = new LoomaLandStyle
             {
-                relief = LoomaRelief.Green, town = LoomaTown.Stone,
+                relief = LoomaRelief.Green, town = LoomaTown.Chinese, lantern = C(0.86f, 0.16f, 0.12f),
                 foot = C(0.42f, 0.62f, 0.28f), forest = C(0.22f, 0.45f, 0.23f), rock = C(0.66f, 0.63f, 0.56f),
                 rockDark = C(0.48f, 0.46f, 0.42f), snow = C(0.95f, 0.97f, 1f), top = C(0.36f, 0.56f, 0.26f),
                 wall = C(0.93f, 0.88f, 0.78f), wallShade = C(0.80f, 0.74f, 0.64f), roof = C(0.76f, 0.38f, 0.24f),
@@ -51,79 +53,79 @@ namespace Looma
             };
             switch (universe)
             {
-                case "dimerss": // collines douces de cerisiers, un grand volcan enneigé au fond ; pagode et maisons de thé
-                    s.relief = LoomaRelief.Hills; s.town = LoomaTown.Chinese; s.bamboo = true; s.lantern = C(0.86f, 0.16f, 0.12f);
+                case "dimerss": // collines douces de cerisiers, un grand volcan enneigé au fond ; village chinois blanc et rouge
+                    s.relief = LoomaRelief.Hills; s.town = LoomaTown.Chinese; s.pagoda = C(0.72f, 0.20f, 0.18f);
                     s.foot = C(0.52f, 0.66f, 0.38f); s.forest = C(0.86f, 0.62f, 0.72f); s.top = C(0.46f, 0.62f, 0.36f);
                     s.rock = C(0.56f, 0.52f, 0.54f); s.snowLine = 0.62f; s.treeLine = 0.55f;
-                    s.wall = C(0.95f, 0.92f, 0.86f); s.wallShade = C(0.70f, 0.24f, 0.20f); s.roof = C(0.26f, 0.27f, 0.32f);
+                    s.wall = C(0.95f, 0.92f, 0.86f); s.wallShade = C(0.82f, 0.78f, 0.72f); s.roof = C(0.26f, 0.27f, 0.32f);
                     s.roofShade = C(0.18f, 0.19f, 0.23f); s.trim = C(0.72f, 0.20f, 0.16f); s.window = C(0.98f, 0.92f, 0.78f);
                     s.field1 = C(0.36f, 0.58f, 0.30f); s.field2 = C(0.48f, 0.68f, 0.34f); // terrasses de thé
                     break;
-                case "wild_jungle": // pitons calcaires couverts de forêt ; cases sur pilotis au toit de palmes
-                    s.relief = LoomaRelief.Karst; s.town = LoomaTown.Chinese; s.snowLine = 2f; s.bamboo = true; s.lantern = C(0.86f, 0.16f, 0.12f);
+                case "wild_jungle": // pitons calcaires couverts de forêt ; village du Guangxi, murs ocre, rizières
+                    s.relief = LoomaRelief.Karst; s.town = LoomaTown.Chinese; s.snowLine = 2f; s.pagoda = C(0.62f, 0.30f, 0.18f);
                     s.foot = C(0.26f, 0.50f, 0.22f); s.forest = C(0.12f, 0.36f, 0.16f); s.top = C(0.20f, 0.46f, 0.20f);
                     s.rock = C(0.70f, 0.68f, 0.58f); s.rockDark = C(0.50f, 0.50f, 0.42f); s.treeLine = 0.3f;
                     s.wall = C(0.86f, 0.70f, 0.48f); s.wallShade = C(0.70f, 0.54f, 0.36f); s.roof = C(0.30f, 0.30f, 0.32f);
                     s.roofShade = C(0.22f, 0.22f, 0.24f); s.trim = C(0.46f, 0.30f, 0.18f); s.window = C(0.24f, 0.16f, 0.10f);
                     s.fields = true; s.field1 = C(0.44f, 0.66f, 0.24f); s.field2 = C(0.62f, 0.74f, 0.30f); // rizières
                     break;
-                case "coral_kingdom": // île volcanique verte ; maisons blanches à coupoles bleues
-                    s.relief = LoomaRelief.Volcano; s.town = LoomaTown.Seaside; s.snowLine = 2f;
+                case "coral_kingdom": // île volcanique verte ; village chinois du bord de mer, murs blancs et tuiles bleues
+                    s.relief = LoomaRelief.Volcano; s.town = LoomaTown.Chinese; s.snowLine = 2f; s.pagoda = C(0.94f, 0.92f, 0.88f);
                     s.foot = C(0.86f, 0.78f, 0.58f); s.forest = C(0.24f, 0.52f, 0.26f); s.top = C(0.30f, 0.56f, 0.28f);
                     s.rock = C(0.42f, 0.36f, 0.34f); s.rockDark = C(0.28f, 0.24f, 0.24f); s.treeLine = 0.62f;
                     s.wall = C(0.97f, 0.96f, 0.93f); s.wallShade = C(0.84f, 0.84f, 0.82f); s.roof = C(0.22f, 0.48f, 0.78f);
                     s.roofShade = C(0.16f, 0.36f, 0.62f); s.trim = C(0.22f, 0.48f, 0.78f); s.window = C(0.20f, 0.40f, 0.66f);
                     s.fields = false;
                     break;
-                case "frozen_highlands": // sommets crénelés et enneigés ; chalets de bois
-                    s.relief = LoomaRelief.Alpine; s.town = LoomaTown.Chalet; s.conifers = true;
+                case "frozen_highlands": // sommets crénelés et enneigés ; village chinois de montagne, bois sombre et toits enneigés
+                    s.relief = LoomaRelief.Alpine; s.town = LoomaTown.Chinese; s.conifers = true; s.bamboo = false; s.pagoda = C(0.56f, 0.22f, 0.18f);
                     s.foot = C(0.50f, 0.58f, 0.44f); s.forest = C(0.12f, 0.30f, 0.24f); s.rock = C(0.50f, 0.52f, 0.56f);
                     s.rockDark = C(0.34f, 0.36f, 0.42f); s.snowLine = 0.42f; s.treeLine = 0.34f;
                     s.wall = C(0.56f, 0.38f, 0.24f); s.wallShade = C(0.44f, 0.29f, 0.18f); s.roof = C(0.94f, 0.96f, 1f);
                     s.roofShade = C(0.36f, 0.28f, 0.24f); s.trim = C(0.92f, 0.90f, 0.86f); s.window = C(0.98f, 0.86f, 0.50f);
                     s.fields = false;
                     break;
-                case "mangrove_world": // basses collines boisées ; maisons sur pilotis
-                    s.relief = LoomaRelief.Lowland; s.town = LoomaTown.Stilts; s.snowLine = 2f;
+                case "mangrove_world": // basses collines boisées ; village chinois lacustre, bois et canards
+                    s.relief = LoomaRelief.Lowland; s.town = LoomaTown.Chinese; s.snowLine = 2f; s.ducks = true; s.pagoda = C(0.52f, 0.36f, 0.22f);
                     s.foot = C(0.44f, 0.56f, 0.32f); s.forest = C(0.18f, 0.40f, 0.22f); s.top = C(0.30f, 0.50f, 0.26f);
                     s.wall = C(0.62f, 0.48f, 0.34f); s.wallShade = C(0.48f, 0.36f, 0.24f); s.roof = C(0.72f, 0.60f, 0.36f);
                     s.roofShade = C(0.56f, 0.46f, 0.26f); s.trim = C(0.36f, 0.26f, 0.18f); s.window = C(0.22f, 0.16f, 0.12f);
                     s.fields = false;
                     break;
-                case "amberfen": // collines dorées ; chaumières et moulin
-                    s.relief = LoomaRelief.Golden; s.town = LoomaTown.Thatch; s.snowLine = 2f;
+                case "amberfen": // collines dorées ; village chinois aux murs crème, champs dorés
+                    s.relief = LoomaRelief.Golden; s.town = LoomaTown.Chinese; s.snowLine = 2f; s.pagoda = C(0.78f, 0.36f, 0.18f);
                     s.foot = C(0.74f, 0.64f, 0.34f); s.forest = C(0.52f, 0.46f, 0.20f); s.top = C(0.82f, 0.68f, 0.34f);
                     s.rock = C(0.62f, 0.52f, 0.38f);
                     s.wall = C(0.90f, 0.84f, 0.70f); s.wallShade = C(0.76f, 0.68f, 0.54f); s.roof = C(0.80f, 0.62f, 0.32f);
                     s.roofShade = C(0.64f, 0.48f, 0.24f); s.trim = C(0.40f, 0.28f, 0.18f); s.window = C(0.98f, 0.80f, 0.40f);
                     s.field1 = C(0.90f, 0.74f, 0.30f); s.field2 = C(0.62f, 0.62f, 0.26f);
                     break;
-                case "moonlit_lake": // montagnes bleu nuit aux sommets d'argent ; maisons aux fenêtres allumées
-                    s.relief = LoomaRelief.Night; s.town = LoomaTown.Lantern; s.conifers = true;
+                case "moonlit_lake": // montagnes bleu nuit aux sommets d'argent ; village chinois aux lanternes allumées
+                    s.relief = LoomaRelief.Night; s.town = LoomaTown.Chinese; s.conifers = true; s.lantern = C(1f, 0.46f, 0.20f); s.pagoda = C(0.42f, 0.32f, 0.48f);
                     s.foot = C(0.28f, 0.34f, 0.36f); s.forest = C(0.12f, 0.20f, 0.24f); s.rock = C(0.34f, 0.32f, 0.44f);
                     s.rockDark = C(0.22f, 0.20f, 0.30f); s.snow = C(0.86f, 0.90f, 1f); s.snowLine = 0.68f; s.treeLine = 0.45f;
                     s.wall = C(0.62f, 0.58f, 0.66f); s.wallShade = C(0.46f, 0.42f, 0.52f); s.roof = C(0.30f, 0.30f, 0.44f);
                     s.roofShade = C(0.22f, 0.22f, 0.34f); s.trim = C(0.30f, 0.24f, 0.22f); s.window = C(1f, 0.82f, 0.36f);
                     s.fields = false;
                     break;
-                case "deep_blue": // îlots rocheux du large ; cabanes de pêcheurs et phare
-                    s.relief = LoomaRelief.Islets; s.town = LoomaTown.Fisher; s.snowLine = 2f;
+                case "deep_blue": // îlots rocheux du large ; village chinois de pêcheurs, murs blancs et bleus
+                    s.relief = LoomaRelief.Islets; s.town = LoomaTown.Chinese; s.snowLine = 2f; s.ducks = true; s.pagoda = C(0.88f, 0.86f, 0.80f);
                     s.foot = C(0.84f, 0.78f, 0.62f); s.forest = C(0.34f, 0.50f, 0.30f); s.top = C(0.38f, 0.54f, 0.30f);
                     s.rock = C(0.46f, 0.48f, 0.50f); s.rockDark = C(0.30f, 0.32f, 0.36f); s.treeLine = 0.3f;
-                    s.wall = C(0.90f, 0.88f, 0.82f); s.wallShade = C(0.30f, 0.50f, 0.66f); s.roof = C(0.70f, 0.26f, 0.22f);
+                    s.wall = C(0.90f, 0.88f, 0.82f); s.wallShade = C(0.76f, 0.76f, 0.74f); s.roof = C(0.70f, 0.26f, 0.22f);
                     s.roofShade = C(0.54f, 0.20f, 0.16f); s.trim = C(0.26f, 0.44f, 0.60f); s.window = C(0.20f, 0.36f, 0.52f);
                     s.fields = false;
                     break;
-                case "forgotten_waters": // plateaux de grès en strates ; cité antique (temple à coupole de cuivre, colonnes)
-                    s.relief = LoomaRelief.Mesa; s.town = LoomaTown.Ancient; s.snowLine = 2f;
+                case "forgotten_waters": // plateaux de grès en strates ; village chinois de grès, tuiles vernissées vert-de-gris
+                    s.relief = LoomaRelief.Mesa; s.town = LoomaTown.Chinese; s.snowLine = 2f; s.pagoda = C(0.72f, 0.56f, 0.40f);
                     s.foot = C(0.56f, 0.62f, 0.40f); s.forest = C(0.30f, 0.46f, 0.28f); s.top = C(0.46f, 0.58f, 0.32f);
                     s.rock = C(0.80f, 0.66f, 0.50f); s.rockDark = C(0.62f, 0.48f, 0.36f); s.treeLine = 0.25f;
                     s.wall = C(0.88f, 0.82f, 0.70f); s.wallShade = C(0.74f, 0.68f, 0.56f); s.roof = C(0.34f, 0.62f, 0.58f);
                     s.roofShade = C(0.24f, 0.48f, 0.46f); s.trim = C(0.62f, 0.56f, 0.46f); s.window = C(0.26f, 0.22f, 0.20f);
                     s.fields = false;
                     break;
-                case "skyfall_springs": // aiguilles rocheuses vertigineuses ; tours et maisons perchées
-                    s.relief = LoomaRelief.Spires; s.town = LoomaTown.Sky;
+                case "skyfall_springs": // aiguilles rocheuses vertigineuses ; village chinois blanc aux tuiles bleues
+                    s.relief = LoomaRelief.Spires; s.town = LoomaTown.Chinese; s.pagoda = C(0.94f, 0.92f, 0.88f);
                     s.foot = C(0.46f, 0.64f, 0.38f); s.forest = C(0.22f, 0.44f, 0.26f); s.top = C(0.42f, 0.66f, 0.34f);
                     s.rock = C(0.66f, 0.64f, 0.66f); s.rockDark = C(0.48f, 0.46f, 0.52f); s.treeLine = 0.25f; s.snowLine = 2f;
                     s.wall = C(0.94f, 0.92f, 0.88f); s.wallShade = C(0.78f, 0.78f, 0.80f); s.roof = C(0.30f, 0.46f, 0.74f);
@@ -789,7 +791,7 @@ namespace Looma
                     for (int i = 0; i < 5; i++)
                     {
                         float fh = size * (i == 0 ? 0.5f : 0.36f);
-                        Box(b, p + Vector3.up * y, new Vector3(w * 0.72f, fh, w * 0.72f), q, st.wallShade, st.wallShade * 0.85f);
+                        Box(b, p + Vector3.up * y, new Vector3(w * 0.72f, fh, w * 0.72f), q, st.pagoda, st.pagoda * 0.85f);
                         y += fh;
                         Hip(b, p + Vector3.up * y, w * 1.25f, w * 1.25f, size * 0.22f, 0f, q, st.roof, st.roofShade, size * 0.06f);
                         y += size * 0.1f;

@@ -25,6 +25,8 @@ namespace Looma
         float _townSide = 1f;          // bord du diorama si le village ne trouve pas de place près de l'eau
         bool _townNear, _townLandmark; // village près de l'eau ; place du bâtiment repère réservée
         Vector2 _townCenter;
+        float _townYaw;                // orientation du bâtiment repère (le portique est devant)
+        readonly List<Vector3> _townPlots = new List<Vector3>(); // maisons réservées avant les arbres : x, z, taille
 
         /// <summary>Relief des montagnes ajouté au sol en (x, z), 0 sans paysage.</summary>
         float LandRelief(float x, float z)
@@ -91,8 +93,9 @@ namespace Looma
             Vector2 fwd = new Vector2(Mathf.Sin(yaw), Mathf.Cos(yaw)), right = new Vector2(fwd.y, -fwd.x);
             Vector2 d = new Vector2(x - ct.x, z - ct.z);
             float depth = Vector2.Dot(d, fwd), lateral = Mathf.Abs(Vector2.Dot(d, right));
-            // étroit : bâtiment repère près de l'axe ; large : maisons, champs, arbres (≈ 4,5 m de demi-largeur visible au bassin)
-            return wide ? depth > 0.6f && depth < 9f && lateral < 4.2f + depth * 0.3f && !InFrontView(x, z)
+            // étroit : bâtiment repère près de l'axe ; large : maisons, champs, arbres (un peu en dedans des ≈ 4,5 m visibles au
+            // bassin, pour qu'aucune maison ne soit coupée par le bord de l'écran)
+            return wide ? depth > 0.6f && depth < 9f && lateral < 3.6f + depth * 0.25f && !InFrontView(x, z)
                         : depth > 1.2f && depth < 8.5f && lateral < 2.6f + depth * 0.22f && !InFrontView(x, z);
         }
 
@@ -129,6 +132,28 @@ namespace Looma
                 {
                     float a = k / 6f * Mathf.PI * 2f;
                     _occupied.Add(_townCenter + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 1.1f);
+                }
+            }
+            _townPlots.Clear();
+            if (!_townNear) return;
+
+            // Les maisons aussi réservent leur place avant les arbres : sans ça, sur les collines de Dimerss ou dans la
+            // jungle, les arbres du niveau prenaient presque tout et il ne restait qu'une maison visible.
+            _townYaw = LoomaLayout.Current.camYaw + Rn(-20f, 20f);
+            int want = LoomaWebProfile.Light ? 6 : 9;
+            for (int tries = 0; tries < 1200 && _townPlots.Count < want; tries++)
+            {
+                float a = Rn(0f, Mathf.PI * 2f), d = Rn(1.4f, tries < 600 ? 3.8f : 4.8f);
+                float x = _townCenter.x + Mathf.Cos(a) * d, z = _townCenter.y + Mathf.Sin(a) * d;
+                float size = Rn(0.72f, 0.98f);
+                if (!InGameView(x, z, true)) continue;
+                if (!TownSpotOk(x, z, 1.2f * size + 0.15f, 0.5f * size)) continue;
+                _townPlots.Add(new Vector3(x, z, size));
+                _occupied.Add(new Vector2(x, z));
+                for (int k = 0; k < 4; k++) // les arbres restent à distance du toit
+                {
+                    float b = k * Mathf.PI * 0.5f + 0.785f;
+                    _occupied.Add(new Vector2(x + Mathf.Cos(b) * 0.55f * size, z + Mathf.Sin(b) * 0.55f * size));
                 }
             }
         }
@@ -215,7 +240,8 @@ namespace Looma
             if (_townLandmark)
             {
                 float x = center.x, z = center.y;
-                float yaw = FaceYaw(x, z), size = 1.0f;
+                float yaw = near ? _townYaw : FaceYaw(x, z), size = 1.0f;
+                _townYaw = yaw;
                 var p = new Vector3(x, Top(x, z, 1.6f, 1.6f, yaw), z);
                 Plinth(p, 1.5f, 1.5f, yaw);
                 LoomaLandscapeKit.Landmark(mb, p, yaw, size, st);
@@ -223,21 +249,36 @@ namespace Looma
                 landmark = true;
             }
 
-            // 2. Maisons : une ville serrée le long du bord, en deux rangées.
-            int want = near ? (LoomaWebProfile.Light ? 6 : 8) : (LoomaWebProfile.Light ? 8 : 11), houses = 0;
-            for (int tries = 0; tries < 700 && houses < want; tries++)
+            // 2. Maisons : près de l'eau, aux places réservées avant les arbres ; sinon une ville serrée le long du bord.
+            var doors = new List<Vector3>();
+            int houses = 0;
+            void PutHouse(float x, float z, float size)
             {
-                var (x, z) = Spot(0.9f, 3.4f, -half + 1.2f, 4.5f, 4.6f);
-                float size = Rn(0.75f, 1.05f);
-                if (near && !InGameView(x, z, true)) continue; // le premier plan reste dégagé
-                if (!TownSpotOk(x, z, 1.35f * size + 0.2f, 0.55f * size)) continue;
                 float yaw = FaceYaw(x, z);
                 var p = new Vector3(x, Top(x, z, size, size, yaw), z);
                 Plinth(p, size, size * 0.9f, yaw);
                 LoomaLandscapeKit.House(mb, p, yaw, size, st, houses, rng);
+                float depth = size * (0.72f + 0.12f * (houses % 3));
+                Vector3 door = p + Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, 0f, -(depth * 0.5f + 0.32f));
+                door.y = Ground(door.x, door.z);
+                doors.Add(door);
                 Occupy(p);
                 houses++;
             }
+            if (near)
+                foreach (var plot in _townPlots) PutHouse(plot.x, plot.y, plot.z);
+            int want = near ? (LoomaWebProfile.Light ? 6 : 9) : (LoomaWebProfile.Light ? 8 : 11);
+            for (int tries = 0; tries < 700 && houses < want; tries++)
+            {
+                var (x, z) = Spot(0.9f, 3.4f, -half + 1.2f, 4.5f, 4.6f);
+                float size = Rn(0.72f, 1.0f);
+                if (near && !InGameView(x, z, true)) continue; // le premier plan reste dégagé
+                if (!TownSpotOk(x, z, 1.2f * size + 0.15f, 0.5f * size)) continue;
+                PutHouse(x, z, size);
+            }
+
+            // 2b. Vie du village (demande d'Elie, 21/12 : « plusieurs ruelles, des petits bancs, des puits, et d'autres trucs »).
+            BuildTownLife(mb, rng, st, near, center, doors, landmark);
 
             // 3. Champs, vergers ou terrasses autour (côté intérieur de la ville).
             if (st.fields)
@@ -272,7 +313,7 @@ namespace Looma
                 if (near && !InGameView(x, z, true)) continue;
                 if (!TownSpotOk(x, z, 0.8f, 0.3f)) continue;
                 var p = new Vector3(x, Ground(x, z), z);
-                Color leaf = st.town == LoomaTown.Pagoda ? new Color(0.92f, 0.66f, 0.76f) : Color.Lerp(LoomaPalette.Emerald, LoomaPalette.MossLight, Rn(0f, 0.6f));
+                Color leaf = LoomaLayout.Current.universe == "dimerss" ? new Color(0.92f, 0.66f, 0.76f) : Color.Lerp(LoomaPalette.Emerald, LoomaPalette.MossLight, Rn(0f, 0.6f));
                 float h = Rn(0.7f, 1.2f);
                 LoomaLandscapeKit.Cylinder(mb, p - Vector3.up * 0.05f, 0.05f, h * 0.6f, 5, LoomaPalette.Bark, LoomaPalette.Bark);
                 if (st.conifers) LoomaLandscapeKit.Cone(mb, p + Vector3.up * h * 0.3f, h * 0.32f, h * 1.1f, 7, LoomaPalette.EmeraldDeep, LoomaPalette.EmeraldDeep);
@@ -280,6 +321,141 @@ namespace Looma
                 Occupy(p); i++;
             }
             Debug.Log($"[LOOMA] Village ({(near ? $"près de l'eau, {center.x:F1} ; {center.y:F1}" : side > 0 ? "bord droit" : "bord gauche")}) : {houses} maisons, repère {(landmark ? "oui" : "non")}.");
+        }
+
+        /// <summary>
+        /// Ruelles dallées entre les portes et le portique, bancs le long des ruelles, puits, lanternes sur poteaux,
+        /// bambous, pots de fleurs aux portes, poules (ou canards près de l'eau) et caisses. Tout reste sur la terre
+        /// ferme, hors de l'eau, du sentier et des places déjà prises.
+        /// </summary>
+        void BuildTownLife(MeshBuilder mb, System.Random rng, LoomaLandStyle st, bool near, Vector2 center, List<Vector3> doors, bool landmark)
+        {
+            if (doors.Count == 0) return;
+            float Rn(float a, float b) => a + (float)rng.NextDouble() * (b - a);
+            float Ground(float x, float z) => LoomaTerrainShape.Height(x, z);
+            bool Wet(float x, float z) => LoomaTerrainShape.Height(x, z) < 0.25f || NearWater(x, z, 0.2f);
+            bool Dry(float x, float z, float spacing) => LoomaTerrainShape.InsideIsland(x, z, 0.4f) && !Wet(x, z)
+                && !NearWater(x, z, 0.45f) && TrailMask(x, z) < 0.1f && !FallView(x, z) && LandRelief(x, z) < 0.05f && Free(x, z, spacing);
+            bool light = LoomaWebProfile.Light;
+
+            // Ruelles : le portique (ou la première porte) est la place du village ; chaque porte rejoint le point déjà
+            // relié le plus proche, ce qui dessine un petit réseau de ruelles plutôt qu'une étoile.
+            var q = Quaternion.Euler(0f, _townYaw, 0f);
+            Vector3 square = landmark && near ? new Vector3(center.x, 0f, center.y) + q * new Vector3(0f, 0f, -1.9f) : doors[0];
+            square.y = Ground(square.x, square.z);
+            var nodes = new List<Vector3> { square };
+            var alleys = new List<(Vector3 a, Vector3 c)>();
+            if (landmark && near) // l'allée du portique jusqu'au pied de la pagode
+            {
+                Vector3 foot = new Vector3(center.x, 0f, center.y) + q * new Vector3(0f, 0f, -0.85f);
+                alleys.Add((square, foot));
+            }
+            var order = new List<Vector3>(doors);
+            order.Sort((u, v) => (u - square).sqrMagnitude.CompareTo((v - square).sqrMagnitude));
+            foreach (var door in order)
+            {
+                Vector3 best = nodes[0];
+                foreach (var n in nodes) if ((n - door).sqrMagnitude < (best - door).sqrMagnitude) best = n;
+                if ((best - door).sqrMagnitude > 0.04f && (best - door).sqrMagnitude < 36f) alleys.Add((door, best));
+                nodes.Add(door);
+            }
+            foreach (var (a, c) in alleys)
+                LoomaLandscapeKit.Path(mb, a, c, 0.36f, st.path, Ground, Wet, rng.Next(1000));
+
+            // Lanternes sur poteaux le long des ruelles, bancs au bord des plus longues.
+            int lanterns = 0, benches = 0, maxLanterns = light ? 5 : 9, maxBenches = light ? 2 : 4;
+            foreach (var (a, c) in alleys)
+            {
+                Vector3 dir = c - a; dir.y = 0f;
+                float len = dir.magnitude;
+                if (len < 0.8f) continue;
+                dir /= len;
+                Vector3 side = new Vector3(dir.z, 0f, -dir.x);
+                for (float t = 0.6f; t < len - 0.3f && lanterns < maxLanterns; t += 1.7f)
+                {
+                    Vector3 p = a + dir * t + side * (lanterns % 2 == 0 ? 0.32f : -0.32f);
+                    if (!Dry(p.x, p.z, 0.4f)) continue;
+                    p.y = Ground(p.x, p.z);
+                    LoomaLandscapeKit.LanternPost(mb, p, st);
+                    Occupy(p); lanterns++;
+                }
+                if (len > 1.4f && benches < maxBenches)
+                {
+                    float sgn = rng.Next(2) == 0 ? 1f : -1f;
+                    Vector3 p = a + dir * (len * 0.5f) + side * (0.42f * sgn);
+                    if (Dry(p.x, p.z, 0.45f))
+                    {
+                        p.y = Ground(p.x, p.z);
+                        // le banc regarde la ruelle (son dossier est vers l'extérieur)
+                        float yaw = Mathf.Atan2(side.x * sgn, side.z * sgn) * Mathf.Rad2Deg;
+                        LoomaLandscapeKit.Bench(mb, p, yaw);
+                        Occupy(p); benches++;
+                    }
+                }
+            }
+
+            // Puits sur la place, un second plus loin dans les grands villages.
+            Vector2 hub = new Vector2(square.x, square.z);
+            Vector2 firstWell = hub;
+            int wells = 0, maxWells = light || doors.Count < 5 ? 1 : 2;
+            for (int tries = 0; tries < 160 && wells < maxWells; tries++)
+            {
+                float a = Rn(0f, Mathf.PI * 2f), d = wells == 0 ? Rn(0.6f, 1.8f) : Rn(1.8f, 3.6f);
+                float x = hub.x + Mathf.Cos(a) * d, z = hub.y + Mathf.Sin(a) * d;
+                if (near && !InGameView(x, z, true)) continue;
+                if (!Dry(x, z, 0.75f)) continue;
+                if (wells == 1 && (new Vector2(x, z) - firstWell).sqrMagnitude < 2.4f * 2.4f) continue; // deux puits bien séparés
+                var p = new Vector3(x, Ground(x, z), z);
+                firstWell = new Vector2(x, z);
+                LoomaLandscapeKit.Well(mb, p, _townYaw + Rn(-30f, 30f), st);
+                Occupy(p); wells++;
+            }
+
+            // Pots de fleurs aux portes, caisses contre quelques maisons.
+            Color[] flowers = { new Color(0.92f, 0.28f, 0.30f, 0f), new Color(0.98f, 0.80f, 0.30f, 0f), new Color(0.92f, 0.56f, 0.72f, 0f), new Color(0.96f, 0.95f, 0.92f, 0f) };
+            int crates = 0;
+            for (int i = 0; i < doors.Count; i++)
+            {
+                Vector3 door = doors[i];
+                for (int k = -1; k <= 1; k += 2)
+                {
+                    if (rng.NextDouble() < 0.35) continue;
+                    Vector3 p = door + new Vector3(Rn(-0.1f, 0.1f), 0f, Rn(-0.1f, 0.1f)) + Quaternion.Euler(0f, _townYaw, 0f) * new Vector3(k * 0.3f, 0f, 0f);
+                    if (Wet(p.x, p.z) || !Free(p.x, p.z, 0.2f)) continue;
+                    p.y = Ground(p.x, p.z);
+                    LoomaLandscapeKit.FlowerPot(mb, p, flowers[rng.Next(flowers.Length)]);
+                }
+                if (crates < (light ? 1 : 3) && i % 3 == 1)
+                {
+                    Vector3 p = door + Quaternion.Euler(0f, _townYaw, 0f) * new Vector3(0.55f, 0f, 0.15f);
+                    if (Dry(p.x, p.z, 0.3f)) { p.y = Ground(p.x, p.z); LoomaLandscapeKit.Crates(mb, p, _townYaw + Rn(-20f, 20f)); Occupy(p); crates++; }
+                }
+            }
+
+            // Bosquets de bambous en lisière du village.
+            if (st.bamboo)
+                for (int n = 0, tries = 0; n < (light ? 2 : 4) && tries < 140; tries++)
+                {
+                    float a = Rn(0f, Mathf.PI * 2f), d = Rn(2.4f, 5f);
+                    float x = hub.x + Mathf.Cos(a) * d, z = hub.y + Mathf.Sin(a) * d;
+                    if (near && !InGameView(x, z, true)) continue;
+                    if (!Dry(x, z, 0.7f)) continue;
+                    var p = new Vector3(x, Ground(x, z), z);
+                    LoomaLandscapeKit.Bamboo(mb, p, rng);
+                    Occupy(p); n++;
+                }
+
+            // Poules qui picorent dans les ruelles, canards au bord de l'eau dans les villages lacustres.
+            for (int n = 0, tries = 0; n < (light ? 3 : 6) && tries < 120; tries++)
+            {
+                Vector3 door = doors[rng.Next(doors.Count)];
+                float x = door.x + Rn(-1.2f, 1.2f), z = door.z + Rn(-1.2f, 1.2f);
+                if (!LoomaTerrainShape.InsideIsland(x, z, 0.4f) || Wet(x, z) || !Free(x, z, 0.22f)) continue;
+                bool duck = st.ducks && NearWater(x, z, 1.6f);
+                var p = new Vector3(x, Ground(x, z), z);
+                LoomaLandscapeKit.Hen(mb, p, Rn(0f, 360f), duck, rng);
+                n++;
+            }
         }
     }
 }
