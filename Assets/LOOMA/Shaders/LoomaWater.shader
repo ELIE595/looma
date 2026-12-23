@@ -9,6 +9,8 @@ Shader "LOOMA/Water"
         _DeepColor ("Deep (alpha = opacité)", Color) = (0.04, 0.46, 0.50, 0.80)
         _SkyColor ("Sky Reflection", Color) = (0.78, 0.94, 1.0, 1)
         _FoamColor ("Foam", Color) = (0.95, 1.0, 0.97, 1)
+        _HorizonColor ("Reflet de l'horizon (vue immersive)", Color) = (1, 0.86, 0.78, 1)
+        _Mirror ("Miroir (0 = vue de jeu, 1 = vue immersive)", Range(0,1)) = 0
         _SpecPower ("Specular Power", Float) = 220
         _DetailScale ("Detail Scale", Float) = 2.2
         _DetailStrength ("Detail Strength", Float) = 0.12
@@ -42,6 +44,8 @@ Shader "LOOMA/Water"
                 half4 _DeepColor;
                 half4 _SkyColor;
                 half4 _FoamColor;
+                half4 _HorizonColor;
+                half _Mirror;
                 float _SpecPower;
                 float _DetailScale;
                 float _DetailStrength;
@@ -114,6 +118,21 @@ Shader "LOOMA/Water"
                 col *= lerp(0.72, 1.0, shadow);
                 col = lerp(col, _SkyColor.rgb, fres * 0.6);
                 col += min(spec + glint, 0.6) * L.color;
+                half mirror = 0.0;
+                if (_Mirror > 0.0)
+                {
+                    // caméra basse : l'eau renvoie le ciel (horizon doré, puis bleu) et une traînée de soleil
+                    float3 nm = normalize(float3(n.x * 0.35, n.y, n.z * 0.35));
+                    float3 R = reflect(-V, nm);
+                    half up = saturate(R.y);
+                    half3 sky = lerp(_HorizonColor.rgb, _SkyColor.rgb, smoothstep(0.08, 0.55, up));
+                    half3 flatR = normalize(float3(R.x, 0.0, R.z));
+                    half3 flatL = normalize(float3(L.direction.x, 0.0, L.direction.z));
+                    half path = pow(saturate(dot(flatR, flatL)), 40.0);
+                    sky += L.color * path * 0.35;
+                    mirror = _Mirror * saturate(0.12 + 1.25 * pow(1.0 - saturate(dot(nm, V)), 2.2)) * lerp(0.65, 1.0, shadow);
+                    col = lerp(col, sky, mirror);
+                }
 
                 // Écume : bord de la rive + crêtes des vagues
                 // Écume en dentelle : une bande fine contre la rive, découpée par un motif qui bouge doucement
@@ -124,7 +143,7 @@ Shader "LOOMA/Water"
                 half foam = saturate(shoreFoam + crest);
                 col = lerp(col, _FoamColor.rgb, foam * 0.75);
 
-                half alpha = saturate(baseCol.a + fres * 0.35 + foam * 0.55 + (spec + glint) * 0.3);
+                half alpha = saturate(baseCol.a + fres * 0.35 + foam * 0.55 + (spec + glint) * 0.3 + mirror * 0.8);
                 // bord de l'eau fondu : la ligne d'eau n'est plus un trait net
                 alpha *= 1.0 - smoothstep(0.75, 1.0, shore) * 0.7;
                 // l'eau ne dépasse jamais le seuil de lueur (pas de halo blanc avec le bloom)

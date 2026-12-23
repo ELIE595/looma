@@ -31,7 +31,9 @@ namespace Looma.EditorTools
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var level = new GameObject("LOOMA_Level").AddComponent<LoomaLevel>();
             EditorJsonUtility.FromJsonOverwrite(json, level);
+            var build = System.Diagnostics.Stopwatch.StartNew();
             typeof(LoomaLevel).GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(level, null);
+            Debug.Log($"[LOOMA] Construction du niveau avec la vue immersive : {build.ElapsedMilliseconds} ms.");
             Shader.SetGlobalVector("_LoomaWind", new Vector4(0.8f, 0.6f, 1.4f, 0.1f)); // LoomaWind ne tourne pas hors Play
 
             var cam = Camera.main;

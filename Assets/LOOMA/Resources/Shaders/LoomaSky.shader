@@ -57,7 +57,7 @@ Shader "LOOMA/Sky"
                 col = lerp(col, _ZenithColor.rgb, smoothstep(0.12, 0.75, h));
 
                 float s = saturate(dot(d, normalize(_SunDir.xyz)));
-                col += _SunColor.rgb * (pow(s, 6.0) * 0.16 + pow(s, 48.0) * 0.35);
+                col += _SunColor.rgb * (pow(s, 5.0) * 0.30 + pow(s, 40.0) * 0.40);
 
                 // nuages : deux couches étirées dans le sens du vent, éclairées du côté du soleil
                 float2 uv = d.xz / (h + 0.16);
@@ -68,7 +68,8 @@ Shader "LOOMA/Sky"
                 half cloud = smoothstep(0.50, 0.80, n) * smoothstep(0.03, 0.20, h) * 0.75;
                 col = lerp(col, _CloudColor.rgb + _SunColor.rgb * pow(s, 4.0) * 0.35, cloud);
 
-                col += _SunColor.rgb * smoothstep(0.9990, 0.9996, s) * 2.0 * (1.0 - cloud);
+                col += _SunColor.rgb * pow(s, 400.0) * 0.9;
+                col = lerp(col, half3(1.9, 1.55, 1.10), smoothstep(0.99925, 0.99965, s) * (1.0 - cloud * 0.6));
                 return half4(lerp(_FlatColor.rgb, col, _Fade), 1.0);
             }
             ENDHLSL

@@ -90,6 +90,28 @@ namespace Looma
         public float immersiveFogStart = 16f, immersiveFogEnd = 210f;
         public float immersiveSeconds = 2.2f;
         float _immersion, _lookPitch;
+        /// <summary>Pieds des arbres du niveau : la vue immersive s'avance pour ne pas avoir un feuillage dans l'objectif.</summary>
+        public System.Collections.Generic.List<Vector3> Obstacles;
+        float _immersiveDist = -1f;
+
+        /// <summary>Recul libre le plus long, au plus égal à celui demandé.</summary>
+        float ClearDistance(Vector3 aim, Vector3 back, float wanted)
+        {
+            if (Obstacles == null) return wanted;
+            for (float d = wanted; d > 4.5f; d -= 0.5f)
+            {
+                Vector3 q = aim + back * d;
+                bool free = true;
+                foreach (var o in Obstacles)
+                {
+                    float ox = o.x - q.x, oz = o.z - q.z;
+                    if (ox * ox + oz * oz < 3.4f * 3.4f) { free = false; break; }
+                }
+                if (free) return d;
+            }
+            return 4.5f;
+        }
+
 
         /// <summary>Regarder autour de soi en vue immersive (glisser un doigt) : degrés horizontaux et verticaux.</summary>
         public void Look(float yawDeg, float pitchDeg, float dt)
@@ -443,7 +465,10 @@ namespace Looma
             Vector3 aim = _targetSmooth; aim.y = LoomaTerrainShape.WaterLevel + 1.5f;
             Quaternion r = Quaternion.Euler(p, y, 0f);
             // seul le recul horizontal compte : regarder en l'air ou en bas ne fait ni monter ni descendre la caméra
-            Vector3 q = aim - Quaternion.Euler(0f, y, 0f) * Vector3.forward * d;
+            Vector3 back = Quaternion.Euler(0f, y, 0f) * Vector3.back;
+            float clear = ClearDistance(aim, back, d);
+            _immersiveDist = _immersiveDist < 0f || !Application.isPlaying ? clear : Mathf.Lerp(_immersiveDist, clear, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 3f));
+            Vector3 q = aim + back * _immersiveDist;
             float ground = GroundHeight != null ? GroundHeight(q.x, q.z) : LoomaTerrainShape.Height(q.x, q.z);
             q.y = Mathf.Max(ground, LoomaTerrainShape.WaterLevel) + 2.5f + Mathf.Sin(t * 0.6f) * 0.03f;
             pos = Vector3.Lerp(pos, q, im);

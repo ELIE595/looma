@@ -92,9 +92,9 @@ Shader "LOOMA/WindGrass"
                 half3 V = normalize(i.positionWS - _WorldSpaceCameraPos);
                 // brins à contre-jour : la lumière traverse les pointes
                 half through = pow(saturate(dot(V, L.direction)), 3.0) * i.data.x;
-                half3 albedo = lerp(i.color.rgb, i.color.rgb * _GustColor.rgb * 1.55, i.color.a * 0.7);
+                half3 albedo = lerp(i.color.rgb, i.color.rgb * _GustColor.rgb * 1.35, i.color.a * 0.6);
                 half3 amb = lerp(_LoomaGroundAmbient.rgb, _LoomaSkyAmbient.rgb, 0.4 + 0.6 * i.data.x);
-                half3 col = albedo * (L.color * lerp(0.25, 1.0, shadow) * (0.30 + 0.45 * i.data.x + through * 1.1) + amb * (0.45 + 0.55 * i.data.x));
+                half3 col = albedo * (L.color * lerp(0.25, 1.0, shadow) * (0.30 + 0.45 * i.data.x + through * 0.7) + amb * (0.45 + 0.55 * i.data.x));
                 return half4(MixFog(col, i.data.y), 1.0);
             }
             ENDHLSL

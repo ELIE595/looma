@@ -848,3 +848,8 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
   `Editor/LoomaImmersionCapture.cs` (nouveaux) ; `Camera/LoomaCameraRig.cs`, `Input/LoomaGestures.cs`,
   `UI/LoomaCameraControls.cs`, `UI/Theme/LoomaUITextures.cs`, `Core/LoomaLevel.cs`, `Underwater/LoomaDive.cs`.
 - **Statut :** concept_review, un seul niveau, à valider par Elie avant les autres univers.
+- **Passe 2 (après les premières captures) :** sur Dimerss 01, les boules roses posées sur les arbres sont remplacées par de
+  vrais cerisiers (mêmes modèles réalistes, feuillage rose, `Resources/Shaders/LoomaBlossom.shader`), aussi en vue de jeu ;
+  les mêmes arbres forment les bosquets de la vallée. Montagnes plus basses, avec contreforts, qui bleuissent au loin.
+  Herbes plus fines et plus denses. L'eau reflète le ciel en caméra basse (`Shaders/LoomaWater.shader`, réglage `_Mirror`,
+  nul ailleurs). La caméra s'avance quand un arbre boucherait la vue.

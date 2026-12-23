@@ -17,6 +17,27 @@ namespace Looma
     {
         public static LoomaImmersion Instance { get; private set; }
 
+        /// <summary>
+        /// Les arbres réalistes du jeu, en cerisiers en fleurs : mêmes modèles et écorces, feuillage rose (les bouleaux restent verts).
+        /// Remplace les boules roses posées sur les arbres.
+        /// </summary>
+        public static List<LoomaNatureAsset> InBlossom(List<LoomaNatureAsset> nature)
+        {
+            var shader = Resources.Load<Shader>("Shaders/LoomaBlossom");
+            if (nature == null || shader == null) return nature;
+            var list = new List<LoomaNatureAsset>(nature.Count);
+            foreach (var a in nature)
+            {
+                if (a == null || !LoomaNatureAsset.IsTree(a.role) || a.role == LoomaNatureRole.TreeBirch || a.leafMaterial == null) { list.Add(a); continue; }
+                var leaves = new Material(shader) { name = a.leafMaterial.name + "_Blossom", enableInstancing = true };
+                leaves.SetTexture("_BaseMap", a.leafMaterial.GetTexture("_BaseMap"));
+                foreach (var f in new[] { "_WindStrength", "_CausticStrength", "_WaterLevel", "_Smoothness", "_Cull", "_AlphaClip", "_Cutoff" }) leaves.SetFloat(f, a.leafMaterial.GetFloat(f));
+                leaves.EnableKeyword("_ALPHATEST_ON");
+                list.Add(new LoomaNatureAsset { id = a.id, role = a.role, mesh = a.mesh, lod1 = a.lod1, material = a.material, leafMaterial = leaves, leafSubmesh = a.leafSubmesh, leafSubmeshLod1 = a.leafSubmeshLod1 });
+            }
+            return list;
+        }
+
         /// <summary>Essai sur un seul niveau, en attendant la validation d'Elie.</summary>
         public static bool Available(LoomaLayout l) => l != null && l.universe == "dimerss" && l.number == 1;
 
@@ -29,6 +50,9 @@ namespace Looma
         LoomaMaterials _mats;
         Transform _root;
         Material _sky, _vista, _grass, _mist;
+        List<LoomaNatureAsset> _nature;
+        ColorAdjustments _grade;
+        float _exposure, _contrast;
         Light _sun;
         Quaternion _sunRot;
         Color _sunColor, _fog, _background, _waterSky;
@@ -52,7 +76,7 @@ namespace Looma
         float R() => (float)_rng.NextDouble();
         float R(float a, float b) => a + (b - a) * R();
 
-        public void Init(Camera cam, LoomaCameraRig rig, LoomaMaterials mats, Shader particle, int seed)
+        public void Init(Camera cam, LoomaCameraRig rig, LoomaMaterials mats, Shader particle, int seed, List<LoomaNatureAsset> nature, List<Vector3> trees)
         {
             var skySh = Resources.Load<Shader>("Shaders/LoomaSky");
             var vistaSh = Resources.Load<Shader>("Shaders/LoomaVista");
@@ -84,6 +108,8 @@ namespace Looma
             _root = new GameObject("Immersion").transform;
             _root.SetParent(transform, false);
             rig.GroundHeight = VistaHeight;
+            rig.Obstacles = trees;
+            _nature = InBlossom(nature);
 
             BuildValley();
             BuildMountains();
@@ -139,7 +165,7 @@ namespace Looma
             bool on = t > 0f;
             if (_root.gameObject.activeSelf != on) _root.gameObject.SetActive(on);
 
-            Color warmFog = new Color(0.97f, 0.84f, 0.79f);
+            Color warmFog = new Color(1f, 0.89f, 0.78f);
             RenderSettings.fogColor = Color.Lerp(_fog, warmFog, t);
             _cam.farClipPlane = on ? FarClip : _farClip;
             _cam.clearFlags = on ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
@@ -151,17 +177,27 @@ namespace Looma
             _sun.intensity = Mathf.Lerp(_sunIntensity, 1.75f, t);
             Shader.SetGlobalColor("_LoomaSkyAmbient", Color.Lerp(LoomaPalette.SkyAmbient, new Color(0.62f, 0.62f, 0.74f), t));
             Shader.SetGlobalColor("_LoomaGroundAmbient", Color.Lerp(LoomaPalette.GroundAmbient, new Color(0.38f, 0.33f, 0.30f), t));
-            _mats.Water.SetColor("_SkyColor", Color.Lerp(_waterSky, new Color(1f, 0.86f, 0.78f), t));
+            _mats.Water.SetColor("_SkyColor", Color.Lerp(_waterSky, new Color(0.60f, 0.74f, 0.92f), t));
+            _mats.Water.SetFloat("_Mirror", t);
 
             _grass.SetFloat("_Grow", Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.25f, 1f, t)));
             _mist.SetColor("_BaseColor", new Color(1f, 0.93f, 0.90f, 0.20f * t));
 
-            if (_bloom == null)
+            if (_grade == null)
             {
                 foreach (var v in FindObjectsByType<Volume>(FindObjectsSortMode.None))
-                    if (v.sharedProfile != null && v.sharedProfile.TryGet(out Bloom b) && b.active) { _bloom = b; _bloomBase = b.intensity.value; break; }
+                    {
+                        if (v.sharedProfile == null) continue;
+                        if (v.sharedProfile.TryGet(out Bloom b) && b.active) { _bloom = b; _bloomBase = b.intensity.value; }
+                        if (_grade == null && v.sharedProfile.TryGet(out ColorAdjustments g)) { _grade = g; _exposure = g.postExposure.value; _contrast = g.contrast.value; }
+                    }
             }
-            if (_bloom != null) _bloom.intensity.Override(Mathf.Lerp(_bloomBase, _bloomBase * 1.7f, t));
+            if (_bloom != null) _bloom.intensity.Override(Mathf.Lerp(_bloomBase, _bloomBase * 1.5f, t));
+            if (_grade != null)
+            {
+                _grade.postExposure.Override(Mathf.Lerp(_exposure, _exposure + 0.28f, t));
+                _grade.contrast.Override(Mathf.Lerp(_contrast, _contrast + 10f, t));
+            }
         }
 
         // ------------------------------------------------------------------ Vallée
@@ -229,14 +265,14 @@ namespace Looma
 
         void BuildMountains()
         {
-            const int around = 720, rows = 7;
+            const int around = 720, rows = 14;
             // rayon, hauteur de base, amplitude, part de brume, couleur
             var layers = new (float r, float low, float amp, float haze, Color c)[]
             {
-                (138f, 6f, 24f, 0.30f, new Color(0.34f, 0.42f, 0.40f)),
-                (200f, 14f, 50f, 0.50f, new Color(0.36f, 0.43f, 0.50f)),
-                (290f, 26f, 92f, 0.67f, new Color(0.40f, 0.45f, 0.58f)),
-                (420f, 44f, 150f, 0.80f, new Color(0.46f, 0.48f, 0.64f)),
+                (138f, 5f, 17f, 0.18f, new Color(0.24f, 0.37f, 0.27f)),
+                (200f, 9f, 34f, 0.42f, new Color(0.25f, 0.37f, 0.36f)),
+                (290f, 14f, 62f, 0.62f, new Color(0.30f, 0.40f, 0.48f)),
+                (420f, 20f, 108f, 0.80f, new Color(0.38f, 0.46f, 0.60f)),
             };
             for (int l = 0; l < layers.Length; l++)
             {
@@ -247,13 +283,15 @@ namespace Looma
                     float a = i % around / (float)around * Mathf.PI * 2f, cs = Mathf.Cos(a), sn = Mathf.Sin(a);
                     float n1 = Ridge(cs, sn, 2.1f + l * 0.35f, l * 19f), n2 = Ridge(cs, sn, 6.5f, l * 31f + 4f), n3 = Ridge(cs, sn, 21f, l * 7f + 9f);
                     // pics élancés séparés par des cols noyés dans la brume
-                    float peak = Mathf.Pow(Mathf.Clamp01(n1 * 0.62f + n2 * 0.38f), 2.1f);
+                    float peak = Mathf.Pow(Mathf.Clamp01(n1 * 0.55f + n2 * 0.33f + n3 * 0.12f), 2.4f) * Mathf.Lerp(0.45f, 1.15f, Mathf.PerlinNoise(cs * 1.3f + l * 11f + 40f, sn * 1.3f + 40f));
                     float crest = L.low + L.amp * (peak * 1.25f + 0.08f * n3 * (0.3f + peak));
                     for (int k = 0; k <= rows; k++)
                     {
                         float v = k / (float)rows;
                         float crag = (Mathf.PerlinNoise(cs * 23f + v * 3.1f + l * 5f + 50f, sn * 23f + v * 2.3f + 50f) - 0.5f) * L.amp * 0.22f * (1f - v * 0.7f);
                         float rr = L.r - (1f - v) * L.amp * 0.55f + crag;
+                        // contreforts : des arêtes qui descendent des sommets et accrochent la lumière
+                        crag -= (Ridge(cs, sn, 34f + l * 6f, l * 3f + 2f + v * 0.35f) - 0.5f) * L.amp * 0.30f * (1f - v) * (0.35f + v);
                         pos[i * (rows + 1) + k] = new Vector3(cs * rr, Mathf.Lerp(-12f, crest, Mathf.Pow(v, 0.85f)), sn * rr);
                     }
                 }
@@ -288,59 +326,27 @@ namespace Looma
 
         // ------------------------------------------------------------------ Bois de cerisiers de la vallée
 
+        /// <summary>Les mêmes arbres réalistes que dans le niveau, en version allégée, plantés en bosquets dans la vallée.</summary>
         void BuildBlossomWoods()
         {
-            var wood = new MeshBuilder();
-            var bloom = new MeshBuilder();
-            int wanted = LoomaWebProfile.Light ? 45 : 90, placed = 0;
+            var lib = new LoomaNatureLibrary(_nature, _root);
+            var roles = new List<LoomaNatureRole>();
+            foreach (var r in new[] { LoomaNatureRole.TreeOak, LoomaNatureRole.TreeAlder, LoomaNatureRole.TreeOak, LoomaNatureRole.TreeWillow, LoomaNatureRole.TreeBirch })
+                if (lib.Has(r)) roles.Add(r);
+            if (roles.Count == 0) return;
+            int wanted = LoomaWebProfile.Light ? 30 : 70, placed = 0;
             for (int i = 0; i < 1500 && placed < wanted; i++)
             {
-                float a = R() * Mathf.PI * 2f, r = Mathf.Lerp(24f, 95f, Mathf.Pow(R(), 1.5f));
+                float a = R() * Mathf.PI * 2f, r = Mathf.Lerp(24f, 100f, Mathf.Pow(R(), 1.4f));
                 float x = Mathf.Cos(a) * r, z = Mathf.Sin(a) * r;
                 if (LoomaTerrainShape.Fbm(x * 0.07f + 13f, z * 0.07f + 77f) < 0.46f) continue; // en bosquets, avec des clairières
-                BlossomTree(wood, bloom, new Vector3(x, VistaHeight(x, z), z), R(4.2f, 7.5f), r < 48f);
+                var tree = lib.Pick(roles[_rng.Next(roles.Count)], _rng);
+                float k = R(5f, 8.5f) / Mathf.Max(0.1f, LoomaNatureLibrary.Size(tree).y);
+                lib.Place(tree, new Vector3(x, VistaHeight(x, z) - 0.1f, z), Quaternion.Euler(0f, R(0f, 360f), 0f), new Vector3(k * 1.15f, k, k * 1.15f), false, true);
                 placed++;
             }
-            Spawn("BlossomWood", wood.ToMesh("LOOMA_BlossomWood"), _mats.Props, false, false);
-            Spawn("BlossomCrowns", bloom.ToMesh("LOOMA_BlossomCrowns"), _mats.Foliage, false, false);
+            Debug.Log($"[LOOMA] Vue immersive : {placed} arbres dans la vallée, {lib.Triangles} triangles.");
         }
-
-        void BlossomTree(MeshBuilder wood, MeshBuilder bloom, Vector3 p, float h, bool detailed)
-        {
-            Color bark = new Color(0.30f, 0.21f, 0.18f, 0f);
-            Vector3 fork = p + new Vector3(R(-0.5f, 0.5f), h * 0.42f, R(-0.5f, 0.5f));
-            wood.AddTube(p - Vector3.up * 0.5f, fork, h * 0.055f, h * 0.036f, 6, bark, bark);
-            int limbs = 4 + (int)(R() * 3f);
-            float turn = R() * Mathf.PI * 2f;
-            for (int i = 0; i < limbs; i++)
-            {
-                float a = turn + i * Mathf.PI * 2f / limbs + R(-0.3f, 0.3f);
-                Vector3 c = fork + new Vector3(Mathf.Cos(a) * h * R(0.18f, 0.36f), h * R(0.18f, 0.42f), Mathf.Sin(a) * h * R(0.18f, 0.36f));
-                wood.AddTube(fork, c, h * 0.026f, h * 0.008f, 4, bark, bark);
-                float s = h * R(0.17f, 0.25f);
-                Color deep = Color.Lerp(new Color(0.86f, 0.50f, 0.62f), new Color(0.93f, 0.62f, 0.72f), R());
-                Color light = new Color(1f, 0.88f, 0.90f);
-                bloom.AddBlob(Matrix4x4.TRS(c, Quaternion.identity, new Vector3(s, s * 0.62f, s)), 1, 0.35f, 2.4f, _rng.Next(900), false,
-                    (d, n) => Blend(deep, light, Mathf.Clamp01(d.y * 0.6f + 0.35f), 0.4f));
-                if (!detailed) continue;
-                // petites touffes de fleurs en surface : la silhouette devient légère au lieu d'une boule
-                int cards = LoomaWebProfile.Light ? 22 : 46;
-                for (int k = 0; k < cards; k++)
-                {
-                    Vector3 d = new Vector3(R(-1f, 1f), R(-0.6f, 1f), R(-1f, 1f)).normalized;
-                    Vector3 q = c + new Vector3(d.x * s, d.y * s * 0.62f, d.z * s) * R(0.92f, 1.22f);
-                    Vector3 side = Vector3.Cross(d, new Vector3(R(-1f, 1f), R(-1f, 1f), R(-1f, 1f))).normalized * R(0.09f, 0.2f);
-                    Vector3 up = Vector3.Cross(side.normalized, d) * R(0.09f, 0.2f);
-                    Color col = Blend(deep, light, Mathf.Clamp01(d.y * 0.5f + R(0.2f, 0.7f)), 0.5f);
-                    int v = bloom.AddVertex(q - side, d, col);
-                    bloom.AddVertex(q + up, d, col); bloom.AddVertex(q + side, d, col); bloom.AddVertex(q - up, d, col);
-                    bloom.AddTriangle(v, v + 1, v + 2);
-                    bloom.AddTriangle(v, v + 2, v + 3);
-                }
-            }
-        }
-
-        static Color Blend(Color a, Color b, float t, float wind) { var c = Color.Lerp(a, b, t); c.a = wind; return c; }
 
         // ------------------------------------------------------------------ Hautes herbes
 
@@ -357,26 +363,26 @@ namespace Looma
             const int sectors = 10; // découpé en parts : seules celles à l'écran sont dessinées
             var chunks = new GrassChunk[sectors];
             for (int i = 0; i < sectors; i++) chunks[i] = new GrassChunk();
-            int tufts = LoomaWebProfile.Light ? 2600 : 6500;
+            int tufts = LoomaWebProfile.Light ? 6000 : 17000;
             for (int i = 0; i < tufts; i++)
             {
                 float a = R() * Mathf.PI * 2f, r = Mathf.Sqrt(R()) * 27f;
                 float x = Mathf.Cos(a) * r, z = Mathf.Sin(a) * r;
                 float clump = LoomaTerrainShape.Fbm(x * 0.22f + 31f, z * 0.22f + 6f);
-                if (R() > Mathf.InverseLerp(0.28f, 0.52f, clump)) continue;
+                if (R() > Mathf.InverseLerp(0.16f, 0.46f, clump) + 0.12f) continue;
                 float y = VistaHeight(x, z);
                 bool inside = LoomaTerrainShape.InsideIsland(x, z, 0f);
                 if (inside && (y < 0.12f || LoomaEnvironmentBuilder.TrailMask(x, z) > 0.2f)) continue;
                 float shore = inside ? Mathf.Lerp(0.55f, 1f, Mathf.InverseLerp(0.12f, 0.7f, y)) : 1f; // plus court près de l'eau : les animaux restent visibles
                 var chunk = chunks[Mathf.Min(sectors - 1, (int)(a / (Mathf.PI * 2f) * sectors))];
                 var root = new Vector3(x, y - 0.03f, z);
-                float hgt = Mathf.Lerp(0.30f, 0.78f, clump) * R(0.75f, 1.2f) * shore;
+                float hgt = Mathf.Lerp(0.26f, 0.92f, Mathf.InverseLerp(0.25f, 0.7f, clump)) * R(0.75f, 1.2f) * shore;
                 Color foot = LoomaPalette.Vary(new Color(0.16f, 0.30f, 0.13f), 0.15f, _rng);
-                Color tip = Color.Lerp(new Color(0.52f, 0.66f, 0.26f), new Color(0.86f, 0.74f, 0.40f), Mathf.Clamp01(R() * 0.7f + (clump - 0.45f) * 1.5f));
+                Color tip = Color.Lerp(new Color(0.40f, 0.58f, 0.24f), new Color(0.72f, 0.70f, 0.36f), Mathf.Clamp01(R() * 0.45f + (clump - 0.45f) * 1.6f));
                 for (int b = 0; b < 4; b++)
-                    Blade(chunk, root + new Vector3(R(-0.12f, 0.12f), 0f, R(-0.12f, 0.12f)), 0f, hgt * R(0.65f, 1.1f), R(0.022f, 0.04f), foot, tip);
+                    Blade(chunk, root + new Vector3(R(-0.2f, 0.2f), 0f, R(-0.2f, 0.2f)), 0f, hgt * R(0.65f, 1.1f), R(0.009f, 0.017f), foot, tip);
                 // plumeaux argentés, par endroits
-                if (shore > 0.95f && r > 9f && clump > 0.5f && R() < 0.16f) Plume(chunk, root, R(1.15f, 1.65f));
+                if (shore > 0.95f && r > 12f && clump > 0.52f && R() < 0.05f) Plume(chunk, root, R(1.15f, 1.65f));
             }
             for (int i = 0; i < sectors; i++)
             {
@@ -424,13 +430,13 @@ namespace Looma
 
         void Plume(GrassChunk k, Vector3 root, float h)
         {
-            Color stem = new Color(0.62f, 0.58f, 0.36f), cream = new Color(0.98f, 0.90f, 0.80f);
+            Color stem = new Color(0.52f, 0.50f, 0.28f), cream = new Color(0.78f, 0.68f, 0.56f);
             for (int s = 0; s < 3; s++)
             {
                 Vector3 r = root + new Vector3(R(-0.18f, 0.18f), 0f, R(-0.18f, 0.18f));
                 float hh = h * R(0.8f, 1.1f);
                 Blade(k, r, 0f, hh, 0.011f, stem, stem, 0f, 0.02f);
-                for (int i = 0; i < 5; i++) Blade(k, r, hh * R(0.70f, 0.82f), hh * R(0.24f, 0.34f), 0.024f, cream * 0.88f, cream, 0.72f, 0.45f);
+                for (int i = 0; i < 7; i++) Blade(k, r, hh * R(0.72f, 0.84f), hh * R(0.18f, 0.28f), 0.012f, cream * 0.85f, cream, 0.75f, 0.35f);
             }
         }
 

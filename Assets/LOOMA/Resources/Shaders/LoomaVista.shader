@@ -5,6 +5,7 @@ Shader "LOOMA/Vista"
     Properties
     {
         _SunColor ("Soleil", Color) = (1, 0.82, 0.58, 1)
+        _FarColor ("Couleur des lointains", Color) = (0.62, 0.70, 0.88, 1)
         _MistHeight ("Hauteur de la mer de brume", Float) = 14
         _SunDir ("Direction vers le soleil", Vector) = (-0.6, 0.3, 0.7, 0)
     }
@@ -23,6 +24,7 @@ Shader "LOOMA/Vista"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _SunColor;
+                half4 _FarColor;
                 float4 _SunDir;
                 float _MistHeight;
             CBUFFER_END
@@ -53,7 +55,9 @@ Shader "LOOMA/Vista"
 
                 float drift = sin(i.positionWS.x * 0.021 + _Time.y * 0.05) * 3.0 + sin(i.positionWS.z * 0.034 - _Time.y * 0.04) * 2.0;
                 half mist = exp(-max(i.positionWS.y + drift, 0.0) / max(_MistHeight, 0.1));
-                col = lerp(col, haze, saturate(i.color.a + (1.0 - i.color.a) * mist));
+                // les sommets bleuissent avec la distance, les vallées se noient dans la brume dorée
+                col = lerp(col, _FarColor.rgb + _SunColor.rgb * toSun * 0.30, i.color.a);
+                col = lerp(col, haze, saturate(mist));
                 return half4(col, 1.0);
             }
             ENDHLSL

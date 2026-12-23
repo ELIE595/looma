@@ -128,7 +128,7 @@ namespace Looma
             if (!crown) BuildEdgeTrees(ocean ? 2 : reef || frozen ? 6 : glade ? 16 : 10);
             if (frozen) BuildSpruceAndIce();
             if (mangrove) BuildMangroves(22);
-            if (LoomaLayout.Current.universe == "dimerss") BuildBlossoms();
+            if (LoomaLayout.Current.universe == "dimerss" && !LoomaImmersion.Available(LoomaLayout.Current)) BuildBlossoms(); // (essai Dimerss 01 : vrais cerisiers)
             if (LoomaLayout.Current.universe == "wild_jungle") BuildJungle();
             if (reef || ocean) BuildCoralAndPalms(); // coraux sous l'eau, cocotiers // lianes, grandes feuilles, héliconias // Dimerss : houppiers de cerisiers en fleurs
             BuildBushes(glade ? 42 : 36);
