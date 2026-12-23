@@ -316,7 +316,7 @@ namespace Looma
                 DoTap(_last);
             }
             else if (state == State.Long) DoWave();
-            else if (state == State.Drag) _rig?.EndGrab();
+            else if (state == State.Drag) { _rig?.EndGrab(); _rig?.EndRotate(); }
         }
 
         // ------------------------------------------------------------------ Glisser : la carte suit le doigt
@@ -334,7 +334,16 @@ namespace Looma
 
         void UpdateDrag(Vector2 p)
         {
-            if (_rig == null || !_grabValid) return;
+            if (_rig == null) return;
+            if (_rig.Immersed)
+            {
+                // vue immersive : le doigt tourne la tête (le paysage suit le doigt), à la même vitesse sur tous les écrans
+                float perPixel = 75f / Mathf.Max(Screen.height, 1);
+                Vector2 dp = p - _last;
+                _rig.Look(-dp.x * perPixel, dp.y * perPixel, Mathf.Max(Time.unscaledDeltaTime, 1e-3f));
+                return;
+            }
+            if (!_grabValid) return;
             float dt = Mathf.Max(Time.unscaledDeltaTime, 1e-3f);
             // le point saisi doit revenir sous le doigt : on déplace la carte de l'écart, sans lissage
             if (_rig.GroundPoint(p, _grab.y, out Vector3 under)) _rig.GrabMove(_grab - under, dt);
@@ -498,7 +507,7 @@ namespace Looma
                 float dtm = Mathf.Max(Time.unscaledDeltaTime, 1e-3f);
                 if (!_twisting) { _twistAccum += da; if (Mathf.Abs(_twistAccum) > 5f) { _twisting = true; _rig.RotateBy(_twistAccum, dtm); } }
                 else _rig.RotateBy(da, dtm);
-                if (_grabValid && _rig.GroundPoint(mid, _grab.y, out Vector3 under)) _rig.GrabMove(_grab - under, Mathf.Max(Time.unscaledDeltaTime, 1e-3f));
+                if (!_rig.Immersed && _grabValid && _rig.GroundPoint(mid, _grab.y, out Vector3 under)) _rig.GrabMove(_grab - under, Mathf.Max(Time.unscaledDeltaTime, 1e-3f));
             }
             _pinchDist = d;
             _pinchMid = mid;

@@ -833,3 +833,18 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
   qui scintillent, et ni l'eau ni le fond éclairé ne dépassent le seuil de lueur.
 - **Ligne d'eau fondue** : l'eau devient transparente juste contre la rive. **Sentier** en gravier clair et terre battue,
   plus lisible. **Rive** : deux fois plus de galets et d'herbes.
+
+## 2026-12-23 — Vue immersive, essai sur Dimerss 01 (demande d'Elie : « une vraie immersion »)
+
+- **Quoi :** un nouveau bouton (soleil et montagnes, sous les boutons de rotation) fait descendre la caméra vers l'horizon.
+  Le diorama s'ouvre alors sur un monde : vallée qui prolonge le sol, bois de cerisiers, quatre couches de montagnes dans
+  la brume, ciel avec nuages, soleil bas, hautes herbes et plumeaux où l'on voit passer les rafales, pétales portés par le
+  vent. Un doigt qui glisse tourne la tête ; toucher l'eau et les animaux marche comme avant. Textes en FR / EN / ES.
+- **Pourquoi :** Elie veut se rapprocher de l'immersion de Where Winds Meet (paysage, lumière, fluidité). On s'inspire de
+  l'ambiance (horizon, brume, vent, lumière basse), sans reprendre ses contenus.
+- **Cohérence :** la vue de jeu et la vue diorama de l'Art Bible ne changent pas ; ce décor n'est affiché que pendant la vue
+  immersive. Palette de Dimerss (rose, vert, lumière chaude). La plongée revient d'abord à la vue de jeu.
+- **Fichiers :** `World/LoomaImmersion.cs`, `Resources/Shaders/LoomaSky|LoomaVista|LoomaWindGrass.shader`,
+  `Editor/LoomaImmersionCapture.cs` (nouveaux) ; `Camera/LoomaCameraRig.cs`, `Input/LoomaGestures.cs`,
+  `UI/LoomaCameraControls.cs`, `UI/Theme/LoomaUITextures.cs`, `Core/LoomaLevel.cs`, `Underwater/LoomaDive.cs`.
+- **Statut :** concept_review, un seul niveau, à valider par Elie avant les autres univers.

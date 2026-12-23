@@ -20,6 +20,7 @@ namespace Looma
 
         const float Step = 45f;
         const string HintKey = "looma_rotate_hint_done";
+        const string HorizonKey = "looma_horizon_seen";
 
         LoomaCameraRig _rig;
         bool _hintDone;
@@ -106,6 +107,24 @@ namespace Looma
 
             if (K.IconButton(right, Icon.Next, "cam_rot_r", false, K.Surface.GlassLite)) Turn(Step);
 
+            // vue immersive (niveaux où elle existe) : bascule entre la vue de jeu et l'horizon
+            var im = LoomaImmersion.Instance;
+            if (im != null && !LoomaDive.Active)
+            {
+                var hz = new Rect(x, y + 3f * (d + gap), d, d);
+                UiRects.Add(K.Grow(hz, T.U(4f)));
+                if (im.On) K.Tex(K.Grow(hz, T.U(2f)), LoomaUITextures.Ring(1f, 128, 0.05f), T.A(T.Accent, 0.85f));
+                if (K.IconButton(hz, Icon.Horizon, "cam_horizon", false, K.Surface.GlassLite)) { im.Toggle(); PlayerPrefs.SetInt(HorizonKey, 1); }
+                // le nom de la vue, tant qu'elle n'a jamais été ouverte
+                if (PlayerPrefs.GetInt(HorizonKey, 0) == 0)
+                {
+                    float lw = T.U(120f), lh = T.U(28f);
+                    var lr = new Rect(x - lw - T.U(8f), hz.center.y - lh * 0.5f, lw, lh);
+                    K.Panel(lr, K.Surface.Glass, 14f, true);
+                    K.Text(lr, Txt("horizon"), T.SizeCaption + 1f, K.Weight.SemiBold, T.Text, TextAnchor.MiddleCenter, false, true);
+                }
+            }
+
             // astuce : tant que le joueur n'a jamais tourné la vue, une bulle explique le geste
             _hintAlpha = Mathf.MoveTowards(_hintAlpha, !_hintDone && Time.timeSinceLevelLoad > 2.5f && Time.timeSinceLevelLoad < 14f ? 1f : 0f, Time.unscaledDeltaTime * 3f);
             if (_hintAlpha > 0.01f)
@@ -136,6 +155,7 @@ namespace Looma
 
         static readonly Dictionary<string, string[]> Texts = new Dictionary<string, string[]>
         {
+            { "horizon", new[] { "Vue immersive", "Immersive view", "Vista inmersiva" } },
             { "hint", new[] {
                 "Tourne deux doigts pour faire pivoter le monde à 360°.",
                 "Twist two fingers to spin the world 360°.",

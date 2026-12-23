@@ -272,6 +272,7 @@ namespace Looma
             _dives++;
             _t = 0f;
             _in = In.Blocked;
+            if (LoomaImmersion.Instance != null) LoomaImmersion.Instance.LeaveNow(); // la plongée part de la vue de jeu et de sa brume
             _rig.Suspended = true;
             _fromPos = _cam.transform.position; _fromRot = _cam.transform.rotation; _fromFov = _cam.fieldOfView;
             float bed = LoomaTerrainShape.Height(p.x, p.z), surf = SurfaceY(p);

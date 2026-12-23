@@ -79,6 +79,32 @@ namespace Looma
         public bool Suspended;
         /// <summary>On continue de zoomer alors que la caméra est déjà au plus près (quantité 0..1 par geste) : sert à plonger.</summary>
         public static event System.Action<float> ZoomPushedIn;
+        // ---- Vue immersive (essai Dimerss 01) : caméra basse qui regarde l'horizon.
+        // Le décor (ciel, vallée, herbes, lumière) est dans LoomaImmersion ; ici, seulement la pose et la brume.
+        /// <summary>Demandée par le bouton de la vue immersive ; la caméra y glisse en douceur.</summary>
+        public bool Immersed;
+        /// <summary>0 = vue de jeu, 1 = vue immersive complète (déjà lissé).</summary>
+        public float Immersion01 => Mathf.SmoothStep(0f, 1f, _immersion);
+        /// <summary>Hauteur du sol sous la caméra, y compris hors du diorama (la vallée lointaine).</summary>
+        public System.Func<float, float, float> GroundHeight;
+        public float immersiveFogStart = 16f, immersiveFogEnd = 210f;
+        public float immersiveSeconds = 2.2f;
+        float _immersion, _lookPitch;
+
+        /// <summary>Regarder autour de soi en vue immersive (glisser un doigt) : degrés horizontaux et verticaux.</summary>
+        public void Look(float yawDeg, float pitchDeg, float dt)
+        {
+            RotateBy(yawDeg, dt);
+            _lookPitch = Mathf.Clamp(_lookPitch + pitchDeg, -14f, 24f);
+        }
+
+        /// <summary>Change de vue sans transition (plongée, captures).</summary>
+        public void SnapImmersion(bool on)
+        {
+            Immersed = on; _immersion = on ? 1f : 0f; _lookPitch = 0f;
+            Apply(0f);
+        }
+
         public float Zoom01 => Mathf.InverseLerp(minDistance, maxDistance, Mathf.Min(distance, maxDistance));
 
         public void Init(Camera cam)
@@ -97,14 +123,15 @@ namespace Looma
 
         public void Zoom(float factor, bool immediate = false)
         {
-            if (factor < 1f && distance <= minDistance + 0.01f) ZoomPushedIn?.Invoke(1f - factor);
-            distance = Mathf.Clamp(distance * factor, minDistance, MaxZoomOut);
+            if (!Immersed && factor < 1f && distance <= minDistance + 0.01f) ZoomPushedIn?.Invoke(1f - factor);
+            distance = Mathf.Clamp(distance * factor, minDistance, Immersed ? maxDistance : MaxZoomOut);
             if (immediate) _distSmooth = distance; // pincer : la vue suit les doigts sans retard
         }
 
         /// <summary>Zoom vers un point de l'écran (molette) : le point sous le curseur reste sous le curseur, en douceur.</summary>
         public void ZoomAt(float factor, Vector2 screen)
         {
+            if (Immersed) { Zoom(factor); return; } // caméra basse : pas de point au sol fiable sous le curseur
             float before = distance;
             if (factor < 1f && distance <= minDistance + 0.01f) ZoomPushedIn?.Invoke(1f - factor);
             distance = Mathf.Clamp(distance * factor, minDistance, MaxZoomOut);
@@ -185,6 +212,7 @@ namespace Looma
 
         public void Recenter()
         {
+            _lookPitch = 0f;
             target = _home; distance = _homeDist; _vel = Vector3.zero; _recentering = true;
             _yawVel = 0f; _yawGoal = _homeYaw + Mathf.Round((yaw - _homeYaw) / 360f) * 360f; // retour à l'orientation de départ par le plus court chemin
         }
@@ -245,6 +273,8 @@ namespace Looma
                     if (Mathf.Abs(_yawVel) < 2f) _yawVel = 0f;
                 }
             }
+            _immersion = Mathf.MoveTowards(_immersion, Immersed ? 1f : 0f, Mathf.Min(dt, 0.05f) / Mathf.Max(immersiveSeconds, 0.1f));
+            if (!Immersed && _immersion <= 0f) _lookPitch = 0f;
             if (Mathf.Abs(yaw) > 3600f) { float w = Mathf.Repeat(yaw, 360f); if (_yawGoal.HasValue) _yawGoal += w - yaw; yaw = w; }
             Apply(dt);
         }
@@ -348,8 +378,9 @@ namespace Looma
         void ApplyDistanceEffects(float camDist)
         {
             float extra = Mathf.Max(0f, camDist - maxDistance * DistanceScale);
-            RenderSettings.fogStartDistance = _fogStart + extra;
-            RenderSettings.fogEndDistance = _fogEnd + extra * 1.3f;
+            float im = Immersion01;
+            RenderSettings.fogStartDistance = Mathf.Lerp(_fogStart + extra, immersiveFogStart, im);
+            RenderSettings.fogEndDistance = Mathf.Lerp(_fogEnd + extra * 1.3f, immersiveFogEnd, im);
             if (_urp == null) return;
             float want = extra > 0.5f ? Mathf.Max(_shadowBase, camDist + 22f) : _shadowBase;
             if (Mathf.Abs(want - _shadowSet) > 0.5f) { _urp.shadowDistance = want; _shadowSet = want; }
@@ -395,6 +426,29 @@ namespace Looma
 
             rot = Quaternion.Euler(p, y, 0f);
             pos = aim - rot * Vector3.forward * dist;
+
+            float im = Immersion01;
+            if (im > 0f) ImmersivePose(im, y, t, ref pos, ref rot, ref fov);
+        }
+
+        /// <summary>
+        /// Vue immersive : la caméra descend au ras des herbes et regarde l'horizon. Elle reste toujours au-dessus du sol et de l'eau.
+        /// Le zoom rapproche ou éloigne du point visé, comme en vue de jeu.
+        /// </summary>
+        void ImmersivePose(float im, float y, float t, ref Vector3 pos, ref Quaternion rot, ref float fov)
+        {
+            float near01 = Mathf.InverseLerp(minDistance, maxDistance, Mathf.Min(_distSmooth, maxDistance));
+            float d = Mathf.Lerp(5.5f, 14f, near01);
+            float p = 5f + _lookPitch + Mathf.Sin(t * 0.23f) * 0.35f;
+            Vector3 aim = _targetSmooth; aim.y = LoomaTerrainShape.WaterLevel + 1.5f;
+            Quaternion r = Quaternion.Euler(p, y, 0f);
+            // seul le recul horizontal compte : regarder en l'air ou en bas ne fait ni monter ni descendre la caméra
+            Vector3 q = aim - Quaternion.Euler(0f, y, 0f) * Vector3.forward * d;
+            float ground = GroundHeight != null ? GroundHeight(q.x, q.z) : LoomaTerrainShape.Height(q.x, q.z);
+            q.y = Mathf.Max(ground, LoomaTerrainShape.WaterLevel) + 2.5f + Mathf.Sin(t * 0.6f) * 0.03f;
+            pos = Vector3.Lerp(pos, q, im);
+            rot = Quaternion.Slerp(rot, r, im);
+            fov = Mathf.Lerp(fov, Portrait ? 64f : 46f, im);
         }
     }
 }

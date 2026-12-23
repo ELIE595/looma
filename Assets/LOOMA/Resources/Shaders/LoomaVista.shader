@@ -1,0 +1,63 @@
+// LOOMA — montagnes lointaines de la vue immersive, en couches fondues dans la brume (perspective aérienne).
+// Alpha de sommet = part de brume de la couche. Une mer de brume noie le pied des montagnes.
+Shader "LOOMA/Vista"
+{
+    Properties
+    {
+        _SunColor ("Soleil", Color) = (1, 0.82, 0.58, 1)
+        _MistHeight ("Hauteur de la mer de brume", Float) = 14
+        _SunDir ("Direction vers le soleil", Vector) = (-0.6, 0.3, 0.7, 0)
+    }
+    SubShader
+    {
+        Tags { "RenderType"="Opaque" "RenderPipeline"="UniversalPipeline" "Queue"="Geometry+50" }
+        Pass
+        {
+            Name "Vista"
+            Tags { "LightMode"="UniversalForward" }
+            Cull Off
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            CBUFFER_START(UnityPerMaterial)
+                half4 _SunColor;
+                float4 _SunDir;
+                float _MistHeight;
+            CBUFFER_END
+
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; half3 normalWS : TEXCOORD1; half4 color : COLOR; };
+
+            Varyings vert(Attributes v)
+            {
+                Varyings o;
+                o.positionWS = TransformObjectToWorld(v.positionOS.xyz);
+                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.normalWS = TransformObjectToWorldNormal(v.normalOS);
+                o.color = v.color;
+                return o;
+            }
+
+            half4 frag(Varyings i) : SV_Target
+            {
+                half3 n = normalize(i.normalWS);
+                half3 sun = normalize(_SunDir.xyz);
+                half lit = saturate(dot(n, sun) * 0.6 + 0.4);
+                half3 col = i.color.rgb * lerp(half3(0.50, 0.55, 0.70), half3(1.15, 1.02, 0.90), lit);
+
+                half3 V = normalize(i.positionWS - _WorldSpaceCameraPos);
+                half toSun = pow(saturate(dot(V, sun)), 6.0);
+                half3 haze = unity_FogColor.rgb + _SunColor.rgb * toSun * 0.16; // la brume s'allume du côté du soleil
+
+                float drift = sin(i.positionWS.x * 0.021 + _Time.y * 0.05) * 3.0 + sin(i.positionWS.z * 0.034 - _Time.y * 0.04) * 2.0;
+                half mist = exp(-max(i.positionWS.y + drift, 0.0) / max(_MistHeight, 0.1));
+                col = lerp(col, haze, saturate(i.color.a + (1.0 - i.color.a) * mist));
+                return half4(col, 1.0);
+            }
+            ENDHLSL
+        }
+    }
+    FallBack Off
+}
