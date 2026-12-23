@@ -57,7 +57,7 @@ Shader "LOOMA/Sky"
                 col = lerp(col, _ZenithColor.rgb, smoothstep(0.12, 0.75, h));
 
                 float s = saturate(dot(d, normalize(_SunDir.xyz)));
-                col += _SunColor.rgb * (pow(s, 5.0) * 0.30 + pow(s, 40.0) * 0.40);
+                col += _SunColor.rgb * (pow(s, 5.0) * 0.14 + pow(s, 40.0) * 0.24);
 
                 // nuages : deux couches étirées dans le sens du vent, éclairées du côté du soleil
                 float2 uv = d.xz / (h + 0.16);

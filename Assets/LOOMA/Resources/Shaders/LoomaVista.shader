@@ -5,7 +5,7 @@ Shader "LOOMA/Vista"
     Properties
     {
         _SunColor ("Soleil", Color) = (1, 0.82, 0.58, 1)
-        _FarColor ("Couleur des lointains", Color) = (0.62, 0.70, 0.88, 1)
+        _FarColor ("Couleur des lointains", Color) = (0.68, 0.75, 0.88, 1)
         _MistHeight ("Hauteur de la mer de brume", Float) = 14
         _SunDir ("Direction vers le soleil", Vector) = (-0.6, 0.3, 0.7, 0)
     }
@@ -47,7 +47,7 @@ Shader "LOOMA/Vista"
                 half3 n = normalize(i.normalWS);
                 half3 sun = normalize(_SunDir.xyz);
                 half lit = saturate(dot(n, sun) * 0.6 + 0.4);
-                half3 col = i.color.rgb * lerp(half3(0.50, 0.55, 0.70), half3(1.15, 1.02, 0.90), lit);
+                half3 col = i.color.rgb * lerp(half3(0.38, 0.45, 0.62), half3(1.55, 1.30, 1.02), smoothstep(0.15, 0.95, lit));
 
                 half3 V = normalize(i.positionWS - _WorldSpaceCameraPos);
                 half toSun = pow(saturate(dot(V, sun)), 6.0);
