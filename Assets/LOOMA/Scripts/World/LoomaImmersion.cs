@@ -269,10 +269,10 @@ namespace Looma
             // rayon, hauteur de base, amplitude, part de brume, couleur
             var layers = new (float r, float low, float amp, float haze, Color c)[]
             {
-                (138f, 5f, 17f, 0.18f, new Color(0.24f, 0.37f, 0.27f)),
-                (200f, 9f, 34f, 0.42f, new Color(0.25f, 0.37f, 0.36f)),
-                (290f, 14f, 62f, 0.62f, new Color(0.30f, 0.40f, 0.48f)),
-                (420f, 20f, 108f, 0.80f, new Color(0.38f, 0.46f, 0.60f)),
+                (138f, 5f, 17f, 0.10f, new Color(0.24f, 0.37f, 0.27f)),
+                (200f, 9f, 34f, 0.28f, new Color(0.25f, 0.37f, 0.36f)),
+                (290f, 14f, 62f, 0.46f, new Color(0.30f, 0.40f, 0.48f)),
+                (420f, 20f, 108f, 0.66f, new Color(0.38f, 0.46f, 0.60f)),
             };
             for (int l = 0; l < layers.Length; l++)
             {
@@ -507,7 +507,7 @@ namespace Looma
                 q.y += Mathf.Sin(time * 0.8f + p.phase * 1.3f) * p.sway * 0.5f;
                 // le volume suit la caméra : un pétale qui en sort rentre par l'autre côté
                 q = new Vector3(min.x + Mathf.Repeat(q.x - min.x, AirBox.x), min.y + Mathf.Repeat(q.y - min.y, AirBox.y), min.z + Mathf.Repeat(q.z - min.z, AirBox.z));
-                bool hidden = q.y < Mathf.Max(LoomaTerrainShape.WaterLevel, VistaHeight(q.x, q.z)) || (q - _cam.transform.position).sqrMagnitude < 1.2f;
+                bool hidden = q.y < Mathf.Max(LoomaTerrainShape.WaterLevel, VistaHeight(q.x, q.z)) || (q - _cam.transform.position).sqrMagnitude < 9f;
                 _petalM[i] = Matrix4x4.TRS(q, Quaternion.Euler(time * p.spin, p.phase * 30f + time * p.spin * 0.6f, 25f), Vector3.one * (hidden ? 0f : p.size * shown));
             }
             _petalRp.camera = only;
