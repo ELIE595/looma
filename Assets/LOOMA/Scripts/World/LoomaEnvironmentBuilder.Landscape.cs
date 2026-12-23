@@ -86,7 +86,7 @@ namespace Looma
         /// Dans le champ de la caméra de jeu tenue en portrait (le jeu se joue à la verticale) : derrière la visée,
         /// dans un cône étroit autour de l'axe de la caméra (≈ 3 m de part et d'autre près du bassin, un peu plus au fond).
         /// </summary>
-        bool InGameView(float x, float z, bool wide = false)
+        bool InGameView(float x, float z, bool wide = false, bool loose = false)
         {
             Vector3 ct = CamT;
             float yaw = LoomaLayout.Current.camYaw * Mathf.Deg2Rad;
@@ -97,8 +97,9 @@ namespace Looma
             // bassin, pour qu'aucune maison ne soit coupée par le bord de l'écran)
             // Captures du 23/12 : 8 scènes sur 9 avaient une maison coupée par le bord DROIT de l'écran portrait ; le côté
             // droit est donc plus serré que le gauche.
-            float limit = wide ? (side > 0f ? 2.5f + depth * 0.17f : 3.4f + depth * 0.24f)
-                               : (side > 0f ? 1.6f + depth * 0.12f : 2.2f + depth * 0.18f);
+            // (v7 trop serré : 16 maisons au lieu de 49 sur 9 scènes ; v8 prend une limite intermédiaire).
+            float limit = wide ? (side > 0f ? (loose ? 3.4f + depth * 0.24f : 3.0f + depth * 0.21f) : 3.5f + depth * 0.25f)
+                               : (side > 0f ? 2.0f + depth * 0.16f : 2.4f + depth * 0.2f);
             return wide ? depth > 0.6f && depth < 9f && lateral < limit && !InFrontView(x, z)
                         : depth > 1.2f && depth < 8.5f && lateral < limit && !InFrontView(x, z);
         }
@@ -144,24 +145,30 @@ namespace Looma
             // Les maisons aussi réservent leur place avant les arbres : sans ça, sur les collines de Dimerss ou dans la
             // jungle, les arbres du niveau prenaient presque tout et il ne restait qu'une maison visible.
             _townYaw = LoomaLayout.Current.camYaw + Rn(-20f, 20f);
-            int want = LoomaWebProfile.Light ? 6 : 9;
-            for (int tries = 0; tries < 1200 && _townPlots.Count < want; tries++)
+            int want = LoomaWebProfile.Light ? 6 : 9, minHouses = 4;
+            float cy = LoomaLayout.Current.camYaw * Mathf.Deg2Rad;
+            Vector2 toCam = new Vector2(-Mathf.Sin(cy), -Mathf.Cos(cy));
+            for (int tries = 0; tries < 2400 && _townPlots.Count < want; tries++)
             {
+                // après 1200 essais, s'il manque des maisons pour faire village (4 au moins), on en cherche de plus petites,
+                // un peu plus serrées ; après 1800, un peu plus près du bord droit de l'écran
+                bool small = tries >= 1200, loose = tries >= 1800;
+                if (small && _townPlots.Count >= minHouses) break;
                 float a = Rn(0f, Mathf.PI * 2f), d = Rn(1.4f, tries < 600 ? 4.0f : 5.4f);
                 float x = _townCenter.x + Mathf.Cos(a) * d, z = _townCenter.y + Mathf.Sin(a) * d;
-                float size = Rn(0.72f, 0.98f);
-                if (!InGameView(x, z, true)) continue;
-                if (!TownSpotOk(x, z, 1.2f * size + 0.15f, 0.5f * size)) continue;
+                float size = small ? Rn(0.6f, 0.74f) : Rn(0.72f, 0.98f);
+                if (!InGameView(x, z, true, loose)) continue;
+                if (!TownSpotOk(x, z, (small ? 1.05f : 1.2f) * size + 0.12f, 0.5f * size)) continue;
                 _townPlots.Add(new Vector3(x, z, size));
                 _occupied.Add(new Vector2(x, z));
-                for (int k = 0; k < 6; k++) // arbres et rochers restent à distance du toit
+                for (int k = 0; k < 4; k++) // arbres et rochers restent à distance du toit
                 {
-                    float b = k * Mathf.PI / 3f;
-                    _occupied.Add(new Vector2(x + Mathf.Cos(b) * 0.6f * size, z + Mathf.Sin(b) * 0.6f * size));
+                    float b = k * Mathf.PI * 0.5f + 0.785f;
+                    _occupied.Add(new Vector2(x + Mathf.Cos(b) * 0.55f * size, z + Mathf.Sin(b) * 0.55f * size));
                 }
-                // et la façade reste dégagée côté caméra (un rocher de Skyfall la cachait)
-                float cy = LoomaLayout.Current.camYaw * Mathf.Deg2Rad;
-                _occupied.Add(new Vector2(x - Mathf.Sin(cy) * 1.0f * size, z - Mathf.Cos(cy) * 1.0f * size));
+                // façade dégagée côté caméra : ni rocher (Skyfall v6), ni sapin ou petit arbre devant (Frozen, Jungle v7)
+                _occupied.Add(new Vector2(x, z) + toCam * (1.0f * size));
+                _occupied.Add(new Vector2(x, z) + toCam * (1.8f * size));
             }
         }
 
@@ -418,12 +425,12 @@ namespace Looma
             Vector2 hub = new Vector2(square.x, square.z);
             Vector2 firstWell = hub;
             int wells = 0, maxWells = light || doors.Count < 5 ? 1 : 2;
-            for (int tries = 0; tries < 160 && wells < maxWells; tries++)
+            for (int tries = 0; tries < 220 && wells < maxWells; tries++)
             {
                 float a = Rn(0f, Mathf.PI * 2f), d = wells == 0 ? Rn(0.6f, 1.8f) : Rn(1.8f, 3.6f);
                 float x = hub.x + Mathf.Cos(a) * d, z = hub.y + Mathf.Sin(a) * d;
                 if (near && !InGameView(x, z, true)) continue;
-                if (!Dry(x, z, 1.0f)) continue;
+                if (!Dry(x, z, tries < 110 ? 0.85f : 0.6f)) continue; // un puits au moins, quitte à le serrer un peu
                 if (wells == 1 && (new Vector2(x, z) - firstWell).sqrMagnitude < 2.4f * 2.4f) continue; // deux puits bien séparés
                 var p = new Vector3(x, Ground(x, z), z);
                 firstWell = new Vector2(x, z);

@@ -1171,9 +1171,10 @@ namespace Looma
             _props.AddTube(p - up * 0.05f, p + up * h * 0.08f, h * 0.16f, h * 0.14f, 6, stD, st, true);
             _props.AddTube(p + up * h * 0.08f, p + up * h * 0.5f, h * 0.06f, h * 0.05f, 6, st, st);
             _props.AddTube(p + up * h * 0.5f, p + up * h * 0.56f, h * 0.15f, h * 0.15f, 6, st, st, true);
-            AddBox(p + up * h * 0.66f, Vector3.right, up, new Vector3(h * 0.09f, h * 0.1f, h * 0.09f), glow);
-            _props.AddTube(p + up * h * 0.75f, p + up * h * 0.92f, h * 0.24f, h * 0.03f, 6, stD, st, true);
-            _props.AddTube(p + up * h * 0.92f, p + up * h * 1.0f, h * 0.035f, h * 0.01f, 6, st, st, true);
+            AddBox(p + up * h * 0.64f, Vector3.right, up, new Vector3(h * 0.09f, h * 0.09f, h * 0.09f), glow);
+            // chapeau posé sur la lampe (il commence sous le haut du bloc lumineux : avant, il paraissait flotter)
+            _props.AddTube(p + up * h * 0.70f, p + up * h * 0.88f, h * 0.24f, h * 0.03f, 6, stD, st, true);
+            _props.AddTube(p + up * h * 0.86f, p + up * h * 0.95f, h * 0.035f, h * 0.01f, 6, st, st, true);
         }
 
         void BuildLotus(int count)

@@ -872,3 +872,7 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
   coupée à droite) ; la façade de chaque maison reste dégagée côté caméra (un rocher la cachait à Skyfall) ; un banc
   bien en vue sur la place de chaque village ; bambous et puits plus loin des façades ; les grands sapins de Frozen
   Highlands et les palétuviers de Mangrove ne poussent plus entre la caméra de jeu et le bassin.
+- **23/12, v8 (après les captures v7) :** la v7 avait vidé les villages (16 maisons au lieu de 49 sur 9 scènes, puits
+  absents dans 5). Limite droite intermédiaire, 4 maisons au moins par village (plus petites et un peu plus serrées s'il
+  le faut), un puits au moins, façades dégagées sur 1,8 m côté caméra (plus de sapin ni de petit arbre devant). Lanternes
+  de pierre de Dimerss : le chapeau est posé sur la lampe (il paraissait flotter).
