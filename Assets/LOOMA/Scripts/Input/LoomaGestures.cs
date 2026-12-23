@@ -25,7 +25,7 @@ namespace Looma
         public float longPressDelay = 0.4f;
         public float fullChargeSeconds = 1.4f;
 
-        public static bool UsedTap, UsedLong, UsedDrag, UsedCamera;
+        public static bool UsedTap, UsedLong, UsedDrag, UsedCamera, UsedWalk;
 
         enum State { None, Pending, Drag, Long, Multi, Blocked }
 
@@ -88,7 +88,7 @@ namespace Looma
             _rig = rig;
             _water = water;
             _flow = flow;
-            UsedTap = UsedLong = UsedDrag = UsedCamera = false;
+            UsedTap = UsedLong = UsedDrag = UsedCamera = UsedWalk = false;
 
             var mb = new MeshBuilder();
             mb.AddRing(0.78f, 1f, 64, Color.white);
@@ -309,7 +309,9 @@ namespace Looma
                 // double-toucher : recentrer la vue (le toucher garde aussi son effet sur l'eau)
                 if (Time.unscaledTime - _lastTapTime < 0.32f && (_last - _lastTapPos).magnitude < DragThreshold * 3f)
                 {
-                    _rig?.Recenter();
+                    // vue immersive : on s'avance vers l'endroit touché (la boussole ramène au départ)
+                    if (_rig != null && _rig.Immersed) { if (WorldPoint(_last, out Vector3 to, out _)) { _rig.WalkTo(to); UsedWalk = true; } }
+                    else _rig?.Recenter();
                     _lastTapTime = -1f;
                 }
                 else { _lastTapTime = Time.unscaledTime; _lastTapPos = _last; }

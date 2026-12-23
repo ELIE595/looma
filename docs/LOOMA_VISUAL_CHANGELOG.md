@@ -853,3 +853,10 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
   les mêmes arbres forment les bosquets de la vallée. Montagnes plus basses, avec contreforts, qui bleuissent au loin.
   Herbes plus fines et plus denses. L'eau reflète le ciel en caméra basse (`Shaders/LoomaWater.shader`, réglage `_Mirror`,
   nul ailleurs). La caméra s'avance quand un arbre boucherait la vue.
+- **Passe 3 (24/12/2026, choix d'Elie : « B et C », immersive dès l'ouverture et peaufiner Dimerss 01 d'abord) :**
+  Dimerss 01 s'ouvre en vue immersive ; le bouton mène à la « Vue d'en haut » et le dernier choix est retenu. Un double-toucher
+  fait avancer vers l'endroit touché. La plongée part de la vue immersive sans coupure, et la remontée y ramène. Astuces de
+  gestes adaptées (FR / EN / ES). Le repère d'aide préfère un animal devant soi. Cascade en filets d'eau clairs et bancs de
+  poissons plus bas sous la surface, seulement en vue immersive. Art Bible complétée (section caméra).
+  Fichiers en plus : `Shaders/LoomaWaterfall.shader`, `Creatures/LoomaAmbientFauna.cs`, `Gameplay/LoomaFindHelper.cs`,
+  `Gameplay/LoomaLoc.cs`, `UI/LoomaHudUI.cs`, `Editor/LoomaImmersionPlayTest.cs` (nouveau, vérification en mode Play).

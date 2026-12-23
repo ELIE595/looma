@@ -12,6 +12,11 @@ Il est commencé le 10/12/2026 et sera complété section par section.
 - **Niveaux** : caméra rapprochée en trois-quarts plongeants. En portrait, le champ vertical passe de 38° à 58° et la caméra recule
   (jusqu'à 1,9 fois) pour garder le bassin entier en largeur. Elle plonge aussi de 7° de plus, pour montrer le diorama de haut en bas.
   Le premier plan reste dégagé, et les boutons de pouvoirs se partagent le bas de l'écran.
+- **Vue immersive (décision d'Elie, 24/12/2026)** : un niveau qui possède une vue immersive s'ouvre directement dedans : caméra basse
+  (2,5 m au-dessus du sol), regard vers l'horizon, champ vertical de 64° en portrait. Un doigt qui glisse tourne la tête, un
+  double-toucher fait avancer jusqu'à l'endroit touché. Le bouton « Vue d'en haut » ramène à la caméra en trois-quarts décrite
+  ci-dessus, qui reste la règle dans tous les autres niveaux ; le jeu retient le dernier choix du joueur.
+  Pour l'instant : Dimerss 01 seulement, à peaufiner et à valider avant les autres univers.
 - **Écran d'ouverture** « Stony AI Production » : centré, logo à 62 % de la largeur en portrait.
 
 ## Profils de rendu

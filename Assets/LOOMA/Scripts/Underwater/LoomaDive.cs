@@ -252,7 +252,9 @@ namespace Looma
             point = default;
             if (_cam == null) return false;
             Ray ray = _cam.ScreenPointToRay(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
-            if (!LoomaTerrainShape.Raycast(ray, out var hit, out _)) { if (!_rig.GroundPoint(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f), 0f, out hit)) return false; }
+            Vector3 hit;
+            if (_rig.Immersed) hit = _rig.target; // caméra basse : le centre de l'écran vise l'horizon, pas l'eau
+            else if (!LoomaTerrainShape.Raycast(ray, out hit, out _)) { if (!_rig.GroundPoint(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f), 0f, out hit)) return false; }
             float best = -1f;
             for (int i = 0; i < 48; i++)
             {
@@ -272,7 +274,6 @@ namespace Looma
             _dives++;
             _t = 0f;
             _in = In.Blocked;
-            if (LoomaImmersion.Instance != null) LoomaImmersion.Instance.LeaveNow(); // la plongée part de la vue de jeu et de sa brume
             _rig.Suspended = true;
             _fromPos = _cam.transform.position; _fromRot = _cam.transform.rotation; _fromFov = _cam.fieldOfView;
             float bed = LoomaTerrainShape.Height(p.x, p.z), surf = SurfaceY(p);
@@ -428,7 +429,17 @@ namespace Looma
         void CheckSurfaceCrossing(Vector3 camPos)
         {
             float surf = SurfaceY(camPos);
-            if (!_under && camPos.y < surf - 0.02f) EnterLook(camPos);
+            if (!_under && camPos.y < surf - 0.02f)
+            {
+                if (LoomaImmersion.Instance != null)
+                {
+                    // la vue immersive s'efface au moment où l'on passe sous l'eau : la descente reste d'un seul tenant
+                    Transform c = _cam.transform; Vector3 pos = c.position; Quaternion rot = c.rotation; float fov = _cam.fieldOfView;
+                    LoomaImmersion.Instance.LeaveNow();
+                    c.SetPositionAndRotation(pos, rot); _cam.fieldOfView = fov;
+                }
+                EnterLook(camPos);
+            }
             else if (_under && camPos.y > surf + 0.02f) ExitLook(camPos);
         }
 

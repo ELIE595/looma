@@ -120,6 +120,14 @@ namespace Looma
             _lookPitch = Mathf.Clamp(_lookPitch + pitchDeg, -14f, 24f);
         }
 
+        /// <summary>Vue immersive : avance en douceur jusqu'au point touché (dans les limites du niveau).</summary>
+        public void WalkTo(Vector3 p)
+        {
+            target = new Vector3(Mathf.Clamp(p.x, panMin.x, panMax.x), target.y, Mathf.Clamp(p.z, panMin.y, panMax.y));
+            _vel = Vector3.zero;
+            _recentering = true;
+        }
+
         /// <summary>Change de vue sans transition (plongée, captures).</summary>
         public void SnapImmersion(bool on)
         {
@@ -180,7 +188,12 @@ namespace Looma
             return true;
         }
 
-        public void BeginGrab() { _held = true; _recentering = false; _vel = Vector3.zero; }
+        public void BeginGrab()
+        {
+            _held = true;
+            _recentering = _recentering && Immersed; // en vue immersive, regarder autour de soi n'arrête pas la marche
+            _vel = Vector3.zero;
+        }
 
         /// <summary>Déplace la carte pour ramener le point saisi sous le doigt (delta = point saisi − point sous le doigt).</summary>
         public void GrabMove(Vector3 delta, float dt)
@@ -324,7 +337,7 @@ namespace Looma
             float k = dt <= 0f ? 1f : 1f - Mathf.Exp(-dt * 8f);
             if (_recentering)
             {
-                _targetSmooth = Vector3.Lerp(_targetSmooth, target, k);
+                _targetSmooth = Vector3.Lerp(_targetSmooth, target, Immersed && dt > 0f ? 1f - Mathf.Exp(-dt * 1.8f) : k);
                 if ((_targetSmooth - target).sqrMagnitude < 0.0001f) _recentering = false;
             }
             _distSmooth = Mathf.Lerp(_distSmooth, distance, k);

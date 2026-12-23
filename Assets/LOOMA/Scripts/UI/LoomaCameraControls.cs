@@ -20,16 +20,18 @@ namespace Looma
 
         const float Step = 45f;
         const string HintKey = "looma_rotate_hint_done";
+        const string LookKey = "looma_look_hint_done"; // le geste n'est pas le même en vue immersive
         const string HorizonKey = "looma_horizon_seen";
 
         LoomaCameraRig _rig;
-        bool _hintDone;
+        bool _hintDone, _lookDone;
         float _hintAlpha;
 
         public void Init(LoomaCameraRig rig)
         {
             _rig = rig;
             _hintDone = PlayerPrefs.GetInt(HintKey, 0) == 1;
+            _lookDone = PlayerPrefs.GetInt(LookKey, 0) == 1;
         }
 
         void OnDisable() { UiRects.Clear(); }
@@ -58,17 +60,20 @@ namespace Looma
             else _rig?.Recenter();
         }
 
+        static bool Immersive => LoomaImmersion.Instance != null && LoomaImmersion.Instance.On && !LoomaDive.Active;
+        bool HintDone => Immersive ? _lookDone : _hintDone;
+
         void DoneHint()
         {
-            if (_hintDone) return;
-            _hintDone = true;
-            PlayerPrefs.SetInt(HintKey, 1);
+            if (HintDone) return;
+            if (Immersive) { _lookDone = true; PlayerPrefs.SetInt(LookKey, 1); }
+            else { _hintDone = true; PlayerPrefs.SetInt(HintKey, 1); }
         }
 
         void Update()
         {
             // une première rotation, quelle qu'elle soit, suffit à apprendre le geste
-            if (!_hintDone && Turned && Time.timeSinceLevelLoad > 1f) DoneHint();
+            if (!HintDone && Turned && Time.timeSinceLevelLoad > 1f) DoneHint();
         }
 
         void OnGUI()
@@ -115,21 +120,21 @@ namespace Looma
                 UiRects.Add(K.Grow(hz, T.U(4f)));
                 if (im.On) K.Tex(K.Grow(hz, T.U(2f)), LoomaUITextures.Ring(1f, 128, 0.05f), T.A(T.Accent, 0.85f));
                 if (K.IconButton(hz, Icon.Horizon, "cam_horizon", false, K.Surface.GlassLite)) { im.Toggle(); PlayerPrefs.SetInt(HorizonKey, 1); }
-                // le nom de la vue, tant qu'elle n'a jamais été ouverte
+                // le nom de la vue où mène le bouton, tant qu'il n'a jamais servi
                 if (PlayerPrefs.GetInt(HorizonKey, 0) == 0)
                 {
                     float lw = T.U(120f), lh = T.U(28f);
                     var lr = new Rect(x - lw - T.U(8f), hz.center.y - lh * 0.5f, lw, lh);
                     K.Panel(lr, K.Surface.Glass, 14f, true);
-                    K.Text(lr, Txt("horizon"), T.SizeCaption + 1f, K.Weight.SemiBold, T.Text, TextAnchor.MiddleCenter, false, true);
+                    K.Text(lr, Txt(im.On ? "above" : "horizon"), T.SizeCaption + 1f, K.Weight.SemiBold, T.Text, TextAnchor.MiddleCenter, false, true);
                 }
             }
 
             // astuce : tant que le joueur n'a jamais tourné la vue, une bulle explique le geste
-            _hintAlpha = Mathf.MoveTowards(_hintAlpha, !_hintDone && Time.timeSinceLevelLoad > 2.5f && Time.timeSinceLevelLoad < 14f ? 1f : 0f, Time.unscaledDeltaTime * 3f);
+            _hintAlpha = Mathf.MoveTowards(_hintAlpha, !HintDone && Time.timeSinceLevelLoad > 2.5f && Time.timeSinceLevelLoad < 14f ? 1f : 0f, Time.unscaledDeltaTime * 3f);
             if (_hintAlpha > 0.01f)
             {
-                string msg = Txt(TouchDevice ? "hint" : "hint_pc");
+                string msg = Txt(Immersive ? "hint_look" : TouchDevice ? "hint" : "hint_pc");
                 float w = Mathf.Min(T.U(230f), x - safe.x - T.U(20f));
                 float h = K.TextHeight(msg, T.SizeCaption + 1f, K.Weight.SemiBold, w - T.U(20f)) + T.U(16f);
                 var hr = new Rect(x - w - T.U(10f), comp.center.y - h * 0.5f, w, h);
@@ -156,6 +161,11 @@ namespace Looma
         static readonly Dictionary<string, string[]> Texts = new Dictionary<string, string[]>
         {
             { "horizon", new[] { "Vue immersive", "Immersive view", "Vista inmersiva" } },
+            { "above", new[] { "Vue d'en haut", "View from above", "Vista desde arriba" } },
+            { "hint_look", new[] {
+                "Glisse un doigt pour regarder autour de toi. Touche deux fois un endroit pour t'y rendre.",
+                "Slide one finger to look around. Double-tap a spot to go there.",
+                "Desliza un dedo para mirar a tu alrededor. Toca dos veces un lugar para ir allí." } },
             { "hint", new[] {
                 "Tourne deux doigts pour faire pivoter le monde à 360°.",
                 "Twist two fingers to spin the world 360°.",

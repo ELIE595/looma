@@ -311,12 +311,14 @@ namespace Looma
         {
             if (TutorialActive && !Paused) { DrawTutorial(); return; }
             var hints = new List<string>();
+            bool immersive = LoomaImmersion.Instance != null && LoomaImmersion.Instance.On; // les gestes n'y font pas la même chose
             if (!LoomaGestures.UsedTap) hints.Add("hint_tap");
             if (!LoomaGestures.UsedLong) hints.Add("hint_long");
-            if (!LoomaGestures.UsedDrag) hints.Add("hint_drag");
+            if (!LoomaGestures.UsedDrag) hints.Add(immersive ? "hint_look" : "hint_drag");
+            if (immersive && !LoomaGestures.UsedWalk) hints.Add("hint_walk");
             if (LoomaDiscovery.Count == 0) hints.Add("hint_animal");
             if (LoomaDiscovery.InLevel(SpeciesId.Salamander) && !LoomaDiscovery.IsFound(SpeciesId.Salamander)) hints.Add("hint_leaves"); // Stony 03 : la salamandre se cache
-            if (!LoomaGestures.UsedCamera && LoomaGestures.UsedTap) hints.Add("hint_camera");
+            if (!immersive && !LoomaGestures.UsedCamera && LoomaGestures.UsedTap) hints.Add("hint_camera");
             // Une seule astuce, seulement quand le joueur ne touche plus l'écran depuis HintIdle secondes
             // (et une fois au début du niveau). Elle s'efface dès qu'il touche l'écran.
             if (hints.Count == 0 || CardTimer > 0f || Paused) { _hintTimer = 0f; return; }
@@ -338,7 +340,7 @@ namespace Looma
             var r = new Rect(col.center.x - w * 0.5f, T.Safe.yMax - T.U(96f) + (1f - a) * T.U(10f), w, T.U(48f));
             var c = GUI.color; GUI.color = new Color(c.r, c.g, c.b, c.a * a);
             K.Panel(r, K.Surface.GlassLite, 24f, false);
-            Icon ic = key == "hint_animal" ? Icon.Leaf : key == "hint_camera" ? Icon.Compass : Icon.Drop;
+            Icon ic = key == "hint_animal" ? Icon.Leaf : key == "hint_camera" || key == "hint_look" || key == "hint_walk" ? Icon.Compass : Icon.Drop;
             float pulse = 1f + 0.12f * Mathf.Sin(Time.unscaledTime * 5f);
             K.IconAt(K.Scale(new Rect(r.x + T.U(14f), r.center.y - T.U(11f), T.U(22f), T.U(22f)), pulse), ic, T.SecondaryLight);
             K.Text(new Rect(r.x + T.U(46f), r.y, r.width - T.U(56f), r.height), text, T.SizeBody, K.Weight.SemiBold, T.Text);

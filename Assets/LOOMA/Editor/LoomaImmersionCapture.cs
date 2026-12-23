@@ -56,10 +56,10 @@ namespace Looma.EditorTools
 
             void Prepare(bool immersive)
             {
-                if (LoomaAmbientFauna.Instance != null) LoomaAmbientFauna.Instance.EditorFrame(cam, 1f / 30f);
-                if (LoomaPetals.Instance != null) LoomaPetals.Instance.EditorFrame(cam, 1f / 30f);
                 if (immersive) im.EditorFrame(cam, 12f);
                 else { im.LeaveNow(); rig.SnapImmersion(false); }
+                if (LoomaAmbientFauna.Instance != null) LoomaAmbientFauna.Instance.EditorFrame(cam, 1f / 30f);
+                if (LoomaPetals.Instance != null) LoomaPetals.Instance.EditorFrame(cam, 1f / 30f);
             }
 
             void Shot(string path, int w, int h, bool immersive, float yaw)

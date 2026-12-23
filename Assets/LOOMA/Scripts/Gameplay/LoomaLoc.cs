@@ -40,6 +40,8 @@ namespace Looma
             { "hint_tap", new[] { "Touche l'eau pour faire des ondulations", "Tap the water to make ripples", "Toca el agua para hacer ondas" } },
             { "hint_long", new[] { "Garde le doigt appuyé pour créer une vague", "Hold your finger down to make a wave", "Mantén el dedo para crear una ola" } },
             { "hint_drag", new[] { "Fais glisser un doigt : la carte bouge et l'eau suit ton doigt", "Slide one finger: the map moves and the water follows", "Desliza un dedo: el mapa se mueve y el agua te sigue" } },
+            { "hint_look", new[] { "Glisse un doigt pour regarder autour de toi", "Slide one finger to look around", "Desliza un dedo para mirar a tu alrededor" } },
+            { "hint_walk", new[] { "Touche deux fois un endroit pour t'y rendre", "Double-tap a spot to go there", "Toca dos veces un lugar para ir allí" } },
             { "hint_leaves", new[] { "Touche le tas de feuilles qui bouge", "Tap the pile of leaves that moves", "Toca el montón de hojas que se mueve" } },
             { "hint_animal", new[] { "Touche un animal pour le découvrir", "Tap an animal to discover it", "Toca un animal para descubrirlo" } },
             { "hint_camera", new[] { "Touche deux fois pour recentrer, pince pour zoomer", "Double-tap to recenter, pinch to zoom", "Toca dos veces para centrar, pellizca para acercar" } },

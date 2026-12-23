@@ -41,6 +41,12 @@ namespace Looma
         /// <summary>Essai sur un seul niveau, en attendant la validation d'Elie.</summary>
         public static bool Available(LoomaLayout l) => l != null && l.universe == "dimerss" && l.number == 1;
 
+        const string OpenKey = "looma_immersive";
+        /// <summary>Le niveau s'ouvre en vue immersive (choix d'Elie, 24/12/2026), sauf si le joueur a préféré la vue de jeu la dernière fois.</summary>
+        static bool OpensImmersed => Application.isPlaying && (OpenInTests || !Application.isBatchMode) && PlayerPrefs.GetInt(OpenKey, 1) == 1;
+        /// <summary>Les tests automatiques mesurent la vue de jeu ; celui de la vue immersive met cette valeur à vrai.</summary>
+        public static bool OpenInTests;
+
         const float VistaRadius = 125f;     // bord de la vallée (les montagnes commencent là)
         const float FarClip = 620f;
         static readonly Quaternion LowSun = Quaternion.Euler(15f, 152f, 0f); // presque le côté du soleil du jeu, mais bas : il se couche dans le champ de la vue de départ
@@ -60,6 +66,7 @@ namespace Looma
         Bloom _bloom;
         float _bloomBase;
         float _applied = -1f;
+        bool _resume; // la plongée est partie de la vue immersive : on y revient à la surface
         System.Random _rng;
 
         Transform[] _mistQuads;
@@ -119,6 +126,9 @@ namespace Looma
             BuildAirPetals();
             _root.gameObject.SetActive(false);
             ApplyLook(0f);
+            if (!OpensImmersed) return;
+            _rig.SnapImmersion(true);
+            ApplyLook(1f);
         }
 
         void OnDestroy()
@@ -126,23 +136,35 @@ namespace Looma
             if (Instance != this) return;
             Instance = null;
             RenderSettings.skybox = null;
+            Shader.SetGlobalFloat("_LoomaImmersion", 0f);
         }
 
-        public void Toggle() { if (_rig != null) _rig.Immersed = !_rig.Immersed; }
+        /// <summary>Change de vue ; le choix du joueur vaut aussi pour la prochaine ouverture du niveau.</summary>
+        public void Toggle()
+        {
+            if (_rig == null) return;
+            _rig.Immersed = !_rig.Immersed;
+            PlayerPrefs.SetInt(OpenKey, _rig.Immersed ? 1 : 0);
+        }
 
         /// <summary>Retour immédiat à la vue de jeu (plongée).</summary>
         public void LeaveNow()
         {
             if (_rig == null || (!_rig.Immersed && _rig.Immersion01 <= 0f)) return;
+            _resume = _rig.Immersed;
             _rig.SnapImmersion(false);
             ApplyLook(0f);
         }
 
         void LateUpdate()
         {
-            if (_rig == null || _rig.Suspended) return;
+            if (_rig == null) return;
             float t = _rig.Immersion01;
-            if (t != _applied) ApplyLook(t);
+            if (!_rig.Suspended)
+            {
+                if (_resume) { _resume = false; _rig.Immersed = true; }
+                if (t != _applied) ApplyLook(t);
+            }
             if (t <= 0f) return;
             MoveMist(Time.time);
             DrawPetals(null, Time.time);
@@ -179,6 +201,7 @@ namespace Looma
             Shader.SetGlobalColor("_LoomaGroundAmbient", Color.Lerp(LoomaPalette.GroundAmbient, new Color(0.38f, 0.33f, 0.30f), t));
             _mats.Water.SetColor("_SkyColor", Color.Lerp(_waterSky, new Color(0.60f, 0.74f, 0.92f), t));
             _mats.Water.SetFloat("_Mirror", t);
+            Shader.SetGlobalFloat("_LoomaImmersion", t);
 
             _grass.SetFloat("_Grow", Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.25f, 1f, t)));
             _mist.SetColor("_BaseColor", new Color(1f, 0.93f, 0.90f, 0.20f * t));

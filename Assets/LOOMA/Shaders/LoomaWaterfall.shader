@@ -36,6 +36,7 @@ Shader "LOOMA/Waterfall"
                 half _BottomFoam;
                 float _Disc;
             CBUFFER_END
+            float _LoomaImmersion; // 1 = vue immersive : cascade vue de près, en filets clairs (0 ailleurs, rien ne change)
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; };
             struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float3 normalWS : TEXCOORD1; float3 positionWS : TEXCOORD2; };
@@ -87,6 +88,16 @@ Shader "LOOMA/Waterfall"
                 }
 
                 float streak = Noise(q) * 0.6 + Noise(q2) * 0.4;
+                if (_Disc < 0.5 && _LoomaImmersion > 0.0)
+                {
+                    // filets : du bruit très étiré vers le bas, qui s'écarte et s'effiloche en tombant
+                    float x = i.uv.x + (Noise(float2(i.uv.x * 5.0, i.uv.y * 2.0 - t * 0.5)) - 0.5) * 0.10 * i.uv.y;
+                    float threads = Noise(float2(x * 26.0, i.uv.y * 1.6 - t)) * 0.6 + Noise(float2(x * 58.0 + 9.0, i.uv.y * 3.0 - t * 1.5)) * 0.4;
+                    streak = lerp(streak, threads + 0.12, _LoomaImmersion);
+                    float ragged = Noise(float2(i.uv.x * 14.0, i.uv.y * 5.0 - t)) * 0.30;
+                    float side = 1.0 - abs(i.uv.x * 2.0 - 1.0);
+                    edge *= lerp(1.0, smoothstep(ragged * 0.6, ragged + 0.16, side), _LoomaImmersion);
+                }
                 float foam = smoothstep(0.62 - _Foam * 0.35, 0.86, streak);
                 if (_Disc > 0.5) foam = saturate(foam + (1.0 - smoothstep(0.0, 0.55, along)) * 0.55 * _BottomFoam);
                 else foam = saturate(foam + smoothstep(0.6, 1.0, along) * _BottomFoam + smoothstep(0.0, 0.12, 0.12 - along) * 0.35);
@@ -94,7 +105,8 @@ Shader "LOOMA/Waterfall"
                 Light main = GetMainLight();
                 float3 n = normalize(i.normalWS);
                 half lit = 0.72 + 0.28 * saturate(abs(dot(n, main.direction)));
-                half3 col = lerp(_BaseColor.rgb, _FoamColor.rgb, foam) * lerp(half3(1, 1, 1), main.color, 0.35) * lit;
+                half3 body = _Disc > 0.5 ? _BaseColor.rgb : lerp(_BaseColor.rgb, half3(0.58, 0.76, 0.80), _LoomaImmersion * 0.8);
+                half3 col = lerp(body, _FoamColor.rgb, foam) * lerp(half3(1, 1, 1), main.color, 0.35) * lit;
                 // reflet du ciel sur la nappe
                 float3 view = normalize(GetWorldSpaceViewDir(i.positionWS));
                 half fres = pow(1.0 - saturate(abs(dot(n, view))), 3.0);

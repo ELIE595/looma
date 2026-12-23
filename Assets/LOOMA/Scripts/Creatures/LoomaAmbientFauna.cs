@@ -110,6 +110,7 @@ namespace Looma
         public bool HintPosition(SpeciesId id, out Vector3 pos)
         {
             pos = default;
+            var low = LoomaImmersion.Instance != null && LoomaImmersion.Instance.On ? Camera.main : null; // vue immersive : plutôt un animal devant soi
             foreach (var g in _groups)
             {
                 if (g == null || !g.discoverable || g.Hidden || g.species != id || g.a.Length == 0) continue;
@@ -118,6 +119,7 @@ namespace Looma
                 for (int i = 0; i < g.a.Length; i++)
                 {
                     float sc = g.a[i].hide + (InPan(g.a[i].pos, 1f) ? 0f : 1f) + (g.kind == Kind.Bird && g.a[i].state >= 2 ? 2f : 0f);
+                    if (low != null && low.transform.InverseTransformPoint(g.a[i].pos).z < 1f) sc += 1.5f;
                     if (sc < bestS) { bestS = sc; best = i; }
                 }
                 pos = g.kind == Kind.Bird && g.a[best].state >= 2 ? g.a[best].home : g.a[best].pos;
@@ -961,6 +963,8 @@ namespace Looma
                     Vector3 np = ag.pos + ag.vel * dt;
                     if (Depth(np.x, np.z) < 0.12f || LoomaFlow.IsBlocked(np.x, np.z)) { ag.vel = (g.centers[ag.group] - ag.pos).Flat().normalized * 0.6f; np = ag.pos + ag.vel * dt; }
                     np.y = wl - 0.035f - 0.015f * Mathf.Sin(ag.phase + i); // juste sous la surface : on les voit
+                    // caméra basse : à cette hauteur ils semblent posés sur l'eau, on les fait nager plus bas
+                    if (LoomaImmersion.Instance != null && LoomaImmersion.Instance.On) np.y -= Mathf.Min(0.24f, Depth(np.x, np.z) * 0.5f);
                     ag.pos = np;
                     break;
                 }
