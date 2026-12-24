@@ -113,6 +113,7 @@ namespace Looma
             var pal = LoomaLayout.Current.palette;
             _uwColor = Color.Lerp(pal.waterDeep, pal.waterShallow, 0.28f);
             if (theme == AquaTheme.Cave) _uwColor = Color.Lerp(_uwColor, new Color(0.02f, 0.10f, 0.14f), 0.45f);
+            if (universe == "amberfen") _uwColor = Color.Lerp(_uwColor * 1.4f, new Color(0.72f, 0.42f, 0.14f), 0.4f); // eau de tourbe dorée, pas boueuse
             _uwColor.a = 1f;
 
             // particules en suspension (seulement sous l'eau)
@@ -139,9 +140,10 @@ namespace Looma
             _volume.weight = 0f;
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             var ca = profile.Add<ColorAdjustments>(true);
-            ca.colorFilter.Override(Color.Lerp(Color.white, new Color(_uwColor.r * 1.6f, _uwColor.g * 1.35f, _uwColor.b * 1.35f), 0.45f));
-            ca.saturation.Override(10f);
-            ca.contrast.Override(6f);
+            ca.colorFilter.Override(Color.Lerp(Color.white, new Color(_uwColor.r * 1.6f, _uwColor.g * 1.35f, _uwColor.b * 1.35f), 0.25f));
+            ca.postExposure.Override(0.25f);
+            ca.saturation.Override(18f);
+            ca.contrast.Override(20f);
             if (!light)
             {
                 var vg = profile.Add<Vignette>(true);
@@ -541,13 +543,13 @@ namespace Looma
             RenderSettings.fogColor = _uwColor;
             // en déplacement libre, on voit plus loin : le fond doit se découvrir, pas sortir de la brume au dernier moment
             bool free = FreeRoam;
-            RenderSettings.fogStartDistance = 0.1f;
-            RenderSettings.fogEndDistance = free ? LoomaWebProfile.Light ? 10f : 12f : LoomaWebProfile.Light ? 5f : 6.5f;
+            RenderSettings.fogStartDistance = free ? 1.4f : 0.1f; // l'eau est claire de près : relief et couleurs du fond restent nets
+            RenderSettings.fogEndDistance = free ? LoomaWebProfile.Light ? 13f : 15f : LoomaWebProfile.Light ? 5f : 6.5f;
             _savedFlags = _cam.clearFlags; _savedFar = _cam.farClipPlane;
             _cam.clearFlags = CameraClearFlags.SolidColor;
             _cam.farClipPlane = RenderSettings.fogEndDistance + 4f; // au-delà, tout est noyé : inutile de dessiner la vallée
             _cam.backgroundColor = _uwColor;
-            _cam.nearClipPlane = free ? 0.18f : 0.25f; // une tige ou une feuille collée à l'objectif masquerait la moitié de l'écran (MinDist = 0,45 m reste visible)
+            _cam.nearClipPlane = free ? 0.3f : 0.25f; // une tige ou une feuille collée à l'objectif masquerait la moitié de l'écran (MinDist = 0,45 m reste visible)
             if (_motes != null) _motes.SetActive(true);
             if (_shafts != null) _shafts.SetActive(true);
 #if !UNITY_WEBGL

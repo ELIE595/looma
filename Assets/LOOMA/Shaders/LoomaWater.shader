@@ -114,7 +114,7 @@ Shader "LOOMA/Water"
                     half sun = pow(saturate(dot(normalize(-V + float3(slope.x, 0.0, slope.y) * 0.5), normalize(float3(Lu.direction.x * 0.6, Lu.direction.y + 0.25, Lu.direction.z * 0.6)))), 48.0);
                     half web = saturate(1.0 - abs(sin(q.x * 1.6 + g.y * 0.9) + sin(q.y * 1.5 + g.x * 0.9)) * 1.5);
                     half3 inner = lerp(_DeepColor.rgb, _ShallowColor.rgb, 0.45) * (0.72 + web * web * 0.5);
-                    half3 outer = lerp(_ShallowColor.rgb, _SkyColor.rgb, 0.7) * (0.95 + web * 0.12) + Lu.color * sun * 0.6;
+                    half3 outer = lerp(_ShallowColor.rgb, _SkyColor.rgb, 0.7) * (0.92 + web * 0.3) + Lu.color * sun * 0.6;
                     half3 colU = MixFog(min(lerp(inner, outer, window), half3(1.0, 1.0, 1.0)), i.fogFactor);
                     return half4(colU, lerp(0.93, 0.66, window));
                 }

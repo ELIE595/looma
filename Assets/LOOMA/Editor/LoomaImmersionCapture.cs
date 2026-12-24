@@ -161,7 +161,7 @@ namespace Looma.EditorTools
             Vector3 mid = new Vector3(c.x, 0f, c.y);
             float bed = LoomaTerrainShape.Height(c.x, c.y);
             // à cette distance du centre, on voit le grand élément du fond en entier
-            Vector3 near = mid - new Vector3(fwd.x * r.x, 0f, fwd.z * r.y) * 0.42f;
+            Vector3 near = mid - new Vector3(fwd.x * r.x, 0f, fwd.z * r.y) * 0.56f;
             float nearBed = LoomaTerrainShape.Height(near.x, near.z);
             Free("_haut", mid - fwd * 9f + Vector3.up * 17f, yaw, 58f);
             Free("_plongee", new Vector3(near.x, -0.45f, near.z), yaw, 28f);
