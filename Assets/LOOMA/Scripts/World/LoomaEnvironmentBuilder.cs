@@ -32,7 +32,7 @@ namespace Looma
     /// buissons, herbes, fougères, fleurs, champignons, tronc mort, galets et herbiers.
     /// Les maillages statiques sont fusionnés par matériau pour limiter les draw calls sur mobile.
     /// </summary>
-    public class LoomaEnvironmentBuilder
+    public partial class LoomaEnvironmentBuilder
     {
         readonly LoomaMaterials _m;
         readonly System.Random _rng;
@@ -59,6 +59,20 @@ namespace Looma
                 float yaw = l.camYaw * Mathf.Deg2Rad, flat = l.camDistance * Mathf.Cos(42f * Mathf.Deg2Rad);
                 return new Vector2(l.camTarget.x - Mathf.Sin(yaw) * flat, l.camTarget.z - Mathf.Cos(yaw) * flat);
             }
+        }
+        /// <summary>
+        /// Grand arbre entre la caméra de jeu et le bassin (vu de dessus) : il cacherait l'eau. Captures du 23/12 : un sapin
+        /// de Frozen Highlands et un palétuvier de Mangrove couvraient le bord du bassin.
+        /// </summary>
+        static bool HidesPool(float x, float z)
+        {
+            Vector2 cam = CamXZ, pc = LoomaTerrainShape.PoolCenter, to = pc - cam;
+            float len = to.magnitude;
+            if (len < 0.01f) return false;
+            Vector2 d = to / len, p = new Vector2(x, z) - cam;
+            float along = Vector2.Dot(p, d), perp = Mathf.Abs(p.x * -d.y + p.y * d.x);
+            float r = Mathf.Max(LoomaTerrainShape.PoolRadii.x, LoomaTerrainShape.PoolRadii.y);
+            return along > 0f && along < len && perp < r + 0.8f;
         }
         static bool FallView(float x, float z)
         {
@@ -110,6 +124,7 @@ namespace Looma
             FindSalamanderHomes(LoomaLayout.Current.salamanders);
             BuildRootMaze(LoomaLayout.Current.rootWalls);
             if (LoomaLayout.Current.universe == "dimerss") BuildDimerssProps(); // avant le reste : il réserve sa place
+            BuildLandscape(); // montagnes et village : avant les rochers et les arbres, ils réservent leur place
             BuildRocks(46);
             BuildStreamStones(26);
             if (LoomaLayout.Current.universe == "skyfall_springs") BuildFloatingIslets(9); // îlots flottants autour de l'île
@@ -131,6 +146,7 @@ namespace Looma
             if (LoomaLayout.Current.universe == "dimerss" && !LoomaImmersion.Available(LoomaLayout.Current)) BuildBlossoms(); // (essai Dimerss 01 : vrais cerisiers)
             if (LoomaLayout.Current.universe == "wild_jungle") BuildJungle();
             if (reef || ocean) BuildCoralAndPalms(); // coraux sous l'eau, cocotiers // lianes, grandes feuilles, héliconias // Dimerss : houppiers de cerisiers en fleurs
+            FinishLandscape(); // village dans les places laissées libres par les arbres
             BuildBushes(glade ? 42 : 36);
             BuildFerns(glade ? 85 : 70);
             BuildTreeUndergrowth(2);
@@ -864,7 +880,7 @@ namespace Looma
             {
                 float x = R(-LoomaTerrainShape.HalfSize, LoomaTerrainShape.HalfSize), z = R(-LoomaTerrainShape.HalfSize, LoomaTerrainShape.HalfSize);
                 float dep = LoomaTerrainShape.WaterDepth(x, z);
-                if (dep > 0.45f || dep < -0.6f || !LoomaTerrainShape.InsideIsland(x, z, 1f) || !Free(x, z, 1.6f)) continue; // au bord de l'eau, pied dans l'eau ou juste à côté
+                if (dep > 0.45f || dep < -0.6f || !LoomaTerrainShape.InsideIsland(x, z, 1f) || HidesPool(x, z) || !Free(x, z, 1.6f)) continue; // au bord de l'eau, pied dans l'eau ou juste à côté
                 float g = Mathf.Max(LoomaTerrainShape.Height(x, z), wl - 0.05f);
                 float lift = R(0.4f, 0.7f), h = R(1.5f, 2.3f);
                 var hub = new Vector3(x, g + lift, z);
@@ -906,7 +922,7 @@ namespace Looma
             for (int i = 0, tries = 0; i < 26 && tries < 600; tries++)
             {
                 float x = R(-LoomaTerrainShape.HalfSize, LoomaTerrainShape.HalfSize), z = R(-LoomaTerrainShape.HalfSize, LoomaTerrainShape.HalfSize);
-                if (!LoomaTerrainShape.InsideIsland(x, z, 0.8f) || LoomaTerrainShape.IsWater(x, z, -0.3f) || !Free(x, z, 1.8f)) continue;
+                if (!LoomaTerrainShape.InsideIsland(x, z, 0.8f) || LoomaTerrainShape.IsWater(x, z, -0.3f) || HidesPool(x, z) || !Free(x, z, 1.8f)) continue;
                 var p = new Vector3(x, LoomaTerrainShape.Height(x, z), z);
                 float h = R(2.4f, 4.4f), w = h * 0.3f;
                 _props.AddTube(p - Vector3.up * 0.1f, p + Vector3.up * h * 0.25f, w * 0.12f, w * 0.1f, 6, bark, bark);
@@ -983,6 +999,7 @@ namespace Looma
                 Vector2 q = LoomaTerrainShape.StreamSide(t, side, LoomaTerrainShape.StreamWidth(t) * 0.5f + R(1.2f, 3f));
                 if (t > 0.9f) { float a = R() * Mathf.PI * 2f; Vector2 pc = LoomaTerrainShape.PoolCenter, pr = LoomaTerrainShape.PoolRadii; q = pc + new Vector2(Mathf.Cos(a) * (pr.x + R(1f, 2.5f)), Mathf.Sin(a) * (pr.y + R(1f, 2.5f))); }
                 if (LoomaTerrainShape.IsWater(q.x, q.y, -0.05f) || !LoomaTerrainShape.InsideIsland(q.x, q.y, 1.5f) || !Free(q.x, q.y, 2.2f)) continue;
+                if (InFrontView(q.x, q.y)) continue; // un grand palmier au premier plan cacherait le bassin en vue de jeu
                 var p = new Vector3(q.x, LoomaTerrainShape.Height(q.x, q.y), q.y);
                 Vector2 toW = (LoomaTerrainShape.PoolCenter - q).normalized;
                 float h = R(3.2f, 4.6f);
@@ -1154,9 +1171,20 @@ namespace Looma
             _props.AddTube(p - up * 0.05f, p + up * h * 0.08f, h * 0.16f, h * 0.14f, 6, stD, st, true);
             _props.AddTube(p + up * h * 0.08f, p + up * h * 0.5f, h * 0.06f, h * 0.05f, 6, st, st);
             _props.AddTube(p + up * h * 0.5f, p + up * h * 0.56f, h * 0.15f, h * 0.15f, 6, st, st, true);
-            AddBox(p + up * h * 0.66f, Vector3.right, up, new Vector3(h * 0.09f, h * 0.1f, h * 0.09f), glow);
-            _props.AddTube(p + up * h * 0.75f, p + up * h * 0.92f, h * 0.24f, h * 0.03f, 6, stD, st, true);
-            _props.AddTube(p + up * h * 0.92f, p + up * h * 1.0f, h * 0.035f, h * 0.01f, 6, st, st, true);
+            AddBox(p + up * h * 0.64f, Vector3.right, up, new Vector3(h * 0.09f, h * 0.09f, h * 0.09f), glow);
+            // montants de pierre aux angles de la lampe : on voit une fenêtre éclairée plutôt qu'un cube jaune uni
+            for (int k = 0; k < 4; k++)
+            {
+                Vector3 o = new Vector3(k % 2 == 0 ? -1f : 1f, 0f, k < 2 ? -1f : 1f) * (h * 0.085f);
+                AddBox(p + up * h * 0.64f + o, Vector3.right, up, new Vector3(h * 0.022f, h * 0.095f, h * 0.022f), stD);
+            }
+            AddBox(p + up * h * 0.64f, Vector3.right, up, new Vector3(h * 0.1f, h * 0.012f, h * 0.1f), stD); // traverse au milieu
+            // chapeau posé sur la lampe (il commence sous le haut du bloc lumineux : avant, il paraissait flotter)
+            // chapeau et pointe en cônes du kit de paysage (faces bien orientées : avec AddTube, on ne voyait que l'intérieur
+            // du chapeau et il paraissait détaché de la lampe)
+            Color st0 = st; st0.a = 0f; // pas de vent sur la pierre
+            LoomaLandscapeKit.Cone(_props, p + up * h * 0.72f, h * 0.19f, h * 0.16f, 6, st0, stD); // pas trop large : la lumière se voit d'en haut
+            LoomaLandscapeKit.Cone(_props, p + up * h * 0.86f, h * 0.035f, h * 0.1f, 6, st0, stD);
         }
 
         void BuildLotus(int count)
