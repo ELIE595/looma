@@ -833,3 +833,57 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
   qui scintillent, et ni l'eau ni le fond éclairé ne dépassent le seuil de lueur.
 - **Ligne d'eau fondue** : l'eau devient transparente juste contre la rive. **Sentier** en gravier clair et terre battue,
   plus lisible. **Rive** : deux fois plus de galets et d'herbes.
+
+## 2026-12-21 — Paysages : montagnes et villages dans les 11 univers (demande d'Elie)
+
+- **Quoi :** chaque niveau reçoit un paysage autour de la zone de jeu (`World/LoomaLandscapeKit.cs`,
+  `World/LoomaEnvironmentBuilder.Landscape.cs`).
+  - **Montagnes** au fond et sur le côté droit du diorama, « coupées » par le bord du socle comme sur les études de
+    relief (paroi en strates). Une famille de relief par univers : Stony montagnes vertes boisées (un peu de neige au
+    plus haut), Dimerss collines de cerisiers et grand cône enneigé, Wild Jungle pitons calcaires couverts de jungle,
+    Coral Kingdom île volcanique, Frozen Highlands sommets enneigés, Mangrove et Amberfen collines basses (dorées à
+    Amberfen), Moonlit Lake montagnes bleu nuit, Deep Blue îlots rocheux, Forgotten Waters plateaux de grès en strates,
+    Skyfall Springs aiguilles rocheuses. Petite forêt sur les pentes (conifères dans les univers froids).
+  - **Village ou petite ville** sur un côté (celui qui a le plus de place) : un bâtiment repère (église, pagode à cinq
+    étages, phare, temple à coupole de cuivre, moulin, chapelle de montagne, tour de guet, maison commune sur pilotis),
+    8 à 11 maisons propres à l'univers, champs ou terrasses de thé, arbres de village.
+  - **Carte du monde :** une petite montagne du même relief sur chaque île ouverte.
+- **Pourquoi :** Elie veut « plus de paysages, montagnes et villes ».
+- **Cohérence :** rien dans l'eau, sur le sentier, près de la cascade ni au premier plan (le relief s'efface près de
+  l'eau). Les montagnes réservent leur place : arbres et rochers du niveau poussent autour. Pas de paysage dans la grotte
+  de Stony 06, la grotte de Forgotten Waters 05 et les grands fonds de Deep Blue 04-05. Formes par code (concept_review),
+  en attendant les modèles Blender. Coût : un seul maillage de plus par niveau (≈ 8 000 sommets).
+- **Statut :** à valider par Elie (captures avant / après). Désactivable pour comparer : `LoomaEnvironmentBuilder.LandscapeDisabled`.
+- **Vérifier :** `-executeMethod Looma.EditorTools.LoomaCapture.BatchScenes -loomaScenes "scène1;scène2" -loomaOutDir dossier`.
+- **21/12, choix d'Elie « villages près du bassin » :** le village se place maintenant dans le champ de la caméra de jeu,
+  à moins de 3,5 m de l'eau (bassin ou ruisseau), façades tournées vers la caméra, 6 à 8 maisons groupées autour du
+  bâtiment repère ; jamais au premier plan ni dans l'eau. S'il n'y a pas de place, il reste sur le bord du diorama.
+- **23/12, choix d'Elie « villages chinois dans tous les univers » :** toutes les maisons deviennent des maisons de
+  village chinois (soubassement de pierre, bas de mur en brique grise, colonnes et porte rouges, fenêtres à croisillons,
+  toit de tuiles aux coins relevés, lanternes à la porte, parfois un étage), avec un portique paifang devant une pagode à
+  cinq étages. Les couleurs restent celles de l'univers (tuiles bleues et murs blancs à Coral Kingdom et Skyfall, toits
+  enneigés à Frozen Highlands, murs ocre du Guangxi à Wild Jungle, tuiles vert-de-gris à Forgotten Waters, lanternes
+  orangées à Moonlit Lake…). Vie du village : ruelles dallées qui relient les portes au portique, lanternes sur poteaux,
+  bancs le long des ruelles, un ou deux puits, pots de fleurs aux portes, caisses, bosquets de bambous (sauf dans la
+  neige), poules, et canards près de l'eau à Mangrove et Deep Blue. Les maisons réservent leur place avant les arbres
+  (Dimerss et Wild Jungle n'avaient plus qu'une maison visible) et restent un peu en dedans du bord de l'écran.
+  Remplace les anciens types (chalets, phare, temple, moulin…), qui restent dans le code.
+- **23/12, après les captures v6 :** le côté droit du champ portrait est plus serré (8 scènes sur 9 avaient une maison
+  coupée à droite) ; la façade de chaque maison reste dégagée côté caméra (un rocher la cachait à Skyfall) ; un banc
+  bien en vue sur la place de chaque village ; bambous et puits plus loin des façades ; les grands sapins de Frozen
+  Highlands et les palétuviers de Mangrove ne poussent plus entre la caméra de jeu et le bassin.
+- **23/12, v8 (après les captures v7) :** la v7 avait vidé les villages (16 maisons au lieu de 49 sur 9 scènes, puits
+  absents dans 5). Limite droite intermédiaire, 4 maisons au moins par village (plus petites et un peu plus serrées s'il
+  le faut), un puits au moins, façades dégagées sur 1,8 m côté caméra (plus de sapin ni de petit arbre devant). Lanternes
+  de pierre de Dimerss : le chapeau est posé sur la lampe (il paraissait flotter).
+- **24/12, captures v8 :** 39 maisons sur 9 niveaux (4 ou 5 par village), un puits au moins partout, une seule maison
+  légèrement coupée (Stony 01), bassins dégagés. Le chapeau des lanternes de pierre flottait encore : il est maintenant fait
+  de cônes aux faces bien orientées (avec `AddTube`, seul l'intérieur était visible). Bancs souvent cachés : chaque
+  village a maintenant un banc sur la place, entre la place et la caméra.
+- **24/12, captures v9 :** lanternes de Dimerss réparées (chapeau posé, montants de pierre visibles), banc de place bien
+  visible dans 7 villages sur 9, aucun décor devant les bassins. Wild Jungle n'avait trouvé de place ni pour son puits ni
+  pour son banc : les derniers essais cherchent plus loin et un peu plus serré, et le journal Unity écrit le nombre de
+  ruelles, lanternes, bancs et puits. Chapeau des lanternes un peu moins large pour laisser voir la lumière d'en haut.
+- **24/12, captures v10 :** Wild Jungle a ses deux puits ; lumière des lanternes de Dimerss plus visible. Le banc de place
+  de Wild Jungle était posé mais caché derrière un toit : sa place est maintenant choisie hors de l'ombre des maisons vue de
+  la caméra. v11 : banc de Stony 01 bien visible ; à Wild Jungle un puits le cachait, les puits ne se posent plus devant lui.

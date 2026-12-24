@@ -135,6 +135,12 @@ namespace Looma
                 if (open)
                 {
                     LoomaMapProps.AddVillage(b, props, mat, p, r, 0.18f, -0.6f, i, u, toCam, vrng, sky: true);
+                    // Montagne de l'univers (21/12) : sur le côté opposé au phare ou au moulin, entre les maisons et le lac.
+                    float baseAng = Mathf.Atan2(-toCam.z, -toCam.x);
+                    float pa = baseAng - (Mathf.PI * 0.5f + 0.5f) * (i % 2 == 0 ? 1f : -1f);
+                    var pk = p + new Vector3(Mathf.Cos(pa), 0f, Mathf.Sin(pa)) * (r * 0.62f) + Vector3.up * 0.18f;
+                    LoomaLandscapeKit.MapPeak(b, pk, r * 0.36f, u == "frozen_highlands" || u == "skyfall_springs" || u == "wild_jungle" ? 1.05f : 0.8f,
+                                              LoomaLandscapeKit.StyleFor(u), 40 + i);
                     int trees = u == "deep_blue" || u == "coral_kingdom" ? 1 : 3;
                     Color leaf = Color.Lerp(grass, new Color(0.15f, 0.4f, 0.2f, 0f), 0.45f);
                     for (int t = 0; t < trees; t++)

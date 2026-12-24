@@ -286,6 +286,9 @@ namespace Looma
         UniversalRenderPipelineAsset _urp;
 
         /// <summary>Place la caméra directement en vue diorama complète (captures).</summary>
+        /// <summary>Applique tout de suite la pose (après un changement de format d'écran, pour les captures).</summary>
+        public void SnapPose() => Apply(0f);
+
         public void SnapDiorama()
         {
             distance = MaxZoomOut; _distSmooth = distance;
@@ -294,6 +297,9 @@ namespace Looma
         }
 
         static readonly Vector3[] _box = new Vector3[8];
+        /// <summary>Haut du bloc cadré en vue diorama (cimes des arbres ; plus haut quand le niveau a des montagnes).</summary>
+        public const float DefaultDioramaTop = 9f;
+        public static float DioramaTop = DefaultDioramaTop;
 
         /// <summary>
         /// Cadrage de la vue diorama : on projette les 8 coins du bloc (socle compris, cimes des arbres comprises) et on cherche
@@ -304,7 +310,7 @@ namespace Looma
         {
             float H = LoomaTerrainShape.HalfSize;
             for (int k = 0; k < 8; k++) // socle (bas de la tranche) et cimes des arbres du fond (collines + 7 m)
-                _box[k] = new Vector3((k & 1) == 0 ? -H : H, (k & 4) == 0 ? LoomaTerrainShape.SkirtBottom : 9f, (k & 2) == 0 ? -H : H);
+                _box[k] = new Vector3((k & 1) == 0 ? -H : H, (k & 4) == 0 ? LoomaTerrainShape.SkirtBottom : DioramaTop, (k & 2) == 0 ? -H : H);
             float tanV = Mathf.Tan(fovDeg * 0.5f * Mathf.Deg2Rad), tanH = tanV * Aspect;
             const float margin = 0.88f; // 6 % de marge de chaque côté
             Quaternion inv = Quaternion.Inverse(rot);

@@ -79,6 +79,34 @@ namespace Looma.EditorTools
         }
 
         /// <summary>
+        /// Plusieurs niveaux en un seul lancement d'Unity (le PC de test est lent à démarrer) : vue de jeu et vue diorama
+        /// de chaque scène. -loomaScenes "Assets/…/A.unity;Assets/…/B.unity" -loomaOutDir dossier [-loomaNoLandscape]
+        /// </summary>
+        public static void BatchScenes()
+        {
+            string[] args = System.Environment.GetCommandLineArgs();
+            string scenes = null, outDir = Path.GetFullPath("docs/captures/paysages");
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == "-loomaScenes") scenes = args[i + 1];
+                if (args[i] == "-loomaOutDir") outDir = args[i + 1];
+            }
+            if (System.Array.IndexOf(args, "-loomaNoLandscape") >= 0) LoomaEnvironmentBuilder.LandscapeDisabled = true;
+            if (System.Array.IndexOf(args, "-loomaNoFauna") >= 0) LoomaAmbientFauna.Disabled = true;
+            if (string.IsNullOrEmpty(scenes)) { Debug.LogError("[LOOMA] BatchScenes : -loomaScenes manquant."); return; }
+            AssetDatabase.Refresh();
+            foreach (string sc in scenes.Split(';'))
+            {
+                if (string.IsNullOrWhiteSpace(sc)) continue;
+                SceneToUse = sc.Trim();
+                string name = Path.GetFileNameWithoutExtension(SceneToUse);
+                Capture(Path.Combine(outDir, name + "_jeu.png"), 1280, 720, false);
+                Capture(Path.Combine(outDir, name + "_jeu_portrait.png"), 720, 1280, false);
+                Capture(Path.Combine(outDir, name + "_diorama.png"), 1600, 900, false, 1f, false, true);
+            }
+        }
+
+        /// <summary>
         /// Mesure indicative du coût de rendu (vue de jeu, 1280x720, 60 images rendues à la suite sur ce PC) :
         /// décor d'origine (procédural) contre décor réaliste. Sert à comparer, pas à prédire les fps d'un téléphone.
         /// </summary>
@@ -101,7 +129,7 @@ namespace Looma.EditorTools
             var tex = new Texture2D(1, 1, TextureFormat.RGBA32, false);
             void Frame()
             {
-                LoomaAmbientFauna.Instance?.EditorFrame(cam, 1f / 30f); LoomaPetals.Instance?.EditorFrame(cam, 1f / 30f);
+                if (LoomaAmbientFauna.Instance != null) LoomaAmbientFauna.Instance.EditorFrame(cam, 1f / 30f); if (LoomaPetals.Instance != null) LoomaPetals.Instance.EditorFrame(cam, 1f / 30f); // test Unity : objet détruit au changement de scène
                 cam.Render();
                 RenderTexture.active = rt;
                 tex.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); // attend la fin du rendu GPU
@@ -192,6 +220,13 @@ namespace Looma.EditorTools
                 cam.aspect = width / (float)height;
                 rig.SnapDiorama();
             }
+            else if (rig != null && !fallView && !lineup)
+            {
+                // vue de jeu : le rig choisit champ et recul selon le format (portrait : 58° et recul) ; il faut lui donner
+                // le format de l'image avant de figer la pose, sinon le portrait n'est qu'un rognage de la vue horizontale
+                cam.aspect = width / (float)height;
+                rig.SnapPose();
+            }
             if (lineup) Lineup(level, cam);
             else if (pullBack != 1f && cam.transform.forward.y < -0.05f)
             {
@@ -205,7 +240,7 @@ namespace Looma.EditorTools
             var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
             cam.targetTexture = rt;
             cam.aspect = width / (float)height;
-            LoomaAmbientFauna.Instance?.EditorFrame(cam, 0.5f); LoomaPetals.Instance?.EditorFrame(cam, 0.5f);
+            if (LoomaAmbientFauna.Instance != null) LoomaAmbientFauna.Instance.EditorFrame(cam, 0.5f); if (LoomaPetals.Instance != null) LoomaPetals.Instance.EditorFrame(cam, 0.5f); // test Unity : objet détruit au changement de scène
             cam.Render();
             RenderTexture.active = rt;
             var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
