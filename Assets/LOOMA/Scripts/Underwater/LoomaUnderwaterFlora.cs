@@ -47,7 +47,7 @@ namespace Looma
                 float z = Mathf.Lerp(r.yMin, r.yMax, (float)rng.NextDouble());
                 float depth = LoomaTerrainShape.WaterDepth(x, z);
                 if (depth < 0.18f) continue;
-                if (depth > 1.7f && rng.NextDouble() < 0.72) continue; // la fosse reste dégagée : on y nage, et on doit voir son paysage
+                if (depth > 1.7f && rng.NextDouble() < 0.88) continue; // la fosse reste dégagée : on y nage, et on doit voir son paysage
                 long key = ((long)Mathf.FloorToInt(x / cell) << 32) ^ (uint)Mathf.FloorToInt(z / cell);
                 if (!used.Add(key)) continue;
                 float bed = wl - depth;

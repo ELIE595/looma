@@ -128,7 +128,7 @@ namespace Looma
         // ------------------------------------------------------------------ Places
 
         /// <summary>Endroit libre au fond, assez profond et à distance des autres éléments. sea = dans la mer ou le lagon autour du niveau.</summary>
-        bool Spot(float minDepth, float room, out Vector3 p, bool sea = false)
+        bool Spot(float minDepth, float room, out Vector3 p, bool sea = false, float clear = 0f)
         {
             Rect r = LoomaTerrainShape.WaterRect;
             for (int i = 0; i < 240; i++)
@@ -141,6 +141,7 @@ namespace Looma
                 bool free = true;
                 foreach (var o in _used) if ((o.x - x) * (o.x - x) + (o.y - z) * (o.y - z) < (o.z + room) * (o.z + room)) { free = false; break; }
                 if (!free) continue;
+                if (clear > 0f && !sea && (x - _heart.x) * (x - _heart.x) + (z - _heart.z) * (z - _heart.z) < clear * clear) continue;
                 _used.Add(new Vector3(x, z, room));
                 p = new Vector3(x, LoomaImmersion.VistaHeight(x, z), z);
                 return true;
@@ -156,8 +157,10 @@ namespace Looma
             float a = LoomaLayout.Current.camYaw * Mathf.Deg2Rad; // du côté opposé à la caméra d'ouverture : on arrive face à lui
             float x = c.x + Mathf.Sin(a) * rad.x * off, z = c.y + Mathf.Cos(a) * rad.y * off;
             _used.Add(new Vector3(x, z, 0.8f));
-            return new Vector3(x, LoomaTerrainShape.Height(x, z), z);
+            return _heart = new Vector3(x, LoomaTerrainShape.Height(x, z), z);
         }
+
+        Vector3 _heart; // on garde la vue dégagée autour de lui (varech)
 
         /// <summary>Taille du grand élément : il ne doit pas percer la surface.</summary>
         static float Fit(Vector3 p, float wanted) => Mathf.Min(wanted, -p.y - 0.35f) * 0.86f;
@@ -328,6 +331,7 @@ namespace Looma
 
         void Roots(Vector3 p, float reach, float height, float r, int count, Color bark, Color moss)
         {
+            Block(p, reach * 0.42f, height);
             for (int i = 0; i < count; i++)
             {
                 float a = i / (float)count * Mathf.PI * 2f + R(-0.25f, 0.25f), l = reach * R(0.7f, 1.15f);
@@ -582,7 +586,7 @@ namespace Looma
                         for (int i = 0; i < k + s * 2; i++) if (Spot(1.1f, 0.6f, out p, s == 1)) Chimney(p, Mathf.Min(R(0.7f, 1.6f), -p.y - 0.4f), rock, hot);
                         for (int i = 0; i < k * (2 + s * 3); i++) if (Spot(0.8f, 0.5f, out p, s == 1)) Boulder(p, R(0.3f, 0.7f + s * 0.8f), rock * 1.3f, C(0.36f, 0.30f, 0.44f), 0.5f);
                         for (int i = 0; i < k * (3 + s * 5); i++) // forêt de varech
-                            if (Spot(1.2f, 0.3f, out p, s == 1)) LoomaUnderwaterMeshes.AddRibbonClump(_soft, p, Mathf.Min(-p.y - 0.25f, R(1.8f, 4f)), 5, 0.12f, C(0.28f, 0.24f, 0.08f), C(0.72f, 0.60f, 0.20f), _rng);
+                            if (Spot(1.2f, 0.3f, out p, s == 1, 2.6f)) LoomaUnderwaterMeshes.AddRibbonClump(_soft, p, Mathf.Min(-p.y - 0.25f, R(1.8f, 4f)), 5, 0.12f, C(0.28f, 0.24f, 0.08f), C(0.72f, 0.60f, 0.20f), _rng);
                         for (int i = 0; i < k * 3; i++) if (Spot(0.9f, 0.3f, out p, s == 1)) TubeSponge(p, R(0.3f, 0.7f), i % 2 == 0 ? C(0.92f, 0.44f, 0.34f) : C(0.42f, 0.52f, 0.92f));
                     }
                     break;
