@@ -867,3 +867,6 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
 - **Passe 5 (24/12/2026) :** le reflet vient d'une photo du paysage prise une seule fois du milieu du bassin
   (`PhotographSurroundings`), au lieu d'une silhouette approchée qui donnait des taches mauves. Halo du soleil sans disque
   blanc, relief des montagnes lisible à contre-jour.
+- **Préparation de la version téléphone (24/12/2026) :** dans une version compilée, Unity retirait la brume (aucune scène ne l'active :
+  elle l'est par le code) et la découpe des feuilles de cerisier. `ProjectSettings/GraphicsSettings.asset` garde maintenant la
+  brume linéaire (vaut pour tous les niveaux : le rendu compilé rejoint celui de l'éditeur) et `LoomaBlossom.shader` découpe toujours.

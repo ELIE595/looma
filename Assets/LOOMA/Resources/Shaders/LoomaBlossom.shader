@@ -31,7 +31,7 @@ Shader "LOOMA/Blossom"
             #pragma target 3.0
             #pragma vertex vert
             #pragma fragment frag
-            #pragma shader_feature_local_fragment _ALPHATEST_ON
+            #define _ALPHATEST_ON 1 // toujours découpé (une variante optionnelle, activée par le code, serait retirée des versions compilées)
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fog
@@ -140,7 +140,7 @@ Shader "LOOMA/Blossom"
             #pragma target 3.0
             #pragma vertex shadowVert
             #pragma fragment shadowFrag
-            #pragma shader_feature_local_fragment _ALPHATEST_ON
+            #define _ALPHATEST_ON 1 // toujours découpé (une variante optionnelle, activée par le code, serait retirée des versions compilées)
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #pragma multi_compile_instancing
 
@@ -199,7 +199,7 @@ Shader "LOOMA/Blossom"
             #pragma target 3.0
             #pragma vertex depthVert
             #pragma fragment depthFrag
-            #pragma shader_feature_local_fragment _ALPHATEST_ON
+            #define _ALPHATEST_ON 1 // toujours découpé (une variante optionnelle, activée par le code, serait retirée des versions compilées)
             #pragma multi_compile_instancing
             #include "../../Shaders/LoomaCommon.hlsl"
 
