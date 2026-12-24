@@ -205,7 +205,7 @@ namespace Looma
             {
                 // --- eau
                 // --- Dimerss (formes provisoires)
-                case "tree_frog": g.kind = Kind.Hopper; g.size = 0.12f; g.shadows = true; g.body = AmbientMeshes.Recolor(LoomaCreatureMeshes.BuildFrog(0.12f), new Color(0.45f, 0.85f, 0.3f)); break;
+                case "tree_frog": g.kind = Kind.Hopper; g.size = 0.12f; g.shadows = true; g.body = AmbientMeshes.Recolor(LoomaCreatureMeshes.BuildFrog(0.12f), new Color(0.42f, 0.66f, 0.26f)); break;
                 case "red_dragonfly": g.kind = Kind.Hover; g.size = 0.06f; g.body = AmbientMeshes.Stick(0.06f, new Color(0.9f, 0.2f, 0.12f)); g.wing = LoomaCreatureMeshes.BuildWing(0.045f, 0.01f, new Color(1f, 0.92f, 0.85f, 0f), false); g.wingFlapHz = 20f; g.wingAmp = 30f; break;
                 case "bush_warbler": g.kind = Kind.Bird; g.size = 0.14f; g.shadows = true; BirdMeshes(g, 0.14f, new Color(0.55f, 0.58f, 0.32f), new Color(0.82f, 0.8f, 0.65f), new Color(0.55f, 0.58f, 0.32f), new Color(0.3f, 0.25f, 0.2f), 0.6f); break;
                 case "varied_tit": g.kind = Kind.Bird; g.size = 0.13f; g.shadows = true; BirdMeshes(g, 0.13f, new Color(0.45f, 0.48f, 0.55f), new Color(0.85f, 0.45f, 0.2f), new Color(0.08f, 0.08f, 0.09f), new Color(0.15f, 0.15f, 0.15f), 0.5f, new Color(0.95f, 0.88f, 0.7f)); break;
@@ -230,14 +230,14 @@ namespace Looma
                 case "green_pheasant": g.kind = Kind.Walker; g.size = 0.4f; g.shadows = true; g.body = AmbientMeshes.Bird(0.4f, new Color(0.2f, 0.42f, 0.32f), new Color(0.15f, 0.35f, 0.3f), new Color(0.15f, 0.25f, 0.55f), new Color(0.85f, 0.75f, 0.45f), 1.4f, new Color(0.85f, 0.1f, 0.1f)); g.speed = 0.6f; break;
                 // --- Wild Jungle (formes provisoires)
                 case "toucan": g.kind = Kind.Bird; g.size = 0.34f; g.shadows = true; BirdMeshes(g, 0.34f, new Color(0.06f, 0.06f, 0.07f), new Color(0.98f, 0.85f, 0.2f), new Color(0.06f, 0.06f, 0.07f), new Color(0.55f, 0.85f, 0.25f), 0.6f, new Color(0.95f, 0.35f, 0.1f)); g.wingFlapHz = 6f; break;
-                case "coati": g.kind = Kind.Walker; g.size = 0.4f; g.shadows = true; g.body = AmbientMeshes.Recolor(AmbientMeshes.Mouse(0.4f), new Color(0.6f, 0.42f, 0.28f)); g.speed = 0.8f; break;
+                case "coati": g.kind = Kind.Walker; g.size = 0.4f; g.shadows = true; g.body = AmbientMeshes.Recolor(AmbientMeshes.Mouse(0.4f), new Color(0.7f, 0.38f, 0.18f)); g.speed = 0.8f; break;
                 case "heliconius": ButterflyLook(g, new Color(0.85f, 0.15f, 0.1f)); break;
-                case "red_eyed_frog": g.kind = Kind.Hopper; g.size = 0.11f; g.shadows = true; g.body = AmbientMeshes.Recolor(LoomaCreatureMeshes.BuildFrog(0.11f), new Color(0.35f, 0.85f, 0.25f)); break;
+                case "red_eyed_frog": g.kind = Kind.Hopper; g.size = 0.11f; g.shadows = true; g.body = AmbientMeshes.Recolor(LoomaCreatureMeshes.BuildFrog(0.11f), new Color(0.36f, 0.68f, 0.24f)); break;
                 case "armadillo": g.kind = Kind.Walker; g.size = 0.32f; g.shadows = true; g.body = AmbientMeshes.Recolor(AmbientMeshes.Hedgehog(0.32f), new Color(0.62f, 0.56f, 0.48f)); g.speed = 0.5f; break;
                 case "sloth": g.kind = Kind.Trunk; g.size = 0.45f; g.shadows = true; g.body = AmbientMeshes.Recolor(LoomaCreatureMeshes.BuildOtter(0.45f), new Color(0.55f, 0.5f, 0.4f)); break;
                 case "capybara": g.kind = Kind.Walker; g.size = 0.6f; g.shadows = true; g.body = AmbientMeshes.Recolor(AmbientMeshes.Mouse(0.6f), new Color(0.55f, 0.4f, 0.28f)); g.speed = 0.35f; break;
                 case "dart_frog": g.kind = Kind.Hopper; g.size = 0.07f; g.shadows = true; g.body = AmbientMeshes.Recolor(LoomaCreatureMeshes.BuildFrog(0.07f), new Color(0.15f, 0.35f, 0.9f)); break;
-                case "river_turtle": g.kind = Kind.Swimmer; g.size = 0.32f; g.shadows = true; g.body = AmbientMeshes.Recolor(LoomaCreatureMeshes.BuildTurtle(0.32f), new Color(0.35f, 0.38f, 0.3f)); g.speed = 0.22f; break;
+                case "river_turtle": g.kind = Kind.Swimmer; g.size = 0.32f; g.shadows = true; g.body = AmbientMeshes.Recolor(LoomaCreatureMeshes.BuildTurtle(0.32f), new Color(0.5f, 0.54f, 0.32f)); g.speed = 0.22f; break;
                 case "hummingbird": g.kind = Kind.Hover; g.size = 0.08f; g.body = AmbientMeshes.Bird(0.08f, new Color(0.3f, 0.6f, 0.4f), new Color(0.75f, 0.65f, 0.5f), new Color(0.3f, 0.6f, 0.4f), new Color(0.15f, 0.12f, 0.1f), 0.6f, null); g.wing = LoomaCreatureMeshes.BuildWing(0.05f, 0.015f, new Color(0.3f, 0.55f, 0.4f, 0f), false); g.wingFlapHz = 40f; g.wingAmp = 40f; break;
                 case "neon_tetra": g.kind = Kind.School; g.size = 0.12f; LoomaCreatureMeshes.BuildFish(0.12f, new Color(0.2f, 0.75f, 0.95f), new Color(0.95f, 0.3f, 0.25f), new Color(0.2f, 0.85f, 1.0f), false, 41, out g.body, out _, out _); g.speed = 1.1f; break;
                 case "pink_dolphin": g.kind = Kind.Swimmer; g.size = 1.1f; g.shadows = true; g.body = AmbientMeshes.Recolor(LoomaCreatureMeshes.BuildOtter(1.1f), new Color(0.95f, 0.62f, 0.66f)); g.speed = 0.45f; break;

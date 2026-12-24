@@ -116,7 +116,7 @@ Shader "LOOMA/Water"
                 float3 H = normalize(L.direction + V);
                 // Reflet du soleil : très serré (les rides lentes faisaient de grandes plaques blanches dans toute la
                 // zone de reflet), plus de petites étincelles réparties en points, jamais au-dessus du seuil de lueur.
-                half spec = pow(saturate(dot(n, H)), _SpecPower * 4.0) * 0.7 * shadow;
+                half spec = pow(saturate(dot(n, H)), _SpecPower * 4.0) * 0.1 * shadow; // à peine visible : plus fort, il dessinait des traînées blanches floues
                 float2 gq = p.xz * 9.0;
                 float2 gc = floor(gq);
                 half spark = step(0.86, frac(sin(dot(gc, float2(12.9898, 78.233))) * 43758.5453));

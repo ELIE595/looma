@@ -9,10 +9,13 @@ Elie, capture de Wild Jungle 01 sur iPhone (site 1.3.4) : animaux beiges ou blan
   - Navigateur : si réduire la résolution ne rend pas le jeu plus fluide (iPhone en économie d'énergie, bloqué à 30 i/s),
     l'image reprend sa netteté au lieu de rester à 60 %. Cela doit réduire l'effet pixelisé des feuilles.
   - Vue immersive dans le navigateur : le reflet du paysage n'est plus recopié d'une image à l'autre (il n'apparaissait pas).
-  - Taches blanches sur l'eau : déjà corrigées dans dev (étape A), la version en ligne ne l'avait pas encore.
+  - Taches blanches sur l'eau : l'étape A les avait réduites, il restait des traînées floues dans tous les niveaux. Le reflet
+    large du soleil est presque éteint, seules les petites étincelles restent.
+  - Teintes : coati plus roux (il se confondait avec le capybara), tortue de rivière éclaircie, grenouilles d'un vert moins vif.
 - **Pourquoi :** teinte et couleurs du maillage étaient mélangées dans deux espaces de couleur différents, ce qui délavait les animaux.
 - **Statut :** à valider par Elie. Les formes des animaux restent provisoires.
-- **Fichiers :** `Creatures/AmbientMeshes.cs` (Recolor), `Core/LoomaWebProfile.cs`, `World/LoomaImmersion.cs`, `Shaders/LoomaWater.shader`.
+- **Fichiers :** `Creatures/AmbientMeshes.cs` (Recolor), `Core/LoomaWebProfile.cs`, `World/LoomaImmersion.cs`, `Shaders/LoomaWater.shader`,
+  `Creatures/LoomaAmbientFauna.cs`. Captures de contrôle : `docs/captures/v135/` (avant ce dernier réglage de l'eau et des teintes).
 
 ## v1.4 — 21/12/2026 — Vue diorama et couronne d'arbres, univers Stony (concept_review, à valider)
 
