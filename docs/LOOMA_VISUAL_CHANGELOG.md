@@ -1,5 +1,19 @@
 # LOOMA — journal des changements visuels
 
+## v1.3.5 — 24/12/2026 — Couleurs des animaux et netteté dans tous les univers (concept_review, à valider)
+
+Elie, capture de Wild Jungle 01 sur iPhone (site 1.3.4) : animaux beiges ou blancs, taches blanches sur l'eau, feuilles pixelisées ; « occupe-toi de ça ».
+- **Quoi :**
+  - Animaux déclinés d'un autre par une teinte (coati, capybara, tatou, tortues, grenouilles, écureuils…) : la teinte prévue est
+    enfin respectée, dans tous les univers. Les pelages clairs (hermine) restent clairs, les ventres, taches et yeux restent visibles.
+  - Navigateur : si réduire la résolution ne rend pas le jeu plus fluide (iPhone en économie d'énergie, bloqué à 30 i/s),
+    l'image reprend sa netteté au lieu de rester à 60 %. Cela doit réduire l'effet pixelisé des feuilles.
+  - Vue immersive dans le navigateur : le reflet du paysage n'est plus recopié d'une image à l'autre (il n'apparaissait pas).
+  - Taches blanches sur l'eau : déjà corrigées dans dev (étape A), la version en ligne ne l'avait pas encore.
+- **Pourquoi :** teinte et couleurs du maillage étaient mélangées dans deux espaces de couleur différents, ce qui délavait les animaux.
+- **Statut :** à valider par Elie. Les formes des animaux restent provisoires.
+- **Fichiers :** `Creatures/AmbientMeshes.cs` (Recolor), `Core/LoomaWebProfile.cs`, `World/LoomaImmersion.cs`, `Shaders/LoomaWater.shader`.
+
 ## v1.4 — 21/12/2026 — Vue diorama et couronne d'arbres, univers Stony (concept_review, à valider)
 
 Elie : « commence par le visuel » (améliorations n° 11 et 21 de l'analyse du 21/12).

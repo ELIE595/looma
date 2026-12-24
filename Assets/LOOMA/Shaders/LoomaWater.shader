@@ -11,7 +11,10 @@ Shader "LOOMA/Water"
         _FoamColor ("Foam", Color) = (0.95, 1.0, 0.97, 1)
         _HorizonColor ("Reflet de l'horizon (vue immersive)", Color) = (0.88, 0.80, 0.74, 1)
         _Mirror ("Miroir (0 = vue de jeu, 1 = vue immersive)", Range(0,1)) = 0
-        [NoScaleOffset] _Around ("Paysage vu du bassin, 4 faces (vue immersive)", 2D) = "black" {}
+        [NoScaleOffset] _Around0 ("Paysage vu du bassin, face 0 (vue immersive)", 2D) = "black" {}
+        [NoScaleOffset] _Around1 ("Paysage vu du bassin, face 1 (vue immersive)", 2D) = "black" {}
+        [NoScaleOffset] _Around2 ("Paysage vu du bassin, face 2 (vue immersive)", 2D) = "black" {}
+        [NoScaleOffset] _Around3 ("Paysage vu du bassin, face 3 (vue immersive)", 2D) = "black" {}
         _HasAround ("Photo du paysage prête (0/1)", Float) = 0
         _Pool ("Centre du bassin (x, z), rayon des arbres, hauteur de la photo", Vector) = (0, 0, 13, 0.4)
         _SpecPower ("Specular Power", Float) = 220
@@ -56,7 +59,7 @@ Shader "LOOMA/Water"
                 float _DetailStrength;
             CBUFFER_END
 
-            TEXTURE2D(_Around); SAMPLER(sampler_Around);
+            TEXTURE2D(_Around0); TEXTURE2D(_Around1); TEXTURE2D(_Around2); TEXTURE2D(_Around3); SAMPLER(sampler_Around0);
             float _LoomaWaterLevel;
 
             struct Attributes
@@ -148,11 +151,12 @@ Shader "LOOMA/Water"
                     float along = max(axis.x, axis.y);
                     // face : 0 = +x, 1 = +z, 2 = -x, 3 = -z
                     bool sideways = axis.x >= axis.y;
-                    float face = sideways ? (at.x > 0.0 ? 0.0 : 2.0) : (at.y > 0.0 ? 1.0 : 3.0);
                     float across = sideways ? (at.x > 0.0 ? -at.y : at.y) : (at.y > 0.0 ? at.x : -at.x);
                     float high = (far * R.y / flatLen - _Pool.w) / along;
-                    float2 uv = float2((clamp(across / along * 0.5 + 0.5, 0.002, 0.998) + face) * 0.25, clamp(high * 0.5 + 0.5, 0.01, 0.99));
-                    half3 scene = SAMPLE_TEXTURE2D_LOD(_Around, sampler_Around, uv, 0).rgb;
+                    float2 uv = float2(clamp(across / along * 0.5 + 0.5, 0.002, 0.998), clamp(high * 0.5 + 0.5, 0.01, 0.99));
+                    half3 scene;
+                    if (sideways) { if (at.x > 0.0) scene = SAMPLE_TEXTURE2D_LOD(_Around0, sampler_Around0, uv, 0).rgb; else scene = SAMPLE_TEXTURE2D_LOD(_Around2, sampler_Around0, uv, 0).rgb; }
+                    else { if (at.y > 0.0) scene = SAMPLE_TEXTURE2D_LOD(_Around1, sampler_Around0, uv, 0).rgb; else scene = SAMPLE_TEXTURE2D_LOD(_Around3, sampler_Around0, uv, 0).rgb; }
                     sky = lerp(sky, scene, _HasAround * (1.0 - smoothstep(0.75, 0.98, high)));
                     mirror = _Mirror * saturate(0.05 + 1.05 * pow(1.0 - saturate(dot(nm, V)), 2.7)) * lerp(0.65, 1.0, shadow);
                     col = lerp(col, sky, mirror);

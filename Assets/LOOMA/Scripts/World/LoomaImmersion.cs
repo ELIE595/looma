@@ -142,7 +142,7 @@ namespace Looma
             Instance = null;
             RenderSettings.skybox = null;
             Shader.SetGlobalFloat("_LoomaImmersion", 0f);
-            if (_around != null) Dispose(_around);
+            if (_around != null) foreach (var f in _around) if (f != null) Dispose(f);
         }
 
         /// <summary>Change de vue ; le choix du joueur vaut aussi pour la prochaine ouverture du niveau.</summary>
@@ -411,7 +411,7 @@ namespace Looma
         // ------------------------------------------------------------------ Reflets dans l'eau
 
         const float TreeRing = 13f; // distance moyenne des arbres et de la berge autour du bassin
-        RenderTexture _around;
+        RenderTexture[] _around;
 
         /// <summary>
         /// Le paysage vu du milieu du bassin, photographié une seule fois dans quatre directions (est, nord, ouest, sud).
@@ -420,13 +420,11 @@ namespace Looma
         void PhotographSurroundings()
         {
             int s = LoomaWebProfile.Light ? 256 : 512;
-            _around = new RenderTexture(s * 4, s, 0, RenderTextureFormat.ARGB32) { name = "LOOMA_Surroundings", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
-            _around.Create();
+            // une texture par face, écrite directement par l'appareil : recopier les faces dans une seule image ne marchait pas dans le navigateur
+            _around = new RenderTexture[4];
             Vector2 c = LoomaTerrainShape.PoolCenter;
             const float eye = 0.4f;
-            _mats.Water.SetTexture("_Around", _around);
             _mats.Water.SetVector("_Pool", new Vector4(c.x, c.y, TreeRing, eye));
-            if (SystemInfo.copyTextureSupport == CopyTextureSupport.None) { _mats.Water.SetFloat("_HasAround", 0f); return; }
 
             float fogStart = RenderSettings.fogStartDistance, fogEnd = RenderSettings.fogEndDistance, look = _applied;
             ApplyLook(1f);
@@ -448,16 +446,16 @@ namespace Looma
             cam.cullingMask = _cam.cullingMask;
             cam.GetUniversalAdditionalCameraData().renderPostProcessing = false;
             go.transform.position = new Vector3(c.x, LoomaTerrainShape.WaterLevel + eye, c.y);
-            var face = new RenderTexture(s, s, 24, RenderTextureFormat.ARGB32);
-            cam.targetTexture = face;
             for (int k = 0; k < 4; k++)
             {
                 go.transform.rotation = Quaternion.Euler(0f, 90f - 90f * k, 0f); // +x, +z, -x, -z
+                _around[k] = new RenderTexture(s, s, 24, RenderTextureFormat.ARGB32) { name = "LOOMA_Surroundings_" + k, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+                cam.targetTexture = _around[k];
                 cam.Render();
-                Graphics.CopyTexture(face, 0, 0, 0, 0, s, s, _around, 0, 0, k * s, 0);
+                _mats.Water.SetTexture("_Around" + k, _around[k]);
             }
             cam.targetTexture = null;
-            Dispose(go); Dispose(face);
+            Dispose(go);
             foreach (var r in hidden) r.enabled = true;
             foreach (var q in _mistQuads) q.gameObject.SetActive(true);
             _mats.Water.SetFloat("_HasAround", 1f);
