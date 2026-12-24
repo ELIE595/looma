@@ -11,6 +11,8 @@ Elie, capture de Wild Jungle 01 sur iPhone (site 1.3.4) : animaux beiges ou blan
   - Vue immersive dans le navigateur : le reflet du paysage n'est plus recopié d'une image à l'autre (il n'apparaissait pas).
   - Taches blanches sur l'eau : l'étape A les avait réduites, il restait des traînées floues dans tous les niveaux. Le reflet
     large du soleil est presque éteint, seules les petites étincelles restent.
+  - Dos des grenouilles, des poissons et du martin-pêcheur : le dos prend enfin sa couleur (vert, bleu…). Le dégradé entre ventre
+    et dos était mal calculé et restait presque partout à la couleur du ventre, d'où la grenouille crème de Stony 01.
   - Teintes : coati plus roux (il se confondait avec le capybara), tortue de rivière éclaircie, grenouilles d'un vert moins vif.
 - **Pourquoi :** teinte et couleurs du maillage étaient mélangées dans deux espaces de couleur différents, ce qui délavait les animaux.
 - **Statut :** à valider par Elie. Les formes des animaux restent provisoires.
