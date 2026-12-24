@@ -169,7 +169,21 @@ namespace Looma.EditorTools
             // ce que voit le joueur après le bouton « Plonger »
             rig.SnapFree(mid - fwd * 7f + Vector3.up * 2f, yaw, 6f);
             LoomaDive.Instance.EditorFrame();
-            if (LoomaDive.Instance.DiveView(out Vector3 eye, out float diveYaw, out float divePitch)) Free("_arrivee", eye, diveYaw, divePitch);
+            if (LoomaDive.Instance.DiveView(out Vector3 eye, out float diveYaw, out float divePitch))
+            {
+                Free("_arrivee", eye, diveYaw, divePitch);
+                // puis tout droit, comme un joueur qui pousse le joystick
+                rig.Free.Place(eye, true);
+                for (int f = 1; f <= 240; f++)
+                {
+                    rig.Free.Step(1f / 60f, new Vector2(0f, 1f), 0f, diveYaw, divePitch);
+                    diveYaw += rig.Free.Steer.x / 60f; divePitch += rig.Free.Steer.y / 60f;
+                    if (f % 80 != 0) continue;
+                    Vector3 at = rig.Free.Position, vel = rig.Free.Velocity;
+                    Free("_nage" + f / 80, at, diveYaw, divePitch);
+                    rig.Free.Place(at, true); rig.Free.Push(vel);
+                }
+            }
             else Debug.LogWarning($"[LOOMA] {id} : pas de place dégagée face au grand élément.");
             Free("_surface", new Vector3(c.x, bed + 0.7f, c.y) - fwd * 0.5f, yaw + 140f, -58f);
             Free("_sortie", mid - fwd * 9f + Vector3.up * 2.5f, yaw, 6f); // remet l'ambiance de l'air libre

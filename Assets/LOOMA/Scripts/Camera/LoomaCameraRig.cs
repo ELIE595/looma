@@ -402,6 +402,11 @@ namespace Looma
             if (FreeRoam)
             {
                 Free.Step(dt, LoomaGestures.FreeStick, LoomaGestures.FreeRise, LookYaw, LookPitch);
+                if (!Rotating && Free.Steer != Vector2.zero && !_yawGoal.HasValue && !_pitchGoal.HasValue)
+                {
+                    yaw += Free.Steer.x * dt;
+                    _lookPitch = ClampLook(_lookPitch + Free.Steer.y * dt);
+                }
                 if (Free.Moved && !Free.GoingHome)
                 {
                     // le reste du jeu (plongée, aides, retour en vue de jeu) suit l'endroit où l'on se trouve

@@ -9,6 +9,7 @@ du dessous et au plus profond de l'eau car tu dois recréer le fond de l'eau et 
 - **Tous les angles** : un doigt tourne la vue à 360° et de la verticale vers le ciel à la verticale vers le sol, avec élan.
 - **L'eau sans coupure** : on y entre en marchant, en descendant ou avec « Plonger » ; on nage là où l'on regarde. La lumière baisse avec la
   profondeur. Vue d'en dessous, la surface a une fenêtre claire où entre le ciel (`LoomaWater.shader`).
+  Une bulle libre entoure l'œil : on longe les parois au lieu de les traverser, et le regard tourne doucement vers l'eau libre.
 - **Bassins plus profonds** : une fosse de 1,5 à 2,7 m s'ajoute au milieu ; rives et eau peu profonde inchangées.
 - **Un fond par univers** : Stony, arche et rochers moussus, troncs ; Dimerss, torii et lanternes engloutis, pétales ; Wild Jungle, tête de
   pierre et racines géantes ; Coral Kingdom, jardins de corail, aussi dans le lagon ; Frozen Highlands, cristaux de glace ; Mangrove World,

@@ -297,6 +297,7 @@ namespace Looma
                 float depth = LoomaImmersion.WaterDepthAt(x, z);
                 if (depth < 1.1f) continue;
                 var p = new Vector3(x, -depth + Mathf.Max(0.5f, depth * 0.5f), z);
+                if (p.y < LoomaFreeMove.Low(x, z)) continue; // trop près d'une paroi
                 float room = _rig.Free.Room(p);
                 if (room < 0.55f) continue;
                 float score = new Vector2(x - from.x, z - from.z).magnitude * 0.35f - r * 0.8f - Mathf.Min(depth, 2.2f) - Mathf.Min(room, 1.2f);
@@ -871,9 +872,9 @@ namespace Looma
                 float along = Vector3.Dot(v, ray.direction);
                 if (along < 0.05f || along > 7f) continue;
                 float perp = (v - ray.direction * along).magnitude;
-                float tol = 0.16f + 0.03f * along;
+                float tol = FreeRoam ? 0.2f + 0.06f * along : 0.16f + 0.03f * along; // en nage libre on touche de plus loin
                 if (perp > tol) continue;
-                float score = perp / tol + along * 0.05f;
+                float score = perp / tol + along * 0.05f - (FreeRoam && c is LoomaAquaticCritter ? 0.4f : 0f);
                 if (score < bestScore) { bestScore = score; best = c; }
             }
             if (best != null)
@@ -994,7 +995,7 @@ namespace Looma
             dir.Normalize();
             // position sur un ovale à l'intérieur de la zone sûre, loin des boutons du haut et du bas
             float rx = safe.width * 0.5f - T.U(44f), ry = safe.height * 0.5f - T.U(150f);
-            if (FreeRoam) { rx -= T.U(66f); ry = Mathf.Min(ry, safe.height * 0.5f - T.U(256f)); } // entre le compteur, les flèches et l'aide
+            if (FreeRoam) { rx -= T.U(84f); ry = Mathf.Min(ry, safe.height * 0.5f - T.U(256f)); } // entre le compteur, les flèches et l'aide
             Vector2 c = safe.center;
             float tt = 1f / Mathf.Sqrt(dir.x * dir.x / Mathf.Max(rx * rx, 1f) + dir.y * dir.y / Mathf.Max(ry * ry, 1f));
             Vector2 at = c + dir * tt;
@@ -1022,7 +1023,7 @@ namespace Looma
         {
             { "dive", new[] { "Plonger", "Dive", "Bucear" } },
             { "surface", new[] { "Remonter", "Surface", "Subir" } },
-            { "count", new[] { "Sous l'eau {0}/{1}", "Underwater {0}/{1}", "Bajo el agua {0}/{1}" } },
+            { "count", new[] { "Animaux cachés {0}/{1}", "Hidden animals {0}/{1}", "Animales ocultos {0}/{1}" } },
             { "hint", new[] {
                 "Glisse pour regarder autour, garde le doigt posé pour nager, tourne deux doigts pour pivoter. Touche les animaux pour les découvrir.",
                 "Slide to look around, hold your finger down to swim, twist two fingers to turn. Tap animals to discover them.",

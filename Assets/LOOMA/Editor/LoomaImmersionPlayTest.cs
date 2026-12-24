@@ -146,6 +146,7 @@ namespace Looma.EditorTools
                     Check(LoomaDive.CameraUnderwater && cam.clearFlags == CameraClearFlags.SolidColor && RenderSettings.fogEndDistance < 16f, $"sous l'eau, l'ambiance de plongée est en place ({c.y:F1} m)");
                     Shot("play_plongee.png");
                     Check(rig.Free.Room(c) > 0.3f, $"la vue est dégagée en arrivant ({rig.Free.Room(c):F2} m de place)");
+                    SwimAround(rig);
                     Drive(rig, Vector2.zero, -1f, 4f);
                     c = cam.transform.position;
                     float bed = LoomaImmersion.VistaHeight(c.x, c.z);
@@ -170,6 +171,35 @@ namespace Looma.EditorTools
                     Shot("play_remontee.png");
                     Finish(); break;
             }
+        }
+
+        /// <summary>Nage tout droit dans huit directions depuis l'arrivée : la vue ne doit jamais entrer dans le fond ni dans le décor.</summary>
+        static void SwimAround(LoomaCameraRig rig)
+        {
+            Vector3 start = rig.Free.Position;
+            float bed = 9f, room = 9f;
+            for (int k = 0; k < 8; k++)
+            {
+                rig.Free.Place(start, true);
+                float yaw = k * 45f, pitch = 8f;
+                for (float t = 0f; t < 5f; t += 1f / 60f)
+                {
+                    rig.Free.Step(1f / 60f, new Vector2(0f, 1f), 0f, yaw, pitch);
+                    yaw += rig.Free.Steer.x / 60f; pitch += rig.Free.Steer.y / 60f;
+                    Vector3 p = rig.Free.Position;
+                    if (p.y > LoomaTerrainShape.WaterLevel) break;
+                    room = Mathf.Min(room, rig.Free.Room(p));
+                    for (int a = 0; a < 12; a++)
+                        for (float r = 0f; r < 0.4f; r += 0.1f)
+                        {
+                            float x = p.x + Mathf.Cos(a * 0.5236f) * r, z = p.z + Mathf.Sin(a * 0.5236f) * r;
+                            float over = p.y - LoomaImmersion.VistaHeight(x, z);
+                            bed = Mathf.Min(bed, over <= 0f ? 0f : Mathf.Sqrt(over * over + r * r));
+                        }
+                }
+            }
+            rig.Free.Place(start, true);
+            Check(bed > 0.28f && room > 0.2f, $"nager dans tous les sens sans traverser le fond ni le décor (fond à {bed:F2} m, décor à {room:F2} m)");
         }
 
         static float Flat(Vector3 v) => new Vector2(v.x, v.z).magnitude;
