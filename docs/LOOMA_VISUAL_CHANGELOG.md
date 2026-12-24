@@ -1,5 +1,22 @@
 # LOOMA — journal des changements visuels
 
+## v1.3.6 — 24/12/2026 — Montagnes et vue immersive dans tous les niveaux, paysages variés (concept_review, à valider)
+
+Elie : « ce que je t'ai demandé d'ajouter comme montagnes et les autres, ça doit être dans tous les niveaux, mais juste diversifié ».
+- **Quoi :** la vue immersive de Dimerss 01 (inchangé) s'ouvre maintenant dans les 11 univers, zones cachées et grottes comprises.
+  - Par univers : Stony, grandes montagnes boisées ; Dimerss, pics et cerisiers du rose vif au blanc ; Wild Jungle, pitons calcaires
+    et forêt dense ; Coral Kingdom, lagon, cocotiers et îles volcaniques ; Frozen Highlands, pics enneigés, sapins, flocons, aurore ;
+    Mangrove World, palétuviers dans l'eau ; Amberfen, collines d'automne et arbres d'or ; Moonlit Lake, nuit étoilée et lucioles ;
+    Deep Blue, îlots au large ; Forgotten Waters, plateaux de grès et colonnes perdues ; Skyfall Springs, mer de nuages et îles flottantes.
+  - Par niveau : ligne des sommets, hauteur, heure du jour, ciel, brume et lumière différents (matin doré, plein jour, brume,
+    après-midi, coucher de soleil, aube, crépuscule, nuit). Les niveaux sombres de l'Art Bible restent sombres.
+  - Dimerss 02 à 06 et zone cachée : vrais cerisiers à la place des boules roses, comme dans Dimerss 01.
+- **Pourquoi :** les niveaux autres que Dimerss 01 n'avaient que les montagnes miniatures du diorama.
+- **Cohérence :** couleurs et reliefs repris de `LoomaLandscapeKit` (montagnes et villages validés le 24/12) et des palettes de niveau. La vue de jeu ne change pas, sauf les cerisiers.
+- **Statut :** à valider par Elie.
+- **Fichiers :** `World/LoomaImmersiveStyle.cs` (nouveau), `World/LoomaImmersion.cs`, `World/LoomaEnvironmentBuilder.cs`, `Core/LoomaLevel.cs`,
+  `Resources/Shaders/LoomaSky.shader`, `Resources/Shaders/LoomaVista.shader`, `Editor/LoomaImmersionCapture.cs` (`BatchAll`).
+
 ## v1.3.5 — 24/12/2026 — Couleurs des animaux et netteté dans tous les univers (concept_review, à valider)
 
 Elie, capture de Wild Jungle 01 sur iPhone (site 1.3.4) : animaux beiges ou blancs, taches blanches sur l'eau, feuilles pixelisées ; « occupe-toi de ça ».

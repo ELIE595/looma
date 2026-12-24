@@ -7,6 +7,7 @@ Shader "LOOMA/Vista"
         _SunColor ("Soleil", Color) = (1, 0.82, 0.58, 1)
         _FarColor ("Couleur des lointains", Color) = (0.68, 0.75, 0.88, 1)
         _MistHeight ("Hauteur de la mer de brume", Float) = 14
+        _Light ("Lumière du moment (1 = plein jour)", Range(0,1)) = 1
         [NoScaleOffset] _RockMap ("Relief de roche (r = creux, gb = pente)", 2D) = "gray" {}
         _SunDir ("Direction vers le soleil", Vector) = (-0.6, 0.3, 0.7, 0)
     }
@@ -28,6 +29,7 @@ Shader "LOOMA/Vista"
                 half4 _FarColor;
                 float4 _SunDir;
                 float _MistHeight;
+                half _Light;
             CBUFFER_END
 
             TEXTURE2D(_RockMap); SAMPLER(sampler_RockMap);
@@ -58,6 +60,8 @@ Shader "LOOMA/Vista"
                 half3 col = i.color.rgb * lerp(half3(0.38, 0.45, 0.62), half3(1.55, 1.30, 1.02), smoothstep(0.15, 0.95, lit)) * lerp(0.50, 1.35, rock.r);
                 // à contre-jour, le soleil n'éclaire aucune face : le ciel, plus clair d'un côté, garde le relief lisible
                 col *= lerp(0.62, 1.30, saturate(dot(n, around) * 0.45 + n.y * 0.35 + 0.40));
+
+                col *= _Light;
 
                 half3 V = normalize(i.positionWS - _WorldSpaceCameraPos);
                 half toSun = pow(saturate(dot(V, sun)), 6.0);

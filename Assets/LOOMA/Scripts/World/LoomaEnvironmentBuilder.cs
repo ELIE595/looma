@@ -143,7 +143,6 @@ namespace Looma
             if (!crown) BuildEdgeTrees(ocean ? 2 : reef || frozen ? 6 : glade ? 16 : 10);
             if (frozen) BuildSpruceAndIce();
             if (mangrove) BuildMangroves(22);
-            if (LoomaLayout.Current.universe == "dimerss" && !LoomaImmersion.Available(LoomaLayout.Current)) BuildBlossoms(); // (essai Dimerss 01 : vrais cerisiers)
             if (LoomaLayout.Current.universe == "wild_jungle") BuildJungle();
             if (reef || ocean) BuildCoralAndPalms(); // coraux sous l'eau, cocotiers // lianes, grandes feuilles, héliconias // Dimerss : houppiers de cerisiers en fleurs
             FinishLandscape(); // village dans les places laissées libres par les arbres
@@ -1221,28 +1220,6 @@ namespace Looma
                     _props.AddTube(fp, fp + Vector3.up * 0.03f, 0.025f, 0.02f, 6, heart, heart, true);
                 }
                 Occupy(b); i++;
-            }
-        }
-
-        /// <summary>Dimerss : nuages de fleurs roses posés sur les houppiers (forme provisoire, style diorama).</summary>
-        void BuildBlossoms()
-        {
-            foreach (var t in _treeSpots)
-            {
-                float h = t.z * 2f, crown = t.z;
-                if (h < 2.2f) continue;
-                int n = 9 + (int)(R() * 5f);
-                for (int i = 0; i < n; i++)
-                {
-                    float a = R() * Mathf.PI * 2f, rr = R(0.1f, 0.75f) * crown;
-                    Vector3 c = new Vector3(t.x + Mathf.Cos(a) * rr, 0f, t.y + Mathf.Sin(a) * rr);
-                    c.y = LoomaTerrainShape.Height(t.x, t.y) + h * R(0.62f, 0.9f);
-                    float sz = crown * R(0.16f, 0.27f);
-                    Color pink = Color.Lerp(new Color(1f, 0.78f, 0.86f), new Color(0.98f, 0.62f, 0.76f), R()); pink.a = 0.35f;
-                    Color white = new Color(1f, 0.94f, 0.96f, 0.35f);
-                    var m = Matrix4x4.TRS(c, Quaternion.Euler(0f, R() * 360f, 0f), new Vector3(sz, sz * 0.7f, sz));
-                    _foliage.AddBlob(m, 1, 0.4f, 3.5f, (int)(R() * 1000f), false, (d, nrm) => d.y > 0.4f ? white : pink);
-                }
             }
         }
 

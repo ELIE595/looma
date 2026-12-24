@@ -12,6 +12,70 @@ namespace Looma.EditorTools
     /// </summary>
     public static class LoomaImmersionCapture
     {
+        /// <summary>
+        /// Tous les niveaux en un seul lancement, sans mesure : <univers>_<nn>.png (portrait, vue d'ouverture) et <univers>_<nn>_large.png.
+        /// -executeMethod Looma.EditorTools.LoomaImmersionCapture.BatchAll -loomaOutDir dossier [-loomaOnly "stony_01;coral_kingdom"]
+        /// </summary>
+        public static void BatchAll()
+        {
+            string[] args = System.Environment.GetCommandLineArgs();
+            string dir = Path.GetFullPath("docs/captures/immersion/tous"), only = null;
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == "-loomaOutDir") dir = args[i + 1];
+                if (args[i] == "-loomaOnly") only = args[i + 1];
+            }
+            AssetDatabase.Refresh();
+            Directory.CreateDirectory(dir);
+            int done = 0, failed = 0;
+            foreach (string universe in LoomaLayout.UniverseOrder)
+                for (int n = 1; n <= LoomaProgress.LevelsPerUniverse; n++)
+                {
+                    string id = LoomaLayout.IdFor(universe, n);
+                    if (!string.IsNullOrEmpty(only) && !System.Array.Exists(only.Split(';'), o => o.Length > 0 && id.StartsWith(o.Trim()))) continue;
+                    try
+                    {
+                        string name = LoomaLayout.Load(universe, n).scene, path = null;
+                        foreach (string g in AssetDatabase.FindAssets(name + " t:Scene"))
+                            if (Path.GetFileNameWithoutExtension(AssetDatabase.GUIDToAssetPath(g)) == name) path = AssetDatabase.GUIDToAssetPath(g);
+                        if (path == null) { Debug.LogError("[LOOMA] Vue immersive : scène introuvable pour " + id); failed++; continue; }
+                        var watch = System.Diagnostics.Stopwatch.StartNew();
+                        if (!Open(path)) { failed++; continue; }
+                        long ms = watch.ElapsedMilliseconds;
+                        var cam = Camera.main;
+                        var rig = cam.GetComponent<LoomaCameraRig>();
+                        float home = rig.yaw;
+                        Shot(cam, rig, Path.Combine(dir, id + ".png"), 540, 960, true, home);
+                        Shot(cam, rig, Path.Combine(dir, id + "_large.png"), 960, 540, true, home + 50f);
+                        rig.RestoreShadows();
+                        Debug.Log($"[LOOMA] Vue immersive {id} : {LoomaImmersiveStyle.Current.moment}, {LoomaImmersiveStyle.Current.relief}, {ms} ms.");
+                        done++;
+                    }
+                    catch (System.Exception e) { Debug.LogError($"[LOOMA] Vue immersive {id} : {e}"); failed++; }
+                    EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                    EditorUtility.UnloadUnusedAssetsImmediate(); // 66 niveaux à la suite sur un PC de 8 Go
+                }
+            Debug.Log($"[LOOMA] Vue immersive, tous les niveaux : {done} faits, {failed} en échec.");
+        }
+
+        /// <summary>Construit un niveau hors du mode Play, comme au lancement du jeu.</summary>
+        static bool Open(string scene)
+        {
+            EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
+            var src = Object.FindFirstObjectByType<LoomaLevel>();
+            if (src == null) { Debug.LogError("[LOOMA] Vue immersive : pas de LoomaLevel dans " + scene); return false; }
+            LoomaNatureImporter.Fill(src);
+            string json = EditorJsonUtility.ToJson(src);
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var level = new GameObject("LOOMA_Level").AddComponent<LoomaLevel>();
+            EditorJsonUtility.FromJsonOverwrite(json, level);
+            typeof(LoomaLevel).GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(level, null);
+            Shader.SetGlobalVector("_LoomaWind", new Vector4(0.8f, 0.6f, 1.4f, 0.1f)); // LoomaWind ne tourne pas hors Play
+            if (LoomaImmersion.Instance == null) { Debug.LogError("[LOOMA] Vue immersive absente de ce niveau."); return false; }
+            foreach (var ps in Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None)) ps.Simulate(2f, true, true);
+            return true;
+        }
+
         public static void Batch()
         {
             string[] args = System.Environment.GetCommandLineArgs();
@@ -23,31 +87,20 @@ namespace Looma.EditorTools
             }
             AssetDatabase.Refresh();
             Directory.CreateDirectory(dir);
-            EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
-            var src = Object.FindFirstObjectByType<LoomaLevel>();
-            if (src == null) { Debug.LogError("[LOOMA] Vue immersive : pas de LoomaLevel dans " + scene); return; }
-            LoomaNatureImporter.Fill(src);
-            string json = EditorJsonUtility.ToJson(src);
-            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var level = new GameObject("LOOMA_Level").AddComponent<LoomaLevel>();
-            EditorJsonUtility.FromJsonOverwrite(json, level);
             var build = System.Diagnostics.Stopwatch.StartNew();
-            typeof(LoomaLevel).GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(level, null);
-            Debug.Log($"[LOOMA] Construction du niveau avec la vue immersive : {build.ElapsedMilliseconds} ms.");
-            Shader.SetGlobalVector("_LoomaWind", new Vector4(0.8f, 0.6f, 1.4f, 0.1f)); // LoomaWind ne tourne pas hors Play
+            if (!Open(scene)) return;
+            Debug.Log($"[LOOMA] Ouverture et construction du niveau avec la vue immersive : {build.ElapsedMilliseconds} ms.");
 
             var cam = Camera.main;
             var rig = cam.GetComponent<LoomaCameraRig>();
             var im = LoomaImmersion.Instance;
-            if (im == null) { Debug.LogError("[LOOMA] Vue immersive absente de ce niveau."); return; }
-            foreach (var ps in Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None)) ps.Simulate(2f, true, true);
             float home = rig.yaw;
 
-            Shot(Path.Combine(dir, "jeu_portrait.png"), 720, 1280, false, 0f);
-            Shot(Path.Combine(dir, "immersif_portrait.png"), 720, 1280, true, home);
-            Shot(Path.Combine(dir, "immersif_paysage.png"), 1280, 720, true, home);
-            Shot(Path.Combine(dir, "immersif_paysage_droite.png"), 1280, 720, true, home + 90f);
-            Shot(Path.Combine(dir, "immersif_paysage_arriere.png"), 1280, 720, true, home + 180f);
+            Shot(cam, rig, Path.Combine(dir, "jeu_portrait.png"), 720, 1280, false, 0f);
+            Shot(cam, rig, Path.Combine(dir, "immersif_portrait.png"), 720, 1280, true, home);
+            Shot(cam, rig, Path.Combine(dir, "immersif_paysage.png"), 1280, 720, true, home);
+            Shot(cam, rig, Path.Combine(dir, "immersif_paysage_droite.png"), 1280, 720, true, home + 90f);
+            Shot(cam, rig, Path.Combine(dir, "immersif_paysage_arriere.png"), 1280, 720, true, home + 180f);
             rig.yaw = home;
             // mesures alternées : le PC ralentit en chauffant, la seconde vue mesurée serait toujours désavantagée
             double before = 1e9, after = 1e9;
@@ -64,34 +117,6 @@ namespace Looma.EditorTools
             }
             rig.RestoreShadows();
 
-            void Prepare(bool immersive)
-            {
-                if (immersive) im.EditorFrame(cam, 12f);
-                else { im.LeaveNow(); rig.SnapImmersion(false); }
-                if (LoomaAmbientFauna.Instance != null) LoomaAmbientFauna.Instance.EditorFrame(cam, 1f / 30f);
-                if (LoomaPetals.Instance != null) LoomaPetals.Instance.EditorFrame(cam, 1f / 30f);
-            }
-
-            void Shot(string path, int w, int h, bool immersive, float yaw)
-            {
-                var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
-                cam.targetTexture = rt;
-                cam.aspect = w / (float)h;
-                if (immersive) rig.yaw = yaw;
-                Prepare(immersive);
-                cam.Render();
-                RenderTexture.active = rt;
-                var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
-                tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
-                tex.Apply();
-                RenderTexture.active = null;
-                cam.targetTexture = null;
-                File.WriteAllBytes(path, tex.EncodeToPNG());
-                Object.DestroyImmediate(rt);
-                Object.DestroyImmediate(tex);
-                Debug.Log("[LOOMA] Capture : " + path);
-            }
-
             double Bench(bool immersive)
             {
                 int q = QualitySettings.GetQualityLevel();
@@ -102,7 +127,7 @@ namespace Looma.EditorTools
                 var px = new Texture2D(1, 1, TextureFormat.RGBA32, false);
                 void Frame()
                 {
-                    Prepare(immersive);
+                    Prepare(cam, rig, immersive);
                     cam.Render();
                     RenderTexture.active = rt;
                     px.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); // attend la fin du rendu
@@ -119,6 +144,34 @@ namespace Looma.EditorTools
                 QualitySettings.SetQualityLevel(q, true);
                 return sw.Elapsed.TotalMilliseconds / frames;
             }
+        }
+
+        static void Prepare(Camera cam, LoomaCameraRig rig, bool immersive)
+        {
+            if (immersive) LoomaImmersion.Instance.EditorFrame(cam, 12f);
+            else { LoomaImmersion.Instance.LeaveNow(); rig.SnapImmersion(false); }
+            if (LoomaAmbientFauna.Instance != null) LoomaAmbientFauna.Instance.EditorFrame(cam, 1f / 30f);
+            if (LoomaPetals.Instance != null) LoomaPetals.Instance.EditorFrame(cam, 1f / 30f);
+        }
+
+        static void Shot(Camera cam, LoomaCameraRig rig, string path, int w, int h, bool immersive, float yaw)
+        {
+            var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            cam.targetTexture = rt;
+            cam.aspect = w / (float)h;
+            if (immersive) rig.yaw = yaw;
+            Prepare(cam, rig, immersive);
+            cam.Render();
+            RenderTexture.active = rt;
+            var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+            tex.Apply();
+            RenderTexture.active = null;
+            cam.targetTexture = null;
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            Object.DestroyImmediate(rt);
+            Object.DestroyImmediate(tex);
+            Debug.Log("[LOOMA] Capture : " + path);
         }
     }
 }
