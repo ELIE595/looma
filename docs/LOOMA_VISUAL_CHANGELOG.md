@@ -1,5 +1,13 @@
 # LOOMA — journal des changements visuels
 
+## v1.3.7 — 24/12/2026 — Textes et villages entiers à l'écran (concept_review, à valider)
+
+Elie : « règle tout puis poste ».
+- Les conseils et le tutoriel s'arrêtent avant les portraits des personnages et passent sur deux lignes si besoin ; le tutoriel est au-dessus du bouton « Plonger ».
+- En portrait, la vue immersive s'ouvre tournée de quelques degrés (12 au plus) quand une maison du village serait coupée par le bord.
+- Si un feuillage gêne partout devant la caméra, elle peut aussi reculer un peu.
+- **Fichiers :** `UI/LoomaHudUI.cs`, `Camera/LoomaCameraRig.cs`, `World/LoomaImmersion.cs`, `World/LoomaEnvironmentBuilder.Landscape.cs`, `Core/LoomaLevel.cs`.
+
 ## v1.3.6 — 24/12/2026 — Montagnes et vue immersive dans tous les niveaux, paysages variés (concept_review, à valider)
 
 Elie : « ce que je t'ai demandé d'ajouter comme montagnes et les autres, ça doit être dans tous les niveaux, mais juste diversifié ».

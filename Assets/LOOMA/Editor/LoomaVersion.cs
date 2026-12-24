@@ -9,7 +9,7 @@ namespace Looma.EditorTools
     /// </summary>
     public static class LoomaVersion
     {
-        public const string Current = "1.3.6";
+        public const string Current = "1.3.7";
 
         public static int BuildCode(string version)
         {

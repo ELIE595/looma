@@ -37,6 +37,8 @@ namespace Looma
         /// elles paraissent en plastique à hauteur d'homme, où les grandes montagnes de l'horizon les remplacent.
         /// </summary>
         public GameObject MiniatureRange { get; private set; }
+        /// <summary>Maisons et bâtiment repère visibles en jeu : pied en x et z, demi-largeur en y (cadrage de la vue immersive).</summary>
+        public List<Vector3> Village { get; } = new List<Vector3>();
 
         /// <summary>Relief des montagnes miniatures : leur place, une fois cachées, est plantée de cerisiers.</summary>
         public float ReliefAt(float x, float z) => Mathf.Max(0f, LandRelief(x, z));
@@ -295,6 +297,7 @@ namespace Looma
                 LoomaLandscapeKit.Landmark(mb, p, yaw, size, st);
                 Occupy(p); _occupied.Add(new Vector2(x + 0.7f, z)); _occupied.Add(new Vector2(x - 0.7f, z));
                 landmark = true;
+                if (near) Village.Add(new Vector3(x, 0.9f, z));
             }
 
             // 2. Maisons : près de l'eau, aux places réservées avant les arbres ; sinon une ville serrée le long du bord.
@@ -310,6 +313,7 @@ namespace Looma
                 Vector3 door = p + Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, 0f, -(depth * 0.5f + 0.32f));
                 door.y = Ground(door.x, door.z);
                 doors.Add(door);
+                if (near) Village.Add(new Vector3(x, size * 0.6f, z));
                 Occupy(p);
                 houses++;
             }

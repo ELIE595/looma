@@ -95,7 +95,7 @@ namespace Looma
         float R() => (float)_rng.NextDouble();
         float R(float a, float b) => a + (b - a) * R();
 
-        public void Init(Camera cam, LoomaCameraRig rig, LoomaMaterials mats, Shader particle, int seed, List<LoomaNatureAsset> nature, List<Vector3> obstacles, System.Func<float, float, float> relief, GameObject miniatureRange)
+        public void Init(Camera cam, LoomaCameraRig rig, LoomaMaterials mats, Shader particle, int seed, List<LoomaNatureAsset> nature, List<Vector3> obstacles, System.Func<float, float, float> relief, GameObject miniatureRange, List<Vector3> village)
         {
             var skySh = Resources.Load<Shader>("Shaders/LoomaSky");
             var vistaSh = Resources.Load<Shader>("Shaders/LoomaVista");
@@ -145,6 +145,7 @@ namespace Looma
             _miniatureRange = miniatureRange;
             _relief = relief;
             rig.Obstacles = obstacles;
+            rig.Frame = village;
             _nature = Foliage(nature);
             var shafts = transform.parent != null ? transform.parent.Find("LightShafts") : null;
             if (shafts != null) _shafts = shafts.gameObject;
