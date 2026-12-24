@@ -266,7 +266,7 @@ namespace Looma
             {
                 if (linear) { float al = cols[i].a; cols[i] = cols[i].gamma; cols[i].a = al; }
                 float l = cols[i].grayscale;
-                var c = Color.Lerp(cols[i], tint * (0.6f + l), 0.7f);
+                var c = Color.Lerp(cols[i], tint * (linear ? 0.35f + 0.8f * l : 0.6f + l), 0.7f);
                 if (linear) c = c.linear;
                 c.a = cols[i].a;
                 cols[i] = c;
