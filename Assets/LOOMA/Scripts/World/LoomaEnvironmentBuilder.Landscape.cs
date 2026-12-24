@@ -415,13 +415,16 @@ namespace Looma
             float camA = LoomaLayout.Current.camYaw * Mathf.Deg2Rad;
             Vector2 toCam = new Vector2(-Mathf.Sin(camA), -Mathf.Cos(camA)), across = new Vector2(toCam.y, -toCam.x);
             bool plazaBench = false;
-            for (int tries = 0; tries < 80 && !plazaBench; tries++)
+            for (int tries = 0; tries < 200 && !plazaBench; tries++)
             {
+                // d'abord entre la place et la caméra, puis autour de la place, puis près d'une porte, un peu plus serré
+                // (v9 : Wild Jungle n'avait pas trouvé de place pour son banc)
                 Vector2 o = tries < 50 ? toCam * Rn(0.6f, 1.5f) + across * Rn(-1.2f, 1.2f)
-                                       : new Vector2(Mathf.Cos(tries * 2.4f), Mathf.Sin(tries * 2.4f)) * Rn(0.5f, 1.6f);
+                          : tries < 120 ? new Vector2(Mathf.Cos(tries * 2.4f), Mathf.Sin(tries * 2.4f)) * Rn(0.5f, 2.2f)
+                          : new Vector2(doors[tries % doors.Count].x - square.x, doors[tries % doors.Count].z - square.z) + toCam * Rn(0.4f, 0.9f) + across * Rn(-0.6f, 0.6f);
                 float x = square.x + o.x, z = square.z + o.y;
-                if (near && !InGameView(x, z, true)) continue;
-                if (!Dry(x, z, 0.45f)) continue;
+                if (near && !InGameView(x, z, true, tries >= 120)) continue;
+                if (!Dry(x, z, tries < 120 ? 0.45f : 0.32f)) continue;
                 var p = new Vector3(x, Ground(x, z), z);
                 LoomaLandscapeKit.Bench(mb, p, _townYaw + Rn(-20f, 20f)); // assise tournée vers la caméra
                 Occupy(p); benches++; plazaBench = true;
@@ -431,18 +434,21 @@ namespace Looma
             Vector2 hub = new Vector2(square.x, square.z);
             Vector2 firstWell = hub;
             int wells = 0, maxWells = light || doors.Count < 5 ? 1 : 2;
-            for (int tries = 0; tries < 220 && wells < maxWells; tries++)
+            for (int tries = 0; tries < 320 && wells < maxWells; tries++)
             {
-                float a = Rn(0f, Mathf.PI * 2f), d = wells == 0 ? Rn(0.6f, 1.8f) : Rn(1.8f, 3.6f);
+                bool late = tries >= 160; // derniers essais : plus loin, un peu plus serré, cône portrait plus large
+                float a = Rn(0f, Mathf.PI * 2f), d = wells == 0 ? Rn(0.6f, late ? 3.4f : 1.8f) : Rn(1.8f, 3.6f);
                 float x = hub.x + Mathf.Cos(a) * d, z = hub.y + Mathf.Sin(a) * d;
-                if (near && !InGameView(x, z, true)) continue;
-                if (!Dry(x, z, tries < 110 ? 0.85f : 0.6f)) continue; // un puits au moins, quitte à le serrer un peu
+                if (near && !InGameView(x, z, true, late)) continue;
+                if (!Dry(x, z, tries < 110 ? 0.85f : late ? 0.5f : 0.6f)) continue; // un puits au moins (Wild Jungle n'en avait plus en v9)
                 if (wells == 1 && (new Vector2(x, z) - firstWell).sqrMagnitude < 2.4f * 2.4f) continue; // deux puits bien séparés
                 var p = new Vector3(x, Ground(x, z), z);
                 firstWell = new Vector2(x, z);
                 LoomaLandscapeKit.Well(mb, p, _townYaw + Rn(-30f, 30f), st);
                 Occupy(p); wells++;
             }
+
+            Debug.Log($"[LOOMA] Vie du village : {alleys.Count} ruelles, {lanterns} lanternes, {benches} bancs (place : {(plazaBench ? "oui" : "non")}), {wells} puits.");
 
             // Pots de fleurs aux portes, caisses contre quelques maisons.
             Color[] flowers = { new Color(0.92f, 0.28f, 0.30f, 0f), new Color(0.98f, 0.80f, 0.30f, 0f), new Color(0.92f, 0.56f, 0.72f, 0f), new Color(0.96f, 0.95f, 0.92f, 0f) };

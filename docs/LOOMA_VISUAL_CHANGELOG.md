@@ -880,3 +880,7 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
   légèrement coupée (Stony 01), bassins dégagés. Le chapeau des lanternes de pierre flottait encore : il est maintenant fait
   de cônes aux faces bien orientées (avec `AddTube`, seul l'intérieur était visible). Bancs souvent cachés : chaque
   village a maintenant un banc sur la place, entre la place et la caméra.
+- **24/12, captures v9 :** lanternes de Dimerss réparées (chapeau posé, montants de pierre visibles), banc de place bien
+  visible dans 7 villages sur 9, aucun décor devant les bassins. Wild Jungle n'avait trouvé de place ni pour son puits ni
+  pour son banc : les derniers essais cherchent plus loin et un peu plus serré, et le journal Unity écrit le nombre de
+  ruelles, lanternes, bancs et puits. Chapeau des lanternes un peu moins large pour laisser voir la lumière d'en haut.

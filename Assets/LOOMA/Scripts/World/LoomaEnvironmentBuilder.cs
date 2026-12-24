@@ -1183,8 +1183,8 @@ namespace Looma
             // chapeau et pointe en cônes du kit de paysage (faces bien orientées : avec AddTube, on ne voyait que l'intérieur
             // du chapeau et il paraissait détaché de la lampe)
             Color st0 = st; st0.a = 0f; // pas de vent sur la pierre
-            LoomaLandscapeKit.Cone(_props, p + up * h * 0.70f, h * 0.24f, h * 0.18f, 6, st0, stD);
-            LoomaLandscapeKit.Cone(_props, p + up * h * 0.86f, h * 0.04f, h * 0.1f, 6, st0, stD);
+            LoomaLandscapeKit.Cone(_props, p + up * h * 0.72f, h * 0.19f, h * 0.16f, 6, st0, stD); // pas trop large : la lumière se voit d'en haut
+            LoomaLandscapeKit.Cone(_props, p + up * h * 0.86f, h * 0.035f, h * 0.1f, 6, st0, stD);
         }
 
         void BuildLotus(int count)
