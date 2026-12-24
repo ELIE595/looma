@@ -83,7 +83,7 @@ namespace Looma
         float R() => (float)_rng.NextDouble();
         float R(float a, float b) => a + (b - a) * R();
 
-        public void Init(Camera cam, LoomaCameraRig rig, LoomaMaterials mats, Shader particle, int seed, List<LoomaNatureAsset> nature, List<Vector3> trees)
+        public void Init(Camera cam, LoomaCameraRig rig, LoomaMaterials mats, Shader particle, int seed, List<LoomaNatureAsset> nature, List<Vector3> obstacles, System.Func<float, float, float> relief)
         {
             var skySh = Resources.Load<Shader>("Shaders/LoomaSky");
             var vistaSh = Resources.Load<Shader>("Shaders/LoomaVista");
@@ -114,8 +114,8 @@ namespace Looma
 
             _root = new GameObject("Immersion").transform;
             _root.SetParent(transform, false);
-            rig.GroundHeight = VistaHeight;
-            rig.Obstacles = trees;
+            rig.GroundHeight = (x, z) => VistaHeight(x, z) + relief(x, z);
+            rig.Obstacles = obstacles;
             _nature = InBlossom(nature);
 
             BuildValley();

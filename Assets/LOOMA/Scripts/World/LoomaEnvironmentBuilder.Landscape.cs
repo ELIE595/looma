@@ -35,6 +35,18 @@ namespace Looma
             return LoomaLandscapeKit.Relief(_peaks, x, z, out _) * LandFade(x, z);
         }
 
+        /// <summary>Vue immersive : la caméra reste au-dessus des pentes du paysage, comme au-dessus du sol.</summary>
+        public float ReliefAt(float x, float z) => Mathf.Max(0f, LandRelief(x, z));
+
+        /// <summary>Vue immersive : ce qui boucherait la vue de près (arbres, maisons, bâtiment repère).</summary>
+        public List<Vector3> CameraObstacles()
+        {
+            var list = new List<Vector3>(_res.TreeBases);
+            foreach (var p in _townPlots) list.Add(new Vector3(p.x, 0f, p.y));
+            if (_townLandmark) list.Add(new Vector3(_townCenter.x, 0f, _townCenter.y));
+            return list;
+        }
+
         /// <summary>Le relief s'efface près de l'eau, du sentier, de la cascade et de la zone de jeu de la caméra.</summary>
         float LandFade(float x, float z)
         {
