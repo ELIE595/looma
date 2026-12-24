@@ -415,6 +415,18 @@ namespace Looma
             float camA = LoomaLayout.Current.camYaw * Mathf.Deg2Rad;
             Vector2 toCam = new Vector2(-Mathf.Sin(camA), -Mathf.Cos(camA)), across = new Vector2(toCam.y, -toCam.x);
             bool plazaBench = false;
+            // Une maison entre le banc et la caméra le cacherait (v10 : le banc de Wild Jungle était derrière un toit).
+            // Le centre d'une maison est à environ 0,75 m derrière sa porte, côté opposé à la caméra.
+            bool Hidden(float x, float z)
+            {
+                foreach (var door in doors)
+                {
+                    Vector2 hc = new Vector2(door.x, door.z) - toCam * 0.75f, rel = hc - new Vector2(x, z);
+                    float along = Vector2.Dot(rel, toCam), perp = Mathf.Abs(Vector2.Dot(rel, across));
+                    if (along > -0.2f && along < 3.2f && perp < 0.75f) return true;
+                }
+                return false;
+            }
             for (int tries = 0; tries < 200 && !plazaBench; tries++)
             {
                 // d'abord entre la place et la caméra, puis autour de la place, puis près d'une porte, un peu plus serré
@@ -425,6 +437,7 @@ namespace Looma
                 float x = square.x + o.x, z = square.z + o.y;
                 if (near && !InGameView(x, z, true, tries >= 120)) continue;
                 if (!Dry(x, z, tries < 120 ? 0.45f : 0.32f)) continue;
+                if (Hidden(x, z) && tries < 170) continue;
                 var p = new Vector3(x, Ground(x, z), z);
                 LoomaLandscapeKit.Bench(mb, p, _townYaw + Rn(-20f, 20f)); // assise tournée vers la caméra
                 Occupy(p); benches++; plazaBench = true;

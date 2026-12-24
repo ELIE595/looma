@@ -884,3 +884,6 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
   visible dans 7 villages sur 9, aucun décor devant les bassins. Wild Jungle n'avait trouvé de place ni pour son puits ni
   pour son banc : les derniers essais cherchent plus loin et un peu plus serré, et le journal Unity écrit le nombre de
   ruelles, lanternes, bancs et puits. Chapeau des lanternes un peu moins large pour laisser voir la lumière d'en haut.
+- **24/12, captures v10 :** Wild Jungle a ses deux puits ; lumière des lanternes de Dimerss plus visible. Le banc de place
+  de Wild Jungle était posé mais caché derrière un toit : sa place est maintenant choisie hors de l'ombre des maisons vue de
+  la caméra.
