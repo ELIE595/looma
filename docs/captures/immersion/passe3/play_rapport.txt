@@ -1,0 +1,15 @@
+LOOMA : test de la vue immersive en mode Play
+   OK     le niveau s'ouvre en vue immersive
+   OK     ciel et brume lointaine en place
+   OK     regarder autour de soi (de 0° à -171°)
+   OK     marcher vers un point (6.0 m parcourus)
+   OK     la caméra reste au-dessus du sol (2.5 m)
+   OK     le bouton ramène à la vue de jeu
+   OK     le choix du joueur est retenu
+   OK     le bouton rouvre la vue immersive
+   OK     la plongée est proposée depuis la vue immersive
+   OK     sous l'eau, l'ambiance de plongée est intacte
+   OK     la remontée ramène à la vue immersive
+   OK     ciel et brume de nouveau en place
+   OK     aucune erreur dans le journal
+RÉSULTAT : tout est bon.
