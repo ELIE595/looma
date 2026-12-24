@@ -327,7 +327,10 @@ namespace Looma
         public bool Turned => Mathf.Abs(Heading) > 2f || _yawGoal.HasValue;
 
         /// <summary>Place de l'œil à l'ouverture du niveau.</summary>
-        public Vector3 HomePoint => OpeningPoint(_homeYaw, _homeDist);
+        public Vector3 HomePoint
+        {
+            get { Vector3 was = target; target = _home; Vector3 p = OpeningPoint(_homeYaw, _homeDist); target = was; return p; }
+        }
 
         public void Recenter()
         {
@@ -406,7 +409,7 @@ namespace Looma
                 if (before && _veil >= VeilIn && Immersed)
                 {
                     Free.Reset();
-                    target = _targetSmooth = _home; distance = _homeDist; _vel = Vector3.zero;
+                    target = _targetSmooth = _home; distance = _homeDist; _vel = Vector3.zero; _immersiveDist = -1f;
                     yaw = _homeYaw; _yawGoal = null; _yawVel = 0f; _lookPitch = 0f; _pitchGoal = null; _pitchVel = 0f;
                 }
                 if (_veil > VeilIn + VeilOut) _veil = -1f;
