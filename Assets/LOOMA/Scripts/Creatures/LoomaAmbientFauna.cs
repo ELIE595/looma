@@ -1207,6 +1207,8 @@ namespace Looma
         void Emit(Group g, ref Agent ag, float dt)
         {
             if (ag.hide >= 0.99f && g.extra == null) return;
+            // caméra basse : un animal collé à l'objectif remplirait l'écran sans qu'on le reconnaisse
+            if (_cam != null && LoomaImmersion.Instance != null && LoomaImmersion.Instance.On && (ag.pos - _cam.transform.position).sqrMagnitude < 3.6f * 3.6f) return;
             float s = 1f;
             Quaternion rot = Quaternion.Euler(0f, ag.yaw, 0f);
             Vector3 pos = ag.pos;

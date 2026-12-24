@@ -35,7 +35,13 @@ namespace Looma
             return LoomaLandscapeKit.Relief(_peaks, x, z, out _) * LandFade(x, z);
         }
 
-        /// <summary>Vue immersive : la caméra reste au-dessus des pentes du paysage, comme au-dessus du sol.</summary>
+        /// <summary>
+        /// Montagnes miniatures du diorama, à part sur les niveaux à vue immersive : faites pour être vues d'en haut,
+        /// elles paraissent en plastique à hauteur d'homme, où les grandes montagnes de l'horizon les remplacent.
+        /// </summary>
+        public GameObject MiniatureRange { get; private set; }
+
+        /// <summary>Relief des montagnes miniatures : leur place, une fois cachées, est plantée de cerisiers.</summary>
         public float ReliefAt(float x, float z) => Mathf.Max(0f, LandRelief(x, z));
 
         /// <summary>Vue immersive : ce qui boucherait la vue de près (arbres, maisons, bâtiment repère).</summary>
@@ -91,6 +97,13 @@ namespace Looma
             foreach (var v in mb.Vertices) topY = Mathf.Max(topY, v.y);
             LoomaCameraRig.DioramaTop = Mathf.Max(LoomaCameraRig.DefaultDioramaTop, topY + 0.6f);
 
+            if (LoomaImmersion.Available(lay))
+            {
+                var mat = new Material(_m.Props) { name = "LOOMA_MiniatureRange" };
+                mat.SetFloat("_CausticStrength", 0f);
+                MiniatureRange = Spawn("MiniatureRange", mb.ToMesh("LOOMA_MiniatureRange"), mat, true);
+                _landMb = new MeshBuilder(); // le village a son propre maillage
+            }
             ReserveTown(rng);
         }
 

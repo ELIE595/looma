@@ -141,7 +141,7 @@ namespace Looma
             if (LoomaPowers.HasPowers(layout.universe)) systems.AddComponent<LoomaPowers>(); // pouvoirs des personnages (provisoire)
             systems.AddComponent<LoomaWind>();
             systems.AddComponent<LoomaSplash>();
-            if (LoomaImmersion.Available(layout)) systems.AddComponent<LoomaImmersion>().Init(cam, rig, _mats, particleShader, seed, nature, builder.CameraObstacles(), builder.ReliefAt); // vue immersive (essai)
+            if (LoomaImmersion.Available(layout)) systems.AddComponent<LoomaImmersion>().Init(cam, rig, _mats, particleShader, seed, nature, builder.CameraObstacles(), builder.ReliefAt, builder.MiniatureRange); // vue immersive (essai)
 
             // Petite cascade à la source du ruisseau (après LoomaAudio pour sa boucle sonore)
             if (waterfallShader != null)

@@ -69,6 +69,9 @@ namespace Looma
         bool _resume; // la plongée est partie de la vue immersive : on y revient à la surface
         System.Random _rng;
 
+        GameObject _miniatureRange;
+        System.Func<float, float, float> _relief;
+
         Transform[] _mistQuads;
         Vector3[] _mistHome;
 
@@ -83,7 +86,7 @@ namespace Looma
         float R() => (float)_rng.NextDouble();
         float R(float a, float b) => a + (b - a) * R();
 
-        public void Init(Camera cam, LoomaCameraRig rig, LoomaMaterials mats, Shader particle, int seed, List<LoomaNatureAsset> nature, List<Vector3> obstacles, System.Func<float, float, float> relief)
+        public void Init(Camera cam, LoomaCameraRig rig, LoomaMaterials mats, Shader particle, int seed, List<LoomaNatureAsset> nature, List<Vector3> obstacles, System.Func<float, float, float> relief, GameObject miniatureRange)
         {
             var skySh = Resources.Load<Shader>("Shaders/LoomaSky");
             var vistaSh = Resources.Load<Shader>("Shaders/LoomaVista");
@@ -114,7 +117,9 @@ namespace Looma
 
             _root = new GameObject("Immersion").transform;
             _root.SetParent(transform, false);
-            rig.GroundHeight = (x, z) => VistaHeight(x, z) + relief(x, z);
+            rig.GroundHeight = VistaHeight;
+            _miniatureRange = miniatureRange;
+            _relief = relief;
             rig.Obstacles = obstacles;
             _nature = InBlossom(nature);
 
@@ -189,6 +194,7 @@ namespace Looma
             _applied = t;
             bool on = t > 0f;
             if (_root.gameObject.activeSelf != on) _root.gameObject.SetActive(on);
+            if (_miniatureRange != null && _miniatureRange.activeSelf == on) _miniatureRange.SetActive(!on);
 
             Color warmFog = new Color(1f, 0.89f, 0.78f);
             RenderSettings.fogColor = Color.Lerp(_fog, warmFog, t);
@@ -430,6 +436,8 @@ namespace Looma
             if (water != null)
                 foreach (var r in water.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; hidden.Add(r); }
 
+            // la brume est faite de grands plans tournés vers le joueur : sur la photo, ils laissaient une bande à bord net
+            foreach (var q in _mistQuads) q.gameObject.SetActive(false);
             var go = new GameObject("SurroundingsCamera");
             var cam = go.AddComponent<Camera>();
             cam.enabled = false;
@@ -451,6 +459,7 @@ namespace Looma
             cam.targetTexture = null;
             Dispose(go); Dispose(face);
             foreach (var r in hidden) r.enabled = true;
+            foreach (var q in _mistQuads) q.gameObject.SetActive(true);
             _mats.Water.SetFloat("_HasAround", 1f);
             RenderSettings.fogStartDistance = fogStart; RenderSettings.fogEndDistance = fogEnd;
             ApplyLook(look);
@@ -472,6 +481,21 @@ namespace Looma
             foreach (var r in new[] { LoomaNatureRole.TreeOak, LoomaNatureRole.TreeAlder, LoomaNatureRole.TreeOak, LoomaNatureRole.TreeWillow, LoomaNatureRole.TreeBirch })
                 if (lib.Has(r)) roles.Add(r);
             if (roles.Count == 0) return;
+            // à la place des montagnes miniatures, derrière le village
+            var near = new List<Vector3>(_rig.Obstacles);
+            float H = LoomaTerrainShape.HalfSize - 1f;
+            for (int i = 0, n = 0; i < 400 && n < 10; i++)
+            {
+                float x = R(-H, H), z = R(-H, H);
+                if (_relief(x, z) < 0.8f || near.Exists(o => (o.x - x) * (o.x - x) + (o.z - z) * (o.z - z) < 3.2f * 3.2f)) continue;
+                var tree = lib.Pick(roles[_rng.Next(roles.Count)], _rng);
+                float k = R(4f, 6.5f) / Mathf.Max(0.1f, LoomaNatureLibrary.Size(tree).y);
+                var p = new Vector3(x, LoomaTerrainShape.Height(x, z) - 0.1f, z);
+                lib.Place(tree, p, Quaternion.Euler(0f, R(0f, 360f), 0f), new Vector3(k * 1.1f, k, k * 1.1f), false, true);
+                near.Add(p);
+                n++;
+            }
+            _rig.Obstacles = near;
             int wanted = LoomaWebProfile.Light ? 30 : 70, placed = 0;
             for (int i = 0; i < 1500 && placed < wanted; i++)
             {

@@ -870,6 +870,10 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
 - **Préparation de la version téléphone (24/12/2026) :** dans une version compilée, Unity retirait la brume (aucune scène ne l'active :
   elle l'est par le code) et la découpe des feuilles de cerisier. `ProjectSettings/GraphicsSettings.asset` garde maintenant la
   brume linéaire (vaut pour tous les niveaux : le rendu compilé rejoint celui de l'éditeur) et `LoomaBlossom.shader` découpe toujours.
+- **Avec les villages (24/12/2026) :** en vue immersive seulement, les montagnes miniatures du diorama (faites pour la vue d'en
+  haut) laissent la place aux grandes montagnes de l'horizon et à des cerisiers derrière le village. Les animaux à moins de
+  3,6 m de la caméra ne sont pas dessinés. La bande claire dans les reflets (plans de brume) est supprimée.
+
 ## 2026-12-21 — Paysages : montagnes et villages dans les 11 univers (demande d'Elie)
 
 - **Quoi :** chaque niveau reçoit un paysage autour de la zone de jeu (`World/LoomaLandscapeKit.cs`,
