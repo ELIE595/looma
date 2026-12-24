@@ -1172,6 +1172,13 @@ namespace Looma
             _props.AddTube(p + up * h * 0.08f, p + up * h * 0.5f, h * 0.06f, h * 0.05f, 6, st, st);
             _props.AddTube(p + up * h * 0.5f, p + up * h * 0.56f, h * 0.15f, h * 0.15f, 6, st, st, true);
             AddBox(p + up * h * 0.64f, Vector3.right, up, new Vector3(h * 0.09f, h * 0.09f, h * 0.09f), glow);
+            // montants de pierre aux angles de la lampe : on voit une fenêtre éclairée plutôt qu'un cube jaune uni
+            for (int k = 0; k < 4; k++)
+            {
+                Vector3 o = new Vector3(k % 2 == 0 ? -1f : 1f, 0f, k < 2 ? -1f : 1f) * (h * 0.085f);
+                AddBox(p + up * h * 0.64f + o, Vector3.right, up, new Vector3(h * 0.022f, h * 0.095f, h * 0.022f), stD);
+            }
+            AddBox(p + up * h * 0.64f, Vector3.right, up, new Vector3(h * 0.1f, h * 0.012f, h * 0.1f), stD); // traverse au milieu
             // chapeau posé sur la lampe (il commence sous le haut du bloc lumineux : avant, il paraissait flotter)
             // chapeau et pointe en cônes du kit de paysage (faces bien orientées : avec AddTube, on ne voyait que l'intérieur
             // du chapeau et il paraissait détaché de la lampe)
