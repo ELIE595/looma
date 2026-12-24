@@ -52,10 +52,12 @@ Shader "LOOMA/Vista"
                 // arêtes et ravines : la pente de la roche tourne la normale, les creux s'assombrissent
                 half3 rock = SAMPLE_TEXTURE2D(_RockMap, sampler_RockMap, i.uv).rgb;
                 half3 around = normalize(half3(-i.positionWS.z, 0.0, i.positionWS.x));
-                n = normalize(n - (around * (rock.g - 0.5) + half3(0.0, 1.0, 0.0) * (rock.b - 0.5)) * 2.6);
+                n = normalize(n - (around * (rock.g - 0.5) + half3(0.0, 1.0, 0.0) * (rock.b - 0.5)) * 3.2);
                 half3 sun = normalize(_SunDir.xyz);
                 half lit = saturate(dot(n, sun) * 0.6 + 0.4);
-                half3 col = i.color.rgb * lerp(half3(0.38, 0.45, 0.62), half3(1.55, 1.30, 1.02), smoothstep(0.15, 0.95, lit)) * lerp(0.62, 1.22, rock.r);
+                half3 col = i.color.rgb * lerp(half3(0.38, 0.45, 0.62), half3(1.55, 1.30, 1.02), smoothstep(0.15, 0.95, lit)) * lerp(0.50, 1.35, rock.r);
+                // à contre-jour, le soleil n'éclaire aucune face : le ciel, plus clair d'un côté, garde le relief lisible
+                col *= lerp(0.62, 1.30, saturate(dot(n, around) * 0.45 + n.y * 0.35 + 0.40));
 
                 half3 V = normalize(i.positionWS - _WorldSpaceCameraPos);
                 half toSun = pow(saturate(dot(V, sun)), 6.0);
@@ -64,7 +66,7 @@ Shader "LOOMA/Vista"
                 float drift = sin(i.positionWS.x * 0.021 + _Time.y * 0.05) * 3.0 + sin(i.positionWS.z * 0.034 - _Time.y * 0.04) * 2.0;
                 half mist = exp(-max(i.positionWS.y + drift, 0.0) / max(_MistHeight, 0.1));
                 // les sommets bleuissent avec la distance, les vallées se noient dans la brume dorée
-                col = lerp(col, _FarColor.rgb + _SunColor.rgb * toSun * 0.30, i.color.a);
+                col = lerp(col, _FarColor.rgb + _SunColor.rgb * toSun * 0.12, i.color.a);
                 col = lerp(col, haze, saturate(mist));
                 return half4(col, 1.0);
             }

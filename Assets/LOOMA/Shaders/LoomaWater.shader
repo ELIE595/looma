@@ -11,8 +11,9 @@ Shader "LOOMA/Water"
         _FoamColor ("Foam", Color) = (0.95, 1.0, 0.97, 1)
         _HorizonColor ("Reflet de l'horizon (vue immersive)", Color) = (0.88, 0.80, 0.74, 1)
         _Mirror ("Miroir (0 = vue de jeu, 1 = vue immersive)", Range(0,1)) = 0
-        [NoScaleOffset] _Skyline ("Silhouette du paysage (vue immersive)", 2D) = "black" {}
-        _Pool ("Centre du bassin (x, z), rayon des arbres", Vector) = (0, 0, 13, 0)
+        [NoScaleOffset] _Around ("Paysage vu du bassin, 4 faces (vue immersive)", 2D) = "black" {}
+        _HasAround ("Photo du paysage prête (0/1)", Float) = 0
+        _Pool ("Centre du bassin (x, z), rayon des arbres, hauteur de la photo", Vector) = (0, 0, 13, 0.4)
         _SpecPower ("Specular Power", Float) = 220
         _DetailScale ("Detail Scale", Float) = 2.2
         _DetailStrength ("Detail Strength", Float) = 0.12
@@ -49,12 +50,13 @@ Shader "LOOMA/Water"
                 half4 _HorizonColor;
                 float4 _Pool;
                 half _Mirror;
+                half _HasAround;
                 float _SpecPower;
                 float _DetailScale;
                 float _DetailStrength;
             CBUFFER_END
 
-            TEXTURE2D(_Skyline); SAMPLER(sampler_Skyline);
+            TEXTURE2D(_Around); SAMPLER(sampler_Around);
             float _LoomaWaterLevel;
 
             struct Attributes
@@ -126,7 +128,7 @@ Shader "LOOMA/Water"
                 if (_Mirror > 0.0)
                 {
                     // caméra basse : l'eau renvoie le ciel (horizon doré, puis bleu) et une traînée de soleil
-                    float3 nm = normalize(float3(n.x * 0.35, n.y, n.z * 0.35));
+                    float3 nm = normalize(float3(n.x * 0.2, n.y, n.z * 0.2));
                     float3 R = reflect(-V, nm);
                     half up = saturate(R.y);
                     half3 sky = lerp(_HorizonColor.rgb, _SkyColor.rgb, smoothstep(0.08, 0.55, up));
@@ -135,23 +137,24 @@ Shader "LOOMA/Water"
                     half path = pow(saturate(dot(flatR, flatL)), 40.0);
                     sky += L.color * path * 0.35;
 
-                    // reflet du paysage : montagnes (à l'infini), puis cerisiers et berge (rangés sur un cercle autour du bassin)
+                    // reflet du paysage : photo prise du milieu du bassin, relue là où le rayon touche le cercle des arbres
                     float flatLen = max(length(R.xz), 1e-3);
                     float2 dir = R.xz / flatLen;
-                    float slope = R.y / flatLen;
-                    half peaks = SAMPLE_TEXTURE2D_LOD(_Skyline, sampler_Skyline, float2(atan2(dir.y, dir.x) * 0.1591549, 0.5), 0).r * 0.6;
-                    half3 rock = lerp(_HorizonColor.rgb, half3(0.42, 0.52, 0.68), smoothstep(0.0, 0.10, slope));
-                    sky = lerp(sky, rock, smoothstep(-0.02, 0.02, peaks - slope) * 0.85);
                     float2 rel = p.xz - _Pool.xy;
                     float b = dot(rel, dir);
                     float far = sqrt(max(b * b - dot(rel, rel) + _Pool.z * _Pool.z, 0.0)) - b;
                     float2 at = rel + dir * far;
-                    half crown = SAMPLE_TEXTURE2D_LOD(_Skyline, sampler_Skyline, float2(atan2(at.y, at.x) * 0.1591549, 0.5), 0).g * 12.0;
-                    float hgt = far * slope;
-                    half inCrown = smoothstep(-0.5, 0.5, crown - hgt) * smoothstep(0.28, 0.42, hgt / max(crown, 0.5)) * step(0.5, crown);
-                    sky = lerp(sky, half3(0.92, 0.52, 0.64), inCrown * 0.8);
-                    sky = lerp(sky, half3(0.20, 0.32, 0.15), (1.0 - smoothstep(0.7, 1.5, hgt)) * 0.75);
-                    mirror = _Mirror * saturate(0.05 + 1.05 * pow(1.0 - saturate(dot(nm, V)), 3.4)) * lerp(0.65, 1.0, shadow);
+                    float2 axis = abs(at);
+                    float along = max(axis.x, axis.y);
+                    // face : 0 = +x, 1 = +z, 2 = -x, 3 = -z
+                    bool sideways = axis.x >= axis.y;
+                    float face = sideways ? (at.x > 0.0 ? 0.0 : 2.0) : (at.y > 0.0 ? 1.0 : 3.0);
+                    float across = sideways ? (at.x > 0.0 ? -at.y : at.y) : (at.y > 0.0 ? at.x : -at.x);
+                    float high = (far * R.y / flatLen - _Pool.w) / along;
+                    float2 uv = float2((clamp(across / along * 0.5 + 0.5, 0.002, 0.998) + face) * 0.25, clamp(high * 0.5 + 0.5, 0.01, 0.99));
+                    half3 scene = SAMPLE_TEXTURE2D_LOD(_Around, sampler_Around, uv, 0).rgb;
+                    sky = lerp(sky, scene, _HasAround * (1.0 - smoothstep(0.75, 0.98, high)));
+                    mirror = _Mirror * saturate(0.05 + 1.05 * pow(1.0 - saturate(dot(nm, V)), 2.7)) * lerp(0.65, 1.0, shadow);
                     col = lerp(col, sky, mirror);
                 }
 

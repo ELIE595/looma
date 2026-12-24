@@ -124,7 +124,6 @@ namespace Looma
             BuildGrass();
             BuildMist();
             BuildAirPetals();
-            BakeReflection();
             _root.gameObject.SetActive(false);
             ApplyLook(0f);
             if (!OpensImmersed) return;
@@ -138,6 +137,7 @@ namespace Looma
             Instance = null;
             RenderSettings.skybox = null;
             Shader.SetGlobalFloat("_LoomaImmersion", 0f);
+            if (_around != null) Dispose(_around);
         }
 
         /// <summary>Change de vue ; le choix du joueur vaut aussi pour la prochaine ouverture du niveau.</summary>
@@ -167,6 +167,7 @@ namespace Looma
                 if (t != _applied) ApplyLook(t);
             }
             if (t <= 0f) return;
+            if (_around == null) PhotographSurroundings();
             MoveMist(Time.time);
             DrawPetals(null, Time.time);
         }
@@ -176,6 +177,7 @@ namespace Looma
         {
             _rig.SnapImmersion(true);
             ApplyLook(1f);
+            if (_around == null) PhotographSurroundings();
             MoveMist(time);
             DrawPetals(cam, time);
         }
@@ -312,8 +314,6 @@ namespace Looma
                     // pics élancés séparés par des cols noyés dans la brume
                     float peak = Mathf.Pow(Mathf.Clamp01(n1 * 0.55f + n2 * 0.33f + n3 * 0.12f), 2.4f) * Mathf.Lerp(0.45f, 1.15f, Mathf.PerlinNoise(cs * 1.3f + l * 11f + 40f, sn * 1.3f + 40f));
                     float crest = L.low + L.amp * (peak * 1.25f + 0.08f * n3 * (0.3f + peak));
-                    int bin = (int)(i % around / (float)around * SkylineBins);
-                    _skyline[bin] = Mathf.Max(_skyline[bin], crest / L.r);
                     for (int k = 0; k <= rows; k++)
                     {
                         float v = k / (float)rows;
@@ -404,41 +404,59 @@ namespace Looma
 
         // ------------------------------------------------------------------ Reflets dans l'eau
 
-        const int SkylineBins = 512;
-        const float TreeRing = 13f;          // cercle autour du bassin où l'on range les arbres pour le reflet
-        readonly float[] _skyline = new float[SkylineBins];
-        readonly List<(Vector3 p, float h)> _mirrorTrees = new List<(Vector3, float)>();
+        const float TreeRing = 13f; // distance moyenne des arbres et de la berge autour du bassin
+        RenderTexture _around;
 
         /// <summary>
-        /// Silhouette du paysage pour l'eau : une ligne de 512 points autour du bassin (r = montagnes, g = cerisiers).
-        /// L'eau la relit au lieu de redessiner la scène à l'envers : le reflet ne coûte que deux lectures de texture.
+        /// Le paysage vu du milieu du bassin, photographié une seule fois dans quatre directions (est, nord, ouest, sud).
+        /// L'eau y lit ses reflets : de vrais arbres et de vraies montagnes, sans redessiner la scène à chaque image.
         /// </summary>
-        void BakeReflection()
+        void PhotographSurroundings()
         {
-            foreach (var t in _rig.Obstacles) _mirrorTrees.Add((t, 6f));
+            int s = LoomaWebProfile.Light ? 256 : 512;
+            _around = new RenderTexture(s * 4, s, 0, RenderTextureFormat.ARGB32) { name = "LOOMA_Surroundings", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            _around.Create();
             Vector2 c = LoomaTerrainShape.PoolCenter;
-            var trees = new float[SkylineBins];
-            foreach (var (p, h) in _mirrorTrees)
+            const float eye = 0.4f;
+            _mats.Water.SetTexture("_Around", _around);
+            _mats.Water.SetVector("_Pool", new Vector4(c.x, c.y, TreeRing, eye));
+            if (SystemInfo.copyTextureSupport == CopyTextureSupport.None) { _mats.Water.SetFloat("_HasAround", 0f); return; }
+
+            float fogStart = RenderSettings.fogStartDistance, fogEnd = RenderSettings.fogEndDistance, look = _applied;
+            ApplyLook(1f);
+            RenderSettings.fogStartDistance = _rig.immersiveFogStart; RenderSettings.fogEndDistance = _rig.immersiveFogEnd;
+            var hidden = new List<Renderer>();
+            var water = FindFirstObjectByType<LoomaWater>();
+            if (water != null)
+                foreach (var r in water.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; hidden.Add(r); }
+
+            var go = new GameObject("SurroundingsCamera");
+            var cam = go.AddComponent<Camera>();
+            cam.enabled = false;
+            cam.fieldOfView = 90f; cam.aspect = 1f;
+            cam.nearClipPlane = 3f; // sans les nénuphars et les roseaux du bassin
+            cam.farClipPlane = FarClip;
+            cam.clearFlags = CameraClearFlags.Skybox;
+            cam.cullingMask = _cam.cullingMask;
+            cam.GetUniversalAdditionalCameraData().renderPostProcessing = false;
+            go.transform.position = new Vector3(c.x, LoomaTerrainShape.WaterLevel + eye, c.y);
+            var face = new RenderTexture(s, s, 24, RenderTextureFormat.ARGB32);
+            cam.targetTexture = face;
+            for (int k = 0; k < 4; k++)
             {
-                float dx = p.x - c.x, dz = p.z - c.y, r = Mathf.Max(5f, Mathf.Sqrt(dx * dx + dz * dz));
-                float mid = Mathf.Repeat(Mathf.Atan2(dz, dx) / (2f * Mathf.PI), 1f) * SkylineBins;
-                float half = h * 0.42f / r / (2f * Mathf.PI) * SkylineBins;
-                for (int i = Mathf.FloorToInt(mid - half); i <= mid + half; i++)
-                {
-                    float x = (i - mid) / half;
-                    if (Mathf.Abs(x) >= 1f) continue;
-                    int b = (i % SkylineBins + SkylineBins) % SkylineBins;
-                    trees[b] = Mathf.Max(trees[b], h * TreeRing / r * Mathf.Sqrt(1f - x * x * 0.8f) * (0.86f + 0.14f * Mathf.PerlinNoise(i * 0.37f, 3f)));
-                }
+                go.transform.rotation = Quaternion.Euler(0f, 90f - 90f * k, 0f); // +x, +z, -x, -z
+                cam.Render();
+                Graphics.CopyTexture(face, 0, 0, 0, 0, s, s, _around, 0, 0, k * s, 0);
             }
-            var px = new Color32[SkylineBins];
-            for (int i = 0; i < SkylineBins; i++) px[i] = new Color(Mathf.Clamp01(_skyline[i] / 0.6f), Mathf.Clamp01(trees[i] / 12f), 0f, 1f);
-            var tex = new Texture2D(SkylineBins, 1, TextureFormat.RGBA32, false, true) { name = "LOOMA_Skyline", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
-            tex.SetPixels32(px);
-            tex.Apply(false, true);
-            _mats.Water.SetTexture("_Skyline", tex);
-            _mats.Water.SetVector("_Pool", new Vector4(c.x, c.y, TreeRing, 0f));
+            cam.targetTexture = null;
+            Dispose(go); Dispose(face);
+            foreach (var r in hidden) r.enabled = true;
+            _mats.Water.SetFloat("_HasAround", 1f);
+            RenderSettings.fogStartDistance = fogStart; RenderSettings.fogEndDistance = fogEnd;
+            ApplyLook(look);
         }
+
+        static void Dispose(Object o) { if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); }
 
         /// <summary>Bruit en arêtes sur un cercle (se referme sans couture), de 0 à 1.</summary>
         static float Ridge(float cs, float sn, float freq, float off)
@@ -463,7 +481,6 @@ namespace Looma
                 var tree = lib.Pick(roles[_rng.Next(roles.Count)], _rng);
                 float k = R(5f, 8.5f) / Mathf.Max(0.1f, LoomaNatureLibrary.Size(tree).y);
                 lib.Place(tree, new Vector3(x, VistaHeight(x, z) - 0.1f, z), Quaternion.Euler(0f, R(0f, 360f), 0f), new Vector3(k * 1.15f, k, k * 1.15f), false, true);
-                _mirrorTrees.Add((new Vector3(x, 0f, z), k * LoomaNatureLibrary.Size(tree).y));
                 placed++;
             }
             Debug.Log($"[LOOMA] Vue immersive : {placed} arbres dans la vallée, {lib.Triangles} triangles.");
