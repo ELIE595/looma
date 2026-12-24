@@ -31,7 +31,7 @@
 </head>
 <body>
 <canvas id="unity-canvas" tabindex="-1"></canvas>
-<div id="loading"><div>LOOMA — chargement…</div><div id="bar"><div id="fill"></div></div><div id="pct" style="font-weight:400;font-size:14px">0 %</div></div>
+<div id="loading"><div>LOOMA — chargement…</div><div id="bar"><div id="fill"></div></div><div id="pct" style="font-weight:400;font-size:14px">0 %</div><div id="diag" style="font-weight:400;font-size:12px;opacity:.7;text-align:center;padding:0 20px"></div></div>
 <div id="rotate">Tiens ton téléphone à la verticale 📱<br><span style="font-weight:400;font-size:15px">LOOMA se joue en mode portrait.</span></div>
 <div id="err"></div>
 <div id="fs-tip"><span>Plein écran : touche <b>Partager</b> puis <b>« Sur l'écran d'accueil »</b></span><button aria-label="Fermer" onclick="hideTip(true)">✕</button></div>
@@ -108,6 +108,27 @@
   // Taille totale du jeu (Mo), écrite au moment de la mise en ligne ; sinon seul le pourcentage s'affiche.
   var TOTAL_MO = parseFloat("__LOOMA_TOTAL_MO__") || 0;
   function fr(x) { return x.toFixed(1).replace(".", ","); }
+  // ---- Suivi du démarrage (1.3.8) ----
+  // Une capture de l'écran de chargement suffit à comprendre un blocage : étape, durée, version d'iOS, nombre d'ouvertures.
+  // Safari ferme et rouvre la page sans rien dire quand elle prend trop de mémoire : le compteur, remis à zéro 20 s après
+  // un démarrage réussi, le révèle. L'image est alors plus légère à l'essai suivant.
+  var startedAt = Date.now(), stage = "Téléchargement", tries = 1, ready = false;
+  try { tries = (parseInt(sessionStorage.getItem("looma_tries"), 10) || 0) + 1; sessionStorage.setItem("looma_tries", tries); } catch (e) {}
+  // Safari récent fige « OS 18_x » dans sa signature : le numéro « Version/ » est le bon.
+  var ios = /Version\/(\d+)\.(\d+)/.exec(navigator.userAgent) || /OS (\d+)[_.](\d+)/.exec(navigator.userAgent), iosText = isIOS && ios ? " · iOS " + ios[1] + "." + ios[2] : "";
+  function showDiag() {
+    if (ready) return;
+    var s = Math.round((Date.now() - startedAt) / 1000);
+    document.getElementById("diag").textContent = stage + " · " + s + " s · v" + config.productVersion + iosText + (tries > 1 ? " · ouverture n° " + tries : "")
+      + (s >= 60 ? " — C'est anormalement long : ferme les autres onglets puis recharge la page." : "");
+  }
+  // Le jeu utilise WebAssembly 2023 (calcul vectoriel et exceptions natives) : Safari 16.4 au minimum.
+  function wasmReady() {
+    try {
+      return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,8,1,6,0,6,64,25,11,11]))
+        && WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]));
+    } catch (e) { return false; }
+  }
   var config = {
     dataUrl: "Build/{{{ DATA_FILENAME }}}",
     frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
@@ -123,22 +144,29 @@
     productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
     productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
     matchWebGLToCanvasSize: true,
-    devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), // texte net ; la 3D est rendue à 70 % (profil navigateur)
+    devicePixelRatio: Math.min(window.devicePixelRatio || 1, tries > 2 ? 1 : 1.5), // texte net ; la 3D est rendue à 70 % (profil navigateur)
     showBanner: function (msg, type) { if (type === "error") showError(msg); }
   };
+  setInterval(showDiag, 1000); showDiag();
+  window.addEventListener("error", function (e) { if (!ready && e.message) showError("Erreur pendant le chargement : " + e.message); });
+  canvas.addEventListener("webglcontextlost", function () { showError("Le téléphone a coupé l'affichage 3D (mémoire insuffisante)."); });
   var script = document.createElement("script");
+  script.onerror = function () { showError("Le jeu n'a pas pu être téléchargé. Vérifie ta connexion."); };
   script.src = "Build/{{{ LOADER_FILENAME }}}";
   script.onload = function () {
     createUnityInstance(canvas, config, function (p) {
       document.getElementById("fill").style.width = (100 * p) + "%";
       // Le chargeur Unity donne 0 → 0,9 pendant le téléchargement, puis 0,9 → 1 pendant la préparation.
       var d = Math.min(1, p / 0.9), t = document.getElementById("pct");
-      if (p >= 0.9) t.textContent = "Préparation du jeu…";
+      if (p >= 0.9) { t.textContent = "Préparation du jeu…"; stage = "Préparation"; }
       else t.textContent = (TOTAL_MO ? fr(d * TOTAL_MO) + " Mo sur " + fr(TOTAL_MO) + " Mo · " : "") + Math.round(100 * d) + " %";
-    }).then(function (inst) { window.unityInstance = inst; document.getElementById("loading").style.display = "none"; setTimeout(showTipOnce, 6000); })
+    }).then(function (inst) { window.unityInstance = inst; ready = true;
+      setTimeout(function () { try { sessionStorage.removeItem("looma_tries"); } catch (e) {} }, 20000);
+      document.getElementById("loading").style.display = "none"; setTimeout(showTipOnce, 6000); })
       .catch(function (m) { showError("Le jeu n'a pas pu démarrer : " + m); });
   };
-  document.body.appendChild(script);
+  if (wasmReady()) document.body.appendChild(script);
+  else showError("Cette version demande iOS 16.4 ou plus récent (Réglages › Général › Mise à jour logicielle).");
 </script>
 </body>
 </html>
