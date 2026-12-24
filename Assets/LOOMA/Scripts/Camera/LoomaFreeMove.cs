@@ -169,15 +169,21 @@ namespace Looma
                 want = (ahead * s.y + heading * Vector3.right * s.x) * (speed * Mathf.Lerp(0.6f, 1f, push));
                 want.y += rise * (under ? 1.6f : Mathf.Lerp(2.4f, 8f, Mathf.InverseLerp(2f, 20f, alt)));
             }
-            if (!_glide && rise < -0.1f && depth > -0.4f && p.y < surf + 1.6f)
+            if (!_glide && rise < -0.1f && p.y - support < 2.4f)
             {
-                // descendre près de la rive ou contre une pente : on glisse vers le plus profond au lieu de rester accroché
-                float slide = depth < 1f ? 1f : Mathf.InverseLerp(0.6f, 0.1f, _y - Low(p.x, p.z));
-                const float e = 0.5f;
-                var down = new Vector3(LoomaImmersion.WaterDepthAt(p.x + e, p.z) - LoomaImmersion.WaterDepthAt(p.x - e, p.z), 0f, LoomaImmersion.WaterDepthAt(p.x, p.z + e) - LoomaImmersion.WaterDepthAt(p.x, p.z - e));
-                if (down.sqrMagnitude > 1e-4f) want += Vector3.ClampMagnitude(down * 3f, 1f) * (1.6f * -rise * slide);
+                // descendre depuis l'herbe ou le bord : on rejoint l'eau profonde ; contre une pente : on glisse vers le plus profond
+                _shoreTimer -= dt;
+                if (_shoreTimer <= 0f) { _shoreTimer = 0.15f; _toWater = depth < 0.6f && WaterNear(p, out Vector3 w) ? w : Vector3.zero; }
+                if (depth < 0.6f && _toWater != Vector3.zero) want += _toWater * (2.4f * -rise);
+                else if (depth > -0.4f)
+                {
+                    float slide = depth < 1f ? 1f : Mathf.InverseLerp(0.6f, 0.1f, _y - Low(p.x, p.z));
+                    const float e = 0.5f;
+                    var down = new Vector3(LoomaImmersion.WaterDepthAt(p.x + e, p.z) - LoomaImmersion.WaterDepthAt(p.x - e, p.z), 0f, LoomaImmersion.WaterDepthAt(p.x, p.z + e) - LoomaImmersion.WaterDepthAt(p.x, p.z - e));
+                    want += Vector3.ClampMagnitude(down * 3f, 1f) * (1.6f * -rise * slide);
+                }
             }
-            if (!_glide && rise < -0.1f && depth <= -0.4f && p.y - support < 2.4f && WaterNear(p, out Vector3 toWater)) want += toWater * (2.4f * -rise); // depuis l'herbe de la rive : on rejoint l'eau
+            else _shoreTimer = 0f;
             _vel = Vector3.Lerp(_vel, want, 1f - Mathf.Exp(-dt * (want.sqrMagnitude > _vel.sqrMagnitude ? 6f : 4.5f)));
             if (_vel.sqrMagnitude < 1e-5f) _vel = Vector3.zero;
 
@@ -217,7 +223,10 @@ namespace Looma
             Position = q;
         }
 
-        /// <summary>Direction de l'eau profonde la plus proche (moins de 4 m), de préférence sans arbre ni rocher sur le chemin.</summary>
+        Vector3 _toWater;
+        float _shoreTimer;
+
+        /// <summary>Direction de l'eau profonde la plus proche (moins de 7 m), de préférence sans arbre ni rocher sur le chemin.</summary>
         bool WaterNear(Vector3 p, out Vector3 dir)
         {
             dir = Vector3.zero;
@@ -226,7 +235,7 @@ namespace Looma
             {
                 float a = i * Mathf.PI / 8f, cost = 0f;
                 var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-                for (float r = 0.5f; r <= 4f; r += 0.5f)
+                for (float r = 0.5f; r <= 7f; r += 0.5f)
                 {
                     Vector3 q = p + d * r;
                     cost += Room(q) < 0.4f ? 2.5f : 0.5f;
