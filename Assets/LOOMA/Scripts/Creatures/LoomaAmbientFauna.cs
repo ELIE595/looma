@@ -1214,6 +1214,9 @@ namespace Looma
             bool airborne = false;
             switch (g.kind)
             {
+                case Kind.Cloud: // caméra basse : vus de près, les moucherons agrandis devenaient de gros points noirs
+                    if (LoomaImmersion.Instance != null && LoomaImmersion.Instance.On) s = 0.3f;
+                    break;
                 case Kind.School:
                     rot *= Quaternion.Euler(0f, Mathf.Sin(ag.phase * 12f) * 9f, 0f);
                     break;

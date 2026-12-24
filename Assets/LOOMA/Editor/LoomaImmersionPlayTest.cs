@@ -96,7 +96,7 @@ namespace Looma.EditorTools
                     rig.Look(40f, -4f, 0.3f); rig.EndRotate();
                     Next(1.5); break;
                 case 2:
-                    Check(Mathf.Abs(Mathf.DeltaAngle(_heading, rig.Heading)) > 35f, $"regarder autour de soi (de {_heading:F0}° à {rig.Heading:F0}°)");
+                    Check(Mathf.Abs(Mathf.DeltaAngle(_heading, rig.Heading)) > 35f && Mathf.Abs(Mathf.DeltaAngle(_heading, rig.Heading)) < 80f, $"regarder autour de soi (de {_heading:F0}° à {rig.Heading:F0}°)");
                     _from = cam.transform.position;
                     rig.WalkTo(new Vector3(-3f, 0f, 3f));
                     Next(3); break;

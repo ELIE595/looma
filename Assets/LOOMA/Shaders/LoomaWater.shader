@@ -11,6 +11,8 @@ Shader "LOOMA/Water"
         _FoamColor ("Foam", Color) = (0.95, 1.0, 0.97, 1)
         _HorizonColor ("Reflet de l'horizon (vue immersive)", Color) = (0.88, 0.80, 0.74, 1)
         _Mirror ("Miroir (0 = vue de jeu, 1 = vue immersive)", Range(0,1)) = 0
+        [NoScaleOffset] _Skyline ("Silhouette du paysage (vue immersive)", 2D) = "black" {}
+        _Pool ("Centre du bassin (x, z), rayon des arbres", Vector) = (0, 0, 13, 0)
         _SpecPower ("Specular Power", Float) = 220
         _DetailScale ("Detail Scale", Float) = 2.2
         _DetailStrength ("Detail Strength", Float) = 0.12
@@ -45,12 +47,14 @@ Shader "LOOMA/Water"
                 half4 _SkyColor;
                 half4 _FoamColor;
                 half4 _HorizonColor;
+                float4 _Pool;
                 half _Mirror;
                 float _SpecPower;
                 float _DetailScale;
                 float _DetailStrength;
             CBUFFER_END
 
+            TEXTURE2D(_Skyline); SAMPLER(sampler_Skyline);
             float _LoomaWaterLevel;
 
             struct Attributes
@@ -130,6 +134,23 @@ Shader "LOOMA/Water"
                     half3 flatL = normalize(float3(L.direction.x, 0.0, L.direction.z));
                     half path = pow(saturate(dot(flatR, flatL)), 40.0);
                     sky += L.color * path * 0.35;
+
+                    // reflet du paysage : montagnes (à l'infini), puis cerisiers et berge (rangés sur un cercle autour du bassin)
+                    float flatLen = max(length(R.xz), 1e-3);
+                    float2 dir = R.xz / flatLen;
+                    float slope = R.y / flatLen;
+                    half peaks = SAMPLE_TEXTURE2D_LOD(_Skyline, sampler_Skyline, float2(atan2(dir.y, dir.x) * 0.1591549, 0.5), 0).r * 0.6;
+                    half3 rock = lerp(_HorizonColor.rgb, half3(0.42, 0.52, 0.68), smoothstep(0.0, 0.10, slope));
+                    sky = lerp(sky, rock, smoothstep(-0.02, 0.02, peaks - slope) * 0.85);
+                    float2 rel = p.xz - _Pool.xy;
+                    float b = dot(rel, dir);
+                    float far = sqrt(max(b * b - dot(rel, rel) + _Pool.z * _Pool.z, 0.0)) - b;
+                    float2 at = rel + dir * far;
+                    half crown = SAMPLE_TEXTURE2D_LOD(_Skyline, sampler_Skyline, float2(atan2(at.y, at.x) * 0.1591549, 0.5), 0).g * 12.0;
+                    float hgt = far * slope;
+                    half inCrown = smoothstep(-0.5, 0.5, crown - hgt) * smoothstep(0.28, 0.42, hgt / max(crown, 0.5)) * step(0.5, crown);
+                    sky = lerp(sky, half3(0.92, 0.52, 0.64), inCrown * 0.8);
+                    sky = lerp(sky, half3(0.20, 0.32, 0.15), (1.0 - smoothstep(0.7, 1.5, hgt)) * 0.75);
                     mirror = _Mirror * saturate(0.05 + 1.05 * pow(1.0 - saturate(dot(nm, V)), 3.4)) * lerp(0.65, 1.0, shadow);
                     col = lerp(col, sky, mirror);
                 }

@@ -860,3 +860,8 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
   poissons plus bas sous la surface, seulement en vue immersive. Art Bible complétée (section caméra).
   Fichiers en plus : `Shaders/LoomaWaterfall.shader`, `Creatures/LoomaAmbientFauna.cs`, `Gameplay/LoomaFindHelper.cs`,
   `Gameplay/LoomaLoc.cs`, `UI/LoomaHudUI.cs`, `Editor/LoomaImmersionPlayTest.cs` (nouveau, vérification en mode Play).
+- **Passe 4 (24/12/2026, après les captures de la passe 3) :** montagnes avec arêtes et ravines (relief de roche calculé au
+  chargement) et moins de brume ; l'eau reflète les montagnes, les cerisiers et la berge (silhouette rangée dans une petite
+  texture, `BakeReflection`) ; ciel plus bleu ; moucherons plus petits de près. Couleurs des animaux recolorés corrigées
+  (`AmbientMeshes.Recolor` mélangeait deux espaces de couleur et les délavait), sur Dimerss 01 seulement : à étendre aux autres
+  univers après l'accord d'Elie. L'élan de rotation ne s'emballe plus après une image lente.

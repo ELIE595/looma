@@ -4,8 +4,8 @@ Shader "LOOMA/Sky"
 {
     Properties
     {
-        _ZenithColor ("Zénith", Color) = (0.42, 0.62, 0.82, 1)
-        _MidColor ("Mi-hauteur", Color) = (0.86, 0.80, 0.84, 1)
+        _ZenithColor ("Zénith", Color) = (0.30, 0.56, 0.84, 1)
+        _MidColor ("Mi-hauteur", Color) = (0.76, 0.83, 0.93, 1)
         _SunColor ("Soleil", Color) = (1, 0.82, 0.58, 1)
         _CloudColor ("Nuages", Color) = (1, 0.95, 0.92, 1)
         _FlatColor ("Fond de la vue de jeu", Color) = (0.95, 0.88, 0.90, 1)

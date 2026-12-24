@@ -280,7 +280,7 @@ namespace Looma
         void LateUpdate()
         {
             if (Suspended) return;
-            float dt = Time.unscaledDeltaTime;
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f); // une image très longue ne doit pas emballer l'élan (la vue tournait d'un demi-tour)
             if (!_held)
             {
                 // élan puis retour souple dans les limites (léger rebond)

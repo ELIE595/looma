@@ -44,14 +44,24 @@ namespace Looma.EditorTools
             float home = rig.yaw;
 
             Shot(Path.Combine(dir, "jeu_portrait.png"), 720, 1280, false, 0f);
-            double before = Bench(false);
             Shot(Path.Combine(dir, "immersif_portrait.png"), 720, 1280, true, home);
             Shot(Path.Combine(dir, "immersif_paysage.png"), 1280, 720, true, home);
             Shot(Path.Combine(dir, "immersif_paysage_droite.png"), 1280, 720, true, home + 90f);
             Shot(Path.Combine(dir, "immersif_paysage_arriere.png"), 1280, 720, true, home + 180f);
             rig.yaw = home;
-            double after = Bench(true);
+            // mesures alternées : le PC ralentit en chauffant, la seconde vue mesurée serait toujours désavantagée
+            double before = 1e9, after = 1e9;
+            for (int pass = 0; pass < 3; pass++) { before = System.Math.Min(before, Bench(false)); after = System.Math.Min(after, Bench(true)); }
             Debug.Log($"[LOOMA] Vue immersive, coût de rendu sur ce PC (720x1280) : vue de jeu {before:F1} ms, vue immersive {after:F1} ms par image.");
+            var root = im.transform.Find("Immersion");
+            foreach (string part in new[] { "WindGrass", "Mist", "Mountains", "Valley" })
+            {
+                var off = new System.Collections.Generic.List<Renderer>();
+                foreach (var r in root.GetComponentsInChildren<Renderer>(true)) if (r.enabled && r.name.StartsWith(part)) { r.enabled = false; off.Add(r); }
+                double without = Bench(true);
+                foreach (var r in off) r.enabled = true;
+                Debug.Log($"[LOOMA] Vue immersive sans {part} ({off.Count} objets) : {without:F1} ms par image.");
+            }
             rig.RestoreShadows();
 
             void Prepare(bool immersive)

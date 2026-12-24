@@ -258,10 +258,16 @@ namespace Looma
         {
             var m = Object.Instantiate(src);
             var cols = m.colors;
+            // Les couleurs des maillages sont en linéaire, la teinte non : les mélanger telles quelles délavait les animaux
+            // (grenouilles presque blanches). Corrigé sur le niveau de la vue immersive seulement, en attendant l'accord d'Elie
+            // pour les autres univers.
+            bool linear = QualitySettings.activeColorSpace == ColorSpace.Linear && LoomaImmersion.Available(LoomaLayout.Current);
             for (int i = 0; i < cols.Length; i++)
             {
+                if (linear) { float al = cols[i].a; cols[i] = cols[i].gamma; cols[i].a = al; }
                 float l = cols[i].grayscale;
                 var c = Color.Lerp(cols[i], tint * (0.6f + l), 0.7f);
+                if (linear) c = c.linear;
                 c.a = cols[i].a;
                 cols[i] = c;
             }

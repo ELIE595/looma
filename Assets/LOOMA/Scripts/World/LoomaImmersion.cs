@@ -124,6 +124,7 @@ namespace Looma
             BuildGrass();
             BuildMist();
             BuildAirPetals();
+            BakeReflection();
             _root.gameObject.SetActive(false);
             ApplyLook(0f);
             if (!OpensImmersed) return;
@@ -199,7 +200,7 @@ namespace Looma
             _sun.intensity = Mathf.Lerp(_sunIntensity, 1.75f, t);
             Shader.SetGlobalColor("_LoomaSkyAmbient", Color.Lerp(LoomaPalette.SkyAmbient, new Color(0.62f, 0.62f, 0.74f), t));
             Shader.SetGlobalColor("_LoomaGroundAmbient", Color.Lerp(LoomaPalette.GroundAmbient, new Color(0.38f, 0.33f, 0.30f), t));
-            _mats.Water.SetColor("_SkyColor", Color.Lerp(_waterSky, new Color(0.60f, 0.74f, 0.92f), t));
+            _mats.Water.SetColor("_SkyColor", Color.Lerp(_waterSky, new Color(0.46f, 0.76f, 0.88f), t));
             _mats.Water.SetFloat("_Mirror", t);
             Shader.SetGlobalFloat("_LoomaImmersion", t);
 
@@ -289,18 +290,21 @@ namespace Looma
         void BuildMountains()
         {
             const int around = 720, rows = 14;
+            _vista.SetTexture("_RockMap", RockTexture(LoomaWebProfile.Light ? 128 : 256));
             // rayon, hauteur de base, amplitude, part de brume, couleur
             var layers = new (float r, float low, float amp, float haze, Color c)[]
             {
-                (138f, 5f, 17f, 0.10f, new Color(0.24f, 0.37f, 0.27f)),
-                (200f, 9f, 34f, 0.28f, new Color(0.25f, 0.37f, 0.36f)),
-                (290f, 14f, 62f, 0.46f, new Color(0.30f, 0.40f, 0.48f)),
-                (420f, 20f, 108f, 0.66f, new Color(0.38f, 0.46f, 0.60f)),
+                (138f, 5f, 17f, 0.08f, new Color(0.24f, 0.37f, 0.27f)),
+                (200f, 9f, 34f, 0.20f, new Color(0.25f, 0.37f, 0.36f)),
+                (290f, 14f, 62f, 0.34f, new Color(0.30f, 0.40f, 0.48f)),
+                (420f, 20f, 108f, 0.50f, new Color(0.38f, 0.46f, 0.60f)),
             };
             for (int l = 0; l < layers.Length; l++)
             {
                 var L = layers[l];
                 var pos = new Vector3[(around + 1) * (rows + 1)];
+                float tile = 14f + L.amp * 1.1f;                                   // taille d'un motif de roche, en mètres
+                float repeats = Mathf.Round(2f * Mathf.PI * L.r / tile);           // nombre entier : le motif fait le tour sans couture
                 for (int i = 0; i <= around; i++)
                 {
                     float a = i % around / (float)around * Mathf.PI * 2f, cs = Mathf.Cos(a), sn = Mathf.Sin(a);
@@ -308,6 +312,8 @@ namespace Looma
                     // pics élancés séparés par des cols noyés dans la brume
                     float peak = Mathf.Pow(Mathf.Clamp01(n1 * 0.55f + n2 * 0.33f + n3 * 0.12f), 2.4f) * Mathf.Lerp(0.45f, 1.15f, Mathf.PerlinNoise(cs * 1.3f + l * 11f + 40f, sn * 1.3f + 40f));
                     float crest = L.low + L.amp * (peak * 1.25f + 0.08f * n3 * (0.3f + peak));
+                    int bin = (int)(i % around / (float)around * SkylineBins);
+                    _skyline[bin] = Mathf.Max(_skyline[bin], crest / L.r);
                     for (int k = 0; k <= rows; k++)
                     {
                         float v = k / (float)rows;
@@ -339,8 +345,99 @@ namespace Looma
                         mb.AddTriangle(a, a + 1, b);
                         mb.AddTriangle(b, a + 1, b + 1);
                     }
-                Spawn("Mountains" + l, mb.ToMesh("LOOMA_Mountains" + l), _vista, false, false);
+                var mesh = mb.ToMesh("LOOMA_Mountains" + l);
+                var uv = new Vector2[pos.Length];
+                for (int i = 0; i <= around; i++)
+                    for (int k = 0; k <= rows; k++) uv[i * (rows + 1) + k] = new Vector2(i / (float)around * repeats, pos[i * (rows + 1) + k].y / tile);
+                mesh.uv = uv;
+                Spawn("Mountains" + l, mesh, _vista, false, false);
             }
+        }
+
+        /// <summary>Relief de roche répétable : r = creux et bosses, g et b = pente (0,5 = plat). Arêtes et ravines plus hautes que larges.</summary>
+        static Texture2D RockTexture(int size)
+        {
+            var h = new float[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float u = x / (float)size, v = y / (float)size, sum = 0f, amp = 0.5f;
+                    float warp = Tiled(u, v, 3, 3, 11) * 0.12f;
+                    for (int o = 0; o < 4; o++)
+                    {
+                        float n = 1f - Mathf.Abs(Tiled(u + warp, v, 5 << o, 2 << o, o) * 2f - 1f);
+                        sum += n * n * amp; amp *= 0.5f;
+                    }
+                    h[y * size + x] = sum;
+                }
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = h[y * size + (x + 1) % size] - h[y * size + (x + size - 1) % size];
+                    float dy = h[(y + 1) % size * size + x] - h[(y + size - 1) % size * size + x];
+                    float k = size / 256f * 3f;
+                    px[y * size + x] = new Color(h[y * size + x], 0.5f + dx * k, 0.5f + dy * k, 1f);
+                }
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { name = "LOOMA_Rock", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
+            tex.SetPixels32(px);
+            tex.Apply(true, true);
+            return tex;
+        }
+
+        /// <summary>Bruit doux répétable (px × py mailles sur la largeur et la hauteur), de 0 à 1.</summary>
+        static float Tiled(float u, float v, int px, int py, int salt)
+        {
+            u = Mathf.Repeat(u, 1f) * px; v = Mathf.Repeat(v, 1f) * py;
+            int x = (int)u, y = (int)v;
+            float fx = u - x, fy = v - y;
+            fx = fx * fx * (3f - 2f * fx); fy = fy * fy * (3f - 2f * fy);
+            return Mathf.Lerp(Mathf.Lerp(H(x, y), H(x + 1, y), fx), Mathf.Lerp(H(x, y + 1), H(x + 1, y + 1), fx), fy);
+
+            float H(int i, int j)
+            {
+                uint n = (uint)(i % px * 374761393 + j % py * 668265263 + salt * 1274126177);
+                n = (n ^ (n >> 13)) * 1274126177u;
+                return ((n ^ (n >> 16)) & 0xffff) / 65535f;
+            }
+        }
+
+        // ------------------------------------------------------------------ Reflets dans l'eau
+
+        const int SkylineBins = 512;
+        const float TreeRing = 13f;          // cercle autour du bassin où l'on range les arbres pour le reflet
+        readonly float[] _skyline = new float[SkylineBins];
+        readonly List<(Vector3 p, float h)> _mirrorTrees = new List<(Vector3, float)>();
+
+        /// <summary>
+        /// Silhouette du paysage pour l'eau : une ligne de 512 points autour du bassin (r = montagnes, g = cerisiers).
+        /// L'eau la relit au lieu de redessiner la scène à l'envers : le reflet ne coûte que deux lectures de texture.
+        /// </summary>
+        void BakeReflection()
+        {
+            foreach (var t in _rig.Obstacles) _mirrorTrees.Add((t, 6f));
+            Vector2 c = LoomaTerrainShape.PoolCenter;
+            var trees = new float[SkylineBins];
+            foreach (var (p, h) in _mirrorTrees)
+            {
+                float dx = p.x - c.x, dz = p.z - c.y, r = Mathf.Max(5f, Mathf.Sqrt(dx * dx + dz * dz));
+                float mid = Mathf.Repeat(Mathf.Atan2(dz, dx) / (2f * Mathf.PI), 1f) * SkylineBins;
+                float half = h * 0.42f / r / (2f * Mathf.PI) * SkylineBins;
+                for (int i = Mathf.FloorToInt(mid - half); i <= mid + half; i++)
+                {
+                    float x = (i - mid) / half;
+                    if (Mathf.Abs(x) >= 1f) continue;
+                    int b = (i % SkylineBins + SkylineBins) % SkylineBins;
+                    trees[b] = Mathf.Max(trees[b], h * TreeRing / r * Mathf.Sqrt(1f - x * x * 0.8f) * (0.86f + 0.14f * Mathf.PerlinNoise(i * 0.37f, 3f)));
+                }
+            }
+            var px = new Color32[SkylineBins];
+            for (int i = 0; i < SkylineBins; i++) px[i] = new Color(Mathf.Clamp01(_skyline[i] / 0.6f), Mathf.Clamp01(trees[i] / 12f), 0f, 1f);
+            var tex = new Texture2D(SkylineBins, 1, TextureFormat.RGBA32, false, true) { name = "LOOMA_Skyline", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            _mats.Water.SetTexture("_Skyline", tex);
+            _mats.Water.SetVector("_Pool", new Vector4(c.x, c.y, TreeRing, 0f));
         }
 
         /// <summary>Bruit en arêtes sur un cercle (se referme sans couture), de 0 à 1.</summary>
@@ -366,6 +463,7 @@ namespace Looma
                 var tree = lib.Pick(roles[_rng.Next(roles.Count)], _rng);
                 float k = R(5f, 8.5f) / Mathf.Max(0.1f, LoomaNatureLibrary.Size(tree).y);
                 lib.Place(tree, new Vector3(x, VistaHeight(x, z) - 0.1f, z), Quaternion.Euler(0f, R(0f, 360f), 0f), new Vector3(k * 1.15f, k, k * 1.15f), false, true);
+                _mirrorTrees.Add((new Vector3(x, 0f, z), k * LoomaNatureLibrary.Size(tree).y));
                 placed++;
             }
             Debug.Log($"[LOOMA] Vue immersive : {placed} arbres dans la vallée, {lib.Triangles} triangles.");
