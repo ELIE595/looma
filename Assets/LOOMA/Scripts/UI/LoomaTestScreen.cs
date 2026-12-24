@@ -92,7 +92,7 @@ namespace Looma
             float fw = K.TextWidth(fpsLabel, 12.5f, K.Weight.SemiBold) + T.U(26f);
             float rw = K.TextWidth(resetLabel, 12.5f, K.Weight.SemiBold) + T.U(44f);
             float pw = Mathf.Max(T.U(120f), W - fw - rw - 2f * gap);
-            if (K.PrimaryButton(new Rect(col.x, y, pw, bh), Tx("Jouer normalement", "Play normally", "Jugar normal"), Icon.Play, true, false, "t_play")) _open = false;
+            if (K.PrimaryButton(new Rect(col.x, y, pw, bh), Tx("Jouer", "Play", "Jugar"), Icon.Play, true, false, "t_play")) _open = false;
             var fr = new Rect(col.x + pw + gap, y + T.U(2f), fw, bh - T.U(4f));
             if (ChipButton(fr, fpsLabel, low, "t_fps", null))
             {

@@ -65,6 +65,12 @@ namespace Looma.EditorTools
             CapWebTextures();
             SlimCharacterModels();
             PlayerSettings.SetIl2CppCodeGeneration(UnityEditor.Build.NamedBuildTarget.WebGL, UnityEditor.Build.Il2CppCodeGeneration.OptimizeSize);
+            // 1.3.8 : le navigateur compile tout le .wasm avant de lancer le jeu (long sur iPhone), donc on le veut petit. Code optimisé
+            // pour la taille, et WebAssembly 2023 (exceptions natives) : demande Safari 16.4 ou plus (iPhone 8 et suivants à jour).
+            PlayerSettings.WebGL.wasm2023 = true;
+#if UNITY_WEBGL
+            UnityEditor.WebGL.UserBuildSettings.codeOptimization = UnityEditor.WebGL.WasmCodeOptimization.DiskSize;
+#endif
             PlayerSettings.defaultWebScreenWidth = 1280; PlayerSettings.defaultWebScreenHeight = 720;
             EditorUserBuildSettings.webGLBuildSubtarget = WebGLTextureSubtarget.ASTC; // textures comprimées lisibles par l'iPhone
             var opts = new BuildPlayerOptions
