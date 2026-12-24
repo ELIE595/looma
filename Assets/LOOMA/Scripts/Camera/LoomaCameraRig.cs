@@ -104,11 +104,12 @@ namespace Looma
             if (!Portrait || Frame == null || Frame.Count == 0) return 0f;
             if (!float.IsNaN(_frameYaw)) return _frameYaw;
             float half = Mathf.Atan(Mathf.Tan(32f * Mathf.Deg2Rad) * Aspect) * Mathf.Rad2Deg - 0.7f, wanted = ImmersiveDistance(_homeDist);
+            // la caméra tourne sur place : tourner autour du bassin la ferait buter sur un arbre et avancer, ce qui recoupe le village
+            Vector3 back = Quaternion.Euler(0f, _homeYaw, 0f) * Vector3.back, q = _home + back * ClearDistance(_home, back, wanted);
             float best = 0f, bestOut = float.PositiveInfinity;
             for (int i = 0; i <= 24; i++)
             {
                 float off = (i + 1) / 2 * (i % 2 == 0 ? -1f : 1f), y = _homeYaw + off, outside = 0f; // 0, 1, -1, 2, -2…
-                Vector3 back = Quaternion.Euler(0f, y, 0f) * Vector3.back, q = _home + back * ClearDistance(_home, back, wanted);
                 foreach (var o in Frame)
                 {
                     float ox = o.x - q.x, oz = o.z - q.z, dist = Mathf.Max(1f, Mathf.Sqrt(ox * ox + oz * oz));
@@ -118,6 +119,7 @@ namespace Looma
                 if (outside < bestOut - 0.05f) { bestOut = outside; best = off; }
                 if (outside <= 0f) break;
             }
+            if (best != 0f || bestOut > 0f) Debug.Log($"[LOOMA] Vue immersive : ouverture tournée de {best}° pour cadrer le village (débord {Mathf.Max(0f, bestOut):F1}°).");
             return _frameYaw = best;
         }
 
@@ -520,11 +522,10 @@ namespace Looma
         /// </summary>
         void ImmersivePose(float im, float y, float t, ref Vector3 pos, ref Quaternion rot, ref float fov)
         {
-            y += FrameYaw();
             float d = ImmersiveDistance(_distSmooth);
             float p = 5f + _lookPitch + Mathf.Sin(t * 0.23f) * 0.35f;
             Vector3 aim = _targetSmooth; aim.y = LoomaTerrainShape.WaterLevel + 1.5f;
-            Quaternion r = Quaternion.Euler(p, y, 0f);
+            Quaternion r = Quaternion.Euler(p, y + FrameYaw(), 0f);
             // seul le recul horizontal compte : regarder en l'air ou en bas ne fait ni monter ni descendre la caméra
             Vector3 back = Quaternion.Euler(0f, y, 0f) * Vector3.back;
             float clear = ClearDistance(aim, back, d);

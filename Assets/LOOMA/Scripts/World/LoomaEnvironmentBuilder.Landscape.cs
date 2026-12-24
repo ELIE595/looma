@@ -297,7 +297,7 @@ namespace Looma
                 LoomaLandscapeKit.Landmark(mb, p, yaw, size, st);
                 Occupy(p); _occupied.Add(new Vector2(x + 0.7f, z)); _occupied.Add(new Vector2(x - 0.7f, z));
                 landmark = true;
-                if (near) Village.Add(new Vector3(x, 0.9f, z));
+                if (near) Village.Add(new Vector3(x, 1.5f, z)); // avec son portique
             }
 
             // 2. Maisons : près de l'eau, aux places réservées avant les arbres ; sinon une ville serrée le long du bord.
