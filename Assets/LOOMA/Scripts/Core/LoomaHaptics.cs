@@ -78,8 +78,10 @@ namespace Looma
         [System.Runtime.InteropServices.DllImport("__Internal")] static extern void LoomaWebVibrate(int ms);
 #endif
 
+#if UNITY_ANDROID // Handheld n'existe pas dans la version navigateur
         /// <summary>Jamais appelée : sa présence fait ajouter la permission VIBRATE au manifeste Android par Unity.</summary>
         [UnityEngine.Scripting.Preserve]
         static void KeepVibratePermission() { Handheld.Vibrate(); }
+#endif
     }
 }
