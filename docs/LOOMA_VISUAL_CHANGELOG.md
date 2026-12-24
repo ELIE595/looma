@@ -1,5 +1,13 @@
 # LOOMA — journal des changements visuels
 
+## v1.3.8 — 24/12/2026 — Paysages et vue immersive sur la page principale (concept_review, à valider)
+
+Elie : « les maisons, les montagnes, l'immersion, je voulais que ça commence à partir du premier niveau… republie ça ».
+- La page principale passe de 1.3.4 à 1.3.8 : aucun nouveau décor, ceux des versions 1.3.5 à 1.3.7 y arrivent, dès Stony 01.
+- Pendant une plongée, le tutoriel et les conseils de surface s'effacent (ils couvraient l'aide de plongée).
+- L'écran de chargement affiche l'étape, la durée et la version, avec un lien vers la 1.3.4 si le démarrage dure ou échoue.
+- **Fichiers :** `UI/LoomaHudUI.cs`, `UI/LoomaTestScreen.cs`, `WebGLTemplates/LOOMA/index.html`, `Editor/LoomaBuild.cs`.
+
 ## v1.3.7 — 24/12/2026 — Textes et villages entiers à l'écran (concept_review, à valider)
 
 Elie : « règle tout puis poste ».
