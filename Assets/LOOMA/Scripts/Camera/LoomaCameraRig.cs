@@ -90,6 +90,10 @@ namespace Looma
         public float immersiveFogStart = 16f, immersiveFogEnd = 210f;
         public float immersiveSeconds = 2.2f;
         float _immersion, _lookPitch;
+        const float VeilIn = 0.25f, VeilOut = 0.45f;
+        float _veil = -1f;                 // retour de loin : temps écoulé depuis le début du voile
+        /// <summary>Voile de lumière du retour à la vue d'ouverture (0 à 1) : on ne traverse ni arbres ni maisons.</summary>
+        public float Veil => _veil < 0f ? 0f : _veil < VeilIn ? _veil / VeilIn : 1f - Mathf.Clamp01((_veil - VeilIn) / VeilOut);
         /// <summary>Pieds des arbres du niveau : la vue immersive s'avance pour ne pas avoir un feuillage dans l'objectif.</summary>
         public System.Collections.Generic.List<Vector3> Obstacles;
         float _immersiveDist = -1f;
@@ -327,7 +331,13 @@ namespace Looma
             _pitchVel = 0f; _pitchGoal = 0f;
             target = _home; distance = _homeDist; _vel = Vector3.zero; _recentering = true;
             _yawVel = 0f; _yawGoal = _homeYaw + Mathf.Round((yaw - _homeYaw) / 360f) * 360f; // retour à l'orientation de départ par le plus court chemin
-            if (Immersed && Free.Moved) { _immersiveDist = -1f; Free.Glide(OpeningPoint(_homeYaw, _homeDist), true); }
+            if (Immersed && Free.Moved)
+            {
+                _immersiveDist = -1f;
+                Vector3 open = OpeningPoint(_homeYaw, _homeDist);
+                if ((open - Free.Position).magnitude > 4f) { if (_veil < 0f) _veil = 0f; _yawGoal = _pitchGoal = null; } // la vue ne tournoie pas sous le voile
+                else Free.Glide(open, true);
+            }
         }
 
         float Rubber(float from, float to, float min, float max)
@@ -385,6 +395,17 @@ namespace Looma
                     _yawVel *= Mathf.Exp(-yawDamping * dt);
                     if (Mathf.Abs(_yawVel) < 2f) _yawVel = 0f;
                 }
+            }
+            if (_veil >= 0f)
+            {
+                bool before = _veil < VeilIn;
+                _veil += Mathf.Min(dt, 0.05f);
+                if (before && _veil >= VeilIn && Immersed)
+                {
+                    Free.Reset();
+                    yaw = _homeYaw; _yawGoal = null; _yawVel = 0f; _lookPitch = 0f; _pitchGoal = null; _pitchVel = 0f;
+                }
+                if (_veil > VeilIn + VeilOut) _veil = -1f;
             }
             _immersion = Mathf.MoveTowards(_immersion, Immersed ? 1f : 0f, Mathf.Min(dt, 0.05f) / Mathf.Max(immersiveSeconds, 0.1f));
             if (!Immersed && _immersion <= 0f) { _lookPitch = _pitchVel = 0f; _pitchGoal = null; Free.Reset(); }

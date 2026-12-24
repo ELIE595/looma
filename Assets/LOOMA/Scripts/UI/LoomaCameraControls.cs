@@ -79,6 +79,13 @@ namespace Looma
         void OnGUI()
         {
             UiRects.Clear();
+            if (_rig != null && _rig.Veil > 0f && Event.current.type == EventType.Repaint)
+            {
+                var was = GUI.color;
+                GUI.color = new Color(0.93f, 0.97f, 0.96f, Mathf.SmoothStep(0f, 1f, _rig.Veil));
+                GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+                GUI.color = was;
+            }
             if (_rig == null || LoomaSplash.Active || LoomaHud.ModalOpen || LoomaHud.Paused) return;
             if (LoomaDive.Active && !LoomaDive.CanSteer) return; // pendant la traversée de la surface
             GUI.depth = 7;

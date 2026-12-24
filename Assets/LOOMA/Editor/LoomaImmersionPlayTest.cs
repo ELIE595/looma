@@ -147,6 +147,7 @@ namespace Looma.EditorTools
                     Shot("play_plongee.png");
                     Check(rig.Free.Room(c) > 0.3f, $"la vue est dégagée en arrivant ({rig.Free.Room(c):F2} m de place)");
                     SwimAround(rig);
+                    FromBank(rig);
                     Drive(rig, Vector2.zero, -1f, 4f);
                     c = cam.transform.position;
                     float bed = LoomaImmersion.VistaHeight(c.x, c.z);
@@ -171,6 +172,27 @@ namespace Looma.EditorTools
                     Shot("play_remontee.png");
                     Finish(); break;
             }
+        }
+
+        /// <summary>Flèche du bas depuis l'herbe de la rive, sur quatre côtés du bassin : on doit finir sous l'eau.</summary>
+        static void FromBank(LoomaCameraRig rig)
+        {
+            Vector3 start = rig.Free.Position;
+            int wet = 0, tried = 0;
+            for (int k = 0; k < 4; k++)
+            {
+                var d = new Vector3(Mathf.Cos(k * 1.5708f + 0.4f), 0f, Mathf.Sin(k * 1.5708f + 0.4f));
+                var p = new Vector3(LoomaTerrainShape.PoolCenter.x, 0f, LoomaTerrainShape.PoolCenter.y);
+                for (int i = 0; i < 80 && LoomaImmersion.WaterDepthAt(p.x, p.z) > -0.1f; i++) p += d * 0.2f;
+                p += d * 0.8f;
+                rig.Free.Place(new Vector3(p.x, LoomaImmersion.VistaHeight(p.x, p.z) + 1.7f, p.z), true);
+                if (rig.Free.Room(rig.Free.Position) < 0.5f) continue; // un arbre ou un rocher occupe la place
+                tried++;
+                for (float t = 0f; t < 6f; t += 1f / 60f) rig.Free.Step(1f / 60f, Vector2.zero, -1f, 0f, 0f);
+                if (rig.Free.Position.y < LoomaTerrainShape.WaterLevel - 0.3f) wet++;
+            }
+            rig.Free.Place(start, true);
+            Check(tried > 0 && wet == tried, $"la flèche du bas mène de la rive sous l'eau ({wet} sur {tried})");
         }
 
         /// <summary>Nage tout droit dans huit directions depuis l'arrivée : la vue ne doit jamais entrer dans le fond ni dans le décor.</summary>

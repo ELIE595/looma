@@ -41,6 +41,7 @@ void LoomaClip(float2 uv)
 
 // Globales posées par le script LoomaLevel / LoomaGestures
 float4 _LoomaTouch;        // xyz = point touché (monde), w = force 0..1
+float4 _LoomaSwim;         // xyz = nageur (œil), w = 1 sous l'eau : les plantes s'écartent à son passage
 float4 _LoomaWind;         // xy = direction, z = vitesse, w = rafale
 half4 _LoomaSkyAmbient;
 half4 _LoomaGroundAmbient;
@@ -62,6 +63,11 @@ float3 LoomaDeform(float3 positionWS, float weight)
     float push = fall * _LoomaTouch.w * weight;
     positionWS.xz += pushDir * push * 0.45;
     positionWS.y -= push * 0.12;
+
+    float3 s = positionWS - _LoomaSwim.xyz;
+    float gone = length(s.xz);
+    float part = saturate(1.0 - gone / 1.3) * saturate(2.0 - abs(s.y)) * _LoomaSwim.w * saturate(weight * 1.6);
+    positionWS.xz += s.xz / max(gone, 0.001) * part * 1.1;
     return positionWS;
 }
 

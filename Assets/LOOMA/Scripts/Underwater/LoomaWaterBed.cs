@@ -552,9 +552,9 @@ namespace Looma
                             {
                                 case 0: TableCoral(p, size, c); break;
                                 case 1: BrainCoral(p, size * 0.55f, c); break;
-                                case 2: TubeSponge(p, size, c); break;
+                                case 2: TubeSponge(p, size, c); if (size > 0.5f) Block(p, size * 0.3f, size); break;
                                 case 3: LoomaUnderwaterMeshes.AddSeaFan(_soft, p, size, c, R(0f, 180f)); break;
-                                default: BranchCoral(p, size, c); break;
+                                default: BranchCoral(p, size, c); if (size > 0.5f) Block(p, size * 0.4f, size); break;
                             }
                         }
                     Pebbles(24, C(1f, 0.94f, 0.86f), C(0.98f, 0.78f, 0.70f), 0.05f, 0.1f);

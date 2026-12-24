@@ -332,6 +332,8 @@ namespace Looma
             _rig.LookAt(_cam.transform.eulerAngles.y, 6f);
         }
 
+        static readonly int SwimId = Shader.PropertyToID("_LoomaSwim");
+
         /// <summary>Déplacement libre : traversée de la surface, couleur selon la profondeur, rayons et flèche d'aide.</summary>
         void FreeFrame()
         {
@@ -343,7 +345,9 @@ namespace Looma
                 _focus = c; PlaceShafts(c); _shaftsAt = c;
             }
             else if (_under && (below < -0.02f || depth <= 0f)) ExitLook(c);
-            if (!_under) return;
+            Shader.SetGlobalVector(SwimId, new Vector4(c.x, c.y, c.z, _under ? 1f : 0f));
+            if (!_under) { _chase = null; return; }
+            Chase(Time.deltaTime);
             _t = 1f;
             _focus = c + _cam.transform.forward * 1.5f;
             if ((_focus - _shaftsAt).sqrMagnitude > 9f) { PlaceShafts(_focus); _shaftsAt = _focus; }
@@ -607,6 +611,7 @@ namespace Looma
 
         void RestoreLook()
         {
+            Shader.SetGlobalVector(SwimId, Vector4.zero);
             _under = false;
             RenderSettings.fog = _savedFogOn;
             RenderSettings.fogMode = _savedMode;
@@ -843,15 +848,28 @@ namespace Looma
 
         static bool IsKnown(SpeciesId id) => LoomaDiscovery.IsFound(id) || LoomaDiscovery.IsRareFound(id) || LoomaDiscovery.IsBonusFound(id);
 
+        LoomaAquaticCritter _chase; // animal montré par la flèche : la vue l'accompagne pour laisser le temps de le toucher
+        float _chaseT;
+
+        void Chase(float dt)
+        {
+            if (_chase == null) return;
+            _chaseT -= dt;
+            if (_chaseT <= 0f || !_chase.isActiveAndEnabled || IsKnown(_chase.species) || _rig.Rotating
+                || LoomaGestures.FreeStick.sqrMagnitude > 0.01f || Mathf.Abs(LoomaGestures.FreeRise) > 0.01f) { _chase = null; return; }
+            Vector3 g = _chase.transform.position, from = _rig.Free.Position, to = g - from;
+            _rig.Free.Glide(to.magnitude > 1.1f ? g - to.normalized * 0.9f + Vector3.up * 0.2f : from);
+            if (to.sqrMagnitude > 0.04f) _rig.LookAt(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, -Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg);
+        }
+
         /// <summary>Toucher la flèche : on se tourne vers l'animal caché et on nage vers lui.</summary>
         void GoToGuide()
         {
             if (_guide == null) return;
             if (FreeRoam)
             {
-                Vector3 g = _guide.transform.position, from = _rig.Free.Position, to = g - from;
-                _rig.Free.Glide(to.magnitude > 1.1f ? g - to.normalized * 0.9f + Vector3.up * 0.2f : from);
-                _rig.LookAt(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, -Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg);
+                _chase = _guide; _chaseT = 12f;
+                Chase(0f);
                 LoomaAudio.Play("ui_click", 0.6f, 0.03f);
                 return;
             }
@@ -868,6 +886,7 @@ namespace Looma
             LoomaCreature best = null; float bestScore = float.MaxValue;
             foreach (var c in FindObjectsByType<LoomaCreature>(FindObjectsSortMode.None))
             {
+                if (FreeRoam && _under && c.transform.position.y > SurfaceY(c.transform.position) + 0.05f) continue; // hors de l'eau : libellule, oiseau
                 Vector3 v = c.transform.position - ray.origin;
                 float along = Vector3.Dot(v, ray.direction);
                 if (along < 0.05f || along > 7f) continue;
