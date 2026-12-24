@@ -82,7 +82,7 @@ namespace Looma
             for (float t = 0.5f; t < 3f; t += 0.3f)
             {
                 Vector3 q = p + d * t;
-                if (LoomaImmersion.VistaHeight(q.x, q.z) > p.y - 0.15f || Room(q) < 0.3f) return t;
+                if (LoomaImmersion.VistaHeight(q.x, q.z) > p.y - 0.15f || Room(q) < 0.55f) return t;
             }
             return 3f;
         }
@@ -99,7 +99,7 @@ namespace Looma
             {
                 _steerTimer = 0.1f;
                 float ahead = Open(p, yaw), want = 0f;
-                if (ahead < 1.9f)
+                if (ahead < 2.3f)
                 {
                     float best = ahead;
                     for (int i = 1; i <= 5; i++)
@@ -109,12 +109,12 @@ namespace Looma
                             float open = Open(p, yaw + side * i * 32f) - i * 0.12f + (side * _steerYaw > 0f ? 0.6f : 0f);
                             if (open > best + 0.2f) { best = open; want = side; }
                         }
-                    want *= Mathf.Lerp(85f, 25f, Mathf.InverseLerp(0.6f, 1.9f, ahead));
+                    want *= Mathf.Lerp(85f, 25f, Mathf.InverseLerp(0.8f, 2.3f, ahead));
                 }
                 _steerYaw = want;
             }
             // au ras du fond, on relève les yeux : la vue ne reste pas collée au sable
-            float up = pitch > 14f && p.y - LoomaImmersion.VistaHeight(p.x, p.z) < 0.8f ? -Mathf.Min(35f, (pitch - 14f) * 2f) : 0f;
+            float up = pitch > 5f && p.y - LoomaImmersion.VistaHeight(p.x, p.z) < 1.2f ? -Mathf.Min(45f, (pitch - 5f) * 2.5f) : 0f;
             Steer = Vector2.Lerp(Steer, new Vector2(_steerYaw, up), 1f - Mathf.Exp(-dt * 6f));
         }
 
@@ -162,12 +162,13 @@ namespace Looma
                 want = (ahead * s.y + heading * Vector3.right * s.x) * (speed * Mathf.Lerp(0.6f, 1f, push));
                 want.y += rise * (under ? 1.6f : Mathf.Lerp(2.4f, 8f, Mathf.InverseLerp(2f, 20f, alt)));
             }
-            if (!_glide && rise < -0.1f && depth > -0.4f && depth < 1.7f && p.y < surf + 1.6f)
+            if (!_glide && rise < -0.1f && depth > -0.4f && p.y < surf + 1.6f)
             {
-                // descendre près de la rive : on glisse vers l'eau profonde au lieu de rester sur le haut-fond
+                // descendre près de la rive ou contre une pente : on glisse vers le plus profond au lieu de rester accroché
+                float slide = depth < 1f ? 1f : Mathf.InverseLerp(0.6f, 0.1f, _y - Low(p.x, p.z));
                 const float e = 0.5f;
                 var down = new Vector3(LoomaImmersion.WaterDepthAt(p.x + e, p.z) - LoomaImmersion.WaterDepthAt(p.x - e, p.z), 0f, LoomaImmersion.WaterDepthAt(p.x, p.z + e) - LoomaImmersion.WaterDepthAt(p.x, p.z - e));
-                if (down.sqrMagnitude > 1e-4f) want += down.normalized * (1.6f * -rise);
+                if (down.sqrMagnitude > 1e-4f) want += Vector3.ClampMagnitude(down * 3f, 1f) * (1.6f * -rise * slide);
             }
             _vel = Vector3.Lerp(_vel, want, 1f - Mathf.Exp(-dt * (want.sqrMagnitude > _vel.sqrMagnitude ? 6f : 4.5f)));
             if (_vel.sqrMagnitude < 1e-5f) _vel = Vector3.zero;

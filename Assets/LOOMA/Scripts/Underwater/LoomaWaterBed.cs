@@ -53,9 +53,13 @@ namespace Looma
             var carpet = new MeshBuilder();
             bed.Carpet(carpet);
             bed.Decor();
-            Spawn(parent, "WaterBedGround", carpet, mats.Props);
+            var ground = new Material(mats.Props) { name = "LOOMA_WaterBedGround" };
+            ground.SetFloat("_Detail", 1f);
+            ground.SetFloat("_Pebbles", bed.PebblesFor());
+            Spawn(parent, "WaterBedGround", carpet, ground);
             var deco = new Material(mats.Creatures) { name = "LOOMA_WaterBedDecor" }; // visible des deux côtés, avec la lumière dansante de l'eau
             deco.SetFloat("_CausticStrength", 0.8f);
+            deco.SetFloat("_Detail", 0.8f);
             Spawn(parent, "WaterBedDecor", bed._deco, deco);
             Spawn(parent, "WaterBedSoft", bed._soft, mats.Foliage);      // ondule
             Debug.Log($"[LOOMA] Fond de l'eau ({universe}) : {(carpet.Triangles.Count + bed._deco.Triangles.Count + bed._soft.Triangles.Count) / 3} triangles, {Solids.Count} gros éléments, fond à {LoomaTerrainShape.Height(LoomaTerrainShape.PoolCenter.x, LoomaTerrainShape.PoolCenter.y):F1} m.");
@@ -90,6 +94,18 @@ namespace Looma
                 case "forgotten_waters": return new Ground { a = C(0.60f, 0.54f, 0.42f), b = C(0.40f, 0.44f, 0.36f), streak = C(0.76f, 0.70f, 0.54f), ripples = 0.3f };
                 case "skyfall_springs": return new Ground { a = C(0.78f, 0.82f, 0.80f), b = C(0.56f, 0.66f, 0.72f), streak = C(0.94f, 0.96f, 0.92f), ripples = 0.5f };
                 default: return new Ground { a = C(0.52f, 0.50f, 0.40f), b = C(0.34f, 0.40f, 0.26f), streak = C(0.68f, 0.64f, 0.52f), ripples = 0.25f };
+            }
+        }
+
+        /// <summary>Galets et éclats semés dans le sol, selon l'univers.</summary>
+        float PebblesFor()
+        {
+            switch (_u)
+            {
+                case "coral_kingdom": return 0.45f;   // éclats de coquille
+                case "amberfen": case "mangrove_world": return 0.35f; // vase
+                case "stony": case "skyfall_springs": case "wild_jungle": return 1f;
+                default: return 0.7f;
             }
         }
 

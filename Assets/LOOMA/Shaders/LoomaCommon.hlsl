@@ -15,6 +15,8 @@ CBUFFER_START(UnityPerMaterial)
     half _Cutoff;
     half _AlphaClip;
     float _GroundTiling;   // LOOMA/Terrain : répétitions par mètre
+    float _Detail;         // LOOMA/StylizedLit : grain de la matière vu de près (fonds de l'eau)
+    float _Pebbles;        // LOOMA/StylizedLit : petits galets et éclats de coquille semés dans le sable
     half4 _GrassTint;      // LOOMA/Terrain : teinte de l'herbe (palette émeraude)
 CBUFFER_END
 
