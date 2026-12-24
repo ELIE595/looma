@@ -111,10 +111,12 @@
   // ---- Suivi du démarrage (1.3.8) ----
   // Une capture de l'écran de chargement suffit à comprendre un blocage : étape, durée, version d'iOS, nombre d'ouvertures.
   // Safari ferme et rouvre la page sans rien dire quand elle prend trop de mémoire : le compteur, remis à zéro 20 s après
-  // un démarrage réussi, le révèle. L'image est alors plus légère à l'essai suivant.
+  // un démarrage réussi, le révèle. L'image est alors plus légère à l'essai suivant. Un rechargement ou un départ voulu
+  // prévient la page (« pagehide »), une fermeture forcée non : seules les fermetures forcées comptent.
   var startedAt = Date.now(), stage = "Téléchargement", tries = 1, ready = false;
   try { tries = (parseInt(sessionStorage.getItem("looma_tries"), 10) || 0) + 1; sessionStorage.setItem("looma_tries", tries); } catch (e) {}
   // Safari récent fige « OS 18_x » dans sa signature : le numéro « Version/ » est le bon.
+  window.addEventListener("pagehide", function () { try { sessionStorage.removeItem("looma_tries"); } catch (e) {} });
   var ios = /Version\/(\d+)\.(\d+)/.exec(navigator.userAgent) || /OS (\d+)[_.](\d+)/.exec(navigator.userAgent), iosText = isIOS && ios ? " · iOS " + ios[1] + "." + ios[2] : "";
   function showDiag() {
     if (ready) return;
@@ -158,7 +160,7 @@
       document.getElementById("fill").style.width = (100 * p) + "%";
       // Le chargeur Unity donne 0 → 0,9 pendant le téléchargement, puis 0,9 → 1 pendant la préparation.
       var d = Math.min(1, p / 0.9), t = document.getElementById("pct");
-      if (p >= 0.9) { t.textContent = "Préparation du jeu…"; stage = "Préparation"; }
+      if (p >= 0.9) { t.textContent = "Préparation du jeu…"; if (stage !== "Préparation") { stage = "Préparation"; showDiag(); } }
       else t.textContent = (TOTAL_MO ? fr(d * TOTAL_MO) + " Mo sur " + fr(TOTAL_MO) + " Mo · " : "") + Math.round(100 * d) + " %";
     }).then(function (inst) { window.unityInstance = inst; ready = true;
       setTimeout(function () { try { sessionStorage.removeItem("looma_tries"); } catch (e) {} }, 20000);

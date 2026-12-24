@@ -318,6 +318,7 @@ namespace Looma
 
         void DrawHint()
         {
+            if (LoomaDive.Active) { _hintTimer = 0f; return; } // sous l'eau, la plongée affiche sa propre aide au même endroit
             if (TutorialActive && !Paused) { DrawTutorial(); return; }
             var hints = new List<string>();
             bool immersive = LoomaImmersion.Instance != null && LoomaImmersion.Instance.On; // les gestes n'y font pas la même chose
