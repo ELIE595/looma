@@ -434,7 +434,7 @@ namespace Looma
             var cam = go.AddComponent<Camera>();
             cam.enabled = false;
             cam.fieldOfView = 90f; cam.aspect = 1f;
-            cam.nearClipPlane = 3f; // sans les nénuphars et les roseaux du bassin
+            cam.nearClipPlane = 6.5f; // sans ce qui borde le bassin (roseaux, lanternes) : trop près de l'appareil, leur reflet serait géant
             cam.farClipPlane = FarClip;
             cam.clearFlags = CameraClearFlags.Skybox;
             cam.cullingMask = _cam.cullingMask;
