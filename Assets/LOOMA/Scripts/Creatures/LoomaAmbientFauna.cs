@@ -890,6 +890,12 @@ namespace Looma
         }
 
         /// <summary>Pour les captures hors Play : avance la simulation puis dessine pour la caméra donnée.</summary>
+        /// <summary>
+        /// 1 en vue immersive : la caméra est à quelques mètres, les animaux reprennent presque leur vraie taille
+        /// (l'agrandissement sert à les voir de loin, en vue de jeu).
+        /// </summary>
+        public static float Closeness;
+
         public void EditorFrame(Camera cam, float seconds)
         {
             for (float t = 0f; t < seconds; t += 1f / 30f) Step(1f / 30f, true);
@@ -1266,12 +1272,13 @@ namespace Looma
                 }
             }
             if (s <= 0.02f) return;
-            s *= g.vis;
+            float zoom = Mathf.Lerp(1f, 1f / Mathf.Max(1f, g.vis * 0.62f), Closeness);
+            s *= g.vis * zoom;
             g.mBody[g.nBody++] = Matrix4x4.TRS(pos, rot, Vector3.one * s);
             if (g.wing == null) return;
             // ailes : battement en vol, repliées au repos
-            float flap, wy = g.size * (g.kind == Kind.Bird || g.kind == Kind.Trunk || g.kind == Kind.Swimmer ? 0.45f : 0.12f);
-            Vector3 wpos = pos + rot * new Vector3(0f, wy, g.size * 0.05f);
+            float size = g.size * zoom, flap, wy = size * (g.kind == Kind.Bird || g.kind == Kind.Trunk || g.kind == Kind.Swimmer ? 0.45f : 0.12f);
+            Vector3 wpos = pos + rot * new Vector3(0f, wy, size * 0.05f);
             if (airborne || g.kind == Kind.Hover || g.kind == Kind.Flutter)
             {
                 flap = Mathf.Sin(ag.phase * g.wingFlapHz * Mathf.PI * 2f) * g.wingAmp;

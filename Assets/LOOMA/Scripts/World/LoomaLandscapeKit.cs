@@ -993,8 +993,140 @@ namespace Looma
                 float h = 1.1f + (float)rng.NextDouble() * 0.9f;
                 Color stem = C(0.44f + (float)rng.NextDouble() * 0.1f, 0.62f, 0.26f);
                 for (int k = 0; k < 4; k++) Cylinder(b, s + Vector3.up * (h * k / 4f), 0.025f, h / 4f - 0.015f, 5, stem, stem * 1.1f);
-                Bush(b, s + Vector3.up * h, 0.16f + (float)rng.NextDouble() * 0.08f, C(0.36f, 0.62f, 0.26f));
+                // bouquets de feuilles fines, de mi-hauteur au sommet (à la place des boules à facettes)
+                Color leafA = C(0.26f, 0.50f, 0.18f), leafB = C(0.54f, 0.76f, 0.34f);
+                for (int k = 0; k < 16; k++)
+                {
+                    float y = h * (0.52f + 0.5f * k / 15f), yaw = k * 2.4f + a;
+                    Vector3 o = new Vector3(Mathf.Cos(yaw), 0f, Mathf.Sin(yaw));
+                    Blade2(b, s + Vector3.up * y, (o + Vector3.up * 0.7f).normalized, Vector3.down * 0.65f, 0.26f + (float)rng.NextDouble() * 0.14f, 0.055f, 3, leafA, leafB);
+                }
             }
+        }
+
+        /// <summary>Feuille visible des deux côtés, pour les maillages dont le matériau cache l'envers.</summary>
+        static void Blade2(MeshBuilder b, Vector3 p, Vector3 up, Vector3 bend, float length, float width, int seg, Color foot, Color tip)
+        {
+            int from = b.Triangles.Count;
+            b.AddBlade(p, up, bend, length, width, seg, foot, tip, 0f, MeshBuilder.LeafProfile);
+            for (int i = from, end = b.Triangles.Count; i < end; i += 3) b.AddTriangle(b.Triangles[i], b.Triangles[i + 2], b.Triangles[i + 1]);
+        }
+
+        // ------------------------------------------------------------------ Arbres propres à un univers (niveau et vue immersive)
+
+        /// <summary>Sapin : étages de branches en étoile qui retombent, neige posée au cœur de chaque étage. w = demi-largeur en bas.</summary>
+        public static void Spruce(MeshBuilder wood, MeshBuilder leaves, Vector3 p, float h, float w, bool snowy, System.Random rng)
+        {
+            float Rn(float a, float c) => Mathf.Lerp(a, c, (float)rng.NextDouble());
+            Color bark = C(0.32f, 0.24f, 0.18f), deep = LoomaPalette.Vary(new Color(0.09f, 0.20f, 0.15f, 0f), 0.15f, rng), needle = LoomaPalette.Vary(new Color(0.17f, 0.33f, 0.24f, 0f), 0.18f, rng), snow = C(0.94f, 0.96f, 1f);
+            deep.a = 0f; needle.a = 0.06f; snow.a = 0.03f;
+            wood.AddTube(p - Vector3.up * 0.1f, p + Vector3.up * h * 0.9f, w * 0.12f, 0.01f, 5, bark, bark);
+            const int tiers = 7, points = 9;
+            for (int k = 0; k < tiers; k++)
+            {
+                float f = k / (float)tiers, rr = w * Mathf.Pow(1f - f, 0.85f) * Rn(0.92f, 1.08f), y = h * (0.14f + f * 0.74f), rise = h * 0.20f, turn = Rn(0f, 6.28f);
+                int apex = leaves.AddVertex(p + Vector3.up * (y + rise), Vector3.up, k == tiers - 1 && snowy ? snow : deep);
+                int start = leaves.VertexCount;
+                for (int i = 0; i <= points * 2; i++)
+                {
+                    float a = turn + (i % (points * 2)) * Mathf.PI / points;
+                    bool tip = i % 2 == 0;
+                    var o = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                    float len = rr * (tip ? 1f + 0.12f * Mathf.Sin(i * 2.7f + k) : 0.66f);
+                    Vector3 n = (o * 0.75f + Vector3.up * 0.65f).normalized;
+                    leaves.AddVertex(p + o * len * 0.52f + Vector3.up * (y + rise * 0.40f), n, snowy ? Color.Lerp(snow, needle, tip ? 0f : 0.35f) : needle * 0.9f);
+                    leaves.AddVertex(p + o * len + Vector3.up * (y - (tip ? rise * 0.28f : 0f)), n, tip ? needle : deep);
+                }
+                for (int i = 0; i < points * 2; i++)
+                {
+                    int m0 = start + i * 2, e0 = m0 + 1, m1 = m0 + 2, e1 = m0 + 3;
+                    leaves.AddTriangle(apex, m1, m0);
+                    leaves.AddTriangle(m0, m1, e0);
+                    leaves.AddTriangle(m1, e1, e0);
+                }
+            }
+        }
+
+        /// <summary>Cocotier : tronc courbe évasé au pied, palmes arquées à folioles, noix de coco.</summary>
+        public static void Palm(MeshBuilder wood, MeshBuilder leaves, Vector3 p, float h, Vector3 lean, System.Random rng)
+        {
+            float Rn(float a, float c) => Mathf.Lerp(a, c, (float)rng.NextDouble());
+            Color trunk = C(0.44f, 0.36f, 0.27f), trunkL = C(0.58f, 0.49f, 0.37f), foot = new Color(0.13f, 0.32f, 0.12f, 0.05f), tip = new Color(0.42f, 0.62f, 0.22f, 0.35f);
+            Vector3 prev = p - Vector3.up * 0.15f;
+            float Thick(float f) => h * (0.017f + 0.022f * Mathf.Pow(1f - f, 5f));
+            for (int k = 1; k <= 8; k++)
+            {
+                float f = k / 8f;
+                Vector3 next = p + Vector3.up * h * f + lean * f * f;
+                wood.AddTube(prev, next, Thick(f - 0.125f), Thick(f) * 0.92f, 7, trunk, trunkL);
+                prev = next;
+            }
+            int fronds = 13;
+            float turn = Rn(0f, 6.28f);
+            for (int k = 0; k < fronds; k++)
+            {
+                float a = turn + k * 2.4f, lift = Mathf.Lerp(0.95f, 0.10f, k / (fronds - 1f)), len = h * Rn(0.36f, 0.44f) * Mathf.Lerp(0.8f, 1f, k / (fronds - 1f)); // les jeunes palmes se dressent au centre
+                var o = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                Vector3 side = Vector3.Cross(Vector3.up, o);
+                Vector3 At(float t) => prev + (o * (t * (1f - 0.18f * t)) + Vector3.up * (lift * t - (0.45f + lift * 0.55f) * t * t)) * len;
+                const int pairs = 9;
+                for (int j = 0; j < pairs; j++)
+                {
+                    float t = 0.10f + 0.90f * j / pairs, reach = len * 0.30f * Mathf.Sin(Mathf.PI * (0.16f + 0.76f * t));
+                    Vector3 c0 = At(t), c1 = At(t + 0.95f / pairs), along = (c1 - c0).normalized;
+                    Color cIn = Color.Lerp(foot, tip, t * 0.6f), cOut = Color.Lerp(foot, tip, 0.35f + t * 0.65f);
+                    for (int sg = -1; sg <= 1; sg += 2)
+                    {
+                        Vector3 end = c0 + side * sg * reach + along * reach * 0.75f - Vector3.up * reach * 0.42f, n = (Vector3.up + side * sg * 0.45f + o * 0.2f).normalized;
+                        int i0 = leaves.AddVertex(c0, n, cIn), i1 = leaves.AddVertex(c1, n, cIn), i2 = leaves.AddVertex(end, n, cOut);
+                        if (sg > 0) leaves.AddTriangle(i0, i1, i2); else leaves.AddTriangle(i0, i2, i1);
+                    }
+                }
+            }
+            for (int k = 0; k < 4; k++)
+                wood.AddBlob(Matrix4x4.TRS(prev + new Vector3(Mathf.Cos(k * 1.6f + turn), -0.9f, Mathf.Sin(k * 1.6f + turn)) * h * 0.028f, Quaternion.identity, Vector3.one * h * 0.024f), 1, 0f, 1f, k, false, (d, n) => C(0.36f, 0.26f, 0.14f));
+        }
+
+        /// <summary>Île flottante : dessus d'herbe bombé aux bords irréguliers, roche ravinée qui s'effile vers le bas.</summary>
+        public static void FloatingIsland(MeshBuilder b, Vector3 c, float r, float depth, Color grass, Color rock, Color dark, System.Random rng)
+        {
+            const int seg = 28;
+            float sx = (float)rng.NextDouble() * 50f + 100f, px = (float)rng.NextDouble() - 0.5f, pz = (float)rng.NextDouble() - 0.5f;
+            // profil : rayon et hauteur, du centre de l'herbe à la pointe de roche
+            var ring = new (float r, float y)[] { (0.50f, 0.13f), (0.86f, 0.07f), (1f, -0.02f), (0.97f, -0.10f), (0.84f, -0.28f), (0.62f, -0.50f), (0.38f, -0.72f), (0.18f, -0.90f) };
+            Vector3 P(int j, int i)
+            {
+                float a = i % seg / (float)seg * Mathf.PI * 2f, cs = Mathf.Cos(a), sn = Mathf.Sin(a), t = Mathf.InverseLerp(2f, ring.Length, j);
+                float edge = 0.80f + 0.40f * Mathf.PerlinNoise(cs * 1.6f + sx, sn * 1.6f + sx);
+                float gully = j < 3 ? 1f : 1f + (Mathf.PerlinNoise(cs * 4.5f + sx * 2f, sn * 4.5f + j * 0.35f + sx) - 0.5f) * 0.55f;
+                float k = r * ring[j].r * edge * gully;
+                float drop = ring[j].y < 0f ? ring[j].y * depth * (0.85f + 0.3f * Mathf.PerlinNoise(cs * 3f + sx, sn * 3f + 7f)) : ring[j].y * r;
+                return c + new Vector3(cs * k + px * r * 0.5f * t * t, drop, sn * k + pz * r * 0.5f * t * t);
+            }
+            int top = b.AddVertex(c + Vector3.up * r * 0.16f, Vector3.up, grass);
+            int start = b.VertexCount, w = seg + 1;
+            for (int j = 0; j < ring.Length; j++)
+                for (int i = 0; i <= seg; i++)
+                {
+                    Vector3 p = P(j, i), du = P(j, (i + 1) % seg) - P(j, (i + seg - 1) % seg), dv = P(Mathf.Min(j + 1, ring.Length - 1), i) - P(Mathf.Max(j - 1, 0), i);
+                    Vector3 n = Vector3.Cross(dv, du).normalized;
+                    if (Vector3.Dot(n, j < 2 ? Vector3.up : p - c + Vector3.up * depth * 0.4f) < 0f) n = -n;
+                    float strata = 0.86f + 0.28f * Mathf.PerlinNoise(i * 0.9f + sx, j * 1.7f);
+                    Color col = j < 3 ? grass * (0.88f + 0.06f * (2 - j) + 0.1f * Mathf.PerlinNoise(i * 0.7f, j + sx)) : Color.Lerp(rock, dark, Mathf.InverseLerp(3f, ring.Length - 1f, j)) * strata;
+                    col.a = 0f;
+                    b.AddVertex(p, n, col);
+                }
+            for (int i = 0; i < seg; i++) b.AddTriangle(top, start + i + 1, start + i);
+            for (int j = 0; j < ring.Length - 1; j++)
+                for (int i = 0; i < seg; i++)
+                {
+                    int a0 = start + j * w + i, a1 = a0 + 1, b0 = a0 + w, b1 = b0 + 1;
+                    b.AddTriangle(a0, a1, b0);
+                    b.AddTriangle(a1, b1, b0);
+                }
+            int point = b.AddVertex(c + new Vector3(px * r * 0.5f, -depth, pz * r * 0.5f), Vector3.down, new Color(dark.r, dark.g, dark.b, 0f));
+            int last = start + (ring.Length - 1) * w;
+            for (int i = 0; i < seg; i++) b.AddTriangle(point, last + i, last + i + 1);
         }
 
         /// <summary>Pot de fleurs en terre cuite.</summary>

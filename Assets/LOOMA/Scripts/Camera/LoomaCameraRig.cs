@@ -94,22 +94,33 @@ namespace Looma
         public System.Collections.Generic.List<Vector3> Obstacles;
         float _immersiveDist = -1f;
 
-        /// <summary>Recul libre le plus long, au plus égal à celui demandé.</summary>
+        /// <summary>
+        /// Recul libre le plus long, au plus égal à celui demandé. Obstacle : pied en x et z ; y > 0 = demi-largeur d'un feuillage bas
+        /// (sapin, palétuvier, bambou), qui ne doit pas non plus se trouver juste devant l'objectif. Si rien n'est libre : l'endroit le plus dégagé.
+        /// </summary>
         float ClearDistance(Vector3 aim, Vector3 back, float wanted)
         {
             if (Obstacles == null) return wanted;
-            for (float d = wanted; d > 4.5f; d -= 0.5f)
+            float best = 4.5f, bestRoom = float.NegativeInfinity;
+            for (float d = wanted; d >= 4.5f; d -= 0.5f)
             {
                 Vector3 q = aim + back * d;
-                bool free = true;
+                float room = float.PositiveInfinity;
                 foreach (var o in Obstacles)
                 {
-                    float ox = o.x - q.x, oz = o.z - q.z;
-                    if (ox * ox + oz * oz < 3.4f * 3.4f) { free = false; break; }
+                    float ox = o.x - q.x, oz = o.z - q.z, limit = 3.4f;
+                    if (o.y > 0f)
+                    {
+                        float along = Mathf.Clamp(-(ox * back.x + oz * back.z), 0f, 3.5f);
+                        ox += back.x * along; oz += back.z * along;
+                        limit = o.y + 0.9f;
+                    }
+                    room = Mathf.Min(room, Mathf.Sqrt(ox * ox + oz * oz) - limit);
                 }
-                if (free) return d;
+                if (room >= 0f) return d;
+                if (room > bestRoom) { bestRoom = room; best = d; }
             }
-            return 4.5f;
+            return best;
         }
 
 

@@ -44,10 +44,15 @@ namespace Looma
         /// <summary>Relief des montagnes miniatures : leur place, une fois cachées, est plantée de cerisiers.</summary>
         public float ReliefAt(float x, float z) => Mathf.Max(0f, LandRelief(x, z));
 
+        /// <summary>Feuillages bas (sapins, palétuviers, bambous) : pied en x et z, demi-largeur en y.</summary>
+        readonly List<Vector3> _lowCrowns = new List<Vector3>();
+
         /// <summary>Vue immersive : ce qui boucherait la vue de près (arbres, maisons, bâtiment repère).</summary>
         public List<Vector3> CameraObstacles()
         {
-            var list = new List<Vector3>(_res.TreeBases);
+            var list = new List<Vector3>();
+            foreach (var p in _res.TreeBases) list.Add(new Vector3(p.x, 0f, p.z));
+            list.AddRange(_lowCrowns);
             foreach (var p in _townPlots) list.Add(new Vector3(p.x, 0f, p.y));
             if (_townLandmark) list.Add(new Vector3(_townCenter.x, 0f, _townCenter.y));
             return list;
@@ -125,9 +130,11 @@ namespace Looma
             // (v7 trop serré : 16 maisons au lieu de 49 sur 9 scènes ; v8 prend une limite intermédiaire).
             float limit = wide ? (side > 0f ? (loose ? 3.4f + depth * 0.24f : 3.0f + depth * 0.21f) : 3.5f + depth * 0.25f)
                                : (side > 0f ? 2.0f + depth * 0.16f : 2.4f + depth * 0.2f);
-            return wide ? depth > 0.6f && depth < 9f && lateral < limit && !InFrontView(x, z)
+            return wide ? depth > 0.6f && depth < (_townDeep ? 12.5f : 9f) && lateral < limit && !InFrontView(x, z)
                         : depth > 1.2f && depth < 8.5f && lateral < limit && !InFrontView(x, z);
         }
+
+        bool _townDeep; // village au-delà de la rive, faute de place près de l'eau
 
         /// <summary>
         /// Avant les arbres : choisit le bord le plus libre et réserve la place du bâtiment repère (il lui faut 2,4 m libres,
@@ -148,13 +155,17 @@ namespace Looma
             }
             _townSide = Count(1f) >= Count(-1f) ? 1f : -1f;
             Vector3 ct = CamT;
-            for (int tries = 0; tries < 760 && !_townLandmark; tries++)
+            _townDeep = false;
+            for (int tries = 0; tries < 2760 && !_townLandmark; tries++)
             {
-                bool tryNear = tries < 680, wideZone = tries >= 400; // d'abord près de l'axe, puis dans tout le champ portrait
+                bool tryNear = tries < 2680, wideZone = tries >= 400; // d'abord près de l'axe, puis dans tout le champ portrait
+                // 24/12 (Elie : villages « dans tous les niveaux ») : si la rive n'a pas de place (niveaux à îlot), on cherche plus
+                // loin dans le champ de la caméra, au lieu de finir sur un bord que l'écran portrait ne montre pas
+                _townDeep = tryNear && tries >= 680;
                 float x = tryNear ? Rn(ct.x - 6f, ct.x + 6f) : _townSide * (half - Rn(1.6f, 2.6f));
-                float z = tryNear ? Rn(ct.z, ct.z + 9f) : Rn(-6f, 2f);
-                if (tryNear && (!InGameView(x, z, wideZone) || !NearWater(x, z, 3.5f))) continue;
-                if (!TownSpotOk(x, z, 2.4f, 1.1f)) continue;
+                float z = tryNear ? Rn(ct.z, ct.z + (_townDeep ? 12f : 9f)) : Rn(-6f, 2f);
+                if (tryNear && (!InGameView(x, z, wideZone, _townDeep) || (!_townDeep && !NearWater(x, z, 3.5f)))) continue;
+                if (!TownSpotOk(x, z, tries >= 1700 && tryNear ? 1.6f : 2.4f, tries >= 1700 && tryNear ? 0.9f : 1.1f)) continue;
                 _townNear = tryNear; _townCenter = new Vector2(x, z); _townLandmark = true;
                 // place réservée : le repère et un petit cercle autour (les arbres du niveau poussent plus loin)
                 _occupied.Add(_townCenter);
@@ -207,7 +218,7 @@ namespace Looma
             var mat = new Material(_m.Props) { name = "LOOMA_Landscape" };
             mat.SetFloat("_CausticStrength", 0f);
             Spawn("Landscape", mb.ToMesh("LOOMA_Landscape"), mat, true);
-            Debug.Log($"[LOOMA] Paysage {_landStyle.relief} / {_landStyle.town} : {_peaks.Count} sommets, {mb.VertexCount} sommets de maillage.");
+            Debug.Log($"[LOOMA] Paysage {_landStyle.relief} / {_landStyle.town} : {_peaks.Count} sommets, {mb.VertexCount} sommets de maillage, village {(!_townNear ? "hors du champ" : _townDeep ? "au fond" : "près de l'eau")} ({_townPlots.Count} places).");
         }
 
         /// <summary>Emplacement plat, sec, libre, hors des montagnes, de l'eau, du sentier et de la cascade.</summary>
@@ -524,6 +535,7 @@ namespace Looma
                     if (!Dry(x, z, 1.15f)) continue; // loin des façades et des puits
                     var p = new Vector3(x, Ground(x, z), z);
                     LoomaLandscapeKit.Bamboo(mb, p, rng);
+                    _lowCrowns.Add(new Vector3(x, 0.8f, z));
                     Occupy(p); n++;
                 }
 

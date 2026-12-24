@@ -207,7 +207,7 @@ namespace Looma
                     break;
                 case LoomaMoment.Sunset:
                     zenith = C(0.34f, 0.38f, 0.66f); mid = C(0.98f, 0.68f, 0.56f); fog = C(1f, 0.72f, 0.56f); cloud = C(1f, 0.80f, 0.74f);
-                    sun = C(1f, 0.60f, 0.36f); sunPower = 1.65f; sunElevation = 8f; sunYaw = 174f; disc = C(1.9f, 1.15f, 0.62f); light = 0.86f;
+                    sun = C(1f, 0.60f, 0.36f); sunPower = 1.65f; sunElevation = 8f; sunYaw = 174f; disc = C(2.0f, 1.25f, 1.02f); light = 0.86f;
                     skyAmbient = C(0.60f, 0.52f, 0.68f); groundAmbient = C(0.38f, 0.28f, 0.26f); clouds = 0.95f;
                     break;
                 case LoomaMoment.Dawn:
@@ -216,7 +216,7 @@ namespace Looma
                     break;
                 case LoomaMoment.Dusk:
                     zenith = C(0.15f, 0.15f, 0.36f); mid = C(0.62f, 0.40f, 0.55f); fog = C(0.62f, 0.42f, 0.50f); cloud = C(0.76f, 0.52f, 0.62f);
-                    sun = C(1f, 0.58f, 0.44f); sunPower = 1.25f; sunElevation = 7f; sunYaw = 174f; disc = C(1.8f, 0.95f, 0.60f);
+                    sun = C(1f, 0.58f, 0.44f); sunPower = 1.25f; sunElevation = 7f; sunYaw = 174f; disc = C(1.8f, 1.05f, 0.88f);
                     skyAmbient = C(0.44f, 0.38f, 0.56f); groundAmbient = C(0.26f, 0.20f, 0.24f);
                     stars = 0.35f; light = 0.60f; keep = 0.55f; exposure = 0.16f;
                     break;

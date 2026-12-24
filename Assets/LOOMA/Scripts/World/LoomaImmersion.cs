@@ -56,6 +56,8 @@ namespace Looma
         LoomaImmersiveStyle _st;
         Quaternion _lowSun;      // presque le côté du soleil du jeu, mais bas : souvent dans le champ de la vue de départ
         Material _seaMat;
+        LoomaCreature[] _creatures;
+        Vector3[] _creatureSize;
         GameObject _shafts;      // rayons du sous-bois : penchés comme le soleil du jeu, donc cachés sous le soleil bas
 
         Camera _cam;
@@ -165,6 +167,7 @@ namespace Looma
         void OnDestroy()
         {
             if (Instance != this) return;
+            LoomaAmbientFauna.Closeness = 0f;
             Instance = null;
             RenderSettings.skybox = null;
             Shader.SetGlobalFloat("_LoomaImmersion", 0f);
@@ -223,6 +226,17 @@ namespace Looma
             if (_miniatureRange != null && _miniatureRange.activeSelf == on) _miniatureRange.SetActive(!on);
 
             if (_shafts != null && _shafts.activeSelf == on) _shafts.SetActive(!on);
+
+            // les animaux sont agrandis pour la vue de jeu (de loin) : ici, ils reprennent presque leur vraie taille
+            LoomaAmbientFauna.Closeness = t;
+            if (_creatures == null)
+            {
+                _creatures = transform.root.GetComponentsInChildren<LoomaCreature>(true);
+                _creatureSize = new Vector3[_creatures.Length];
+                for (int i = 0; i < _creatures.Length; i++) _creatureSize[i] = _creatures[i].transform.localScale;
+            }
+            for (int i = 0; i < _creatures.Length; i++)
+                if (_creatures[i] != null && !(_creatures[i] is LoomaAquaticCritter)) _creatures[i].transform.localScale = _creatureSize[i] * Mathf.Lerp(1f, 1f / LoomaLevel.CreatureVisualScale, t);
 
             RenderSettings.fogColor = Color.Lerp(_fog, _st.fog, t);
             _cam.farClipPlane = on ? FarClip : _farClip;
@@ -508,7 +522,7 @@ namespace Looma
             float r0 = LoomaTerrainShape.HalfSize - (clouds ? 3f : 0f);
             for (int j = 0; j <= rings; j++)
             {
-                float r = Mathf.Lerp(r0, 460f, Mathf.Pow(j / (float)rings, 2.4f));
+                float r = Mathf.Lerp(r0, clouds ? 460f : 260f, Mathf.Pow(j / (float)rings, 2.4f));
                 for (int i = 0; i <= around; i++)
                 {
                     float a = i % around / (float)around * Mathf.PI * 2f, x = Mathf.Cos(a) * r, z = Mathf.Sin(a) * r;
@@ -591,14 +605,19 @@ namespace Looma
             }
             else if (u == "skyfall_springs")
             {
-                Color grass = new Color(0.40f, 0.64f, 0.30f, 0f), rock = new Color(0.60f, 0.56f, 0.56f, 0f), dark = new Color(0.40f, 0.37f, 0.40f, 0f);
+                Color grass = new Color(0.40f, 0.64f, 0.30f, 0f), rock = new Color(0.60f, 0.56f, 0.56f, 0f), dark = new Color(0.40f, 0.37f, 0.40f, 0f), leaf = new Color(0.34f, 0.54f, 0.26f, 0f);
                 for (int i = 0; i < 12; i++)
                 {
                     float a = i < 5 ? view + R(-0.7f, 0.7f) : R() * Mathf.PI * 2f, r = R(38f, 120f), size = R(2.5f, 6f) * (0.6f + r / 90f);
                     var p = new Vector3(Mathf.Cos(a) * r, R(5f, 12f) + r * 0.14f, Mathf.Sin(a) * r);
-                    mb.AddBlob(Matrix4x4.TRS(p - Vector3.up * size * 0.45f, Quaternion.Euler(0f, R(0f, 360f), 0f), new Vector3(size * 0.86f, size * 1.1f, size * 0.8f)), 2, 0.22f, 2.6f, _rng.Next(900), true,
-                        (d, n) => d.y < -0.4f ? dark : rock);
-                    mb.AddBlob(Matrix4x4.TRS(p + Vector3.up * size * 0.32f, Quaternion.identity, new Vector3(size, size * 0.34f, size * 0.94f)), 2, 0.10f, 2f, _rng.Next(900), false, (d, n) => n.y > 0.1f ? grass : rock);
+                    LoomaLandscapeKit.FloatingIsland(mb, p, size, size * R(1.1f, 1.7f), grass, rock, dark, _rng);
+                    for (int k = 0; k < 5; k++) // bouquet d'arbres sur le dessus
+                    {
+                        float ta = R() * Mathf.PI * 2f, td = R(0f, 0.55f) * size, th = size * R(0.16f, 0.30f);
+                        Vector3 t = p + new Vector3(Mathf.Cos(ta) * td, size * 0.12f, Mathf.Sin(ta) * td);
+                        mb.AddTube(t, t + Vector3.up * th * 0.6f, th * 0.09f, th * 0.06f, 5, dark, dark);
+                        mb.AddBlob(Matrix4x4.TRS(t + Vector3.up * th * 0.9f, Quaternion.identity, new Vector3(1f, 0.85f, 1f) * th * 0.6f), 2, 0.4f, 3f, _rng.Next(900), false, (d, n) => Color.Lerp(leaf * 0.7f, leaf, d.y * 0.5f + 0.5f));
+                    }
                 }
             }
             if (mb.VertexCount == 0) return;
@@ -761,7 +780,7 @@ namespace Looma
             var wood = new MeshBuilder();
             var leaves = new MeshBuilder();
             var near = new List<Vector3>(_rig.Obstacles);
-            bool night = _st.moment == LoomaMoment.Night || LoomaLayout.Current.universe == "moonlit_lake";
+            bool snowy = LoomaLayout.Current.universe == "frozen_highlands";
             float H = LoomaTerrainShape.HalfSize - 1f;
             // à la place des montagnes miniatures, derrière le village
             for (int i = 0, n = 0; i < 400 && n < 8 && _st.woods == LoomaWoods.Spruce; i++)
@@ -769,8 +788,9 @@ namespace Looma
                 float x = R(-H, H), z = R(-H, H);
                 if (_relief(x, z) < 0.8f || near.Exists(o => (o.x - x) * (o.x - x) + (o.z - z) * (o.z - z) < 2.6f * 2.6f)) continue;
                 var p = new Vector3(x, LoomaTerrainShape.Height(x, z) - 0.1f, z);
-                Spruce(wood, leaves, p, R(3.2f, 5.5f), night);
-                near.Add(p); n++;
+                float h = R(3.2f, 5.5f);
+                LoomaLandscapeKit.Spruce(wood, leaves, p, h, h * 0.28f, snowy, _rng);
+                near.Add(new Vector3(x, h * 0.28f, z)); n++;
             }
             _rig.Obstacles = near;
             int wanted = Mathf.RoundToInt((LoomaWebProfile.Light ? 45 : 90) * _st.trees), placed = 0;
@@ -781,8 +801,9 @@ namespace Looma
                 if (_st.woods == LoomaWoods.Palm ? y < 0.15f : _st.woods == LoomaWoods.Mangrove ? y > 0.5f : y < 0.2f) continue;
                 if (_st.woods != LoomaWoods.Palm && LoomaTerrainShape.Fbm(x * 0.07f + 13f, z * 0.07f + 77f) < 0.44f) continue;
                 var p = new Vector3(x, y - 0.1f, z);
-                if (_st.woods == LoomaWoods.Spruce) Spruce(wood, leaves, p, R(5f, 10f), night);
-                else if (_st.woods == LoomaWoods.Palm) Palm(wood, leaves, p, R(4.2f, 6.8f));
+                float h = R(5f, 10f);
+                if (_st.woods == LoomaWoods.Spruce) LoomaLandscapeKit.Spruce(wood, leaves, p, h, h * R(0.22f, 0.28f), snowy, _rng);
+                else if (_st.woods == LoomaWoods.Palm) LoomaLandscapeKit.Palm(wood, leaves, p, R(4.2f, 6.8f), new Vector3(x, 0f, z).normalized * R(0.5f, 2.2f) + new Vector3(R(-0.6f, 0.6f), 0f, R(-0.6f, 0.6f)), _rng); // penchés vers la mer
                 else Mangrove(wood, leaves, new Vector3(x, LoomaTerrainShape.WaterLevel, z), R(2.6f, 4.6f));
                 placed++;
             }
@@ -790,40 +811,6 @@ namespace Looma
             Spawn("Trunks", wood.ToMesh("LOOMA_ImmersionTrunks"), _mats.Creatures, false, false);
             Spawn("Crowns", leaves.ToMesh("LOOMA_ImmersionCrowns"), _mats.Foliage, false, true);
             Debug.Log($"[LOOMA] Vue immersive : {placed} arbres ({_st.woods}), {(wood.Triangles.Count + leaves.Triangles.Count) / 3} triangles.");
-        }
-
-        void Spruce(MeshBuilder wood, MeshBuilder leaves, Vector3 p, float h, bool night)
-        {
-            Color needle = LoomaPalette.Vary(new Color(0.12f, 0.26f, 0.20f, 0.05f), 0.15f, _rng), light = new Color(0.20f, 0.36f, 0.28f, 0.1f), snow = new Color(0.95f, 0.97f, 1f, 0.05f), bark = new Color(0.32f, 0.24f, 0.18f, 0f);
-            needle.a = 0.05f;
-            float w = h * R(0.22f, 0.30f);
-            bool snowy = !night || LoomaLayout.Current.universe == "frozen_highlands";
-            wood.AddTube(p, p + Vector3.up * h * 0.25f, w * 0.12f, w * 0.1f, 5, bark, bark);
-            for (int k = 0; k < 5; k++)
-            {
-                float f = k / 5f, rr = w * (1f - f * 0.8f);
-                Vector3 b0 = p + Vector3.up * (h * (0.16f + f * 0.72f)), b1 = b0 + Vector3.up * h * 0.28f;
-                leaves.AddTube(b0, b1, rr, 0.02f, 7, needle, light);
-                if (snowy) leaves.AddTube(b0 + Vector3.up * h * 0.13f, b1 + Vector3.up * 0.02f, rr * 0.60f, 0.02f, 7, snow, snow);
-            }
-        }
-
-        void Palm(MeshBuilder wood, MeshBuilder leaves, Vector3 p, float h)
-        {
-            Color trunk = new Color(0.55f, 0.45f, 0.32f, 0f), trunkL = new Color(0.68f, 0.58f, 0.42f, 0f), foot = new Color(0.20f, 0.42f, 0.15f, 0.15f), tip = new Color(0.45f, 0.70f, 0.25f, 0.6f);
-            Vector3 lean = new Vector3(p.x, 0f, p.z).normalized * R(0.4f, 1.6f), prev = p; // penchés vers la mer
-            for (int k = 1; k <= 5; k++)
-            {
-                float f = k / 5f;
-                Vector3 next = p + Vector3.up * h * f + lean * f * f;
-                wood.AddTube(prev, next, Mathf.Lerp(0.16f, 0.09f, f - 0.2f), Mathf.Lerp(0.16f, 0.09f, f), 6, trunk, trunkL);
-                prev = next;
-            }
-            for (int k = 0; k < 10; k++)
-            {
-                float a = k / 10f * Mathf.PI * 2f + R(-0.2f, 0.2f);
-                leaves.AddBlade(prev, new Vector3(Mathf.Cos(a), 0.4f, Mathf.Sin(a)).normalized, Vector3.down * 0.7f, R(1.7f, 2.4f), 0.36f, 5, foot, tip, 0.6f, MeshBuilder.LeafProfile);
-            }
         }
 
         void Mangrove(MeshBuilder wood, MeshBuilder leaves, Vector3 p, float h)

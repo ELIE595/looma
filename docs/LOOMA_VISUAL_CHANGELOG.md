@@ -11,8 +11,13 @@ Elie : « ce que je t'ai demandé d'ajouter comme montagnes et les autres, ça d
   - Par niveau : ligne des sommets, hauteur, heure du jour, ciel, brume et lumière différents (matin doré, plein jour, brume,
     après-midi, coucher de soleil, aube, crépuscule, nuit). Les niveaux sombres de l'Art Bible restent sombres.
   - Dimerss 02 à 06 et zone cachée : vrais cerisiers à la place des boules roses, comme dans Dimerss 01.
+  - En vue immersive, dans tous les niveaux (Dimerss 01 compris) : les animaux, agrandis pour être vus de loin, reprennent presque
+    leur vraie taille ; la caméra évite aussi les sapins, palétuviers et bambous.
+  - Formes refaites, aussi en vue de jeu : sapins aux branches retombantes, cocotiers à vraies palmes, bambous à feuilles fines (au lieu de
+    boules à facettes), îles flottantes à roche ravinée.
+  - Village cherché plus loin dans le champ de la caméra quand la rive n'a pas de place (il finissait hors de l'écran).
 - **Pourquoi :** les niveaux autres que Dimerss 01 n'avaient que les montagnes miniatures du diorama.
-- **Cohérence :** couleurs et reliefs repris de `LoomaLandscapeKit` (montagnes et villages validés le 24/12) et des palettes de niveau. La vue de jeu ne change pas, sauf les cerisiers.
+- **Cohérence :** couleurs et reliefs repris de `LoomaLandscapeKit` (montagnes et villages validés le 24/12) et des palettes de niveau. La vue de jeu ne change que pour les arbres, bambous et villages cités ci-dessus.
 - **Statut :** à valider par Elie.
 - **Fichiers :** `World/LoomaImmersiveStyle.cs` (nouveau), `World/LoomaImmersion.cs`, `World/LoomaEnvironmentBuilder.cs`, `Core/LoomaLevel.cs`,
   `Resources/Shaders/LoomaSky.shader`, `Resources/Shaders/LoomaVista.shader`, `Editor/LoomaImmersionCapture.cs` (`BatchAll`).

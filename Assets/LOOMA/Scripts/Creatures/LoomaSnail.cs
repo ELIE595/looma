@@ -26,6 +26,7 @@ namespace Looma
             s.AddComponent<MeshFilter>().sharedMesh = shell;
             s.AddComponent<MeshRenderer>().sharedMaterial = mat;
             AddTouchCollider(0.35f);
+            transform.position = Vector3.Lerp(_a, _b, _t) + Vector3.up * (_radius * 0.95f); // sinon il attend la première image au milieu du bassin
         }
 
         public override void OnTouched()
