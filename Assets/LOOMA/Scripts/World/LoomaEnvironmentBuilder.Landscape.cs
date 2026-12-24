@@ -415,6 +415,7 @@ namespace Looma
             float camA = LoomaLayout.Current.camYaw * Mathf.Deg2Rad;
             Vector2 toCam = new Vector2(-Mathf.Sin(camA), -Mathf.Cos(camA)), across = new Vector2(toCam.y, -toCam.x);
             bool plazaBench = false;
+            Vector2 benchPos = new Vector2(1e5f, 1e5f);
             // Une maison entre le banc et la caméra le cacherait (v10 : le banc de Wild Jungle était derrière un toit).
             // Le centre d'une maison est à environ 0,75 m derrière sa porte, côté opposé à la caméra.
             bool Hidden(float x, float z)
@@ -440,7 +441,7 @@ namespace Looma
                 if (Hidden(x, z) && tries < 170) continue;
                 var p = new Vector3(x, Ground(x, z), z);
                 LoomaLandscapeKit.Bench(mb, p, _townYaw + Rn(-20f, 20f)); // assise tournée vers la caméra
-                Occupy(p); benches++; plazaBench = true;
+                Occupy(p); benches++; plazaBench = true; benchPos = new Vector2(x, z);
             }
 
             // Puits sur la place, un second plus loin dans les grands villages.
@@ -454,6 +455,10 @@ namespace Looma
                 float x = hub.x + Mathf.Cos(a) * d, z = hub.y + Mathf.Sin(a) * d;
                 if (near && !InGameView(x, z, true, late)) continue;
                 if (!Dry(x, z, tries < 110 ? 0.85f : late ? 0.5f : 0.6f)) continue; // un puits au moins (Wild Jungle n'en avait plus en v9)
+                // ni entre le banc de la place et la caméra (v11 : un puits cachait celui de Wild Jungle)
+                Vector2 wr = new Vector2(x, z) - benchPos;
+                float wAlong = Vector2.Dot(wr, toCam), wPerp = Mathf.Abs(Vector2.Dot(wr, across));
+                if (wAlong > -0.2f && wAlong < 2.6f && wPerp < 0.7f) continue;
                 if (wells == 1 && (new Vector2(x, z) - firstWell).sqrMagnitude < 2.4f * 2.4f) continue; // deux puits bien séparés
                 var p = new Vector3(x, Ground(x, z), z);
                 firstWell = new Vector2(x, z);

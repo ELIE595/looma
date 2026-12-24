@@ -886,4 +886,4 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
   ruelles, lanternes, bancs et puits. Chapeau des lanternes un peu moins large pour laisser voir la lumière d'en haut.
 - **24/12, captures v10 :** Wild Jungle a ses deux puits ; lumière des lanternes de Dimerss plus visible. Le banc de place
   de Wild Jungle était posé mais caché derrière un toit : sa place est maintenant choisie hors de l'ombre des maisons vue de
-  la caméra.
+  la caméra. v11 : banc de Stony 01 bien visible ; à Wild Jungle un puits le cachait, les puits ne se posent plus devant lui.
