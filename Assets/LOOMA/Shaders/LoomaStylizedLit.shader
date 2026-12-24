@@ -103,7 +103,10 @@ Shader "LOOMA/StylizedLit"
                 float3 a = abs(n);
                 float2 q = a.y > 0.5 ? p.xz : a.x > a.z ? p.zy : p.xy;
                 float closeBy = saturate(1.25 - distance(_WorldSpaceCameraPos, p) * 0.2);
-                float grain = (VNoise(q * 2.6) - 0.5) * 0.5 + (VNoise(q * 9.0 + 7.0) - 0.5) * 0.45 * closeBy + (VNoise(q * 42.0) - 0.5) * 0.5 * closeBy * closeBy;
+                // chaque couche est tournée : la grille du bruit ne se voit pas, même collé à une roche
+                float2 q1 = float2(q.x * 0.8 - q.y * 0.6, q.x * 0.6 + q.y * 0.8), q2 = float2(q.x * 0.36 + q.y * 0.93, q.y * 0.36 - q.x * 0.93);
+                float grain = (VNoise(q * 2.6) - 0.5) * 0.45 + (VNoise(q1 * 7.3 + 7.0) - 0.5) * 0.35
+                            + ((VNoise(q2 * 19.0) - 0.5) * 0.3 + (VNoise(q1 * 47.0 + 3.0) - 0.5) * 0.28 + (VNoise(q2 * 113.0) - 0.5) * 0.24) * closeBy;
                 albedo *= 1.0 + grain * _Detail;
                 if (_Pebbles > 0.0)
                 {

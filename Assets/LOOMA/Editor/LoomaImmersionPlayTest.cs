@@ -179,6 +179,7 @@ namespace Looma.EditorTools
         {
             Vector3 start = rig.Free.Position;
             int wet = 0, tried = 0;
+            string dry = "";
             for (int k = 0; k < 4; k++)
             {
                 var d = new Vector3(Mathf.Cos(k * 1.5708f + 0.4f), 0f, Mathf.Sin(k * 1.5708f + 0.4f));
@@ -190,9 +191,10 @@ namespace Looma.EditorTools
                 tried++;
                 for (float t = 0f; t < 6f; t += 1f / 60f) rig.Free.Step(1f / 60f, Vector2.zero, -1f, 0f, 0f);
                 if (rig.Free.Position.y < LoomaTerrainShape.WaterLevel - 0.3f) wet++;
+                else dry += $" ; côté {k} : départ {p.x:F1}, {p.z:F1}, arrivée {rig.Free.Position}";
             }
             rig.Free.Place(start, true);
-            Check(tried > 0 && wet == tried, $"la flèche du bas mène de la rive sous l'eau ({wet} sur {tried})");
+            Check(tried > 0 && wet == tried, $"la flèche du bas mène de la rive sous l'eau ({wet} sur {tried}{dry})");
         }
 
         /// <summary>Nage tout droit dans huit directions depuis l'arrivée : la vue ne doit jamais entrer dans le fond ni dans le décor.</summary>

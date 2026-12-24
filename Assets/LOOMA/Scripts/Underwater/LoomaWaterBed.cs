@@ -541,7 +541,7 @@ namespace Looma
                 case "coral_kingdom":
                 {
                     Color[] reef = { C(1f, 0.42f, 0.42f), C(0.98f, 0.62f, 0.24f), C(0.72f, 0.40f, 0.92f), C(0.98f, 0.50f, 0.76f), C(0.96f, 0.86f, 0.36f), C(0.28f, 0.80f, 0.78f) };
-                    p = PutHeart(0.34f); Arch(p, yaw, 2.4f, Fit(p, 1.9f), 0.26f, C(0.62f, 0.50f, 0.52f), C(0.90f, 0.72f, 0.66f), reef[3]);
+                    p = PutHeart(0.34f); Arch(p, yaw, 2.9f, Fit(p, 1.9f), 0.26f, C(0.62f, 0.50f, 0.52f), C(0.90f, 0.72f, 0.66f), reef[3]);
                     for (int s = 0; s < 2; s++) // le bassin, puis le lagon autour
                         for (int i = 0; i < k * (s == 0 ? 8 : 11); i++)
                         {
@@ -660,7 +660,7 @@ namespace Looma
                 default: // stony
                 {
                     Color stone = C(0.50f, 0.52f, 0.48f), moss = C(0.30f, 0.50f, 0.20f), bark = C(0.34f, 0.26f, 0.18f);
-                    p = PutHeart(0.38f); Arch(p, yaw, 2.1f, Fit(p, 1.6f), 0.3f, stone * 0.7f, stone * 1.15f, moss);
+                    p = PutHeart(0.38f); Arch(p, yaw, 2.8f, Fit(p, 1.6f), 0.3f, stone * 0.7f, stone * 1.15f, moss);
                     for (int i = 0; i < k * 4; i++) if (Spot(0.75f, 0.5f, out p)) Boulder(p, Mathf.Min(R(0.28f, 0.85f), -p.y * 0.7f), stone, moss);
                     for (int i = 0; i < k; i++) if (Spot(0.95f, 0.8f, out p)) Log(p, R(1.4f, 2.3f), R(0.1f, 0.18f), bark, moss);
                     Pebbles(80, C(0.68f, 0.66f, 0.60f), C(0.40f, 0.42f, 0.40f), 0.05f, 0.16f);

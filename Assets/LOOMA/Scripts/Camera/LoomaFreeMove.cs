@@ -82,7 +82,7 @@ namespace Looma
             for (float t = 0.5f; t < 3f; t += 0.3f)
             {
                 Vector3 q = p + d * t;
-                if (LoomaImmersion.VistaHeight(q.x, q.z) > p.y - 0.15f || Gap(q) < 0.1f) return t;
+                if (LoomaImmersion.VistaHeight(q.x, q.z) > p.y - 0.15f || Gap(q) < -0.05f) return t;
             }
             return 3f;
         }
@@ -93,7 +93,7 @@ namespace Looma
 
         void Guide(Vector3 p, bool swims, float yaw, float pitch, float dt)
         {
-            if (!swims || p.y > LoomaTerrainShape.WaterLevel - 0.4f || pitch < -20f) { Steer = Vector2.zero; _steerYaw = 0f; _steerTimer = 0f; return; }
+            if (!swims || p.y > LoomaTerrainShape.WaterLevel - 0.4f || pitch < -40f) { Steer = Vector2.zero; _steerYaw = 0f; _steerTimer = 0f; return; }
             _steerTimer -= dt;
             if (_steerTimer <= 0f)
             {
@@ -113,8 +113,15 @@ namespace Looma
                 }
                 _steerYaw = want;
             }
-            // au ras du fond, on relève les yeux : la vue ne reste pas collée au sable
-            float up = pitch > 5f && p.y - LoomaImmersion.VistaHeight(p.x, p.z) < 1.2f ? -Mathf.Min(45f, (pitch - 5f) * 2.5f) : 0f;
+            // au ras du fond, le regard suit la pente : il montre ce qu'il y a au-dessus, pas seulement le sable
+            float up = 0f;
+            if (p.y - LoomaImmersion.VistaHeight(p.x, p.z) < 1.2f)
+            {
+                Vector3 f = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 1.5f;
+                float climb = Mathf.Atan2(LoomaImmersion.VistaHeight(p.x + f.x, p.z + f.z) + 0.6f - p.y, 1.5f) * Mathf.Rad2Deg;
+                float goal = Mathf.Clamp(4f - climb, -32f, 5f);
+                if (pitch > goal) up = -Mathf.Min(45f, (pitch - goal) * 2.5f);
+            }
             Steer = Vector2.Lerp(Steer, new Vector2(_steerYaw, up), 1f - Mathf.Exp(-dt * 6f));
         }
 
@@ -193,6 +200,7 @@ namespace Looma
                     q += n * Mathf.Min((floor - _y - climb) / steep, Mathf.Max(0.05f, _vel.magnitude * dt * 1.5f));
                     float into = Vector3.Dot(_vel, n);
                     if (into < 0f) _vel -= n * into;
+                    q = Around(q, true, 0.34f, 0.05f);
                     floor = Low(q.x, q.z);
                 }
             }
@@ -209,17 +217,25 @@ namespace Looma
             Position = q;
         }
 
-        /// <summary>Direction de l'eau profonde la plus proche, à moins de 4 m.</summary>
-        static bool WaterNear(Vector3 p, out Vector3 dir)
+        /// <summary>Direction de l'eau profonde la plus proche (moins de 4 m), de préférence sans arbre ni rocher sur le chemin.</summary>
+        bool WaterNear(Vector3 p, out Vector3 dir)
         {
-            for (float r = 1f; r <= 4f; r += 1f)
-                for (int i = 0; i < 12; i++)
-                {
-                    dir = new Vector3(Mathf.Cos(i * 0.5236f), 0f, Mathf.Sin(i * 0.5236f));
-                    if (LoomaImmersion.WaterDepthAt(p.x + dir.x * r, p.z + dir.z * r) > 0.5f) return true;
-                }
             dir = Vector3.zero;
-            return false;
+            float best = 99f;
+            for (int i = 0; i < 16; i++)
+            {
+                float a = i * Mathf.PI / 8f, cost = 0f;
+                var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                for (float r = 0.5f; r <= 4f; r += 0.5f)
+                {
+                    Vector3 q = p + d * r;
+                    cost += Room(q) < 0.4f ? 2.5f : 0.5f;
+                    if (LoomaImmersion.WaterDepthAt(q.x, q.z) < 0.6f) continue;
+                    if (cost < best) { best = cost; dir = d; }
+                    break;
+                }
+            }
+            return best < 99f;
         }
 
         /// <summary>Place libre autour d'un point sous l'eau (négatif : dans un obstacle).</summary>
@@ -232,7 +248,7 @@ namespace Looma
         }
 
         /// <summary>Distance gardée autour d'un gros élément sous l'eau : plus il est gros, plus on le contourne de loin, pour le voir en entier.</summary>
-        static float Berth(float radius) => 0.45f + Mathf.Min(0.6f, radius * 0.7f);
+        static float Berth(float radius) => 0.45f + Mathf.Min(0.4f, radius * 0.5f);
 
         /// <summary>Comme Room, une fois la distance de contournement enlevée.</summary>
         float Gap(Vector3 p)
@@ -246,11 +262,21 @@ namespace Looma
         Vector3 SlideAround(Vector3 q, bool under, float dt)
         {
             float most = Mathf.Max(0.12f, _vel.magnitude * dt * 1.2f);
+            if (!under) return Bounded(Around(q, false, 0.4f, most));
+            // d'abord au large des gros éléments, en douceur ; puis jamais à moins de 0,34 m, même coincé entre deux
+            q = Around(q, true, -1f, Mathf.Max(0.05f, _vel.magnitude * dt * 1.2f));
+            for (int i = 0; i < 4; i++) q = Around(q, true, 0.34f, 0.04f);
+            return Bounded(q);
+        }
+
+        /// <summary>Écarte l'œil des obstacles. margin négatif : distance de contournement propre à chaque élément.</summary>
+        Vector3 Around(Vector3 q, bool under, float margin, float most)
+        {
             if (under)
                 foreach (var b in LoomaWaterBed.Balls)
                 {
                     Vector3 o = q - (Vector3)b;
-                    float r = b.w + 0.5f, d = o.magnitude;
+                    float r = b.w + (margin < 0f ? 0.5f : margin), d = o.magnitude;
                     if (d >= r || d < 1e-3f) continue;
                     Vector3 n = o / d, push = n * Mathf.Min(r - d, most);
                     q += push; _y += push.y;
@@ -260,7 +286,7 @@ namespace Looma
             foreach (var s in Solids)
             {
                 if (q.y > s.w) continue;
-                float dx = q.x - s.x, dz = q.z - s.y, r = s.z + (under ? Berth(s.z) : 0.4f), d2 = dx * dx + dz * dz;
+                float dx = q.x - s.x, dz = q.z - s.y, r = s.z + (margin < 0f ? Berth(s.z) : margin), d2 = dx * dx + dz * dz;
                 if (d2 >= r * r) continue;
                 float d = Mathf.Sqrt(d2);
                 Vector3 n = d > 1e-3f ? new Vector3(dx / d, 0f, dz / d) : Vector3.back;
@@ -269,6 +295,11 @@ namespace Looma
                 float into = Vector3.Dot(_vel, n);
                 if (into < 0f) _vel -= n * into;
             }
+            return q;
+        }
+
+        Vector3 Bounded(Vector3 q)
+        {
             float bound = LoomaImmersion.WalkRadius, far = Mathf.Sqrt(q.x * q.x + q.z * q.z);
             if (far > bound)
             {
