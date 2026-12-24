@@ -326,6 +326,9 @@ namespace Looma
         /// <summary>Vrai tant que la vue n'est pas revenue à son orientation de départ.</summary>
         public bool Turned => Mathf.Abs(Heading) > 2f || _yawGoal.HasValue;
 
+        /// <summary>Place de l'œil à l'ouverture du niveau.</summary>
+        public Vector3 HomePoint => OpeningPoint(_homeYaw, _homeDist);
+
         public void Recenter()
         {
             _pitchVel = 0f; _pitchGoal = 0f;
@@ -403,6 +406,7 @@ namespace Looma
                 if (before && _veil >= VeilIn && Immersed)
                 {
                     Free.Reset();
+                    target = _targetSmooth = _home; distance = _homeDist; _vel = Vector3.zero;
                     yaw = _homeYaw; _yawGoal = null; _yawVel = 0f; _lookPitch = 0f; _pitchGoal = null; _pitchVel = 0f;
                 }
                 if (_veil > VeilIn + VeilOut) _veil = -1f;
@@ -428,7 +432,7 @@ namespace Looma
                     yaw += Free.Steer.x * dt;
                     _lookPitch = ClampLook(_lookPitch + Free.Steer.y * dt);
                 }
-                if (Free.Moved && !Free.GoingHome)
+                if (Free.Moved && !Free.GoingHome && _veil < 0f)
                 {
                     // le reste du jeu (plongée, aides, retour en vue de jeu) suit l'endroit où l'on se trouve
                     Vector3 f = Free.Position + Quaternion.Euler(0f, LookYaw, 0f) * Vector3.forward * 3f;

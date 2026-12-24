@@ -140,7 +140,7 @@ namespace Looma
             }
 
             // astuce : tant que le joueur n'a jamais tourné la vue, une bulle explique le geste
-            _hintAlpha = Mathf.MoveTowards(_hintAlpha, !HintDone && Time.timeSinceLevelLoad > 2.5f && Time.timeSinceLevelLoad < 14f ? 1f : 0f, Time.unscaledDeltaTime * 3f);
+            _hintAlpha = LoomaDive.CameraUnderwater ? 0f : Mathf.MoveTowards(_hintAlpha, !HintDone && !LoomaDive.CameraUnderwater && Time.timeSinceLevelLoad > 2.5f && Time.timeSinceLevelLoad < 14f ? 1f : 0f, Time.unscaledDeltaTime * 3f);
             if (_hintAlpha > 0.01f)
             {
                 string msg = Txt(Immersive ? TouchDevice ? "hint_look" : "hint_look_pc" : TouchDevice ? "hint" : "hint_pc");

@@ -132,11 +132,13 @@ namespace Looma.EditorTools
                     Next(1); break;
                 case 7:
                     Check(cam.transform.forward.y > 0.95f, "on regarde le ciel au-dessus de soi");
+                    rig.Free.Place(rig.Free.Position + Quaternion.Euler(0f, 60f, 0f) * Vector3.forward * 9f, true); // loin et de côté
                     rig.Recenter();
                     Next(9); break;
                 case 8:
                 {
-                    Check(!rig.Free.Moved, "la boussole ramène à la vue d'ouverture");
+                    float off = Vector3.Distance(cam.transform.position, rig.HomePoint);
+                    Check(!rig.Free.Moved && off < 1f, $"la boussole ramène de loin à la vue d'ouverture (à {off:F2} m)");
                     Check(LoomaDive.Instance.DiveFree(), "la plongée est proposée depuis la vue immersive");
                     Next(7); break;
                 }
