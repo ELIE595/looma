@@ -157,8 +157,8 @@ namespace Looma
             for (int y = 0; y < 64; y++)
             {
                 float v = y / 63f; // 0 = bas, 1 = haut
-                var top = new Color(0.85f, 1f, 0.97f, 0.20f * Mathf.SmoothStep(0.55f, 1f, v));
-                var bottom = new Color(0.0f, 0.10f, 0.14f, 0.30f * Mathf.SmoothStep(0.45f, 0f, v));
+                var top = new Color(0.85f, 1f, 0.97f, 0.16f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.6f, 1f, v)));
+                var bottom = new Color(0.0f, 0.10f, 0.14f, 0.26f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.4f, 0f, v)));
                 _grad.SetPixel(0, y, top.a > bottom.a ? top : bottom);
             }
             _grad.Apply();
@@ -273,14 +273,50 @@ namespace Looma
             return best > 0f;
         }
 
+        /// <summary>Arrivée de la plongée : place de l'œil et direction du regard, face au grand élément.</summary>
+        public bool DiveView(out Vector3 eye, out float yaw, out float pitch)
+        {
+            yaw = pitch = 0f;
+            if (!FacingHeart(out eye)) return false;
+            Vector3 to = LoomaWaterBed.Heart + Vector3.up * (LoomaWaterBed.HeartHeight * 0.55f) - eye;
+            yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+            pitch = -Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg;
+            return true;
+        }
+
+        /// <summary>Endroit dégagé d'où l'on voit le grand élément du fond en entier, du côté où se trouve le joueur.</summary>
+        bool FacingHeart(out Vector3 eye)
+        {
+            eye = default;
+            Vector3 heart = LoomaWaterBed.Heart, from = _rig.Free.Position;
+            if (LoomaWaterBed.HeartHeight <= 0f || new Vector2(heart.x - from.x, heart.z - from.z).magnitude > 16f) return false;
+            float best = float.PositiveInfinity;
+            for (int i = 0; i < 72; i++)
+            {
+                float a = i % 24 / 24f * Mathf.PI * 2f, r = 3.4f - i / 24 * 0.55f, x = heart.x + Mathf.Cos(a) * r, z = heart.z + Mathf.Sin(a) * r;
+                float depth = LoomaImmersion.WaterDepthAt(x, z);
+                if (depth < 1.1f) continue;
+                var p = new Vector3(x, -depth + Mathf.Max(0.5f, depth * 0.5f), z);
+                float room = _rig.Free.Room(p);
+                if (room < 0.55f) continue;
+                float score = new Vector2(x - from.x, z - from.z).magnitude * 0.35f - r * 0.8f - Mathf.Min(depth, 2.2f) - Mathf.Min(room, 1.2f);
+                if (score < best) { best = score; eye = p; }
+            }
+            return best < float.PositiveInfinity;
+        }
+
         /// <summary>Bouton « Plonger » en déplacement libre : on descend tout seul vers le fond, sans quitter les commandes.</summary>
         public bool DiveFree()
         {
             if (!FreeRoam || !FindFreeDive(out var p)) return false;
-            float bed = LoomaImmersion.VistaHeight(p.x, p.z);
-            _rig.Free.Glide(new Vector3(p.x, Mathf.Lerp(bed, LoomaTerrainShape.WaterLevel, 0.4f), p.z));
-            Vector3 d = p - _cam.transform.position; d.y = 0f;
-            _rig.LookAt(d.magnitude > 1f ? Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg : _cam.transform.eulerAngles.y, 14f);
+            if (DiveView(out Vector3 eye, out float lookYaw, out float lookPitch)) { _rig.Free.Glide(eye); _rig.LookAt(lookYaw, lookPitch); }
+            else
+            {
+                float bed = LoomaImmersion.VistaHeight(p.x, p.z);
+                _rig.Free.Glide(new Vector3(p.x, Mathf.Lerp(bed, LoomaTerrainShape.WaterLevel, 0.55f), p.z));
+                Vector3 d = p - _cam.transform.position; d.y = 0f;
+                _rig.LookAt(d.magnitude > 1f ? Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg : _cam.transform.eulerAngles.y, 12f);
+            }
             _dives++;
             _hintTimer = _dives <= 2 ? 9f : 0f;
             LoomaAudio.Play("ui_click", 0.6f, 0.03f);
@@ -929,9 +965,10 @@ namespace Looma
                 if (msg != null)
                 {
                     float a = Mathf.Clamp01(Mathf.Max(_allFoundTimer, _hintTimer));
-                    float w = Mathf.Min(safe.width - T.U(28f), T.U(360f));
+                    float w = Mathf.Min(safe.width - T.U(28f), T.U(360f)), mid = safe.center.x;
+                    if (freeUnder) { w = Mathf.Min(w, safe.width - T.U(108f)); mid = safe.x + T.U(14f) + w * 0.5f; } // à gauche des portraits
                     float h = K.TextHeight(msg, T.SizeBody, K.Weight.SemiBold, w - T.U(28f)) + T.U(20f);
-                    var mr = new Rect(safe.center.x - w * 0.5f, br.y - h - T.U(freeUnder ? 100f : 14f), w, h);
+                    var mr = new Rect(mid - w * 0.5f, br.y - h - T.U(freeUnder ? 100f : 14f), w, h);
                     var c = GUI.color; GUI.color = new Color(c.r, c.g, c.b, a);
                     K.Panel(mr, K.Surface.Glass, T.Radius, true);
                     K.Text(K.Inset(mr, 10f), msg, T.SizeBody, K.Weight.SemiBold, T.Text, TextAnchor.MiddleCenter, false, true);
@@ -957,6 +994,7 @@ namespace Looma
             dir.Normalize();
             // position sur un ovale à l'intérieur de la zone sûre, loin des boutons du haut et du bas
             float rx = safe.width * 0.5f - T.U(44f), ry = safe.height * 0.5f - T.U(150f);
+            if (FreeRoam) { rx -= T.U(66f); ry = Mathf.Min(ry, safe.height * 0.5f - T.U(256f)); } // entre le compteur, les flèches et l'aide
             Vector2 c = safe.center;
             float tt = 1f / Mathf.Sqrt(dir.x * dir.x / Mathf.Max(rx * rx, 1f) + dir.y * dir.y / Mathf.Max(ry * ry, 1f));
             Vector2 at = c + dir * tt;

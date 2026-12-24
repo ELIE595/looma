@@ -80,6 +80,7 @@ namespace Looma
                 float flat = new Vector2(to.x, to.z).magnitude;
                 // on passe d'abord au-dessus des berges, puis on descend ; et on remonte avant de sortir de l'eau
                 if (_goal.y < surf && !under && flat > 1.2f) to.y = Mathf.Max(surf + 1.1f, Floor(p.x, p.z)) - p.y;
+                if (_glideEnds && !under && flat > 3f) to.y = Mathf.Max(_goal.y, support + Mathf.Min(7f, flat * 0.6f)) - p.y; // retour par-dessus les arbres
                 want = Vector3.ClampMagnitude(to * 1.7f, under ? 2.6f : Mathf.Lerp(5f, 11f, Mathf.InverseLerp(8f, 30f, to.magnitude)));
                 _glideTime += dt;
                 if ((flat < 0.03f && Mathf.Abs(to.y) < 0.03f) || _glideTime > 14f)
@@ -101,12 +102,19 @@ namespace Looma
                 want = (ahead * s.y + heading * Vector3.right * s.x) * (speed * Mathf.Lerp(0.6f, 1f, push));
                 want.y += rise * (under ? 1.6f : Mathf.Lerp(2.4f, 8f, Mathf.InverseLerp(2f, 20f, alt)));
             }
+            if (!_glide && rise < -0.1f && depth > 0.05f && depth < 1.7f && alt < 0.5f)
+            {
+                // descendre près de la rive : on glisse vers l'eau profonde au lieu de rester sur le haut-fond
+                const float e = 0.5f;
+                var down = new Vector3(LoomaImmersion.WaterDepthAt(p.x + e, p.z) - LoomaImmersion.WaterDepthAt(p.x - e, p.z), 0f, LoomaImmersion.WaterDepthAt(p.x, p.z + e) - LoomaImmersion.WaterDepthAt(p.x, p.z - e));
+                if (down.sqrMagnitude > 1e-4f) want += down.normalized * (1.6f * -rise);
+            }
             _vel = Vector3.Lerp(_vel, want, 1f - Mathf.Exp(-dt * (want.sqrMagnitude > _vel.sqrMagnitude ? 6f : 4.5f)));
             if (_vel.sqrMagnitude < 1e-5f) _vel = Vector3.zero;
 
             Vector3 q = p + new Vector3(_vel.x, 0f, _vel.z) * dt;
-            q = SlideAround(q, under);
             _y += _vel.y * dt;
+            q = SlideAround(q, under, dt);
             // la marche suit le relief ; de haut, on survole sans être secoué par les bosses
             if (!under && !_glide) _y += (Support(q.x, q.z) - support) * (1f - Mathf.InverseLerp(4f, 12f, alt));
 
@@ -123,8 +131,29 @@ namespace Looma
             Position = q;
         }
 
-        Vector3 SlideAround(Vector3 q, bool under)
+        /// <summary>Place libre autour d'un point sous l'eau (négatif : dans un obstacle).</summary>
+        public float Room(Vector3 p)
         {
+            float room = 9f;
+            foreach (var s in Solids) if (p.y <= s.w) room = Mathf.Min(room, new Vector2(p.x - s.x, p.z - s.y).magnitude - s.z);
+            foreach (var b in LoomaWaterBed.Balls) room = Mathf.Min(room, (p - (Vector3)b).magnitude - b.w);
+            return room;
+        }
+
+        Vector3 SlideAround(Vector3 q, bool under, float dt)
+        {
+            float most = Mathf.Max(0.12f, _vel.magnitude * dt * 1.2f);
+            if (under)
+                foreach (var b in LoomaWaterBed.Balls)
+                {
+                    Vector3 o = q - (Vector3)b;
+                    float r = b.w + 0.4f, d = o.magnitude;
+                    if (d >= r || d < 1e-3f) continue;
+                    Vector3 n = o / d, push = n * Mathf.Min(r - d, most);
+                    q += push; _y += push.y;
+                    float into = Vector3.Dot(_vel, n);
+                    if (into < 0f) _vel -= n * into;
+                }
             foreach (var s in Solids)
             {
                 if (q.y > s.w) continue;
@@ -133,7 +162,7 @@ namespace Looma
                 float d = Mathf.Sqrt(d2);
                 Vector3 n = d > 1e-3f ? new Vector3(dx / d, 0f, dz / d) : Vector3.back;
                 // on ressort en douceur plutôt que d'un coup (départ déjà dans un feuillage)
-                q += n * Mathf.Min(r - d, 0.12f);
+                q += n * Mathf.Min(r - d, most);
                 float into = Vector3.Dot(_vel, n);
                 if (into < 0f) _vel -= n * into;
             }

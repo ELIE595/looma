@@ -18,6 +18,12 @@ namespace Looma
         /// <summary>Gros éléments du fond, à contourner à la nage : x, z, rayon, hauteur du sommet.</summary>
         public static readonly List<Vector4> Solids = new List<Vector4>();
 
+        /// <summary>Volumes sous lesquels on peut passer (arches, poutres) : centre et rayon.</summary>
+        public static readonly List<Vector4> Balls = new List<Vector4>();
+        /// <summary>Pied et hauteur du grand élément du fond : c'est lui que l'on découvre en plongeant.</summary>
+        public static Vector3 Heart { get; private set; }
+        public static float HeartHeight { get; private set; }
+
         struct Ground { public Color a, b, streak; public float ripples; }
 
         readonly System.Random _rng;
@@ -42,7 +48,7 @@ namespace Looma
         /// <summary>Construit le fond du niveau. Les points de sortie de bulles sont ajoutés à la liste.</summary>
         public static void Build(Transform parent, LoomaMaterials mats, string universe, int seed, bool light, List<Vector3> bubbles)
         {
-            Solids.Clear();
+            Solids.Clear(); Balls.Clear(); HeartHeight = 0f;
             var bed = new LoomaWaterBed(universe, seed, light, bubbles);
             var carpet = new MeshBuilder();
             bed.Carpet(carpet);
@@ -151,13 +157,15 @@ namespace Looma
         }
 
         /// <summary>Le grand élément du niveau : au plus profond du bassin, un peu décalé pour laisser la place de nager.</summary>
-        Vector3 Heart(float off)
+        Vector3 PutHeart(float off)
         {
             Vector2 c = LoomaTerrainShape.PoolCenter, rad = LoomaTerrainShape.PoolRadii;
             float a = LoomaLayout.Current.camYaw * Mathf.Deg2Rad; // du côté opposé à la caméra d'ouverture : on arrive face à lui
             float x = c.x + Mathf.Sin(a) * rad.x * off, z = c.y + Mathf.Cos(a) * rad.y * off;
             _used.Add(new Vector3(x, z, 0.8f));
-            return _heart = new Vector3(x, LoomaTerrainShape.Height(x, z), z);
+            _heart = Heart = new Vector3(x, LoomaTerrainShape.Height(x, z), z);
+            HeartHeight = Mathf.Min(1.6f, -_heart.y * 0.6f);
+            return _heart;
         }
 
         Vector3 _heart; // on garde la vue dégagée autour de lui (varech)
@@ -182,6 +190,11 @@ namespace Looma
                 return c;
             });
             if (size > 0.4f) Block(p, size * 0.85f, size * 0.8f);
+        }
+
+        static void Beam(Vector3 mid, Vector3 half, float r)
+        {
+            for (int i = -3; i <= 3; i++) { Vector3 b = mid + half * (i / 3f); Balls.Add(new Vector4(b.x, b.y, b.z, r)); }
         }
 
         void Pebbles(int count, Color a, Color b, float min, float max)
@@ -236,6 +249,7 @@ namespace Looma
             {
                 float k0 = 1f + 0.35f * Mathf.Abs(i / (float)n - 0.5f) * 2f, k1 = 1f + 0.35f * Mathf.Abs((i + 1) / (float)n - 0.5f) * 2f;
                 _deco.AddTube(pts[i], pts[i + 1], r * k0, r * k1, 9, Color.Lerp(dark, light, R(0.2f, 0.9f)), Color.Lerp(dark, light, R(0.2f, 0.9f)));
+                if (i > 0 && i < n - 1) Balls.Add(new Vector4(pts[i].x, pts[i].y, pts[i].z, r * 1.3f));
                 if (i > 1 && i < n - 2) _deco.AddBlob(Matrix4x4.TRS(pts[i] + Vector3.up * r * 0.75f, Quaternion.identity, new Vector3(r * 0.9f, r * 0.35f, r * 0.9f)), 1, 0.2f, 2f, i, false, (d, m) => top);
             }
             Block(OnBed(p.x - side.x, p.z - side.z), r * 1.3f, height * 0.8f);
@@ -370,6 +384,7 @@ namespace Looma
             _deco.AddTube(c - side * 1.35f + Vector3.up * h * 0.05f, c, h * 0.06f, h * 0.05f, 4, red, red); _deco.AddTube(c, c + side * 1.35f + Vector3.up * h * 0.05f, h * 0.05f, h * 0.06f, 4, red, red);
             _deco.AddTube(c - side * 1.42f + Vector3.up * h * 0.12f, c + Vector3.up * h * 0.07f, h * 0.05f, h * 0.045f, 4, dark, dark); _deco.AddTube(c + Vector3.up * h * 0.07f, c + side * 1.42f + Vector3.up * h * 0.12f, h * 0.045f, h * 0.05f, 4, dark, dark);
             Vector3 low = p + lean * h * 0.8f;
+            Beam((c + low) * 0.5f, side * 1.3f, h * 0.18f);
             _deco.AddTube(low - side * 1.05f, low + side * 1.05f, h * 0.035f, h * 0.035f, 4, red, red, true);
         }
 
@@ -405,7 +420,7 @@ namespace Looma
                 Vector3 y = Vector3.Lerp(b, t, 0.75f), s = q * Vector3.right * len * 0.2f;
                 _deco.AddTube(y - s, y + s * 0.6f, len * 0.009f, len * 0.007f, 5, worn, worn, true);
             }
-            for (int k = -1; k <= 1; k++) Block(p + q * Vector3.forward * (k * len * 0.3f), beam * (k == 0 ? 0.95f : 0.7f), deep * 1.5f);
+            for (int k = -1; k <= 1; k++) Block(p + q * Vector3.forward * (k * len * 0.3f), beam * (k == 0 ? 0.95f : 0.7f), deep * 2.3f);
         }
 
         void StoneHead(Vector3 p, float yaw, float h, Color stone, Color moss)
@@ -488,7 +503,7 @@ namespace Looma
                 case "dimerss":
                 {
                     Color stone = C(0.66f, 0.64f, 0.60f), red = C(0.78f, 0.24f, 0.18f), dark = C(0.22f, 0.18f, 0.18f), glow = Glow(C(1f, 0.72f, 0.36f), 1.7f);
-                    p = Heart(0.36f); float h = Fit(p, 2.4f);
+                    p = PutHeart(0.36f); float h = Fit(p, 2.4f);
                     Torii(p, yaw, h * 1.05f, h * 0.86f, red, dark);
                     for (int i = 0; i < k * 2; i++) if (Spot(0.95f, 0.5f, out p)) Lantern(p, Mathf.Min(R(0.7f, 1.1f), -p.y - 0.15f), i % 2 == 0 ? 0.28f : 0.05f, stone, i % 3 == 2 ? stone * 0.4f : glow);
                     for (int i = 0; i < k * 3; i++) if (Spot(0.7f, 0.4f, out p)) Boulder(p, R(0.22f, 0.5f), C(0.52f, 0.50f, 0.52f), C(0.44f, 0.54f, 0.34f), 0.6f);
@@ -499,7 +514,7 @@ namespace Looma
                 case "wild_jungle":
                 {
                     Color bark = C(0.32f, 0.24f, 0.15f), moss = C(0.24f, 0.44f, 0.16f), stone = C(0.50f, 0.52f, 0.42f);
-                    p = Heart(0.38f); StoneHead(p, yaw + 8f, Fit(p, 2.0f), stone, moss);
+                    p = PutHeart(0.38f); StoneHead(p, yaw + 8f, Fit(p, 2.0f), stone, moss);
                     for (int i = 0; i < k; i++) if (Spot(1.1f, 0.8f, out p)) Roots(p, R(1.1f, 1.7f), Mathf.Min(R(0.8f, 1.4f), -p.y - 0.2f), R(0.09f, 0.14f), 6, bark, moss);
                     for (int i = 0; i < k * 2; i++) if (Spot(0.7f, 0.45f, out p)) Boulder(p, R(0.3f, 0.6f), stone * 0.85f, moss, 1f);
                     if (Spot(1f, 0.8f, out p)) Column(p, 1.5f, 0.17f, stone, moss, false);
@@ -510,7 +525,7 @@ namespace Looma
                 case "coral_kingdom":
                 {
                     Color[] reef = { C(1f, 0.42f, 0.42f), C(0.98f, 0.62f, 0.24f), C(0.72f, 0.40f, 0.92f), C(0.98f, 0.50f, 0.76f), C(0.96f, 0.86f, 0.36f), C(0.28f, 0.80f, 0.78f) };
-                    p = Heart(0.34f); Arch(p, yaw, 2.4f, Fit(p, 1.9f), 0.26f, C(0.62f, 0.50f, 0.52f), C(0.90f, 0.72f, 0.66f), reef[3]);
+                    p = PutHeart(0.34f); Arch(p, yaw, 2.4f, Fit(p, 1.9f), 0.26f, C(0.62f, 0.50f, 0.52f), C(0.90f, 0.72f, 0.66f), reef[3]);
                     for (int s = 0; s < 2; s++) // le bassin, puis le lagon autour
                         for (int i = 0; i < k * (s == 0 ? 8 : 11); i++)
                         {
@@ -532,7 +547,7 @@ namespace Looma
                 case "frozen_highlands":
                 {
                     Color ice = new Color(0.62f, 0.90f, 1.1f, 0f), stone = C(0.42f, 0.48f, 0.56f), snow = C(0.92f, 0.97f, 1f);
-                    p = Heart(0.36f); Crystal(p, Fit(p, 2.3f), Glow(ice, 1.25f), 8);
+                    p = PutHeart(0.36f); Crystal(p, Fit(p, 2.3f), Glow(ice, 1.25f), 8);
                     for (int i = 0; i < k * 4; i++) if (Spot(0.8f, 0.45f, out p)) Crystal(p, Mathf.Min(R(0.4f, 1.1f), -p.y - 0.15f), ice, 5);
                     for (int i = 0; i < k * 3; i++) if (Spot(0.7f, 0.45f, out p)) Boulder(p, R(0.25f, 0.6f), stone, snow, 0.75f);
                     if (Spot(1f, 0.7f, out p)) Log(p, 1.8f, 0.12f, C(0.42f, 0.40f, 0.40f), snow);
@@ -542,7 +557,7 @@ namespace Looma
                 case "mangrove_world":
                 {
                     Color bark = C(0.40f, 0.30f, 0.20f), moss = C(0.42f, 0.46f, 0.20f), shell = C(0.78f, 0.74f, 0.68f);
-                    p = Heart(0.38f); Roots(p, 1.7f, Fit(p, 1.9f), 0.13f, 9, bark, moss);
+                    p = PutHeart(0.38f); Roots(p, 1.7f, Fit(p, 1.9f), 0.13f, 9, bark, moss);
                     for (int i = 0; i < k * 3; i++) if (Spot(0.7f, 0.5f, out p)) Roots(p, R(0.6f, 1.1f), Mathf.Min(R(0.6f, 1.2f), -p.y - 0.1f), R(0.05f, 0.08f), 6, bark, moss);
                     for (int i = 0; i < k * 4; i++) // bancs d'huîtres
                     {
@@ -558,7 +573,7 @@ namespace Looma
                 case "amberfen":
                 {
                     Color bog = C(0.20f, 0.13f, 0.09f), gold = C(0.86f, 0.58f, 0.18f), amber = Glow(C(1f, 0.58f, 0.14f), 1.6f);
-                    p = Heart(0.34f); Roots(p, 1.9f, Fit(p, 1.5f), 0.16f, 8, bog, gold * 0.6f);
+                    p = PutHeart(0.34f); Roots(p, 1.9f, Fit(p, 1.5f), 0.16f, 8, bog, gold * 0.6f);
                     _deco.AddTube(p + Vector3.up * 0.1f, p + Vector3.up * Fit(p, 2.1f) + Vector3.right * 0.25f, 0.34f, 0.24f, 10, bog, bog * 1.6f, true); // souche engloutie
                     Block(p, 0.4f, Fit(p, 2.1f));
                     for (int i = 0; i < k + 1; i++) if (Spot(0.9f, 0.7f, out p)) Log(p, R(1.4f, 2.4f), R(0.11f, 0.2f), bog, gold * 0.7f);
@@ -570,7 +585,7 @@ namespace Looma
                 case "moonlit_lake":
                 {
                     Color wood = C(0.36f, 0.30f, 0.34f), worn = C(0.24f, 0.30f, 0.38f), moon = C(0.45f, 0.75f, 1f), violet = C(0.70f, 0.50f, 1f);
-                    p = Heart(0.34f); Boat(p, yaw + 62f, 2.7f, 14f, wood, worn, false);
+                    p = PutHeart(0.34f); Boat(p, yaw + 62f, 2.7f, 14f, wood, worn, false);
                     for (int i = 0; i < k * 8; i++) if (Spot(0.6f, 0.25f, out p)) GlowPlant(p, Mathf.Min(R(0.35f, 0.9f), -p.y - 0.15f), i % 3 == 0 ? violet : moon);
                     for (int i = 0; i < k * 2; i++) if (Spot(0.8f, 0.45f, out p)) Boulder(p, R(0.25f, 0.55f), C(0.34f, 0.36f, 0.50f), C(0.40f, 0.62f, 0.72f), 0.6f);
                     for (int i = 0; i < k; i++) if (Spot(0.9f, 0.4f, out p)) Crystal(p, R(0.3f, 0.6f), Glow(moon, 1.5f), 5);
@@ -580,7 +595,7 @@ namespace Looma
                 case "deep_blue":
                 {
                     Color wood = C(0.34f, 0.27f, 0.22f), worn = C(0.30f, 0.40f, 0.38f), rock = C(0.24f, 0.26f, 0.32f), hot = C(1f, 0.46f, 0.16f);
-                    p = Heart(0.28f); Boat(p, yaw + 55f, 3.6f, 20f, wood, worn, true);
+                    p = PutHeart(0.28f); Boat(p, yaw + 55f, 3.6f, 20f, wood, worn, true);
                     for (int s = 0; s < 2; s++)
                     {
                         for (int i = 0; i < k + s * 2; i++) if (Spot(1.1f, 0.6f, out p, s == 1)) Chimney(p, Mathf.Min(R(0.7f, 1.6f), -p.y - 0.4f), rock, hot);
@@ -594,10 +609,11 @@ namespace Looma
                 case "forgotten_waters":
                 {
                     Color stone = C(0.74f, 0.68f, 0.56f), worn = C(0.44f, 0.50f, 0.40f), glyph = Glow(C(0.30f, 0.95f, 0.88f), 2.2f);
-                    p = Heart(0.38f); float h = Fit(p, 2.2f);
+                    p = PutHeart(0.38f); float h = Fit(p, 2.2f);
                     Vector3 side = Quaternion.Euler(0f, yaw, 0f) * Vector3.right * 0.95f;
                     for (int i = -1; i <= 1; i += 2) Column(OnBed(p.x + side.x * i, p.z + side.z * i), h * 0.86f, 0.18f, stone, worn, true);
                     LoomaLandscapeKit.Box(_deco, p + Vector3.up * h * 0.9f, new Vector3(2.5f, 0.24f, 0.4f), Quaternion.Euler(0f, yaw, 2f), stone, worn); // linteau
+                    Beam(p + Vector3.up * (h * 0.9f + 0.12f), side * 1.25f, 0.22f);
                     for (int i = 0; i < 5; i++) LoomaLandscapeKit.Box(_deco, p + side * ((i - 2) * 0.42f) + Vector3.up * (h * 0.9f + 0.07f), new Vector3(0.1f, 0.12f, 0.43f), Quaternion.Euler(0f, yaw, 0f), glyph, glyph);
                     for (int i = 0; i < k * 3; i++) if (Spot(0.9f, 0.55f, out p)) Column(p, Mathf.Min(R(0.8f, 1.7f), -p.y - 0.3f), R(0.12f, 0.19f), stone, worn, i % 2 == 0);
                     for (int i = 0; i < k * 4; i++) // dalles gravées
@@ -612,7 +628,7 @@ namespace Looma
                 case "skyfall_springs":
                 {
                     Color rock = C(0.62f, 0.60f, 0.64f), pale = C(0.88f, 0.88f, 0.84f), moss = C(0.46f, 0.68f, 0.40f), aqua = Glow(C(0.50f, 0.95f, 0.92f), 1.4f);
-                    p = Heart(0.28f); Arch(p, yaw, 2.6f, Fit(p, 2.1f), 0.24f, rock, pale, moss);
+                    p = PutHeart(0.28f); Arch(p, yaw, 2.6f, Fit(p, 2.1f), 0.24f, rock, pale, moss);
                     if (Spot(1.1f, 0.7f, out p)) Arch(p, yaw + 60f, 1.5f, Mathf.Min(1.1f, -p.y - 0.3f), 0.15f, rock, pale, moss);
                     for (int i = 0; i < k * 3; i++) if (Spot(0.8f, 0.4f, out p)) Crystal(p, Mathf.Min(R(0.3f, 0.9f), -p.y - 0.15f), aqua, 5);
                     for (int i = 0; i < k + 1; i++) // sources : des bulles montent du sable
@@ -628,7 +644,7 @@ namespace Looma
                 default: // stony
                 {
                     Color stone = C(0.50f, 0.52f, 0.48f), moss = C(0.30f, 0.50f, 0.20f), bark = C(0.34f, 0.26f, 0.18f);
-                    p = Heart(0.38f); Arch(p, yaw, 2.1f, Fit(p, 1.6f), 0.3f, stone * 0.7f, stone * 1.15f, moss);
+                    p = PutHeart(0.38f); Arch(p, yaw, 2.1f, Fit(p, 1.6f), 0.3f, stone * 0.7f, stone * 1.15f, moss);
                     for (int i = 0; i < k * 4; i++) if (Spot(0.75f, 0.5f, out p)) Boulder(p, Mathf.Min(R(0.28f, 0.85f), -p.y * 0.7f), stone, moss);
                     for (int i = 0; i < k; i++) if (Spot(0.95f, 0.8f, out p)) Log(p, R(1.4f, 2.3f), R(0.1f, 0.18f), bark, moss);
                     Pebbles(80, C(0.68f, 0.66f, 0.60f), C(0.40f, 0.42f, 0.40f), 0.05f, 0.16f);

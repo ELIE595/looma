@@ -166,6 +166,11 @@ namespace Looma.EditorTools
             Free("_haut", mid - fwd * 9f + Vector3.up * 17f, yaw, 58f);
             Free("_plongee", new Vector3(near.x, -0.45f, near.z), yaw, 28f);
             Free("_fond", new Vector3(near.x, Mathf.Lerp(nearBed, 0f, 0.4f), near.z) + side * 0.3f, yaw - 6f, 6f);
+            // ce que voit le joueur après le bouton « Plonger »
+            rig.SnapFree(mid - fwd * 7f + Vector3.up * 2f, yaw, 6f);
+            LoomaDive.Instance.EditorFrame();
+            if (LoomaDive.Instance.DiveView(out Vector3 eye, out float diveYaw, out float divePitch)) Free("_arrivee", eye, diveYaw, divePitch);
+            else Debug.LogWarning($"[LOOMA] {id} : pas de place dégagée face au grand élément.");
             Free("_surface", new Vector3(c.x, bed + 0.7f, c.y) - fwd * 0.5f, yaw + 140f, -58f);
             Free("_sortie", mid - fwd * 9f + Vector3.up * 2.5f, yaw, 6f); // remet l'ambiance de l'air libre
             Debug.Log($"[LOOMA] {id} : fond à {bed:F1} m, bassin {r.x:F1} x {r.y:F1} m.");
