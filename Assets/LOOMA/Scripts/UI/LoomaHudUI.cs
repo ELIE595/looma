@@ -290,7 +290,7 @@ namespace Looma
             float w = Mathf.Min(area.width, T.U(360f)), lineW = w - T.U(80f);
             float th = Mathf.Max(T.U(40f), K.TextHeight(text, T.SizeBody, K.Weight.SemiBold, lineW)), h = th + T.U(52f);
             float a = K.EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - _levelStart - TitleShow * 0.6f) * 2.5f));
-            var r = new Rect(area.center.x - w * 0.5f, T.Safe.yMax - T.U(182f) - h + (1f - a) * T.U(14f), w, h);
+            var r = new Rect(area.center.x - w * 0.5f, T.Safe.yMax - T.U(182f) - h - (LoomaMoveControls.HintLift > 0f ? T.U(14f) : 0f) + (1f - a) * T.U(14f), w, h);
             var c = GUI.color; GUI.color = new Color(c.r, c.g, c.b, c.a * a);
             K.Panel(r, K.Surface.Glass, 22f);
             float pulse = 1f + 0.14f * Mathf.Sin(Time.unscaledTime * 5f);
@@ -318,7 +318,7 @@ namespace Looma
 
         void DrawHint()
         {
-            if (LoomaDive.Active) { _hintTimer = 0f; return; } // sous l'eau, la plongée affiche sa propre aide au même endroit
+            if (LoomaDive.Active || LoomaDive.CameraUnderwater) { _hintTimer = 0f; return; } // sous l'eau, la plongée affiche sa propre aide au même endroit
             if (TutorialActive && !Paused) { DrawTutorial(); return; }
             var hints = new List<string>();
             bool immersive = LoomaImmersion.Instance != null && LoomaImmersion.Instance.On; // les gestes n'y font pas la même chose
@@ -350,7 +350,7 @@ namespace Looma
             var area = FreeOfHelpers(col);
             float w = Mathf.Min(area.width, K.TextWidth(text, T.SizeBody, K.Weight.SemiBold) + T.U(70f));
             float th = K.TextHeight(text, T.SizeBody, K.Weight.SemiBold, w - T.U(60f)), h = Mathf.Max(T.U(48f), th + T.U(18f)); // deux lignes si la place manque
-            var r = new Rect(area.center.x - w * 0.5f, T.Safe.yMax - T.U(48f) - h + (1f - a) * T.U(10f), w, h);
+            var r = new Rect(area.center.x - w * 0.5f, T.Safe.yMax - T.U(48f) - LoomaMoveControls.HintLift - h + (1f - a) * T.U(10f), w, h);
             var c = GUI.color; GUI.color = new Color(c.r, c.g, c.b, c.a * a);
             K.Panel(r, K.Surface.GlassLite, 24f, false);
             Icon ic = key == "hint_animal" ? Icon.Leaf : key == "hint_camera" || key == "hint_look" || key == "hint_walk" ? Icon.Compass : Icon.Drop;

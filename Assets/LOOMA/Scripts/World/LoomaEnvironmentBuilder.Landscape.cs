@@ -57,6 +57,19 @@ namespace Looma
             return list;
         }
 
+        readonly List<Vector4> _bigRocks = new List<Vector4>();
+
+        /// <summary>Déplacement libre : ce que l'on contourne (x, z, rayon, hauteur du sommet).</summary>
+        public List<Vector4> Solids()
+        {
+            var list = new List<Vector4>(_bigRocks);
+            foreach (var p in _res.TreeBases) list.Add(new Vector4(p.x, p.z, 0.3f, p.y + 4.5f));
+            foreach (var p in _lowCrowns) list.Add(new Vector4(p.x, p.z, p.y * 0.75f, LoomaTerrainShape.Height(p.x, p.z) + p.y * 3f));
+            foreach (var p in _townPlots) list.Add(new Vector4(p.x, p.y, p.z * 0.85f, LoomaTerrainShape.Height(p.x, p.y) + p.z * 1.9f));
+            if (_townLandmark) list.Add(new Vector4(_townCenter.x, _townCenter.y, 1.1f, LoomaTerrainShape.Height(_townCenter.x, _townCenter.y) + 5f));
+            return list;
+        }
+
         /// <summary>Le relief s'efface près de l'eau, du sentier, de la cascade et de la zone de jeu de la caméra.</summary>
         float LandFade(float x, float z)
         {

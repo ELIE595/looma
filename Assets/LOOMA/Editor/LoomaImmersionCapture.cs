@@ -15,11 +15,13 @@ namespace Looma.EditorTools
         /// <summary>
         /// Tous les niveaux en un seul lancement, sans mesure : <univers>_<nn>.png (portrait, vue d'ouverture) et <univers>_<nn>_large.png.
         /// -executeMethod Looma.EditorTools.LoomaImmersionCapture.BatchAll -loomaOutDir dossier [-loomaOnly "stony_01;coral_kingdom"]
+        /// Avec -loomaFree : à la place, le déplacement libre sous tous les angles (d'en haut, sous la surface, au fond, vers la surface).
         /// </summary>
         public static void BatchAll()
         {
             string[] args = System.Environment.GetCommandLineArgs();
             string dir = Path.GetFullPath("docs/captures/immersion/tous"), only = null;
+            bool free = System.Array.IndexOf(args, "-loomaFree") >= 0;
             for (int i = 0; i < args.Length - 1; i++)
             {
                 if (args[i] == "-loomaOutDir") dir = args[i + 1];
@@ -45,8 +47,12 @@ namespace Looma.EditorTools
                         var cam = Camera.main;
                         var rig = cam.GetComponent<LoomaCameraRig>();
                         float home = rig.yaw;
-                        Shot(cam, rig, Path.Combine(dir, id + ".png"), 540, 960, true, home);
-                        Shot(cam, rig, Path.Combine(dir, id + "_large.png"), 960, 540, true, home + 50f);
+                        if (free) FreeShots(cam, rig, dir, id);
+                        else
+                        {
+                            Shot(cam, rig, Path.Combine(dir, id + ".png"), 540, 960, true, home);
+                            Shot(cam, rig, Path.Combine(dir, id + "_large.png"), 960, 540, true, home + 50f);
+                        }
                         rig.RestoreShadows();
                         Debug.Log($"[LOOMA] Vue immersive {id} : {LoomaImmersiveStyle.Current.moment}, {LoomaImmersiveStyle.Current.relief}, {ms} ms.");
                         done++;
@@ -146,6 +152,36 @@ namespace Looma.EditorTools
             }
         }
 
+        /// <summary>Tous les angles du déplacement libre, au-dessus et au-dessous de l'eau.</summary>
+        static void FreeShots(Camera cam, LoomaCameraRig rig, string dir, string id)
+        {
+            Vector2 c = LoomaTerrainShape.PoolCenter, r = LoomaTerrainShape.PoolRadii;
+            float yaw = rig.HomeYaw, a = yaw * Mathf.Deg2Rad;
+            Vector3 fwd = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)), side = new Vector3(fwd.z, 0f, -fwd.x);
+            Vector3 mid = new Vector3(c.x, 0f, c.y);
+            float bed = LoomaTerrainShape.Height(c.x, c.y);
+            // à cette distance du centre, on voit le grand élément du fond en entier
+            Vector3 near = mid - new Vector3(fwd.x * r.x, 0f, fwd.z * r.y) * 0.42f;
+            float nearBed = LoomaTerrainShape.Height(near.x, near.z);
+            Free("_haut", mid - fwd * 9f + Vector3.up * 17f, yaw, 58f);
+            Free("_plongee", new Vector3(near.x, -0.45f, near.z), yaw, 28f);
+            Free("_fond", new Vector3(near.x, Mathf.Lerp(nearBed, 0f, 0.4f), near.z) + side * 0.3f, yaw - 6f, 6f);
+            Free("_surface", new Vector3(c.x, bed + 0.7f, c.y) - fwd * 0.5f, yaw + 140f, -58f);
+            Free("_sortie", mid - fwd * 9f + Vector3.up * 2.5f, yaw, 6f); // remet l'ambiance de l'air libre
+            Debug.Log($"[LOOMA] {id} : fond à {bed:F1} m, bassin {r.x:F1} x {r.y:F1} m.");
+
+            void Free(string name, Vector3 p, float y, float pitch)
+            {
+                cam.aspect = 540f / 960f;
+                rig.SnapFree(p, y, pitch);
+                LoomaDive.Instance.EditorFrame();
+                LoomaImmersion.Instance.EditorFrame(cam, 12f, true);
+                rig.SnapPose();
+                if (LoomaAmbientFauna.Instance != null) LoomaAmbientFauna.Instance.EditorFrame(cam, 1f / 30f);
+                Render(cam, Path.Combine(dir, id + name + ".png"), 540, 960);
+            }
+        }
+
         static void Prepare(Camera cam, LoomaCameraRig rig, bool immersive)
         {
             if (immersive) LoomaImmersion.Instance.EditorFrame(cam, 12f);
@@ -161,6 +197,16 @@ namespace Looma.EditorTools
             cam.aspect = w / (float)h;
             if (immersive) rig.yaw = yaw;
             Prepare(cam, rig, immersive);
+            cam.targetTexture = null;
+            Object.DestroyImmediate(rt);
+            Render(cam, path, w, h);
+        }
+
+        static void Render(Camera cam, string path, int w, int h)
+        {
+            var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            cam.targetTexture = rt;
+            cam.aspect = w / (float)h;
             cam.Render();
             RenderTexture.active = rt;
             var tex = new Texture2D(w, h, TextureFormat.RGB24, false);

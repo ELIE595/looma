@@ -102,6 +102,22 @@ Shader "LOOMA/Water"
                 float3 n = normalize(normalize(i.normalWS) + float3(g.x, 0.0, g.y) * _DetailStrength);
 
                 float3 V = normalize(_WorldSpaceCameraPos - p);
+
+                if (V.y < 0.0)
+                {
+                    // Vue d'en dessous : au-dessus de la tête, une fenêtre claire où entre le ciel ; plus loin, la surface
+                    // devient un miroir qui renvoie la couleur de l'eau (réflexion totale). Les rides font danser le bord.
+                    half2 slope = n.xz - normalize(i.normalWS).xz * 0.5;
+                    half upward = saturate(-V.y + (slope.x + slope.y) * 0.55);
+                    half window = smoothstep(0.56, 0.76, upward);
+                    Light Lu = GetMainLight();
+                    half sun = pow(saturate(dot(normalize(-V + float3(slope.x, 0.0, slope.y) * 0.5), normalize(float3(Lu.direction.x * 0.6, Lu.direction.y + 0.25, Lu.direction.z * 0.6)))), 48.0);
+                    half web = saturate(1.0 - abs(sin(q.x * 1.6 + g.y * 0.9) + sin(q.y * 1.5 + g.x * 0.9)) * 1.5);
+                    half3 inner = lerp(_DeepColor.rgb, _ShallowColor.rgb, 0.45) * (0.72 + web * web * 0.5);
+                    half3 outer = lerp(_ShallowColor.rgb, _SkyColor.rgb, 0.7) * (0.95 + web * 0.12) + Lu.color * sun * 0.6;
+                    half3 colU = MixFog(min(lerp(inner, outer, window), half3(1.0, 1.0, 1.0)), i.fogFactor);
+                    return half4(colU, lerp(0.93, 0.66, window));
+                }
                 if (dot(n, V) < 0.0) n = -n;
 
                 half depth01 = i.color.r;

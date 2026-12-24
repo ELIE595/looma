@@ -129,6 +129,13 @@ namespace Looma
             return Mathf.Sqrt(px * px + pz * pz);
         }
 
+        /// <summary>
+        /// Fosse au milieu du bassin (24/12/2026) : le fond descend bien plus bas pour que l'on puisse plonger en profondeur.
+        /// Elle ne commence qu'à l'intérieur du bassin : rives, plages et eau peu profonde gardent leur forme. Bornée par la largeur
+        /// du bassin, pour que ses pentes restent celles d'un lac.
+        /// </summary>
+        public static float PitDepth => Mathf.Min(2.7f, Mathf.Min(PoolRadii.x, PoolRadii.y) * 0.62f);
+
         /// <summary>Hauteur du sol (lit de la rivière compris) en un point.</summary>
         public static float Height(float x, float z)
         {
@@ -162,6 +169,7 @@ namespace Looma
             if (poolMask > 0f)
             {
                 float poolBed = -L.poolDepth * (1f - 0.55f * pd * pd) + bedNoise;
+                if (pd < 0.8f) poolBed -= PitDepth * Mathf.SmoothStep(0f, 1f, (0.8f - pd) / 0.62f) * (0.8f + 0.4f * Fbm(x * 0.45f + 23f, z * 0.45f + 41f));
                 h = Mathf.Lerp(h, Mathf.Min(h, poolBed), poolMask);
             }
 

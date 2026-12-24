@@ -1,5 +1,24 @@
 # LOOMA — journal des changements visuels
 
+## v1.4.0 — 24/12/2026 — Aller partout, tout regarder, et des fonds de l'eau recréés (concept_review, à valider)
+
+Elie : « je veux aller où je veux, que les mouvements soient fluides en fonction des dispositions, avoir toutes les vues, voir du dessus,
+du dessous et au plus profond de l'eau car tu dois recréer le fond de l'eau et le diversifier, faire des rotations avec mes doigts ».
+- **Déplacement libre** en vue immersive : joystick en bas à gauche, monter et descendre à droite, pincer pour avancer, double-toucher pour
+  aller à un endroit. On suit le relief, on contourne arbres, maisons et rochers, on monte jusqu'à 26 m, on va jusque dans la vallée (60 m).
+- **Tous les angles** : un doigt tourne la vue à 360° et de la verticale vers le ciel à la verticale vers le sol, avec élan.
+- **L'eau sans coupure** : on y entre en marchant, en descendant ou avec « Plonger » ; on nage là où l'on regarde. La lumière baisse avec la
+  profondeur. Vue d'en dessous, la surface a une fenêtre claire où entre le ciel (`LoomaWater.shader`).
+- **Bassins plus profonds** : une fosse de 1,5 à 2,7 m s'ajoute au milieu ; rives et eau peu profonde inchangées.
+- **Un fond par univers** : Stony, arche et rochers moussus, troncs ; Dimerss, torii et lanternes engloutis, pétales ; Wild Jungle, tête de
+  pierre et racines géantes ; Coral Kingdom, jardins de corail, aussi dans le lagon ; Frozen Highlands, cristaux de glace ; Mangrove World,
+  racines et bancs d'huîtres ; Amberfen, souches noires, ambre et feuilles d'or ; Moonlit Lake, barque et plantes lumineuses ; Deep Blue,
+  épave, cheminées et varech ; Forgotten Waters, portique, colonnes et glyphes ; Skyfall Springs, arches, cristaux et sources à bulles.
+- La vue de jeu (d'en haut) garde ses commandes. Seule différence : le centre des bassins y paraît plus profond.
+- **Fichiers :** `Camera/LoomaFreeMove.cs`, `Camera/LoomaCameraRig.cs`, `UI/LoomaMoveControls.cs`, `UI/LoomaCameraControls.cs`,
+  `Input/LoomaGestures.cs`, `Underwater/LoomaDive.cs`, `Underwater/LoomaWaterBed.cs`, `Core/LoomaTerrainShape.cs`, `World/LoomaImmersion.cs`,
+  `Shaders/LoomaWater.shader`.
+
 ## v1.3.8 — 24/12/2026 — Paysages et vue immersive sur la page principale (concept_review, à valider)
 
 Elie : « les maisons, les montagnes, l'immersion, je voulais que ça commence à partir du premier niveau… republie ça ».

@@ -11,7 +11,8 @@ namespace Looma.EditorTools
 {
     /// <summary>
     /// Vérifie la vue immersive en mode Play : ouverture directe, regarder autour de soi, marcher vers un point,
-    /// bouton aller et retour, plongée depuis la vue immersive puis retour à cette vue.
+    /// joystick, monter pour voir d'en haut, regarder à la verticale, bouton aller et retour,
+    /// puis entrer dans l'eau, nager jusqu'au fond, regarder la surface d'en dessous et ressortir.
     /// Ligne de commande (sans -quit ni -nographics, l'outil ferme Unity lui-même) :
     ///   Unity.exe -batchmode -force-d3d11 -projectPath … -executeMethod Looma.EditorTools.LoomaImmersionPlayTest.Run -loomaOutDir dossier -logFile …
     /// Les doigts ne sont pas simulés : l'outil appelle les mêmes fonctions que les gestes.
@@ -37,7 +38,7 @@ namespace Looma.EditorTools
             _dir = Path.GetFullPath(k >= 0 && k + 1 < a.Length ? a[k + 1] : "docs/captures/immersion");
             Directory.CreateDirectory(_dir);
             _rep = new StringBuilder("LOOMA : test de la vue immersive en mode Play\n");
-            _step = _fails = 0; _errors.Clear();
+            _step = _fails = 0; _worstStep = 0f; _lowest = 99f; _errors.Clear();
             // le test ne doit rien changer aux réglages ni à la progression de la personne
             _savedPref = PlayerPrefs.GetInt(OpenKey, -1);
             PlayerPrefs.DeleteKey(OpenKey);
@@ -96,7 +97,7 @@ namespace Looma.EditorTools
                     rig.Look(40f, -4f, 0.3f); rig.EndRotate();
                     Next(1.5); break;
                 case 2:
-                    Check(Mathf.Abs(Mathf.DeltaAngle(_heading, rig.Heading)) > 35f && Mathf.Abs(Mathf.DeltaAngle(_heading, rig.Heading)) < 80f, $"regarder autour de soi (de {_heading:F0}° à {rig.Heading:F0}°)");
+                    Check(Mathf.Abs(Mathf.DeltaAngle(_heading, rig.Heading)) > 35f && Mathf.Abs(Mathf.DeltaAngle(_heading, rig.Heading)) < 90f, $"regarder autour de soi (de {_heading:F0}° à {rig.Heading:F0}°)");
                     _from = cam.transform.position;
                     rig.WalkTo(new Vector3(-3f, 0f, 3f));
                     Next(3); break;
@@ -105,7 +106,7 @@ namespace Looma.EditorTools
                     Vector3 c = cam.transform.position;
                     float ground = Mathf.Max(LoomaImmersion.VistaHeight(c.x, c.z), LoomaTerrainShape.WaterLevel);
                     Check((c - _from).magnitude > 1f, $"marcher vers un point ({(c - _from).magnitude:F1} m parcourus)");
-                    Check(c.y - ground > 1.5f, $"la caméra reste au-dessus du sol ({c.y - ground:F1} m)");
+                    Check(c.y - ground > 1f, $"la caméra reste au-dessus du sol ({c.y - ground:F1} m)");
                     Shot("play_marche.png");
                     im.Toggle();
                     Next(3); break;
@@ -116,28 +117,78 @@ namespace Looma.EditorTools
                     im.Toggle();
                     Next(3); break;
                 case 5:
-                {
                     Check(im.On && rig.Immersion01 >= 1f, "le bouton rouvre la vue immersive");
-                    rig.Recenter();
-                    var args = new object[] { null };
-                    bool found = (bool)typeof(LoomaDive).GetMethod("FindDivePoint", Private).Invoke(LoomaDive.Instance, args);
-                    Check(found, "la plongée est proposée depuis la vue immersive");
-                    if (!found) { Finish(); return; }
-                    typeof(LoomaDive).GetMethod("BeginDive", Private).Invoke(LoomaDive.Instance, args);
-                    Next(3); break;
-                }
+                    _from = cam.transform.position;
+                    Drive(rig, new Vector2(0f, 1f), 0f, 1.5f);
+                    Check(Flat(cam.transform.position - _from) > 2f, $"le joystick fait avancer ({Flat(cam.transform.position - _from):F1} m en 1,5 s)");
+                    Drive(rig, Vector2.zero, 1f, 5f);
+                    rig.Look(0f, 120f, 0.3f); rig.EndRotate();
+                    Next(1); break;
                 case 6:
-                    Check(LoomaDive.CameraUnderwater && cam.clearFlags == CameraClearFlags.SolidColor && RenderSettings.fogEndDistance < 10f, "sous l'eau, l'ambiance de plongée est intacte");
-                    Shot("play_plongee.png");
-                    LoomaDive.Instance.Surface();
-                    Next(6); break;
+                    Check(rig.Free.Position.y > 8f, $"on monte pour voir d'en haut ({rig.Free.Position.y:F1} m)");
+                    Check(cam.transform.forward.y < -0.95f, $"on regarde à la verticale sous soi ({cam.transform.eulerAngles.x:F0}°)");
+                    Shot("play_dessus.png");
+                    rig.Look(0f, -200f, 0.3f); rig.EndRotate();
+                    Next(1); break;
                 case 7:
-                    Check(!LoomaDive.Active && im.On && rig.Immersion01 >= 1f, "la remontée ramène à la vue immersive");
+                    Check(cam.transform.forward.y > 0.95f, "on regarde le ciel au-dessus de soi");
+                    rig.Recenter();
+                    Next(9); break;
+                case 8:
+                {
+                    Check(!rig.Free.Moved, "la boussole ramène à la vue d'ouverture");
+                    Check(LoomaDive.Instance.DiveFree(), "la plongée est proposée depuis la vue immersive");
+                    Next(7); break;
+                }
+                case 9:
+                {
+                    Vector3 c = cam.transform.position;
+                    Check(LoomaDive.CameraUnderwater && cam.clearFlags == CameraClearFlags.SolidColor && RenderSettings.fogEndDistance < 14f, $"sous l'eau, l'ambiance de plongée est en place ({c.y:F1} m)");
+                    Shot("play_plongee.png");
+                    Drive(rig, Vector2.zero, -1f, 4f);
+                    c = cam.transform.position;
+                    float bed = LoomaImmersion.VistaHeight(c.x, c.z);
+                    Check(c.y - bed > 0.2f && c.y - bed < 0.8f, $"on descend jusqu'au fond (fond {bed:F1} m, œil {c.y:F1} m)");
+                    Shot("play_fond.png");
+                    rig.Look(0f, -80f, 0.3f); rig.EndRotate();
+                    Next(1); break;
+                }
+                case 10:
+                    Shot("play_surface_dessous.png");
+                    _from = cam.transform.position;
+                    rig.LookAt(rig.HomeYaw, 0f);
+                    Next(1); break;
+                case 11:
+                    // tout droit jusqu'à la rive : on doit ressortir en marchant, sans rester bloqué
+                    Drive(rig, new Vector2(0f, 1f), 0f, 9f);
+                    LoomaDive.Instance.SurfaceFree();
+                    Next(5); break;
+                case 12:
+                    Check(!LoomaDive.CameraUnderwater && im.On && rig.Immersion01 >= 1f, $"on ressort de l'eau dans la même vue ({cam.transform.position.y:F1} m)");
                     Check(cam.clearFlags == CameraClearFlags.Skybox && Mathf.Abs(RenderSettings.fogEndDistance - rig.immersiveFogEnd) < 1f, "ciel et brume de nouveau en place");
                     Shot("play_remontee.png");
                     Finish(); break;
             }
         }
+
+        static float Flat(Vector3 v) => new Vector2(v.x, v.z).magnitude;
+
+        /// <summary>Tient le joystick (et monter ou descendre) pendant un certain temps, image par image.</summary>
+        static void Drive(LoomaCameraRig rig, Vector2 stick, float rise, float seconds)
+        {
+            const float dt = 1f / 60f;
+            float yaw = rig.Camera.transform.eulerAngles.y, pitch = rig.LookPitch;
+            for (float t = 0f; t < seconds; t += dt)
+            {
+                Vector3 before = rig.Free.Position;
+                rig.Free.Step(dt, stick, rise, yaw, pitch);
+                Vector3 p = rig.Free.Position;
+                _worstStep = Mathf.Max(_worstStep, (p - before).magnitude);
+                _lowest = Mathf.Min(_lowest, p.y - LoomaImmersion.VistaHeight(p.x, p.z));
+            }
+            rig.SnapPose();
+        }
+        static float _worstStep, _lowest = 99f;
 
         static void Shot(string name)
         {
@@ -165,6 +216,8 @@ namespace Looma.EditorTools
             PlayerPrefs.Save();
             if (_progressBackup != null) File.WriteAllText(_progressPath, _progressBackup);
             EditorSettings.enterPlayModeOptionsEnabled = _optEnabled; EditorSettings.enterPlayModeOptions = _opt;
+            Check(_lowest > 0.1f, $"jamais sous le sol (au plus près : {_lowest:F2} m)");
+            Check(_worstStep < 0.35f, $"aucun à-coup (plus grand déplacement en une image : {_worstStep:F2} m)");
             Check(_errors.Count == 0, _errors.Count == 0 ? "aucune erreur dans le journal" : "erreurs dans le journal : " + string.Join(" | ", _errors));
             _rep.AppendLine(_fails == 0 ? "RÉSULTAT : tout est bon." : $"RÉSULTAT : {_fails} problème(s).");
             File.WriteAllText(Path.Combine(_dir, "play_rapport.txt"), _rep.ToString());

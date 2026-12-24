@@ -93,6 +93,16 @@ namespace Looma
         /// <summary>Pieds des arbres du niveau : la vue immersive s'avance pour ne pas avoir un feuillage dans l'objectif.</summary>
         public System.Collections.Generic.List<Vector3> Obstacles;
         float _immersiveDist = -1f;
+        /// <summary>Déplacement libre en vue immersive (joystick, boutons monter et descendre, pincer, double-toucher).</summary>
+        public readonly LoomaFreeMove Free = new LoomaFreeMove();
+        /// <summary>Vrai quand le joueur se déplace librement (vue immersive installée).</summary>
+        public bool FreeRoam => Immersed && _immersion > 0.6f && !Suspended;
+        const float BasePitch = 5f, MaxPitch = 86f;
+        float _pitchVel;
+        float? _pitchGoal;
+        /// <summary>Inclinaison du regard en vue immersive : positif vers le bas.</summary>
+        public float LookPitch => BasePitch + _lookPitch;
+        float LookYaw => yaw + FrameYaw();
 
         /// <summary>Maisons du village (pied en x et z, demi-largeur en y) : en portrait, la vue immersive s'ouvre un peu tournée pour ne pas en couper une.</summary>
         public System.Collections.Generic.List<Vector3> Frame;
@@ -157,25 +167,46 @@ namespace Looma
         }
 
 
-        /// <summary>Regarder autour de soi en vue immersive (glisser un doigt) : degrés horizontaux et verticaux.</summary>
+        /// <summary>Regarder autour de soi en vue immersive (glisser un doigt) : degrés horizontaux et verticaux, du ciel jusqu'à ses pieds.</summary>
         public void Look(float yawDeg, float pitchDeg, float dt)
         {
             RotateBy(yawDeg, dt);
-            _lookPitch = Mathf.Clamp(_lookPitch + pitchDeg, -14f, 24f);
+            _pitchGoal = null;
+            _lookPitch = ClampLook(_lookPitch + pitchDeg);
+            _pitchVel = Mathf.Lerp(_pitchVel, pitchDeg / Mathf.Max(dt, 1e-3f), 0.5f);
         }
 
-        /// <summary>Vue immersive : avance en douceur jusqu'au point touché (dans les limites du niveau).</summary>
+        static float ClampLook(float p) => Mathf.Clamp(p, -MaxPitch - BasePitch, MaxPitch - BasePitch);
+
+        /// <summary>Tourne doucement le regard vers une direction du monde (degrés) et une inclinaison.</summary>
+        public void LookAt(float worldYaw, float worldPitch)
+        {
+            _yawVel = _pitchVel = 0f;
+            _yawGoal = yaw + Mathf.DeltaAngle(LookYaw, worldYaw);
+            _pitchGoal = ClampLook(worldPitch - BasePitch);
+        }
+
+        /// <summary>Vue immersive : va tout seul jusqu'au point touché.</summary>
         public void WalkTo(Vector3 p)
         {
-            target = new Vector3(Mathf.Clamp(p.x, panMin.x, panMax.x), target.y, Mathf.Clamp(p.z, panMin.y, panMax.y));
-            _vel = Vector3.zero;
-            _recentering = true;
+            p.y = Mathf.Max(LoomaImmersion.VistaHeight(p.x, p.z), LoomaTerrainShape.WaterLevel) + 1.7f;
+            Free.Glide(p);
+        }
+
+        /// <summary>Captures : vue immersive depuis n'importe quel point et sous n'importe quel angle (orientation du monde).</summary>
+        public void SnapFree(Vector3 p, float worldYaw, float worldPitch)
+        {
+            SnapImmersion(true);
+            Free.Place(p, true);
+            yaw += Mathf.DeltaAngle(LookYaw, worldYaw); _lookPitch = ClampLook(worldPitch - BasePitch);
+            Apply(0f);
         }
 
         /// <summary>Change de vue sans transition (plongée, captures).</summary>
         public void SnapImmersion(bool on)
         {
-            Immersed = on; _immersion = on ? 1f : 0f; _lookPitch = 0f;
+            Immersed = on; _immersion = on ? 1f : 0f; _lookPitch = _pitchVel = 0f; _pitchGoal = null;
+            Free.Reset();
             Apply(0f);
         }
 
@@ -197,8 +228,9 @@ namespace Looma
 
         public void Zoom(float factor, bool immediate = false)
         {
-            if (!Immersed && factor < 1f && distance <= minDistance + 0.01f) ZoomPushedIn?.Invoke(1f - factor);
-            distance = Mathf.Clamp(distance * factor, minDistance, Immersed ? maxDistance : MaxZoomOut);
+            if (Immersed) { Free.Push(Quaternion.Euler(LookPitch, LookYaw, 0f) * Vector3.forward * (-Mathf.Log(Mathf.Max(factor, 0.01f)) * 26f)); return; } // pincer = avancer dans la direction du regard
+            if (factor < 1f && distance <= minDistance + 0.01f) ZoomPushedIn?.Invoke(1f - factor);
+            distance = Mathf.Clamp(distance * factor, minDistance, MaxZoomOut);
             if (immediate) _distSmooth = distance; // pincer : la vue suit les doigts sans retard
         }
 
@@ -272,6 +304,7 @@ namespace Looma
         {
             Rotating = false;
             _yawVel = Mathf.Clamp(_yawVel, -240f, 240f);
+            _pitchVel = Mathf.Clamp(_pitchVel, -160f, 160f);
             if (Mathf.Abs(_yawVel) < 8f) _yawVel = 0f;
         }
 
@@ -291,9 +324,10 @@ namespace Looma
 
         public void Recenter()
         {
-            _lookPitch = 0f;
+            _pitchVel = 0f; _pitchGoal = 0f;
             target = _home; distance = _homeDist; _vel = Vector3.zero; _recentering = true;
             _yawVel = 0f; _yawGoal = _homeYaw + Mathf.Round((yaw - _homeYaw) / 360f) * 360f; // retour à l'orientation de départ par le plus court chemin
+            if (Immersed && Free.Moved) { _immersiveDist = -1f; Free.Glide(OpeningPoint(_homeYaw, _homeDist), true); }
         }
 
         float Rubber(float from, float to, float min, float max)
@@ -353,7 +387,29 @@ namespace Looma
                 }
             }
             _immersion = Mathf.MoveTowards(_immersion, Immersed ? 1f : 0f, Mathf.Min(dt, 0.05f) / Mathf.Max(immersiveSeconds, 0.1f));
-            if (!Immersed && _immersion <= 0f) _lookPitch = 0f;
+            if (!Immersed && _immersion <= 0f) { _lookPitch = _pitchVel = 0f; _pitchGoal = null; Free.Reset(); }
+            if (_pitchGoal.HasValue)
+            {
+                _lookPitch = Mathf.Lerp(_lookPitch, _pitchGoal.Value, 1f - Mathf.Exp(-dt * 5f));
+                if (Mathf.Abs(_pitchGoal.Value - _lookPitch) < 0.05f) { _lookPitch = _pitchGoal.Value; _pitchGoal = null; }
+            }
+            else if (!Rotating && _pitchVel != 0f)
+            {
+                _lookPitch = ClampLook(_lookPitch + _pitchVel * dt);
+                _pitchVel *= Mathf.Exp(-yawDamping * dt);
+                if (Mathf.Abs(_pitchVel) < 2f) _pitchVel = 0f;
+            }
+            if (FreeRoam)
+            {
+                Free.Step(dt, LoomaGestures.FreeStick, LoomaGestures.FreeRise, LookYaw, LookPitch);
+                if (Free.Moved && !Free.GoingHome)
+                {
+                    // le reste du jeu (plongée, aides, retour en vue de jeu) suit l'endroit où l'on se trouve
+                    Vector3 f = Free.Position + Quaternion.Euler(0f, LookYaw, 0f) * Vector3.forward * 3f;
+                    target = _targetSmooth = new Vector3(Mathf.Clamp(f.x, panMin.x, panMax.x), target.y, Mathf.Clamp(f.z, panMin.y, panMax.y));
+                    _vel = Vector3.zero; _recentering = false;
+                }
+            }
             if (Mathf.Abs(yaw) > 3600f) { float w = Mathf.Repeat(yaw, 360f); if (_yawGoal.HasValue) _yawGoal += w - yaw; yaw = w; }
             Apply(dt);
         }
@@ -464,8 +520,11 @@ namespace Looma
         {
             float extra = Mathf.Max(0f, camDist - maxDistance * DistanceScale);
             float im = Immersion01;
-            RenderSettings.fogStartDistance = Mathf.Lerp(_fogStart + extra, immersiveFogStart, im);
-            RenderSettings.fogEndDistance = Mathf.Lerp(_fogEnd + extra * 1.3f, immersiveFogEnd, im);
+            if (!LoomaDive.CameraUnderwater) // sous l'eau, la brume appartient à la plongée
+            {
+                RenderSettings.fogStartDistance = Mathf.Lerp(_fogStart + extra, immersiveFogStart, im);
+                RenderSettings.fogEndDistance = Mathf.Lerp(_fogEnd + extra * 1.3f, immersiveFogEnd, im);
+            }
             if (_urp == null) return;
             float want = extra > 0.5f ? Mathf.Max(_shadowBase, camDist + 22f) : _shadowBase;
             if (Mathf.Abs(want - _shadowSet) > 0.5f) { _urp.shadowDistance = want; _shadowSet = want; }
@@ -516,23 +575,27 @@ namespace Looma
             if (im > 0f) ImmersivePose(im, y, t, ref pos, ref rot, ref fov);
         }
 
-        /// <summary>
-        /// Vue immersive : la caméra descend au ras des herbes et regarde l'horizon. Elle reste toujours au-dessus du sol et de l'eau.
-        /// Le zoom rapproche ou éloigne du point visé, comme en vue de jeu.
-        /// </summary>
-        void ImmersivePose(float im, float y, float t, ref Vector3 pos, ref Quaternion rot, ref float fov)
+        /// <summary>Point d'où s'ouvre la vue immersive : au ras des herbes, face au bassin et à l'horizon, à l'écart des arbres.</summary>
+        Vector3 OpeningPoint(float y, float dist, bool smooth = false)
         {
-            float d = ImmersiveDistance(_distSmooth);
-            float p = 5f + _lookPitch + Mathf.Sin(t * 0.23f) * 0.35f;
-            Vector3 aim = _targetSmooth; aim.y = LoomaTerrainShape.WaterLevel + 1.5f;
-            Quaternion r = Quaternion.Euler(p, y + FrameYaw(), 0f);
+            Vector3 aim = _targetSmooth;
+            if (!smooth) aim = target;
             // seul le recul horizontal compte : regarder en l'air ou en bas ne fait ni monter ni descendre la caméra
             Vector3 back = Quaternion.Euler(0f, y, 0f) * Vector3.back;
-            float clear = ClearDistance(aim, back, d);
-            _immersiveDist = _immersiveDist < 0f || !Application.isPlaying ? clear : Mathf.Lerp(_immersiveDist, clear, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 3f));
-            Vector3 q = aim + back * _immersiveDist;
+            float clear = ClearDistance(aim, back, ImmersiveDistance(dist));
+            if (smooth) clear = _immersiveDist = _immersiveDist < 0f || !Application.isPlaying ? clear : Mathf.Lerp(_immersiveDist, clear, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 3f));
+            Vector3 q = aim + back * clear;
             float ground = GroundHeight != null ? GroundHeight(q.x, q.z) : LoomaTerrainShape.Height(q.x, q.z);
-            q.y = Mathf.Max(ground, LoomaTerrainShape.WaterLevel) + 2.5f + Mathf.Sin(t * 0.6f) * 0.03f;
+            q.y = Mathf.Max(ground, LoomaTerrainShape.WaterLevel) + 2.5f;
+            return q;
+        }
+
+        /// <summary>Vue immersive : l'ouverture face à l'horizon, puis la position libre dès que le joueur a bougé.</summary>
+        void ImmersivePose(float im, float y, float t, ref Vector3 pos, ref Quaternion rot, ref float fov)
+        {
+            if (!Free.Moved) Free.Place(OpeningPoint(y, _distSmooth, true), false);
+            Vector3 q = Free.Position + Vector3.up * (Mathf.Sin(t * 0.6f) * 0.03f);
+            Quaternion r = Quaternion.Euler(LookPitch + Mathf.Sin(t * 0.23f) * 0.35f, LookYaw + (y - yaw) * 0.4f, 0f);
             pos = Vector3.Lerp(pos, q, im);
             rot = Quaternion.Slerp(rot, r, im);
             fov = Mathf.Lerp(fov, Portrait ? 64f : 46f, im);

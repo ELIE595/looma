@@ -77,6 +77,7 @@ namespace Looma
         float _applied = -1f;
         bool _resume; // la plongée est partie de la vue immersive : on y revient à la surface
         System.Random _rng;
+        List<Vector4> _solids; // ce que le joueur contourne : x, z, rayon, hauteur du sommet
 
         GameObject _miniatureRange;
         System.Func<float, float, float> _relief;
@@ -95,7 +96,7 @@ namespace Looma
         float R() => (float)_rng.NextDouble();
         float R(float a, float b) => a + (b - a) * R();
 
-        public void Init(Camera cam, LoomaCameraRig rig, LoomaMaterials mats, Shader particle, int seed, List<LoomaNatureAsset> nature, List<Vector3> obstacles, System.Func<float, float, float> relief, GameObject miniatureRange, List<Vector3> village)
+        public void Init(Camera cam, LoomaCameraRig rig, LoomaMaterials mats, Shader particle, int seed, List<LoomaNatureAsset> nature, List<Vector3> obstacles, List<Vector4> solids, System.Func<float, float, float> relief, GameObject miniatureRange, List<Vector3> village)
         {
             var skySh = Resources.Load<Shader>("Shaders/LoomaSky");
             var vistaSh = Resources.Load<Shader>("Shaders/LoomaVista");
@@ -145,6 +146,10 @@ namespace Looma
             _miniatureRange = miniatureRange;
             _relief = relief;
             rig.Obstacles = obstacles;
+            _solids = rig.Free.Solids;
+            _solids.Clear();
+            _solids.AddRange(solids);
+            _solids.AddRange(LoomaWaterBed.Solids);
             rig.Frame = village;
             _nature = Foliage(nature);
             var shafts = transform.parent != null ? transform.parent.Find("LightShafts") : null;
@@ -203,16 +208,21 @@ namespace Looma
             }
             if (t <= 0f) return;
             if (_around == null) PhotographSurroundings();
+            bool under = LoomaDive.CameraUnderwater; // ni brume ni pétales sous l'eau
+            if (_mistQuads.Length > 0 && _mistQuads[0].gameObject.activeSelf == under) foreach (var q in _mistQuads) q.gameObject.SetActive(!under);
+            if (under) return;
             MoveMist(Time.time);
             DrawPetals(null, Time.time);
         }
 
         /// <summary>Capture hors du mode Play : vue immersive complète, à un instant donné.</summary>
-        public void EditorFrame(Camera cam, float time)
+        public void EditorFrame(Camera cam, float time, bool keepPose = false)
         {
-            _rig.SnapImmersion(true);
+            if (!keepPose) _rig.SnapImmersion(true);
             ApplyLook(1f);
             if (_around == null) PhotographSurroundings();
+            foreach (var q in _mistQuads) q.gameObject.SetActive(!LoomaDive.CameraUnderwater);
+            if (LoomaDive.CameraUnderwater) return;
             MoveMist(time);
             DrawPetals(cam, time);
         }
@@ -292,12 +302,30 @@ namespace Looma
                 // plage qui descend dans l'eau, ou falaise au-dessus des nuages ; le rivage avance et recule
                 float shore = (LoomaTerrainShape.Fbm(x * 0.09f + 21f, z * 0.09f + 47f) - 0.5f) * 9f;
                 float width = st.around == LoomaSurround.Clouds ? 9f : 13f;
-                float floor = st.around == LoomaSurround.Clouds ? -16f : st.around == LoomaSurround.Sea ? -5f : -1.1f;
+                float floor = st.around == LoomaSurround.Clouds ? -16f : st.around == LoomaSurround.Sea ? -5f : st.woods == LoomaWoods.Mangrove ? -1.1f : -2.8f;
                 return Mathf.Lerp(edge, floor, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((d + Mathf.Min(shore, d)) / width)));
             }
             float roll = (LoomaTerrainShape.Fbm(x * 0.05f + 60f, z * 0.05f + 20f) - 0.42f) * 5f;
             float hills = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(38f, 115f, r)) * st.hills * (3f + 20f * Mathf.Pow(LoomaTerrainShape.Fbm(x * 0.021f + 5f, z * 0.021f + 31f), 1.6f));
             return Mathf.Lerp(edge, roll + hills, Mathf.SmoothStep(0f, 1f, d / 20f));
+        }
+
+        /// <summary>Profondeur de l'eau partout : bassin et ruisseau du niveau, puis la mer ou le lagon autour. Négative à sec.</summary>
+        public static float WaterDepthAt(float x, float z)
+        {
+            if (LoomaTerrainShape.InsideIsland(x, z, 0f)) return LoomaTerrainShape.WaterDepth(x, z);
+            var around = LoomaImmersiveStyle.Current.around;
+            return around == LoomaSurround.Sea || around == LoomaSurround.Lagoon ? LoomaTerrainShape.WaterLevel - VistaHeight(x, z) : -1f;
+        }
+
+        /// <summary>Jusqu'où l'on peut s'éloigner du centre du niveau (mètres).</summary>
+        public static float WalkRadius
+        {
+            get
+            {
+                var around = LoomaImmersiveStyle.Current.around;
+                return around == LoomaSurround.Valley ? 60f : around == LoomaSurround.Clouds ? 26f : 42f;
+            }
         }
 
         static Vector3 VistaNormal(float x, float z)
@@ -593,6 +621,7 @@ namespace Looma
                 {
                     float a = i < 6 ? view + R(-0.6f, 0.6f) : R() * Mathf.PI * 2f, r = R(24f, 75f), x = Mathf.Cos(a) * r, z = Mathf.Sin(a) * r, g = VistaHeight(x, z);
                     float h = R(3f, 11f) * (0.7f + r / 90f), w = h * R(0.09f, 0.13f);
+                    _solids.Add(new Vector4(x, z, w * 1.6f, g + h));
                     Vector3 p = new Vector3(x, g - 0.4f, z), lean = new Vector3(R(-0.12f, 0.12f), 1f, R(-0.12f, 0.12f)).normalized;
                     mb.AddTube(p, p + Vector3.up * (0.4f + w * 0.8f), w * 1.7f, w * 1.6f, 8, worn, stone, true);
                     mb.AddTube(p, p + lean * h, w, w * 0.86f, 10, worn, stone, true);
@@ -757,6 +786,7 @@ namespace Looma
                 var p = new Vector3(x, LoomaTerrainShape.Height(x, z) - 0.1f, z);
                 lib.Place(tree, p, Quaternion.Euler(0f, R(0f, 360f), 0f), new Vector3(k * 1.1f, k, k * 1.1f), false, true);
                 near.Add(p);
+                _solids.Add(new Vector4(x, z, 0.35f, p.y + 4f));
                 n++;
             }
             _rig.Obstacles = near;
@@ -770,6 +800,7 @@ namespace Looma
                 var tree = lib.Pick(roles[_rng.Next(roles.Count)], _rng);
                 float k = R(5f, 8.5f) / Mathf.Max(0.1f, LoomaNatureLibrary.Size(tree).y);
                 lib.Place(tree, new Vector3(x, VistaHeight(x, z) - 0.1f, z), Quaternion.Euler(0f, R(0f, 360f), 0f), new Vector3(k * 1.15f, k, k * 1.15f), false, true);
+                _solids.Add(new Vector4(x, z, 0.4f, VistaHeight(x, z) + 5f));
                 placed++;
             }
             Debug.Log($"[LOOMA] Vue immersive : {placed} arbres dans la vallée, {lib.Triangles} triangles.");
@@ -792,6 +823,7 @@ namespace Looma
                 float h = R(3.2f, 5.5f);
                 LoomaLandscapeKit.Spruce(wood, leaves, p, h, h * 0.28f, snowy, _rng);
                 near.Add(new Vector3(x, h * 0.28f, z)); n++;
+                _solids.Add(new Vector4(x, z, h * 0.2f, p.y + h));
             }
             _rig.Obstacles = near;
             int wanted = Mathf.RoundToInt((LoomaWebProfile.Light ? 45 : 90) * _st.trees), placed = 0;
@@ -806,6 +838,7 @@ namespace Looma
                 if (_st.woods == LoomaWoods.Spruce) LoomaLandscapeKit.Spruce(wood, leaves, p, h, h * R(0.22f, 0.28f), snowy, _rng);
                 else if (_st.woods == LoomaWoods.Palm) LoomaLandscapeKit.Palm(wood, leaves, p, R(4.2f, 6.8f), new Vector3(x, 0f, z).normalized * R(0.5f, 2.2f) + new Vector3(R(-0.6f, 0.6f), 0f, R(-0.6f, 0.6f)), _rng); // penchés vers la mer
                 else Mangrove(wood, leaves, new Vector3(x, LoomaTerrainShape.WaterLevel, z), R(2.6f, 4.6f));
+                _solids.Add(new Vector4(x, z, _st.woods == LoomaWoods.Spruce ? h * 0.18f : _st.woods == LoomaWoods.Palm ? 0.25f : 0.9f, y + (_st.woods == LoomaWoods.Mangrove ? 4f : h)));
                 placed++;
             }
             if (placed == 0) return;

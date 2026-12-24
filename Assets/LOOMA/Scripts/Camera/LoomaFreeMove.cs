@@ -1,0 +1,151 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Looma
+{
+    /// <summary>
+    /// Déplacement libre de la vue immersive (demande d'Elie, 24/12/2026 : « aller où je veux », comme dans GTA).
+    /// On marche en suivant le relief, on contourne arbres et maisons, on monte pour voir d'en haut,
+    /// on entre dans l'eau et on nage jusqu'au fond, sans changement de mode ni coupure.
+    /// Ici, seulement la position ; l'orientation reste au <see cref="LoomaCameraRig"/>.
+    /// </summary>
+    public class LoomaFreeMove
+    {
+        const float EyeLand = 1.15f, EyeBed = 0.38f; // hauteur minimale de l'œil au-dessus du sol, au-dessus du fond
+        const float WadeDepth = 0.9f;                // à partir de cette profondeur, on peut être sous l'eau
+        const float Ceiling = 26f;
+
+        /// <summary>Position de l'œil.</summary>
+        public Vector3 Position;
+        /// <summary>Faux tant que la vue d'ouverture du niveau n'a pas été quittée.</summary>
+        public bool Moved { get; private set; }
+        public Vector3 Velocity => _vel;
+        public bool Gliding => _glide;
+        /// <summary>Obstacles à contourner : x, z, rayon, hauteur du sommet.</summary>
+        public readonly List<Vector4> Solids = new List<Vector4>();
+
+        Vector3 _vel, _goal;
+        float _y;            // hauteur voulue, que l'œil rejoint en douceur
+        bool _glide, _glideEnds;
+        float _glideTime;
+        /// <summary>Vrai pendant le retour automatique à la vue d'ouverture.</summary>
+        public bool GoingHome => _glide && _glideEnds;
+
+        public void Reset() { Moved = false; _glide = false; _vel = Vector3.zero; }
+
+        /// <summary>Se placer sans transition (ouverture, captures).</summary>
+        public void Place(Vector3 p, bool moved)
+        {
+            Position = p; _y = p.y; _vel = Vector3.zero; _glide = false; Moved = moved;
+        }
+
+        /// <summary>Élan vers l'avant ou l'arrière (pincer, molette).</summary>
+        public void Push(Vector3 velocity)
+        {
+            Moved = true; _glide = false;
+            _vel = Vector3.ClampMagnitude(_vel + velocity, 14f);
+        }
+
+        /// <summary>Aller tout seul jusqu'à un point. endsHome : à l'arrivée, la vue d'ouverture est rétablie.</summary>
+        public void Glide(Vector3 goal, bool endsHome = false)
+        {
+            Moved = true; _glide = true; _glideEnds = endsHome; _goal = goal; _glideTime = 0f;
+        }
+
+        /// <summary>Hauteur minimale de l'œil : au-dessus du sol, et de moins en moins haut à mesure que l'eau devient profonde.</summary>
+        static float Floor(float x, float z)
+        {
+            float depth = LoomaImmersion.WaterDepthAt(x, z);
+            return LoomaImmersion.VistaHeight(x, z) + Mathf.Lerp(EyeLand, EyeBed, Mathf.Clamp01(depth / WadeDepth));
+        }
+
+        /// <summary>Ce qui porte le marcheur : le sol, ou la surface de l'eau.</summary>
+        static float Support(float x, float z)
+            => LoomaImmersion.WaterDepthAt(x, z) > 0f ? LoomaTerrainShape.WaterLevel : Mathf.Max(LoomaImmersion.VistaHeight(x, z), -2f);
+
+        public void Step(float dt, Vector2 stick, float rise, float yaw, float pitch)
+        {
+            if (stick.sqrMagnitude > 0.0004f || Mathf.Abs(rise) > 0.01f) { Moved = true; _glide = false; }
+            if (!Moved || dt <= 0f) return;
+
+            Vector3 p = Position;
+            float surf = LoomaTerrainShape.WaterLevel, depth = LoomaImmersion.WaterDepthAt(p.x, p.z);
+            bool water = depth > WadeDepth * 0.6f, under = water && p.y < surf;
+            float support = Support(p.x, p.z), alt = _y - support;
+
+            Vector3 want;
+            if (_glide)
+            {
+                Vector3 to = _goal - p;
+                float flat = new Vector2(to.x, to.z).magnitude;
+                // on passe d'abord au-dessus des berges, puis on descend ; et on remonte avant de sortir de l'eau
+                if (_goal.y < surf && !under && flat > 1.2f) to.y = Mathf.Max(surf + 1.1f, Floor(p.x, p.z)) - p.y;
+                want = Vector3.ClampMagnitude(to * 1.7f, under ? 2.6f : Mathf.Lerp(5f, 11f, Mathf.InverseLerp(8f, 30f, to.magnitude)));
+                _glideTime += dt;
+                if ((flat < 0.03f && Mathf.Abs(to.y) < 0.03f) || _glideTime > 14f)
+                {
+                    _glide = false;
+                    if (_glideEnds) { Reset(); return; }
+                }
+            }
+            else
+            {
+                float push = Mathf.Min(1f, stick.magnitude);
+                Vector2 s = stick.sqrMagnitude > 1f ? stick.normalized : stick;
+                Quaternion heading = Quaternion.Euler(0f, yaw, 0f);
+                Vector3 ahead = heading * Vector3.forward;
+                // sous l'eau on nage où l'on regarde ; au-dessus, regarder l'eau et avancer fait plonger
+                bool dive = water && !under && alt < 3.5f && pitch > 15f && s.y > 0.1f;
+                if (under || dive) ahead = Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward;
+                float speed = under ? 2.2f : Mathf.Lerp(3.8f, 12f, Mathf.InverseLerp(3f, 20f, alt));
+                want = (ahead * s.y + heading * Vector3.right * s.x) * (speed * Mathf.Lerp(0.6f, 1f, push));
+                want.y += rise * (under ? 1.6f : Mathf.Lerp(2.4f, 8f, Mathf.InverseLerp(2f, 20f, alt)));
+            }
+            _vel = Vector3.Lerp(_vel, want, 1f - Mathf.Exp(-dt * (want.sqrMagnitude > _vel.sqrMagnitude ? 6f : 4.5f)));
+            if (_vel.sqrMagnitude < 1e-5f) _vel = Vector3.zero;
+
+            Vector3 q = p + new Vector3(_vel.x, 0f, _vel.z) * dt;
+            q = SlideAround(q, under);
+            _y += _vel.y * dt;
+            // la marche suit le relief ; de haut, on survole sans être secoué par les bosses
+            if (!under && !_glide) _y += (Support(q.x, q.z) - support) * (1f - Mathf.InverseLerp(4f, 12f, alt));
+
+            float floor = Floor(q.x, q.z);
+            if (LoomaImmersion.WaterDepthAt(q.x, q.z) > WadeDepth * 0.6f && _y > surf - 0.24f && _y < surf + 0.32f && !_glide)
+            {
+                // l'œil ne reste pas coupé en deux par la surface : il finit de plonger ou de sortir
+                float dir = floor > surf - 0.24f ? 1f : Mathf.Abs(_vel.y) > 0.05f ? Mathf.Sign(_vel.y) : _y > surf ? 1f : -1f;
+                _y += dir * 0.9f * dt;
+            }
+            if (_y < floor) { _y = floor; if (_vel.y < 0f) _vel.y = 0f; }
+            if (_y > Ceiling) { _y = Ceiling; if (_vel.y > 0f) _vel.y = 0f; }
+            q.y = Mathf.Max(Mathf.Lerp(p.y, _y, 1f - Mathf.Exp(-dt * 9f)), floor - 0.25f);
+            Position = q;
+        }
+
+        Vector3 SlideAround(Vector3 q, bool under)
+        {
+            foreach (var s in Solids)
+            {
+                if (q.y > s.w) continue;
+                float dx = q.x - s.x, dz = q.z - s.y, r = s.z + (under ? 0.3f : 0.4f), d2 = dx * dx + dz * dz;
+                if (d2 >= r * r) continue;
+                float d = Mathf.Sqrt(d2);
+                Vector3 n = d > 1e-3f ? new Vector3(dx / d, 0f, dz / d) : Vector3.back;
+                // on ressort en douceur plutôt que d'un coup (départ déjà dans un feuillage)
+                q += n * Mathf.Min(r - d, 0.12f);
+                float into = Vector3.Dot(_vel, n);
+                if (into < 0f) _vel -= n * into;
+            }
+            float bound = LoomaImmersion.WalkRadius, far = Mathf.Sqrt(q.x * q.x + q.z * q.z);
+            if (far > bound)
+            {
+                Vector3 n = new Vector3(q.x / far, 0f, q.z / far);
+                q.x = n.x * bound; q.z = n.z * bound;
+                float outward = Vector3.Dot(_vel, n);
+                if (outward > 0f) _vel -= n * outward;
+            }
+            return q;
+        }
+    }
+}

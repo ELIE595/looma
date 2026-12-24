@@ -127,7 +127,7 @@ namespace Looma
         {
             _runners.RemoveAll(r => r == null);
             if (_rig == null || !_follow) return;
-            if (_rig.Held || LoomaDive.Active) { _follow = false; return; } // le joueur reprend la main
+            if (_rig.Held || LoomaDive.Active || (_rig.Immersed && _rig.Free.Moved)) { _follow = false; return; } // le joueur reprend la main
             LoomaHelperRunner lead = null;
             foreach (var r in _runners) if (r.Showing && (lead == null || r.StartedAt > lead.StartedAt)) lead = r;
             if (lead == null) { _follow = false; return; }
@@ -157,7 +157,7 @@ namespace Looma
             if (LoomaSplash.Active || LoomaHud.ModalOpen || LoomaHud.Paused) { _open = false; return; }
             GUI.depth = 6;
             foreach (var r in _runners) if (r != null) r.DrawBubble();
-            if (_team.Count == 0 || LoomaDive.Active || Missing().Count == 0) { _open = false; return; }
+            if (_team.Count == 0 || LoomaDive.Active || LoomaDive.CameraUnderwater || Missing().Count == 0) { _open = false; return; }
             T.UpdateScale();
             var safe = T.Safe;
             var e = Event.current;

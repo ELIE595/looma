@@ -647,6 +647,7 @@ namespace Looma
 
         void AddRock(Vector3 p, float size, float flatten, int seed)
         {
+            if (size > 0.45f) _bigRocks.Add(new Vector4(p.x, p.z, size * 0.9f, p.y + size * flatten + 0.35f));
             var real = _nat.Pick(LoomaNatureRole.Rock, _rng);
             if (real != null)
             {

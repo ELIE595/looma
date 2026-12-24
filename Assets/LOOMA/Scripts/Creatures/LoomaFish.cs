@@ -231,6 +231,8 @@ namespace Looma
 
             // profondeur de nage
             float bed = LoomaTerrainShape.Height(next.x, next.z);
+            // au-dessus de la fosse, la plupart restent visibles depuis la rive ; quelques-uns descendent, pour ceux qui plongent
+            if (_depthBias > 0.3f) bed = Mathf.Max(bed, -1.4f);
             float targetY = Mathf.Lerp(bed + 0.12f, -0.16f, 0.35f + 0.4f * _depthBias);
             if (canRise) UpdateRise(dt, ref targetY, next);
             targetY = Mathf.Clamp(targetY, bed + 0.08f, -0.05f);

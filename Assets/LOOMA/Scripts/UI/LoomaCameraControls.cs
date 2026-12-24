@@ -92,12 +92,14 @@ namespace Looma
             float d = T.U(46f), gap = T.U(8f);
             float x = safe.xMax - m - d + T.U(3f);
 
+            // déplacement libre : le doigt tourne déjà la vue dans tous les sens, les flèches seraient en trop
+            bool free = _rig.FreeRoam;
             var left = new Rect(x, y, d, d);
-            var comp = new Rect(x, y + d + gap, d, d);
+            var comp = new Rect(x, free ? y : y + d + gap, d, d);
             var right = new Rect(x, y + 2f * (d + gap), d, d);
-            foreach (var r in new[] { left, comp, right }) UiRects.Add(K.Grow(r, T.U(4f)));
+            foreach (var r in free ? new[] { comp } : new[] { left, comp, right }) UiRects.Add(K.Grow(r, T.U(4f)));
 
-            if (K.IconButton(left, Icon.Back, "cam_rot_l", false, K.Surface.GlassLite)) Turn(-Step);
+            if (!free && K.IconButton(left, Icon.Back, "cam_rot_l", false, K.Surface.GlassLite)) Turn(-Step);
 
             // boussole : l'aiguille garde le nord du niveau ; anneau doré quand la vue est tournée
             bool turned = Turned;
@@ -110,13 +112,13 @@ namespace Looma
             K.IconAt(K.Inset(cr, 9f), Icon.Compass, turned ? T.Accent : T.Text);
             GUI.matrix = mat;
 
-            if (K.IconButton(right, Icon.Next, "cam_rot_r", false, K.Surface.GlassLite)) Turn(Step);
+            if (!free && K.IconButton(right, Icon.Next, "cam_rot_r", false, K.Surface.GlassLite)) Turn(Step);
 
             // vue immersive (niveaux où elle existe) : bascule entre la vue de jeu et l'horizon
             var im = LoomaImmersion.Instance;
-            if (im != null && !LoomaDive.Active)
+            if (im != null && !LoomaDive.Active && !LoomaDive.CameraUnderwater)
             {
-                var hz = new Rect(x, y + 3f * (d + gap), d, d);
+                var hz = new Rect(x, y + (free ? 1f : 3f) * (d + gap), d, d);
                 UiRects.Add(K.Grow(hz, T.U(4f)));
                 if (im.On) K.Tex(K.Grow(hz, T.U(2f)), LoomaUITextures.Ring(1f, 128, 0.05f), T.A(T.Accent, 0.85f));
                 if (K.IconButton(hz, Icon.Horizon, "cam_horizon", false, K.Surface.GlassLite)) { im.Toggle(); PlayerPrefs.SetInt(HorizonKey, 1); }
@@ -134,7 +136,7 @@ namespace Looma
             _hintAlpha = Mathf.MoveTowards(_hintAlpha, !HintDone && Time.timeSinceLevelLoad > 2.5f && Time.timeSinceLevelLoad < 14f ? 1f : 0f, Time.unscaledDeltaTime * 3f);
             if (_hintAlpha > 0.01f)
             {
-                string msg = Txt(Immersive ? "hint_look" : TouchDevice ? "hint" : "hint_pc");
+                string msg = Txt(Immersive ? TouchDevice ? "hint_look" : "hint_look_pc" : TouchDevice ? "hint" : "hint_pc");
                 float w = Mathf.Min(T.U(230f), x - safe.x - T.U(20f));
                 float h = K.TextHeight(msg, T.SizeCaption + 1f, K.Weight.SemiBold, w - T.U(20f)) + T.U(16f);
                 var hr = new Rect(x - w - T.U(10f), comp.center.y - h * 0.5f, w, h);
@@ -163,9 +165,13 @@ namespace Looma
             { "horizon", new[] { "Vue immersive", "Immersive view", "Vista inmersiva" } },
             { "above", new[] { "Vue d'en haut", "View from above", "Vista desde arriba" } },
             { "hint_look", new[] {
-                "Glisse un doigt pour regarder autour de toi. Touche deux fois un endroit pour t'y rendre.",
-                "Slide one finger to look around. Double-tap a spot to go there.",
-                "Desliza un dedo para mirar a tu alrededor. Toca dos veces un lugar para ir allí." } },
+                "Le rond à gauche te fait avancer. Glisse un doigt ailleurs pour regarder partout. Les flèches font monter et descendre.",
+                "The circle on the left moves you. Slide a finger anywhere else to look around. The arrows take you up and down.",
+                "El círculo de la izquierda te mueve. Desliza un dedo en otro lugar para mirar. Las flechas suben y bajan." } },
+            { "hint_look_pc", new[] {
+                "ZQSD ou le rond à gauche pour avancer, souris pour regarder, Espace et F pour monter et descendre.",
+                "WASD or the circle on the left to move, mouse to look, Space and F to go up and down.",
+                "WASD o el círculo de la izquierda para moverte, ratón para mirar, Espacio y F para subir y bajar." } },
             { "hint", new[] {
                 "Tourne deux doigts pour faire pivoter le monde à 360°.",
                 "Twist two fingers to spin the world 360°.",
