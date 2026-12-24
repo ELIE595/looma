@@ -1,5 +1,10 @@
 # LOOMA — journal des changements visuels
 
+## v1.4.1 — 25/12/2026 — Sens du regard
+
+- Elie : « quand je glisse vers le bas il va au-dessus ». Glisser vers le haut fait maintenant regarder en haut, vers le bas en bas (un ou deux doigts,
+  souris, sur terre et sous l'eau). Le sens gauche et droite ne change pas.
+
 ## v1.4.0 — 24/12/2026 — Aller partout, tout regarder, et des fonds de l'eau recréés (concept_review, à valider)
 
 Elie : « je veux aller où je veux, que les mouvements soient fluides en fonction des dispositions, avoir toutes les vues, voir du dessus,

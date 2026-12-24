@@ -369,10 +369,10 @@ namespace Looma
             if (_rig == null) return;
             if (_rig.Immersed)
             {
-                // vue immersive : le doigt tourne la tête (le paysage suit le doigt), à la même vitesse sur tous les écrans
+                // vue immersive : le doigt tourne la tête ; vers le haut on regarde en haut, vers le bas en bas (demande d'Elie, 25/12/2026), à la même vitesse sur tous les écrans
                 float perPixel = 165f / Mathf.Max(Screen.height, 1);
                 Vector2 dp = p - _last;
-                _rig.Look(-dp.x * perPixel, dp.y * perPixel, Mathf.Max(Time.unscaledDeltaTime, 1e-3f));
+                _rig.Look(-dp.x * perPixel, -dp.y * perPixel, Mathf.Max(Time.unscaledDeltaTime, 1e-3f));
                 return;
             }
             if (!_grabValid) return;
@@ -544,7 +544,7 @@ namespace Looma
                 {
                     // les deux doigts qui glissent ensemble tournent aussi la tête
                     Vector2 dm = mid - _pinchMid; float per = 120f / Mathf.Max(Screen.height, 1);
-                    _rig.Look(-dm.x * per, dm.y * per, dtm);
+                    _rig.Look(-dm.x * per, -dm.y * per, dtm);
                 }
                 else if (_grabValid && _rig.GroundPoint(mid, _grab.y, out Vector3 under)) _rig.GrabMove(_grab - under, Mathf.Max(Time.unscaledDeltaTime, 1e-3f));
             }
