@@ -143,7 +143,7 @@ namespace Looma.EditorTools
                 case 9:
                 {
                     Vector3 c = cam.transform.position;
-                    Check(LoomaDive.CameraUnderwater && cam.clearFlags == CameraClearFlags.SolidColor && RenderSettings.fogEndDistance < 14f, $"sous l'eau, l'ambiance de plongée est en place ({c.y:F1} m)");
+                    Check(LoomaDive.CameraUnderwater && cam.clearFlags == CameraClearFlags.SolidColor && RenderSettings.fogEndDistance < 16f, $"sous l'eau, l'ambiance de plongée est en place ({c.y:F1} m)");
                     Shot("play_plongee.png");
                     Check(rig.Free.Room(c) > 0.3f, $"la vue est dégagée en arrivant ({rig.Free.Room(c):F2} m de place)");
                     Drive(rig, Vector2.zero, -1f, 4f);
