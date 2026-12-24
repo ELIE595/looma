@@ -1272,7 +1272,16 @@ namespace Looma
                 }
             }
             if (s <= 0.02f) return;
-            float zoom = Mathf.Lerp(1f, 1f / Mathf.Max(1f, g.vis * 0.62f), Closeness);
+            float zoom = 1f;
+            if (Closeness > 0f && _cam != null)
+            {
+                float real = g.size / g.vis; // les tout petits (papillons, grenouilles) restent un peu agrandis, les grands non
+                zoom = 1f / Mathf.Max(1f, g.vis * Mathf.Lerp(0.5f, 0.9f, Mathf.InverseLerp(0.08f, 0.35f, real)));
+                // un animal au premier plan ne prend jamais plus d'une petite part de l'écran
+                float dist = Vector3.Distance(ag.pos, _cam.transform.position);
+                zoom *= Mathf.Clamp(0.08f * dist / Mathf.Max(0.01f, g.size * zoom), 0.45f, 1f);
+                zoom = Mathf.Lerp(1f, zoom, Closeness);
+            }
             s *= g.vis * zoom;
             g.mBody[g.nBody++] = Matrix4x4.TRS(pos, rot, Vector3.one * s);
             if (g.wing == null) return;

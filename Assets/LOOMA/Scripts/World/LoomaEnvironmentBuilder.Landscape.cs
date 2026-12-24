@@ -12,9 +12,6 @@ namespace Looma
     /// </summary>
     public partial class LoomaEnvironmentBuilder
     {
-        /// <summary>Niveaux sans paysage extérieur : grottes et grands fonds (on ne voit pas le ciel).</summary>
-        static readonly HashSet<string> NoLandscape = new HashSet<string> { "stony_06", "forgotten_waters_05", "deep_blue_04", "deep_blue_05" };
-
         /// <summary>Désactive le paysage (comparaisons avant / après, mesures de performance).</summary>
         public static bool LandscapeDisabled;
 
@@ -77,7 +74,7 @@ namespace Looma
         {
             var lay = LoomaLayout.Current;
             LoomaCameraRig.DioramaTop = LoomaCameraRig.DefaultDioramaTop;
-            if (LandscapeDisabled || NoLandscape.Contains(lay.id ?? "") || lay.crystals > 0) return;
+            if (LandscapeDisabled) return; // 24/12 (Elie : « dans tous les niveaux ») : les niveaux à cristaux aussi ont montagnes et village
 
             int seed = 17;
             foreach (char ch in lay.id ?? "level") seed = seed * 31 + ch;
@@ -130,6 +127,7 @@ namespace Looma
             // (v7 trop serré : 16 maisons au lieu de 49 sur 9 scènes ; v8 prend une limite intermédiaire).
             float limit = wide ? (side > 0f ? (loose ? 3.4f + depth * 0.24f : 3.0f + depth * 0.21f) : 3.5f + depth * 0.25f)
                                : (side > 0f ? 2.0f + depth * 0.16f : 2.4f + depth * 0.2f);
+            if (_townDeep && !loose) limit = side > 0f ? 2.2f + depth * 0.16f : 3.0f + depth * 0.20f; // plus loin de la rive, il finissait coupé à droite
             return wide ? depth > 0.6f && depth < (_townDeep ? 12.5f : 9f) && lateral < limit && !InFrontView(x, z)
                         : depth > 1.2f && depth < 8.5f && lateral < limit && !InFrontView(x, z);
         }
@@ -164,7 +162,7 @@ namespace Looma
                 _townDeep = tryNear && tries >= 680;
                 float x = tryNear ? Rn(ct.x - 6f, ct.x + 6f) : _townSide * (half - Rn(1.6f, 2.6f));
                 float z = tryNear ? Rn(ct.z, ct.z + (_townDeep ? 12f : 9f)) : Rn(-6f, 2f);
-                if (tryNear && (!InGameView(x, z, wideZone, _townDeep) || (!_townDeep && !NearWater(x, z, 3.5f)))) continue;
+                if (tryNear && (!InGameView(x, z, wideZone, tries >= 2200) || (!_townDeep && !NearWater(x, z, 3.5f)))) continue;
                 if (!TownSpotOk(x, z, tries >= 1700 && tryNear ? 1.6f : 2.4f, tries >= 1700 && tryNear ? 0.9f : 1.1f)) continue;
                 _townNear = tryNear; _townCenter = new Vector2(x, z); _townLandmark = true;
                 // place réservée : le repère et un petit cercle autour (les arbres du niveau poussent plus loin)

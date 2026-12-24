@@ -16,6 +16,7 @@ Elie : « ce que je t'ai demandé d'ajouter comme montagnes et les autres, ça d
   - Formes refaites, aussi en vue de jeu : sapins aux branches retombantes, cocotiers à vraies palmes, bambous à feuilles fines (au lieu de
     boules à facettes), îles flottantes à roche ravinée.
   - Village cherché plus loin dans le champ de la caméra quand la rive n'a pas de place (il finissait hors de l'écran).
+  - Montagnes et village aussi dans les 11 niveaux à cristaux, grottes et grands fonds qui n'en avaient pas (Stony 06, Deep Blue 04 et 05…).
 - **Pourquoi :** les niveaux autres que Dimerss 01 n'avaient que les montagnes miniatures du diorama.
 - **Cohérence :** couleurs et reliefs repris de `LoomaLandscapeKit` (montagnes et villages validés le 24/12) et des palettes de niveau. La vue de jeu ne change que pour les arbres, bambous et villages cités ci-dessus.
 - **Statut :** à valider par Elie.
