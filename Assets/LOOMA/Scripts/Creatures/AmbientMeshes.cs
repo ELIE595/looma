@@ -15,6 +15,19 @@ namespace Looma
             return mb.ToMesh("AMB_Dot");
         }
 
+        /// <summary>Moucheron : thorax, abdomen, tête et deux ailes pâles, une centaine de triangles.</summary>
+        public static Mesh Gnat(float size)
+        {
+            var mb = new MeshBuilder();
+            void Part(Vector3 p, Vector3 r, Vector3 turn, Color c) => mb.AddBlob(Matrix4x4.TRS(p * size, Quaternion.Euler(turn), r * size), 0, 0f, 1f, 1, false, (d, n) => A0(c));
+            Color dark = new Color(0.20f, 0.17f, 0.14f), pale = new Color(0.72f, 0.74f, 0.74f);
+            Part(Vector3.zero, new Vector3(0.26f, 0.28f, 0.34f), Vector3.zero, dark);
+            Part(new Vector3(0f, -0.08f, -0.55f), new Vector3(0.15f, 0.15f, 0.50f), new Vector3(-12f, 0f, 0f), new Color(0.34f, 0.28f, 0.20f));
+            Part(new Vector3(0f, -0.04f, 0.38f), new Vector3(0.17f, 0.17f, 0.15f), Vector3.zero, dark);
+            for (int s = -1; s <= 1; s += 2) Part(new Vector3(s * 0.45f, 0.26f, -0.25f), new Vector3(0.50f, 0.02f, 0.20f), new Vector3(0f, s * 35f, s * 18f), pale);
+            return mb.ToMesh("AMB_Gnat");
+        }
+
         public static Mesh LeafPile(float size)
         {
             var mb = new MeshBuilder();

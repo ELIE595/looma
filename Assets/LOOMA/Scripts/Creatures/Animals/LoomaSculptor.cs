@@ -74,6 +74,9 @@ namespace Looma
 
         void Tri(int a, int b, int c) { _t.Add(a); _t.Add(b); _t.Add(c); }
 
+        /// <summary>Version allégée, pour un animal qui n'occupe que quelques dizaines de points à l'écran.</summary>
+        public static bool Coarse;
+
         // ------------------------------------------------------------------ Volumes fondus
 
         /// <summary>Volume allongé de a vers b (rayons ra, rb). k = douceur du raccord, flat = largeur relative (x).</summary>
@@ -158,6 +161,7 @@ namespace Looma
         /// <summary>Transforme les volumes en peau lisse et vide l'atelier. cell = finesse (unités de l'animal).</summary>
         public void Flesh(float cell)
         {
+            if (Coarse) cell *= 1.75f;
             Vector3 lo = Vector3.one * 99f, hi = Vector3.one * -99f;
             foreach (var q in _prims)
             {
@@ -267,6 +271,17 @@ namespace Looma
         /// <summary>Gaine lissée le long d'une ligne de points (patte, cou, queue, corne, corps de poisson). side = axe de la largeur rx.</summary>
         public void Loft(IList<Knot> knots, int segs, int sub, Vector3? side = null, float power = 1f)
         {
+            if (Coarse)
+            {
+                segs = Mathf.Max(4, segs * 3 / 5); sub = (sub + 1) / 2;
+                if (knots.Count > 20)
+                {
+                    var few = new List<Knot>();
+                    for (int i = 0; i < knots.Count - 1; i += 2) few.Add(knots[i]);
+                    few.Add(knots[knots.Count - 1]);
+                    knots = few;
+                }
+            }
             Vector3 hint = side ?? Vector3.right;
             int n = (knots.Count - 1) * sub + 1, start = _v.Count;
             var ring = new Knot[n];
@@ -331,7 +346,7 @@ namespace Looma
         /// <summary>Petite boule déformée (nez, coussinet, doigt). subdiv 1 suffit de loin comme de près.</summary>
         public void Blob(Vector3 o, Vector3 r, Color c, Quaternion? rot = null, int subdiv = 1)
         {
-            var (iv, it) = MeshBuilder.GetIco(subdiv);
+            var (iv, it) = MeshBuilder.GetIco(Coarse ? 0 : subdiv);
             Quaternion q = rot ?? Quaternion.identity;
             int start = _v.Count;
             foreach (var d in iv)
@@ -354,7 +369,7 @@ namespace Looma
         public void Eye(Vector3 o, float r, Vector3 gaze, Color iris, float slit = 0f)
         {
             float bend = neck != null ? Mathf.Clamp01(neck(o)) : 0f;
-            var (iv, it) = MeshBuilder.GetIco(1);
+            var (iv, it) = MeshBuilder.GetIco(Coarse ? 0 : 1);
             gaze = gaze.normalized;
             int start = _v.Count;
             foreach (var d in iv)
@@ -381,6 +396,13 @@ namespace Looma
         /// </summary>
         public void Sheet(IList<Vector3> root, IList<Vector3> edge, Color cRoot, Color cEdge, float rays = 0f, int rows = 2, float bulge = 0f, Func<float, float, Color> tint = null)
         {
+            if (Coarse && root.Count > 8)
+            {
+                var r = new List<Vector3>(); var e = new List<Vector3>();
+                for (int i = 0; i < root.Count - 1; i += 2) { r.Add(root[i]); e.Add(edge[i]); }
+                r.Add(root[root.Count - 1]); e.Add(edge[root.Count - 1]);
+                root = r; edge = e; rows = 1;
+            }
             int n = root.Count;
             var pos = new Vector3[n * (rows + 1)]; var nor = new Vector3[pos.Length];
             var tris = new List<int>();
@@ -421,6 +443,17 @@ namespace Looma
         /// <summary>Peau tendue sur une grille de points (raie, ombrelle, coquille), une seule face : flip la retourne.</summary>
         public void Grid(IList<Vector3[]> rows, Color c, bool flip)
         {
+            if (Coarse && rows.Count > 5 && rows.Count % 2 == 1 && rows[0].Length > 8 && rows[0].Length % 2 == 1)
+            {
+                var few = new List<Vector3[]>();
+                for (int j = 0; j < rows.Count; j += 2)
+                {
+                    var r = new Vector3[rows[j].Length / 2 + 1];
+                    for (int i = 0; i < r.Length; i++) r[i] = rows[j][i * 2];
+                    few.Add(r);
+                }
+                rows = few;
+            }
             int m = rows.Count, n = rows[0].Length, start = _v.Count;
             var pos = new Vector3[m * n]; var nor = new Vector3[m * n]; var tris = new List<int>();
             for (int j = 0; j < m; j++) for (int i = 0; i < n; i++) pos[j * n + i] = rows[j][i];

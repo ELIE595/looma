@@ -348,7 +348,7 @@ namespace Looma
             const int n = 56; var k = new LoomaSculptor.Knot[n]; s.skin = Skin.Horn;
             for (int i = 0; i < n; i++)
             {
-                float u = i / (n - 1f), an = -0.4f - u * Mathf.PI * 2f * 2.6f, r = 0.155f * Mathf.Pow(1f - u, 0.85f) + 0.004f, t = 0.108f * Mathf.Pow(1f - u, 0.72f) + 0.012f;
+                float u = i / (n - 1f), an = -0.4f - u * Mathf.PI * 2f * 2.6f, r = 0.155f * Mathf.Pow(1f - u, 0.85f) + 0.004f, t = (0.108f * Mathf.Pow(1f - u, 0.72f) + 0.012f) * Mathf.Lerp(0.55f, 1f, Mathf.Sqrt(Mathf.Clamp01(u * 11f))); // ouverture arrondie
                 k[i] = new LoomaSculptor.Knot(V(0.09f * u, -Mathf.Sin(an) * r * 0.95f, Mathf.Cos(an) * r), t * 1.05f, t, i % 4 == 0 ? Color.Lerp(a, b, 0.75f) : a);
             }
             s.paint = (p, nn, c) => Mix(c, b, Step(0.035f, 0.020f, Mathf.Abs(Mathf.Abs(p.x) - 0.045f)) * 0.7f);

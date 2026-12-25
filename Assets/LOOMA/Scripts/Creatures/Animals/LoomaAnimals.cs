@@ -45,14 +45,17 @@ namespace Looma
 
         static readonly Dictionary<string, LoomaAnimal> Cache = new Dictionary<string, LoomaAnimal>();
 
-        /// <summary>L'animal demandé à la taille voulue, ou null si le catalogue ne le connaît pas.</summary>
-        public static LoomaAnimal Get(string look, float size)
+        /// <summary>L'animal demandé à la taille voulue, ou null si le catalogue ne le connaît pas. far = version légère, vue de loin.</summary>
+        public static LoomaAnimal Get(string look, float size, bool far = false)
         {
-            string key = look + "@" + size.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture);
+            string key = look + (far ? "@far" : "@") + size.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture);
             if (Cache.TryGetValue(key, out var hit) && hit.body != null) return hit;
-            var a = Create(look, size);
+            LoomaAnimal a;
+            LoomaSculptor.Coarse = far;
+            try { a = Create(look, size); }
+            finally { LoomaSculptor.Coarse = false; }
             if (a == null) return null;
-            if (Cache.Count > 48) Cache.Clear(); // on ne garde que les derniers niveaux visités
+            if (Cache.Count > 96) Cache.Clear(); // on ne garde que les derniers niveaux visités
             Cache[key] = a;
             return a;
         }

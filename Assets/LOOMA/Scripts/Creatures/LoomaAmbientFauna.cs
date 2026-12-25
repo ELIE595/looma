@@ -32,6 +32,27 @@ namespace Looma
             public float phase, timer, yaw, hide; // hide : 0 visible → 1 caché
             public float stride, amount, swim, bend; // mouvement : phase et ampleur de la foulée, nage, cou penché
             public int state, group;
+            public bool near; // assez grand à l'écran pour la version détaillée
+        }
+
+        /// <summary>Un niveau de détail : ses formes et les animaux du groupe à dessiner avec.</summary>
+        class Lod
+        {
+            public Mesh body, wing, wingL;
+            public Matrix4x4[] mBody, mWingL, mWingR;
+            public Vector4[] aBody, aWing;
+            public MaterialPropertyBlock pBody, pWing;
+            public int nBody, nWing;
+
+            public Lod(Mesh dot, int count) { body = dot; mBody = new Matrix4x4[count]; }
+
+            public Lod(LoomaAnimal a, bool wings, int count) : this(a.body, count)
+            {
+                aBody = new Vector4[count]; pBody = new MaterialPropertyBlock();
+                if (!wings) return;
+                wing = a.wing; wingL = a.wingL;
+                mWingL = new Matrix4x4[count]; mWingR = new Matrix4x4[count]; aWing = new Vector4[count]; pWing = new MaterialPropertyBlock();
+            }
         }
 
         class Group
@@ -39,11 +60,11 @@ namespace Looma
             public LoomaAmbientEntry entry;
             public Kind kind;
             public LoomaAnimal animal; // null : simple point lumineux (lucioles, pollen…)
-            public Mesh body, wing, wingL, extra;
+            public Mesh body, extra;
+            public Lod far, near;      // near : version détaillée, sculptée seulement quand un animal s'approche
             public Material bodyMat, wingMat;
-            public float hip;
-            public Vector4[] aBody, aWing;
-            public MaterialPropertyBlock pBody, pWing;
+            public float hip, form;    // form : taille de sculpture, avant agrandissement
+            public bool wings;
             public float size, speed, wingFlapHz, wingAmp;
             public float vis = 1f; // agrandissement pour la lisibilité sur téléphone (vue de loin)
             public bool shadows, discoverable;
@@ -52,8 +73,8 @@ namespace Looma
             public SpeciesId species;
             public Agent[] a;
             public Vector3[] centers, centerVel, waypoints;
-            public Matrix4x4[] mBody, mWingL, mWingR, mExtra;
-            public int nBody, nWing, nExtra;
+            public Matrix4x4[] mExtra;
+            public int nExtra;
             public float calm; // temps depuis la dernière perturbation proche
         }
 
@@ -505,7 +526,7 @@ namespace Looma
                 case "wall_lizard": g.kind = Kind.Walker; g.size = 0.14f; g.shadows = true; g.speed = 0.7f; break;
                 case "swift": g.kind = Kind.Bird; g.size = 0.17f; g.shadows = true; BirdWings(g); break;
                 case "crag_martin": g.kind = Kind.Bird; g.size = 0.15f; g.shadows = true; BirdWings(g); break;
-                case "midges": g.kind = Kind.Cloud; g.size = 0.01f; g.body = AmbientMeshes.Dot(0.008f, new Color(0.12f, 0.12f, 0.1f)); break;
+                case "midges": g.kind = Kind.Cloud; g.size = 0.01f; g.body = AmbientMeshes.Gnat(0.010f); break;
                 // --- sol
                 case "mouse": g.kind = Kind.Walker; g.size = 0.09f; g.shadows = true; g.speed = 0.9f; break;
                 case "woodlouse": g.kind = Kind.Walker; g.size = 0.02f; g.speed = 0.06f; break;
@@ -528,14 +549,14 @@ namespace Looma
             }
             if (g.body == null)
             {
-                g.animal = LoomaAnimals.Get(e.look, g.size);
+                g.animal = LoomaAnimals.Get(e.look, g.size, true);
+                g.form = g.size;
                 if (g.animal == null) { Debug.LogWarning("[LOOMA] Faune d'ambiance : forme manquante « " + e.look + " » (ignorée)."); return null; }
-                g.body = g.animal.body;
                 g.bodyMat = LoomaAnimalSkin.Body(g.animal);
                 g.wingMat = LoomaAnimalSkin.Wing(g.animal);
                 g.hip = g.animal.hip * g.size;
                 // les oiseaux qui ne volent jamais ici gardent leurs ailes repliées, déjà sculptées sur le corps
-                if (g.animal.wing != null && (!g.animal.foldedInBody || g.kind == Kind.Bird || g.kind == Kind.Flutter || g.kind == Kind.Hover)) { g.wing = g.animal.wing; g.wingL = g.animal.wingL; }
+                if (g.animal.wing != null && (!g.animal.foldedInBody || g.kind == Kind.Bird || g.kind == Kind.Flutter || g.kind == Kind.Hover)) g.wings = true;
                 if (g.kind == Kind.Bird) g.wingFlapHz = LoomaAnimalMotion.BeatRate(g.size);
             }
             else g.bodyMat = _mat;
@@ -557,9 +578,7 @@ namespace Looma
             g.size *= g.vis;
             g.a = new Agent[count];
             g.centers = new Vector3[groups]; g.centerVel = new Vector3[groups]; g.waypoints = new Vector3[groups];
-            g.mBody = new Matrix4x4[count];
-            if (g.animal != null) { g.aBody = new Vector4[count]; g.pBody = new MaterialPropertyBlock(); }
-            if (g.wing != null) { g.mWingL = new Matrix4x4[count]; g.mWingR = new Matrix4x4[count]; g.aWing = new Vector4[count]; g.pWing = new MaterialPropertyBlock(); }
+            g.far = g.animal != null ? new Lod(g.animal, g.wings, count) : new Lod(g.body, count);
             if (g.extra != null) g.mExtra = new Matrix4x4[count];
             for (int k = 0; k < groups; k++)
             {
@@ -952,7 +971,8 @@ namespace Looma
                         g.centers[k] = Vector3.Lerp(g.centers[k], g.waypoints[k], dt * 0.15f);
                     }
                 }
-                g.nBody = g.nWing = g.nExtra = 0;
+                g.far.nBody = g.far.nWing = g.nExtra = 0;
+                if (g.near != null) g.near.nBody = g.near.nWing = 0;
                 for (int i = 0; i < g.a.Length; i++)
                 {
                     ref Agent ag = ref g.a[i];
@@ -1303,9 +1323,10 @@ namespace Looma
                 zoom = Mathf.Lerp(1f, zoom, Closeness);
             }
             s *= g.vis * zoom;
-            if (g.aBody != null) g.aBody[g.nBody] = Move(g, ref ag, airborne, g.hip * s, g.size * zoom, dt);
-            g.mBody[g.nBody++] = Matrix4x4.TRS(pos, rot, Vector3.one * s);
-            if (g.wing == null) return;
+            var lod = Detail(g, ref ag, g.size * zoom);
+            if (lod.aBody != null) lod.aBody[lod.nBody] = Move(g, ref ag, airborne, g.hip * s, g.size * zoom, dt);
+            lod.mBody[lod.nBody++] = Matrix4x4.TRS(pos, rot, Vector3.one * s);
+            if (lod.wing == null) return;
             // ailes : battement en vol ; au repos, déjà repliées sur le corps ou rabattues en arrière
             bool open = airborne || g.kind == Kind.Hover || g.kind == Kind.Flutter;
             if (!open && g.animal.foldedInBody) return;
@@ -1315,18 +1336,35 @@ namespace Looma
                 float beat = ag.phase * g.wingFlapHz * Mathf.PI * 2f, flap = Mathf.Sin(beat) * g.wingAmp;
                 bool glide = g.kind == Kind.Bird && (ag.vel.y < -0.2f || (g.size > 0.6f && Mathf.Sin(ag.phase * 0.9f + ag.group) > 0.3f));
                 if (glide) flap = 9f; // plané à la descente, et de temps en temps chez les grands oiseaux
-                g.aWing[g.nWing] = new Vector4(0f, 0f, 0f, glide ? 0.3f : LoomaAnimalMotion.WingLag(beat));
-                g.mWingR[g.nWing] = Matrix4x4.TRS(wpos, rot * Quaternion.Euler(0f, 0f, flap), Vector3.one * s);
-                g.mWingL[g.nWing] = Matrix4x4.TRS(wpos, rot * Quaternion.Euler(0f, 0f, -flap), Vector3.one * s);
+                lod.aWing[lod.nWing] = new Vector4(0f, 0f, 0f, glide ? 0.3f : LoomaAnimalMotion.WingLag(beat));
+                lod.mWingR[lod.nWing] = Matrix4x4.TRS(wpos, rot * Quaternion.Euler(0f, 0f, flap), Vector3.one * s);
+                lod.mWingL[lod.nWing] = Matrix4x4.TRS(wpos, rot * Quaternion.Euler(0f, 0f, -flap), Vector3.one * s);
             }
             else
             {
-                g.aWing[g.nWing] = Vector4.zero;
-                g.mWingR[g.nWing] = Matrix4x4.TRS(wpos, rot * Quaternion.Euler(-8f, 100f, -12f), Vector3.one * s * 0.8f);
-                g.mWingL[g.nWing] = Matrix4x4.TRS(wpos, rot * Quaternion.Euler(-8f, -100f, 12f), Vector3.one * s * 0.8f);
+                lod.aWing[lod.nWing] = Vector4.zero;
+                lod.mWingR[lod.nWing] = Matrix4x4.TRS(wpos, rot * Quaternion.Euler(-8f, 100f, -12f), Vector3.one * s * 0.8f);
+                lod.mWingL[lod.nWing] = Matrix4x4.TRS(wpos, rot * Quaternion.Euler(-8f, -100f, 12f), Vector3.one * s * 0.8f);
             }
-            g.nWing++;
+            lod.nWing++;
         }
+
+        /// <summary>Version légère de loin, détaillée quand l'animal dépasse environ un douzième de la hauteur de l'écran.</summary>
+        Lod Detail(Group g, ref Agent ag, float size)
+        {
+            if (g.animal == null || _cam == null) return g.far;
+            float seen = size / Mathf.Max(0.01f, Vector3.Distance(ag.pos, _cam.transform.position)) / Mathf.Tan(_cam.fieldOfView * Mathf.Deg2Rad * 0.5f) * 0.5f;
+            ag.near = seen > (ag.near ? 0.07f : 0.085f);
+            if (!ag.near) return g.far;
+            // une seule sculpture détaillée par image, pour ne pas bloquer le jeu (les captures n'attendent pas)
+            if (g.near == null && (Application.isBatchMode || Time.frameCount != _sculpted))
+            {
+                _sculpted = Time.frameCount;
+                g.near = new Lod(LoomaAnimals.Get(g.entry.look, g.form), g.wings, g.a.Length);
+            }
+            return g.near ?? g.far;
+        }
+        int _sculpted;
 
         /// <summary>Mouvement du corps pour le shader : foulée, ondulation, pattes en vol, cou qui se penche.</summary>
         static Vector4 Move(Group g, ref Agent ag, bool airborne, float hip, float size, float dt)
@@ -1352,16 +1390,21 @@ namespace Looma
             foreach (var g in _groups)
             {
                 if (g.Hidden) continue;
-                if (g.pBody != null) g.pBody.SetVectorArray(LoomaAnimalSkin.Anim, g.aBody);
-                Render(cam, g, g.bodyMat, g.pBody, g.body, g.mBody, g.nBody);
-                if (g.wing != null)
-                {
-                    g.pWing.SetVectorArray(LoomaAnimalSkin.Anim, g.aWing);
-                    Render(cam, g, g.wingMat, g.pWing, g.wing, g.mWingR, g.nWing);
-                    Render(cam, g, g.wingMat, g.pWing, g.wingL, g.mWingL, g.nWing);
-                }
+                Draw(cam, g, g.far);
+                if (g.near != null) Draw(cam, g, g.near);
                 if (g.extra != null) Render(cam, g, _mat, null, g.extra, g.mExtra, g.nExtra);
             }
+        }
+
+        void Draw(Camera cam, Group g, Lod l)
+        {
+            if (l.nBody == 0) return;
+            if (l.pBody != null) l.pBody.SetVectorArray(LoomaAnimalSkin.Anim, l.aBody);
+            Render(cam, g, g.bodyMat, l.pBody, l.body, l.mBody, l.nBody);
+            if (l.wing == null || l.nWing == 0) return;
+            l.pWing.SetVectorArray(LoomaAnimalSkin.Anim, l.aWing);
+            Render(cam, g, g.wingMat, l.pWing, l.wing, l.mWingR, l.nWing);
+            Render(cam, g, g.wingMat, l.pWing, l.wingL, l.mWingL, l.nWing);
         }
 
         void Render(Camera cam, Group g, Material mat, MaterialPropertyBlock props, Mesh mesh, Matrix4x4[] m, int n)
@@ -1383,13 +1426,14 @@ namespace Looma
                 long t = 0;
                 foreach (var g in _groups)
                 {
-                    t += (long)g.nBody * (g.body.triangles.Length / 3);
-                    if (g.wing != null) t += 2L * g.nWing * (g.wing.triangles.Length / 3);
+                    t += Count(g.far) + Count(g.near);
                     if (g.extra != null) t += (long)g.nExtra * (g.extra.triangles.Length / 3);
                 }
                 return (int)t;
             }
         }
+
+        static long Count(Lod l) => l == null ? 0 : (long)l.nBody * (l.body.triangles.Length / 3) + (l.wing != null ? 2L * l.nWing * (l.wing.triangles.Length / 3) : 0);
     }
 
     static class VecExt
