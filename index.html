@@ -135,13 +135,13 @@
     } catch (e) { return false; }
   }
   var config = {
-    dataUrl: "Build/ccab71dd355d7fb00a17dc5c9ebb841b.data",
+    dataUrl: "Build/78e3c0f802c81073ec4da592f920dd2e.data",
     frameworkUrl: "Build/0afbf347decf4a55c1b8181545b7ff55.framework.js",
-    codeUrl: "Build/14f93ec28b9a361d114be0de2a6a00d1.wasm",
+    codeUrl: "Build/a3737c552cc6ea19a26a0dde6d21f657.wasm",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "Stony AI",
     productName: "LOOMA",
-    productVersion: "1.4.1",
+    productVersion: "1.4.2",
     matchWebGLToCanvasSize: true,
     devicePixelRatio: Math.min(window.devicePixelRatio || 1, tries > 2 ? 1 : 1.5), // texte net ; la 3D est rendue à 70 % (profil navigateur)
     showBanner: function (msg, type) { if (type === "error") showError(msg); }
@@ -151,7 +151,7 @@
   canvas.addEventListener("webglcontextlost", function () { showError("Le téléphone a coupé l'affichage 3D (mémoire insuffisante)."); });
   var script = document.createElement("script");
   script.onerror = function () { showError("Le jeu n'a pas pu être téléchargé. Vérifie ta connexion."); };
-  script.src = "Build/1c9e9cd1478272efa8ec25faf6a755cd.loader.js";
+  script.src = "Build/ff9e87dac2b0002073ffa885f2bccfda.loader.js";
   script.onload = function () {
     createUnityInstance(canvas, config, function (p) {
       document.getElementById("fill").style.width = (100 * p) + "%";
