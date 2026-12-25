@@ -20,7 +20,8 @@ namespace Looma
     {
         struct Prim
         {
-            public Vector3 a, ab, r; public float inv, ra, rb, k, fx; public Quaternion rot; public Color c; public bool ball, cut;
+            public Vector3 a, ab, r; public float inv, ra, rb, k, fx; public Quaternion rot; public Color c; public Vector3 m0, m1, m2, inR; // rotation dépliée et inverses des rayons
+            public bool ball, cut;
         }
 
         struct Vert { public Vector3 p, n; public Color c; public Vector4 u0, u1; }
@@ -89,45 +90,66 @@ namespace Looma
         /// <summary>Ellipsoïde (rayons r), penché de pitch degrés (positif = nez vers le bas), roulé de roll degrés.</summary>
         public void Ball(Vector3 o, Vector3 r, float k, Color c, float pitch = 0f, float roll = 0f, bool cut = false)
         {
-            _prims.Add(new Prim { a = o, r = r, k = k, c = c, ball = true, cut = cut, rot = Quaternion.Inverse(Quaternion.Euler(pitch, 0f, roll)) });
+            var rot = Quaternion.Inverse(Quaternion.Euler(pitch, 0f, roll));
+            Vector3 cx = rot * Vector3.right, cy = rot * Vector3.up, cz = rot * Vector3.forward;
+            _prims.Add(new Prim
+            {
+                a = o, r = r, k = k, c = c, ball = true, cut = cut, rot = rot, ra = Mathf.Min(r.x, Mathf.Min(r.y, r.z)), inR = new Vector3(1f / r.x, 1f / r.y, 1f / r.z),
+                m0 = new Vector3(cx.x, cy.x, cz.x), m1 = new Vector3(cx.y, cy.y, cz.y), m2 = new Vector3(cx.z, cy.z, cz.z),
+            });
         }
 
         /// <summary>Creux (bouche, orbite).</summary>
         public void Carve(Vector3 o, Vector3 r, float k, Color c) => Ball(o, r, k, c, 0f, 0f, true);
 
+        // Appelée des centaines de milliers de fois par niveau : tableau lu sur place, calculs dépliés.
+        Prim[] _hot = new Prim[32];
+        int _hotCount = -1;
+
+        void Heat()
+        {
+            if (_hot.Length < _prims.Count) _hot = new Prim[_prims.Count * 2];
+            _prims.CopyTo(_hot);
+            _hotCount = _prims.Count;
+        }
+
         float Dist(Vector3 p, bool color, out Color col)
         {
-            p.x = Mathf.Abs(p.x);
-            float d = 1e3f;
+            if (_hotCount != _prims.Count) Heat();
+            float px = p.x < 0f ? -p.x : p.x, py = p.y, pz = p.z, d = 1e3f;
             col = Color.white;
-            for (int i = 0; i < _prims.Count; i++)
+            for (int i = 0; i < _hotCount; i++)
             {
-                var q = _prims[i];
-                float e;
+                ref Prim q = ref _hot[i];
+                float e, x = px - q.a.x, y = py - q.a.y, z = pz - q.a.z;
                 if (q.ball)
                 {
-                    Vector3 l = q.rot * (p - q.a);
-                    float x = l.x / q.r.x, y = l.y / q.r.y, z = l.z / q.r.z;
-                    float k0 = Mathf.Sqrt(x * x + y * y + z * z);
-                    x /= q.r.x; y /= q.r.y; z /= q.r.z;
-                    float k1 = Mathf.Sqrt(x * x + y * y + z * z);
-                    e = k1 > 1e-6f ? k0 * (k0 - 1f) / k1 : -Mathf.Min(q.r.x, Mathf.Min(q.r.y, q.r.z));
+                    float lx = (q.m0.x * x + q.m0.y * y + q.m0.z * z) * q.inR.x, ly = (q.m1.x * x + q.m1.y * y + q.m1.z * z) * q.inR.y, lz = (q.m2.x * x + q.m2.y * y + q.m2.z * z) * q.inR.z;
+                    float s0 = lx * lx + ly * ly + lz * lz;
+                    lx *= q.inR.x; ly *= q.inR.y; lz *= q.inR.z;
+                    float s1 = lx * lx + ly * ly + lz * lz;
+                    e = s1 > 1e-12f ? (s0 - (float)Math.Sqrt(s0)) / (float)Math.Sqrt(s1) : -q.ra;
                 }
                 else
                 {
-                    float x = (p.x - q.a.x) * q.fx, y = p.y - q.a.y, z = p.z - q.a.z;
-                    float t = Mathf.Clamp01((x * q.ab.x + y * q.ab.y + z * q.ab.z) * q.inv);
+                    x *= q.fx;
+                    float t = (x * q.ab.x + y * q.ab.y + z * q.ab.z) * q.inv;
+                    t = t < 0f ? 0f : t > 1f ? 1f : t;
                     x -= q.ab.x * t; y -= q.ab.y * t; z -= q.ab.z * t;
-                    e = (Mathf.Sqrt(x * x + y * y + z * z) - (q.ra + (q.rb - q.ra) * t)) * q.r.x;
+                    e = ((float)Math.Sqrt(x * x + y * y + z * z) - (q.ra + (q.rb - q.ra) * t)) * q.r.x;
                 }
                 if (q.cut)
                 {
-                    float g = Mathf.Clamp01(0.5f - 0.5f * (d + e) / q.k);
-                    if (color && g > 0f) col = Color.Lerp(col, q.c, g);
+                    float g = 0.5f - 0.5f * (d + e) / q.k;
+                    if (g <= 0f) continue;
+                    if (g > 1f) g = 1f;
+                    if (color) col = Color.Lerp(col, q.c, g);
                     d = d + (-e - d) * g + q.k * g * (1f - g);
                     continue;
                 }
-                float h = Mathf.Clamp01(0.5f + 0.5f * (d - e) / q.k);
+                float h = 0.5f + 0.5f * (d - e) / q.k;
+                if (h <= 0f && i > 0) continue; // trop loin pour compter
+                h = h < 0f ? 0f : h > 1f ? 1f : h;
                 if (color) col = Color.Lerp(col, q.c, i == 0 ? 1f : h);
                 d = d + (e - d) * h - q.k * h * (1f - h);
             }
@@ -248,6 +270,7 @@ namespace Looma
                         if (s0 != g[i + sz] < 0f) Quad(id[i], id[i - 1], id[i - 1 - sy], id[i - sy]);
                     }
             _prims.Clear();
+            _hotCount = -1;
         }
 
         void Quad(int a, int b, int c, int d)

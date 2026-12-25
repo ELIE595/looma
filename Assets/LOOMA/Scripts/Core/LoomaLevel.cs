@@ -450,7 +450,7 @@ namespace Looma
             fauna.AddComponent<LoomaAmbientFauna>().Setup(LoomaLayout.Current.ambient, _mats.Creatures, env);
 
             // Vairons (petit banc)
-            var minnowForm = LoomaAnimals.Get("minnow", 0.28f);
+            var minnowForm = minnows <= 0 ? null : LoomaAnimals.Get("minnow", 0.28f);
             Vector3 school = RandomWaterPoint(0.5f, true);
             for (int i = 0; i < minnows; i++)
             {
@@ -465,7 +465,7 @@ namespace Looma
             }
 
             // Truites (bassin)
-            var troutForm = LoomaAnimals.Get("trout", 0.62f);
+            var troutForm = trout <= 0 ? null : LoomaAnimals.Get("trout", 0.62f);
             for (int i = 0; i < trout; i++)
             {
                 var go = new GameObject("Trout");
@@ -603,7 +603,7 @@ namespace Looma
             }
 
             // Libellules
-            var dragonflyForm = LoomaAnimals.Get("dragonfly", 0.32f);
+            var dragonflyForm = dragonflies <= 0 ? null : LoomaAnimals.Get("dragonfly", 0.32f);
             for (int i = 0; i < dragonflies; i++)
             {
                 var go = new GameObject("Dragonfly");
@@ -613,7 +613,7 @@ namespace Looma
             }
 
             // Papillons (citron)
-            var butterflyForm = LoomaAnimals.Get("butterfly", 0.24f);
+            var butterflyForm = butterflies <= 0 ? null : LoomaAnimals.Get("butterfly", 0.24f);
             for (int i = 0; i < butterflies; i++)
             {
                 var go = new GameObject("Butterfly");

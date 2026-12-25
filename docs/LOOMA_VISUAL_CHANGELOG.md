@@ -13,6 +13,8 @@
 - **Inchangé :** comportements, découvertes, nombre d'animaux, points lumineux (lucioles, pollen, krill).
 - **Allègement :** vu de loin, un animal d'ambiance utilise une version légère (environ 2,6 fois moins de triangles) ; la version détaillée
   est sculptée une par une, seulement quand un animal s'approche. Les moucherons ont enfin un corps et des ailes.
+- **Ouverture du niveau :** les formes des animaux d'ambiance arrivent juste après l'ouverture, quelques millisecondes par image ; calcul des formes
+  deux fois plus rapide et shader raccourci.
 - **Fichiers :** `Scripts/Creatures/Animals/` (sculpteur, catalogue, matières, mouvement), `Resources/Shaders/LoomaCreature.shader`,
   `Resources/Shaders/LoomaCreatureLook.hlsl`, `Resources/Shaders/LoomaAnimals.mat`, `Creatures/LoomaAmbientFauna.cs`, `Core/LoomaLevel.cs`,
   `Underwater/LoomaUnderwaterLife.cs`, `Underwater/LoomaAquaticCritter.cs`, `Editor/LoomaAnimalCapture.cs`.

@@ -549,14 +549,7 @@ namespace Looma
             }
             if (g.body == null)
             {
-                g.animal = LoomaAnimals.Get(e.look, g.size, true);
                 g.form = g.size;
-                if (g.animal == null) { Debug.LogWarning("[LOOMA] Faune d'ambiance : forme manquante « " + e.look + " » (ignorée)."); return null; }
-                g.bodyMat = LoomaAnimalSkin.Body(g.animal);
-                g.wingMat = LoomaAnimalSkin.Wing(g.animal);
-                g.hip = g.animal.hip * g.size;
-                // les oiseaux qui ne volent jamais ici gardent leurs ailes repliées, déjà sculptées sur le corps
-                if (g.animal.wing != null && (!g.animal.foldedInBody || g.kind == Kind.Bird || g.kind == Kind.Flutter || g.kind == Kind.Hover)) g.wings = true;
                 if (g.kind == Kind.Bird) g.wingFlapHz = LoomaAnimalMotion.BeatRate(g.size);
             }
             else g.bodyMat = _mat;
@@ -578,8 +571,10 @@ namespace Looma
             g.size *= g.vis;
             g.a = new Agent[count];
             g.centers = new Vector3[groups]; g.centerVel = new Vector3[groups]; g.waypoints = new Vector3[groups];
-            g.far = g.animal != null ? new Lod(g.animal, g.wings, count) : new Lod(g.body, count);
             if (g.extra != null) g.mExtra = new Matrix4x4[count];
+            if (g.body != null) g.far = new Lod(g.body, count);
+            else if (Application.isPlaying) _toSculpt.Enqueue(g); // en jeu : le niveau s'ouvre sans attendre, les formes arrivent juste après
+            else Sculpt(g);
             for (int k = 0; k < groups; k++)
             {
                 g.centers[k] = SpawnPoint(g.kind);
@@ -900,9 +895,34 @@ namespace Looma
 
         // ------------------------------------------------------------------ Simulation
 
+        readonly Queue<Group> _toSculpt = new Queue<Group>();
+        float _sculptTime;
+
+        /// <summary>Donne sa forme au groupe (version légère) ; tant qu'il ne l'a pas, il vit sans être dessiné.</summary>
+        void Sculpt(Group g)
+        {
+            g.animal = LoomaAnimals.Get(g.entry.look, g.form, true);
+            if (g.animal == null) { Debug.LogWarning("[LOOMA] Faune d'ambiance : forme manquante « " + g.entry.look + " » (ignorée)."); return; }
+            g.bodyMat = LoomaAnimalSkin.Body(g.animal);
+            g.wingMat = LoomaAnimalSkin.Wing(g.animal);
+            g.hip = g.animal.hip * g.form;
+            // les oiseaux qui ne volent jamais ici gardent leurs ailes repliées, déjà sculptées sur le corps
+            g.wings = g.animal.wing != null && (!g.animal.foldedInBody || g.kind == Kind.Bird || g.kind == Kind.Flutter || g.kind == Kind.Hover);
+            g.far = new Lod(g.animal, g.wings, g.a.Length);
+        }
+
         void Update()
         {
             if (_groups.Count == 0) return;
+            // quelques millisecondes de sculpture par image, pas plus : le jeu reste fluide pendant que les animaux arrivent
+            for (float t = Time.realtimeSinceStartup; _toSculpt.Count > 0 && Time.realtimeSinceStartup - t < 0.006f;)
+            {
+                float t0 = Time.realtimeSinceStartup;
+                Sculpt(_toSculpt.Dequeue());
+                _sculptTime += Time.realtimeSinceStartup - t0;
+                _sculpted = Time.frameCount;
+                if (_toSculpt.Count == 0) Debug.Log($"[LOOMA] Faune d'ambiance : {_groups.Count} formes sculptées en {_sculptTime * 1000f:0} ms, réparties sur plusieurs images.");
+            }
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
             Step(dt, false);
             Draw(null);
@@ -971,7 +991,8 @@ namespace Looma
                         g.centers[k] = Vector3.Lerp(g.centers[k], g.waypoints[k], dt * 0.15f);
                     }
                 }
-                g.far.nBody = g.far.nWing = g.nExtra = 0;
+                g.nExtra = 0;
+                if (g.far != null) g.far.nBody = g.far.nWing = 0;
                 if (g.near != null) g.near.nBody = g.near.nWing = 0;
                 for (int i = 0; i < g.a.Length; i++)
                 {
@@ -1223,7 +1244,7 @@ namespace Looma
                     Vector3 toG = (ag.target - ag.pos).Flat();
                     ag.vel = toG.magnitude > 0.03f ? toG.normalized * 0.6f : Vector3.zero;
                     ag.pos += ag.vel * dt;
-                    float hop = ag.vel.sqrMagnitude > 0.01f && !g.animal.bends ? Mathf.Abs(Mathf.Sin(ag.phase * 14f)) * 0.04f : 0f; // les échassiers marchent
+                    float hop = ag.vel.sqrMagnitude > 0.01f && g.animal != null && !g.animal.bends ? Mathf.Abs(Mathf.Sin(ag.phase * 14f)) * 0.04f : 0f; // les échassiers marchent
                     ag.pos.y = H(ag.pos.x, ag.pos.z) + hop;
                     break;
                 case 1: case 2: // vol vers un autre point (1) ou hors de l'écran (2)
@@ -1251,7 +1272,7 @@ namespace Looma
 
         void Emit(Group g, ref Agent ag, float dt)
         {
-            if (ag.hide >= 0.99f && g.extra == null) return;
+            if (g.far == null || (ag.hide >= 0.99f && g.extra == null)) return;
             // caméra basse : un animal collé à l'objectif remplirait l'écran sans qu'on le reconnaisse
             if (_cam != null && LoomaImmersion.Instance != null && LoomaImmersion.Instance.On && (ag.pos - _cam.transform.position).magnitude < 0.5f + g.size * 1.3f) return;
             float s = 1f;
@@ -1357,7 +1378,7 @@ namespace Looma
             ag.near = seen > (ag.near ? 0.07f : 0.085f);
             if (!ag.near) return g.far;
             // une seule sculpture détaillée par image, pour ne pas bloquer le jeu (les captures n'attendent pas)
-            if (g.near == null && (Application.isBatchMode || Time.frameCount != _sculpted))
+            if (g.near == null && (!Application.isPlaying || Time.frameCount != _sculpted))
             {
                 _sculpted = Time.frameCount;
                 g.near = new Lod(LoomaAnimals.Get(g.entry.look, g.form), g.wings, g.a.Length);
@@ -1389,7 +1410,7 @@ namespace Looma
         {
             foreach (var g in _groups)
             {
-                if (g.Hidden) continue;
+                if (g.Hidden || g.far == null) continue;
                 Draw(cam, g, g.far);
                 if (g.near != null) Draw(cam, g, g.near);
                 if (g.extra != null) Render(cam, g, _mat, null, g.extra, g.mExtra, g.nExtra);
