@@ -91,6 +91,7 @@ namespace Looma
         public float immersiveSeconds = 2.2f;
         float _immersion, _lookPitch;
         const float VeilIn = 0.25f, VeilOut = 0.45f;
+        float _lookedAt = -9f;             // dernier geste pour regarder : l'aide à la nage ne le contredit pas
         float _veil = -1f;                 // retour de loin : temps écoulé depuis le début du voile
         /// <summary>Voile de lumière du retour à la vue d'ouverture (0 à 1) : on ne traverse ni arbres ni maisons.</summary>
         public float Veil => _veil < 0f ? 0f : _veil < VeilIn ? _veil / VeilIn : 1f - Mathf.Clamp01((_veil - VeilIn) / VeilOut);
@@ -430,7 +431,8 @@ namespace Looma
             if (FreeRoam)
             {
                 Free.Step(dt, LoomaGestures.FreeStick, LoomaGestures.FreeRise, LookYaw, LookPitch);
-                if (!Rotating && Free.Steer != Vector2.zero && !_yawGoal.HasValue && !_pitchGoal.HasValue)
+                if (Rotating) _lookedAt = Time.unscaledTime;
+                if (Time.unscaledTime - _lookedAt > 2f && Free.Steer != Vector2.zero && !_yawGoal.HasValue && !_pitchGoal.HasValue)
                 {
                     yaw += Free.Steer.x * dt;
                     _lookPitch = ClampLook(_lookPitch + Free.Steer.y * dt);
