@@ -1,0 +1,178 @@
+#ifndef LOOMA_CREATURE_LOOK_INCLUDED
+#define LOOMA_CREATURE_LOOK_INCLUDED
+// Matière des animaux, dessinée sans texture : poil, plume, écaille, peau humide, carapace, corne, œil.
+// p = position dans l'espace de l'animal ramené à l'échelle 1 ; u0 = (matière, -, marques, repère) ; u1 = mouvement ou regard.
+// Matières et marques : mêmes numéros que Skin et Marks dans LoomaSculptor.cs.
+
+float CHash(float3 p)
+{
+    p = frac(p * float3(0.1031, 0.1137, 0.0973));
+    p += dot(p, p.yzx + 33.33);
+    return frac((p.x + p.y) * p.z);
+}
+
+float CNoise(float3 p)
+{
+    float3 c = floor(p), f = frac(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float2 e = float2(0.0, 1.0);
+    float a = lerp(lerp(CHash(c), CHash(c + e.yxx), f.x), lerp(CHash(c + e.xyx), CHash(c + e.yyx), f.x), f.y);
+    float b = lerp(lerp(CHash(c + e.xxy), CHash(c + e.yxy), f.x), lerp(CHash(c + e.xyy), CHash(c + e.yyy), f.x), f.y);
+    return lerp(a, b, f.z);
+}
+
+// Tache la plus proche : x = distance, y = hasard de la tache, z = distance à la deuxième
+float3 CCell(float3 p)
+{
+    float3 c = floor(p - 0.5);
+    float3 best = float3(9.0, 0.0, 9.0);
+    for (int i = 0; i < 8; i++)
+    {
+        float3 k = c + float3(float(i % 2), float((i / 2) % 2), float(i / 4));
+        float h = CHash(k + 7.0);
+        float3 q = k + 0.5 + (float3(h, CHash(k + 19.0), CHash(k + 31.0)) - 0.5) * 0.62;
+        float d = length(p - q);
+        if (d < best.x) { best.z = best.x; best.x = d; best.y = h; }
+        else if (d < best.z) best.z = d;
+    }
+    return best;
+}
+
+// Rangées de plumes ou d'écailles qui se recouvrent vers la queue. Rend 0 au bord de chaque pièce, 1 au centre.
+float CRows(float2 q)
+{
+    float2 s = float2(q.x, q.y + 0.5 * fmod(floor(q.x) + 400.0, 2.0));
+    float2 f = frac(s) - float2(0.0, 0.5);
+    float d = length(float2(1.0 - f.x, f.y * 1.35));
+    return smoothstep(0.0, 0.35, abs(d - 0.86) + 0.02) * (0.75 + 0.25 * f.x);
+}
+
+// Même motif posé sur les trois faces du corps, fondu entre elles (pas de couture visible)
+float CRows3(float3 p, float3 an, float2 k)
+{
+    float3 w = an * an * an * an;
+    w /= w.x + w.y + w.z;
+    return CRows(float2(-p.z, p.y) * k) * w.x + CRows(float2(-p.z, p.x) * k) * w.y + CRows(float2(-p.y, p.x) * k) * w.z;
+}
+
+struct CLook { float3 albedo; float gloss; float fuzz; float glow; float shine; };
+
+CLook CreatureLook(float3 p, float3 n, float px, float4 color, float4 u0, float4 u1, float3 viewUp)
+{
+    CLook o;
+    int skin = int(u0.x + 0.5), marks = int(u0.z + 0.5);
+    float3 c = color.rgb;
+    float mark = color.a;
+    o.gloss = 0.08; o.fuzz = 0.0; o.glow = 0.0; o.shine = 0.0;
+    float3 an = abs(n);
+    float2 side = an.y > an.x ? float2(p.z, p.x) : float2(p.z, p.y);
+    if (an.z > max(an.x, an.y)) side = float2(p.y, p.x);
+
+    if (skin == 7) // œil : cerne, iris, pupille, puis reflet posé par le regard du joueur
+    {
+        float d = dot(n, normalize(u1.xyz));
+        float across = length((n - normalize(u1.xyz) * d).xz);
+        float pupil = lerp(0.80, 0.80 + 0.17 * saturate(across * 3.0), color.a);
+        float aa = max(px * 14.0, 0.02);
+        float rim = smoothstep(0.30 - aa, 0.36 + aa, d);
+        float3 iris = c * (0.75 + 0.6 * smoothstep(0.35, 0.8, d)) * (0.85 + 0.3 * CNoise(n * 14.0));
+        o.albedo = lerp(float3(0.008, 0.006, 0.006), iris, rim);
+        o.albedo = lerp(o.albedo, float3(0.004, 0.004, 0.005), smoothstep(pupil - aa, pupil + aa, d));
+        o.gloss = 1.6;
+        return o;
+    }
+
+    if (marks > 0 && mark > 0.01)
+    {
+        int kind = marks % 16;
+        float m = 0.0;
+        float soft = max(px * 6.0, 0.03);
+        if (kind == 1) { float3 v = CCell(p * 15.0); m = 1.0 - smoothstep(0.22 + 0.12 * v.y - soft, 0.22 + 0.12 * v.y + soft, v.x); }
+        else if (kind == 2)
+        {
+            float3 v = CCell(p * 12.5);
+            float r = 0.34 + 0.08 * v.y, ring = 1.0 - smoothstep(0.075 - soft * 0.5, 0.075 + soft * 1.5, abs(v.x - r));
+            ring *= smoothstep(0.28, 0.42, CNoise(p * 24.0 + v.y * 40.0));
+            float inside = 1.0 - smoothstep(r - 0.05, r + 0.02, v.x);
+            c = lerp(c, c * float3(0.72, 0.62, 0.5), inside * mark * 0.7);
+            float dot0 = 1.0 - smoothstep(0.07, 0.07 + soft, v.x);
+            m = max(ring, dot0 * step(0.55, v.y));
+        }
+        else if (kind == 3) { float w = CNoise(p * 9.0) * 1.7; m = smoothstep(0.30 - soft, 0.42 + soft, sin(p.z * 46.0 + w * 2.4 + abs(p.x) * 6.0)); }
+        else if (kind == 4) m = smoothstep(0.50, 0.64, CNoise(p * 8.0) * 0.65 + CNoise(p * 21.0 + 5.0) * 0.35);
+        else m = smoothstep(0.52, 0.66, CNoise(float3(side.y * 55.0, 3.0, side.x * 17.0))) * saturate(1.3 - px * 45.0);
+        float3 to = marks >= 16 ? lerp(c, float3(0.86, 0.84, 0.78), 0.85) : c * 0.13;
+        c = lerp(c, to, m * saturate(mark));
+    }
+
+    if (skin == 1) // poil : mèches fines couchées vers la queue, ou vers le bas sur les pattes
+    {
+        float3 q = u1.x > 0.12 ? p.xzy : p;
+        float fine = saturate(1.5 - px * 110.0), mid = saturate(1.6 - px * 38.0);
+        float s = (CNoise(q * float3(120.0, 120.0, 20.0)) - 0.5) * 0.62 * fine + (CNoise(q * float3(44.0, 44.0, 9.0) + 11.0) - 0.5) * 0.42 * mid;
+        c *= 1.0 + s + (CNoise(p * 7.0) - 0.5) * 0.14;
+        o.fuzz = 0.75;
+    }
+    else if (skin == 2) // plume
+    {
+        float r = CRows3(p + 0.01 * CNoise(p * 14.0), an, float2(21.0, 23.0));
+        float barb = CNoise(float3(side.y * 150.0, side.x * 60.0, 1.0)) - 0.5;
+        float k = saturate(1.5 - px * 30.0);
+        c *= 1.0 + ((r - 0.72) * 0.32 + (CNoise(p * 9.0) - 0.5) * 0.16 + barb * 0.24 * saturate(1.4 - px * 110.0)) * k;
+        o.fuzz = 0.4; o.gloss = 0.14; o.shine = 0.25;
+    }
+    else if (skin == 3) // écaille
+    {
+        float r = CRows3(p, an, float2(34.0, 34.0));
+        float k = saturate(1.5 - px * 55.0);
+        c *= 1.0 + (r - 0.72) * 0.5 * k;
+        o.gloss = 0.55 + 0.35 * r * k; o.shine = 0.6;
+    }
+    else if (skin == 4) // peau humide
+    {
+        c *= 1.0 + (CNoise(p * 26.0) - 0.5) * 0.22 + (CNoise(p * 85.0) - 0.5) * 0.22 * saturate(1.5 - px * 80.0);
+        o.gloss = 0.85;
+    }
+    else if (skin == 5) // carapace à plaques
+    {
+        float3 v = CCell(float3(p.x * 6.2, 0.5, p.z * 5.4));
+        float edge = smoothstep(0.02, 0.10, v.z - v.x);
+        c *= lerp(0.42, 1.0 + 0.16 * sin(v.x * 42.0) * saturate(1.5 - px * 40.0), edge) * (0.88 + 0.24 * v.y);
+        o.gloss = 0.4;
+    }
+    else if (skin == 6) { c *= 1.0 + (CNoise(p * float3(70.0, 14.0, 70.0)) - 0.5) * 0.35 * saturate(1.5 - px * 60.0); o.gloss = 0.35; }
+    else if (skin == 8) { c *= 1.0 + 0.22 * sin(u0.w * 6.2832) * saturate(1.4 - px * 40.0); o.gloss = 0.3; o.shine = 0.3; }
+    else if (skin == 9) o.glow = 1.0;
+    else if (skin == 10) // aile ouverte : rangées de couvertures puis grandes plumes
+    {
+        float f = frac(u0.w), v = color.a;
+        float quill = 1.0 - smoothstep(0.02, 0.10 + px * 8.0, abs(f - 0.5)), gap = smoothstep(0.0, 0.16, min(f, 1.0 - f));
+        float rows = CRows(float2(-v * 9.0, u0.w * 1.6));
+        c *= v < 0.45 ? 0.62 + 0.5 * rows : lerp(0.60, 1.0, gap) * (1.0 + 0.18 * quill);
+        o.fuzz = 0.2; o.gloss = 0.12; o.shine = 0.2;
+    }
+    else if (skin == 11) { c *= 1.0 + (CNoise(p * 60.0) - 0.5) * 0.12; o.gloss = 1.1; o.shine = 0.5; }
+    else { c *= 1.0 + (CNoise(p * 18.0) - 0.5) * 0.10; o.gloss = 0.3; }
+    o.albedo = max(c, 0.0);
+    return o;
+}
+
+// Mouvement. a = (phase de la foulée, ampleur, phase de nage ou de souffle, vol ou battement). Rend la position dans l'espace de l'animal.
+float3 CreatureMove(float3 p, float4 u0, float4 u1, float4 a)
+{
+    if (u0.x > 6.5 && u0.x < 7.5) return p;
+    float size = 1.0 / max(u0.y, 1e-4), hip = u0.w;
+    if (u1.x > 0.0)
+    {
+        float ph = a.x + u1.y * 6.2832;
+        p.z += sin(ph) * u1.x * a.y * hip * size * 0.42;
+        p.y += max(0.0, cos(ph)) * u1.x * u1.x * a.y * hip * size * 0.24;
+        float fold = saturate(a.w) * u1.x * hip * size;   // en vol : pattes allongées vers l'arrière
+        p.y += fold * 0.92; p.z -= fold * 0.75;
+    }
+    float w = sin(a.z - p.z * u0.y * 5.0) * abs(u1.z) * size;
+    if (u1.z > 0.0) p.x += w; else p.y += w;
+    p.y += u1.w * a.w * size;
+    return p;
+}
+#endif
