@@ -902,6 +902,25 @@ namespace Looma
             Draw(cam);
         }
 
+        /// <summary>Pour les captures de près : un animal visible du groupe, son cap et sa taille affichée quand Closeness vaut 1.</summary>
+        public bool Portrait(int group, out string look, out Vector3 pos, out float yaw, out float size)
+        {
+            look = null; pos = default; yaw = 0f; size = 0f;
+            if (group < 0 || group >= _groups.Count) return false;
+            var g = _groups[group];
+            look = g.entry.look;
+            float real = g.size / g.vis;
+            size = g.size / Mathf.Max(1f, g.vis * Mathf.Lerp(0.5f, 0.9f, Mathf.InverseLerp(0.08f, 0.35f, real)));
+            for (int i = 0; i < g.a.Length; i++)
+            {
+                if (g.a[i].hide > 0.5f && look != "hedgehog" && look != "crayfish") continue;
+                g.a[i].hide = 0f;
+                pos = g.a[i].pos; yaw = g.a[i].yaw;
+                return true;
+            }
+            return true;
+        }
+
         void Step(float dt, bool all)
         {
             _frame++;
