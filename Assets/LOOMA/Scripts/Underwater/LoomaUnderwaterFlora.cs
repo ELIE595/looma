@@ -47,11 +47,12 @@ namespace Looma
                 float z = Mathf.Lerp(r.yMin, r.yMax, (float)rng.NextDouble());
                 float depth = LoomaTerrainShape.WaterDepth(x, z);
                 if (depth < 0.18f) continue;
+                if (depth > 1.7f && rng.NextDouble() < 0.88) continue; // la fosse reste dégagée : on y nage, et on doit voir son paysage
                 long key = ((long)Mathf.FloorToInt(x / cell) << 32) ^ (uint)Mathf.FloorToInt(z / cell);
                 if (!used.Add(key)) continue;
                 float bed = wl - depth;
                 var p = new Vector3(x, bed - 0.01f, z);
-                float room = depth - 0.1f;           // jamais au-dessus de la surface
+                float room = Mathf.Min(depth - 0.1f, theme == AquaTheme.Ocean ? 3.4f : 2.1f); // jamais au-dessus de la surface
                 float pick = (float)rng.NextDouble();
                 switch (theme)
                 {

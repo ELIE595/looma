@@ -36,7 +36,7 @@ namespace Looma
                     var p = new Vector3(cx * rx, cy * ry, z);
                     var n = new Vector3(cx / Mathf.Max(rx, 1e-3f), cy / Mathf.Max(ry, 1e-3f), 0f).normalized;
                     float up = cy * 0.5f + 0.5f;
-                    Color c = Color.Lerp(belly, back, Mathf.SmoothStep(0.25f, 0.75f, up));
+                    Color c = Color.Lerp(belly, back, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.25f, 0.75f, up)));
                     // bande latérale colorée
                     c = Color.Lerp(c, accent, Mathf.Clamp01(1f - Mathf.Abs(cy) * 3.5f) * 0.6f);
                     if (spots && up > 0.35f)
@@ -100,7 +100,7 @@ namespace Looma
             Color dark = new Color(0.20f, 0.42f, 0.16f);
             System.Func<Vector3, Vector3, Color> skin = (dir, n) =>
             {
-                Color c = Color.Lerp(belly, green, Mathf.SmoothStep(-0.3f, 0.2f, dir.y));
+                Color c = Color.Lerp(belly, green, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.3f, 0.2f, dir.y)));
                 if (dir.y > 0.3f && Mathf.PerlinNoise(dir.x * 6f + 3f, dir.z * 6f) > 0.68f) c = dark;
                 return A0(c);
             };
@@ -138,7 +138,7 @@ namespace Looma
             Color dark = new Color(0.06f, 0.06f, 0.07f);
             System.Func<Vector3, Vector3, Color> body = (d, n) =>
             {
-                Color c = Color.Lerp(orange, blue, Mathf.SmoothStep(-0.25f, 0.15f, d.y));
+                Color c = Color.Lerp(orange, blue, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.25f, 0.15f, d.y)));
                 if (d.y > 0.35f && Mathf.Abs(d.x) < 0.35f) c = Color.Lerp(c, cyan, 0.75f); // bande turquoise du dos
                 return A0(c);
             };

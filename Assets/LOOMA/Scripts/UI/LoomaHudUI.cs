@@ -269,6 +269,13 @@ namespace Looma
 
         static void FinishTutorial() { PlayerPrefs.SetInt(TutorialKey, 1); PlayerPrefs.Save(); }
 
+        /// <summary>Colonne sans la bande de droite, où se tiennent les portraits des personnages qui aident (ils couvraient la fin des textes).</summary>
+        static Rect FreeOfHelpers(Rect col)
+        {
+            col.xMax = Mathf.Min(col.xMax, T.Safe.xMax - T.U(94f));
+            return col;
+        }
+
         void DrawTutorial()
         {
             if (Time.unscaledTime - _levelStart < TitleShow * 0.6f) return; // après le titre du niveau
@@ -279,9 +286,11 @@ namespace Looma
             Icon[] icons = { Icon.Drop, Icon.Sparkle, Icon.Leaf, Icon.Check };
             string text = LoomaLoc.Get(keys[step]);
             var col = T.Column();
-            float w = Mathf.Min(col.width, T.U(360f)), h = T.U(92f);
+            var area = FreeOfHelpers(col);
+            float w = Mathf.Min(area.width, T.U(360f)), lineW = w - T.U(80f);
+            float th = Mathf.Max(T.U(40f), K.TextHeight(text, T.SizeBody, K.Weight.SemiBold, lineW)), h = th + T.U(52f);
             float a = K.EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - _levelStart - TitleShow * 0.6f) * 2.5f));
-            var r = new Rect(col.center.x - w * 0.5f, T.Safe.yMax - T.U(150f) + (1f - a) * T.U(14f), w, h);
+            var r = new Rect(area.center.x - w * 0.5f, T.Safe.yMax - T.U(182f) - h - (LoomaMoveControls.HintLift > 0f ? T.U(14f) : 0f) + (1f - a) * T.U(14f), w, h);
             var c = GUI.color; GUI.color = new Color(c.r, c.g, c.b, c.a * a);
             K.Panel(r, K.Surface.Glass, 22f);
             float pulse = 1f + 0.14f * Mathf.Sin(Time.unscaledTime * 5f);
@@ -290,7 +299,7 @@ namespace Looma
             K.IconAt(K.Scale(ir, 0.6f * pulse), icons[step], step == 3 ? T.Accent : T.SecondaryLight);
             float tx = ir.xMax + T.U(12f), tw = r.xMax - tx - T.U(14f);
             if (step < 3) K.Text(new Rect(tx, r.y + T.U(8f), tw, T.U(16f)), (step + 1) + " / 3", T.SizeCaption - 1f, K.Weight.Bold, T.SecondaryLight);
-            K.Text(new Rect(tx, r.y + T.U(24f), tw, T.U(40f)), text, T.SizeBody, K.Weight.SemiBold, T.Text, TextAnchor.MiddleLeft, false, true);
+            K.Text(new Rect(tx, r.y + T.U(24f), tw, th), text, T.SizeBody, K.Weight.SemiBold, T.Text, TextAnchor.MiddleLeft, false, true);
             // points d'avancement
             for (int i = 0; i < 3; i++)
             {
@@ -309,14 +318,18 @@ namespace Looma
 
         void DrawHint()
         {
+            if (LoomaDive.Active || LoomaDive.CameraUnderwater) { _hintTimer = 0f; return; } // sous l'eau, la plongée affiche sa propre aide au même endroit
             if (TutorialActive && !Paused) { DrawTutorial(); return; }
             var hints = new List<string>();
+            bool immersive = LoomaImmersion.Instance != null && LoomaImmersion.Instance.On; // les gestes n'y font pas la même chose
             if (!LoomaGestures.UsedTap) hints.Add("hint_tap");
             if (!LoomaGestures.UsedLong) hints.Add("hint_long");
-            if (!LoomaGestures.UsedDrag) hints.Add("hint_drag");
+            if (!LoomaGestures.UsedDrag && !(immersive && Time.timeSinceLevelLoad < 15f)) hints.Add( // au début, la bulle près de la boussole le dit déjà
+                immersive ? "hint_look" : "hint_drag");
+            if (immersive && !LoomaGestures.UsedWalk) hints.Add("hint_walk");
             if (LoomaDiscovery.Count == 0) hints.Add("hint_animal");
             if (LoomaDiscovery.InLevel(SpeciesId.Salamander) && !LoomaDiscovery.IsFound(SpeciesId.Salamander)) hints.Add("hint_leaves"); // Stony 03 : la salamandre se cache
-            if (!LoomaGestures.UsedCamera && LoomaGestures.UsedTap) hints.Add("hint_camera");
+            if (!immersive && !LoomaGestures.UsedCamera && LoomaGestures.UsedTap) hints.Add("hint_camera");
             // Une seule astuce, seulement quand le joueur ne touche plus l'écran depuis HintIdle secondes
             // (et une fois au début du niveau). Elle s'efface dès qu'il touche l'écran.
             if (hints.Count == 0 || CardTimer > 0f || Paused) { _hintTimer = 0f; return; }
@@ -334,14 +347,16 @@ namespace Looma
             string text = LoomaLoc.Get(key);
             float a = Mathf.Clamp01(Mathf.Min(_hintTimer, HintShow - _hintTimer) * 3f);
             var col = T.Column();
-            float w = Mathf.Min(col.width, K.TextWidth(text, T.SizeBody, K.Weight.SemiBold) + T.U(70f));
-            var r = new Rect(col.center.x - w * 0.5f, T.Safe.yMax - T.U(96f) + (1f - a) * T.U(10f), w, T.U(48f));
+            var area = FreeOfHelpers(col);
+            float w = Mathf.Min(area.width, K.TextWidth(text, T.SizeBody, K.Weight.SemiBold) + T.U(70f));
+            float th = K.TextHeight(text, T.SizeBody, K.Weight.SemiBold, w - T.U(60f)), h = Mathf.Max(T.U(48f), th + T.U(18f)); // deux lignes si la place manque
+            var r = new Rect(area.center.x - w * 0.5f, T.Safe.yMax - T.U(48f) - LoomaMoveControls.HintLift - h + (1f - a) * T.U(10f), w, h);
             var c = GUI.color; GUI.color = new Color(c.r, c.g, c.b, c.a * a);
             K.Panel(r, K.Surface.GlassLite, 24f, false);
-            Icon ic = key == "hint_animal" ? Icon.Leaf : key == "hint_camera" ? Icon.Compass : Icon.Drop;
+            Icon ic = key == "hint_animal" ? Icon.Leaf : key == "hint_camera" || key == "hint_look" || key == "hint_walk" ? Icon.Compass : Icon.Drop;
             float pulse = 1f + 0.12f * Mathf.Sin(Time.unscaledTime * 5f);
             K.IconAt(K.Scale(new Rect(r.x + T.U(14f), r.center.y - T.U(11f), T.U(22f), T.U(22f)), pulse), ic, T.SecondaryLight);
-            K.Text(new Rect(r.x + T.U(46f), r.y, r.width - T.U(56f), r.height), text, T.SizeBody, K.Weight.SemiBold, T.Text);
+            K.Text(new Rect(r.x + T.U(46f), r.y, r.width - T.U(56f), r.height), text, T.SizeBody, K.Weight.SemiBold, T.Text, TextAnchor.MiddleLeft, false, true);
             GUI.color = c;
         }
 

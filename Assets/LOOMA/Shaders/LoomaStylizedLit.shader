@@ -13,6 +13,8 @@ Shader "LOOMA/StylizedLit"
         _WindStrength ("Wind Strength", Float) = 0
         _CausticStrength ("Caustic Strength", Float) = 0
         _WaterLevel ("Water Level", Float) = 0
+        _Detail ("Close-up Grain", Range(0,1)) = 0
+        _Pebbles ("Pebbles", Range(0,1)) = 0
         _Smoothness ("Rim Light", Range(0,1)) = 0.25
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
     }
@@ -86,6 +88,46 @@ Shader "LOOMA/StylizedLit"
                 return lines * lines * lines;
             }
 
+            float Hash(float2 p) { p = frac(p * float2(0.1031, 0.1137)); p += dot(p, p.yx + 33.33); return frac((p.x + p.y) * p.x * 17.0); }
+
+            float VNoise(float2 p)
+            {
+                float2 c = floor(p), f = frac(p);
+                f = f * f * (3.0 - 2.0 * f);
+                return lerp(lerp(Hash(c), Hash(c + float2(1, 0)), f.x), lerp(Hash(c + float2(0, 1)), Hash(c + float2(1, 1)), f.x), f.y);
+            }
+
+            // Matière vue de près : taches, grain, et galets semés dans le sable. Sans texture ; s'efface avec la distance.
+            half3 CloseUp(half3 albedo, float3 p, float3 n)
+            {
+                float3 a = abs(n);
+                float2 q = a.y > 0.5 ? p.xz : a.x > a.z ? p.zy : p.xy;
+                float closeBy = saturate(1.25 - distance(_WorldSpaceCameraPos, p) * 0.2);
+                // chaque couche est tournée : la grille du bruit ne se voit pas, même collé à une roche
+                float2 q1 = float2(q.x * 0.8 - q.y * 0.6, q.x * 0.6 + q.y * 0.8), q2 = float2(q.x * 0.36 + q.y * 0.93, q.y * 0.36 - q.x * 0.93);
+                float grain = (VNoise(q * 2.6) - 0.5) * 0.45 + (VNoise(q1 * 7.3 + 7.0) - 0.5) * 0.35
+                            + ((VNoise(q2 * 19.0) - 0.5) * 0.3 + (VNoise(q1 * 47.0 + 3.0) - 0.5) * 0.28 + (VNoise(q2 * 113.0) - 0.5) * 0.24) * closeBy;
+                albedo *= 1.0 + grain * _Detail;
+                if (_Pebbles > 0.0)
+                {
+                    float wobble = (VNoise(q * 16.0 + 3.0) - 0.5) * 0.45; // contours irréguliers
+                    for (int k = 0; k < 2; k++)
+                    {
+                        float2 s = q * (k == 0 ? 8.5 : 3.1) + k * 19.0, c = floor(s);
+                        float h = Hash(c + 3.0), r = 0.13 + 0.25 * Hash(c + 11.0);
+                        float2 d = frac(s) - 0.5 - (float2(h, Hash(c + 29.0)) - 0.5) * (0.9 - 2.0 * r);
+                        float t = h * 40.0, co = cos(t), si = sin(t);
+                        d = float2(d.x * co - d.y * si, (d.x * si + d.y * co) * (1.0 + 0.7 * h));
+                        float edge = length(d) / r + wobble;
+                        float on = step(1.0 - 0.6 * _Pebbles, Hash(c + 41.0)) * (k == 0 ? closeBy : 1.0);
+                        half3 stone = albedo * lerp(0.55, 1.45, Hash(c + 53.0)) * (1.12 - 0.3 * edge * edge + 0.25 * d.y / r);
+                        albedo *= 1.0 - 0.22 * on * smoothstep(1.45, 0.95, edge); // ombre au pied
+                        albedo = lerp(albedo, stone, on * smoothstep(1.0, 0.86, edge));
+                    }
+                }
+                return albedo;
+            }
+
             half4 frag(Varyings i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : SV_Target
             {
                 half4 base = LoomaAlbedo(i.uv, i.color.rgb);
@@ -94,6 +136,7 @@ Shader "LOOMA/StylizedLit"
                 #endif
                 float3 n = normalize(i.normalWS) * IS_FRONT_VFACE(face, 1.0, -1.0);
                 half3 albedo = base.rgb;
+                if (_Detail > 0.0) albedo = CloseUp(albedo, i.positionWS, n);
 
                 float4 shadowCoord = TransformWorldToShadowCoord(i.positionWS);
                 Light light = GetMainLight(shadowCoord);

@@ -424,7 +424,7 @@ namespace Looma
 
         // ------------------------------------------------------------------ Icônes
 
-        public enum Icon { Play, Pause, Home, Replay, Next, Back, Close, Gear, Worlds, Book, Flag, Profile, Shard, Leaf, Star, Sparkle, Lock, Check, Trophy, Clock, Info, Sound, Music, Medal, List, Sprout, Drop, Compass, People, ProfileCircle }
+        public enum Icon { Play, Pause, Home, Replay, Next, Back, Close, Gear, Worlds, Book, Flag, Profile, Shard, Leaf, Star, Sparkle, Lock, Check, Trophy, Clock, Info, Sound, Music, Medal, List, Sprout, Drop, Compass, People, ProfileCircle, Horizon }
 
         /// <summary>Icône blanche (128 px, mipmaps), dessinée par champ de distance. À teinter avec GUI.color.</summary>
         public static Texture2D IconTex(Icon icon)
@@ -635,6 +635,12 @@ namespace Looma
                     {
                         var needle = new[] { V(0.42f, 0.42f), V(0.1f, -0.1f), V(-0.42f, -0.42f), V(-0.1f, 0.1f) };
                         return p => U(Ring(p, Vector2.zero, 0.72f, 0.09f), Poly(p, needle) - 0.02f);
+                    }
+                case Icon.Horizon: // vue immersive : soleil au-dessus des montagnes et ligne d'horizon
+                    {
+                        var m1 = new[] { V(-0.86f, -0.42f), V(-0.3f, 0.3f), V(0.26f, -0.42f) };
+                        var m2 = new[] { V(-0.1f, -0.42f), V(0.36f, 0.08f), V(0.86f, -0.42f) };
+                        return p => U(U(Poly(p, m1) - 0.03f, Poly(p, m2) - 0.03f), U(Circle(p, V(0.42f, 0.5f), 0.24f), Seg(p, V(-0.8f, -0.7f), V(0.8f, -0.7f), 0.07f)));
                     }
                 case Icon.People:
                     return p =>

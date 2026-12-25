@@ -25,7 +25,7 @@ namespace Looma
         public float longPressDelay = 0.4f;
         public float fullChargeSeconds = 1.4f;
 
-        public static bool UsedTap, UsedLong, UsedDrag, UsedCamera;
+        public static bool UsedTap, UsedLong, UsedDrag, UsedCamera, UsedWalk;
 
         enum State { None, Pending, Drag, Long, Multi, Blocked }
 
@@ -65,6 +65,11 @@ namespace Looma
         /// <summary>Nage au clavier sous l'eau : +1 avancer (W / Z / flèche haut), -1 reculer (S / flèche bas).</summary>
         public static float MoveAxis { get; private set; }
 
+        /// <summary>Déplacement libre (vue immersive) : joystick et clavier, x = côté, y = avant ; puis monter (+1) ou descendre (-1).</summary>
+        public static Vector2 FreeStick { get; private set; }
+        public static float FreeRise { get; private set; }
+        float _sideAxis, _riseAxis, _mouseTilt;
+
         // Carte saisie au doigt
         Vector3 _grab;            // point du monde saisi (reste sous le doigt)
         bool _grabOnWater, _grabValid;
@@ -88,7 +93,7 @@ namespace Looma
             _rig = rig;
             _water = water;
             _flow = flow;
-            UsedTap = UsedLong = UsedDrag = UsedCamera = false;
+            UsedTap = UsedLong = UsedDrag = UsedCamera = UsedWalk = false;
 
             var mb = new MeshBuilder();
             mb.AddRing(0.78f, 1f, 64, Color.white);
@@ -111,6 +116,7 @@ namespace Looma
         void OnDestroy()
         {
             Shader.SetGlobalVector("_LoomaTouch", Vector4.zero);
+            FreeStick = Vector2.zero; FreeRise = 0f;
         }
 
         void GatherPointers()
@@ -136,12 +142,12 @@ namespace Looma
                 float s = mouse.scroll.ReadValue().y;
                 _scroll = Mathf.Abs(s) > 0.01f ? Mathf.Sign(s) : 0f;
             }
-            _mouseTurn = 0f;
+            _mouseTurn = _mouseTilt = 0f;
             if (mouse != null && mouse.rightButton.isPressed)
             {
                 Vector2 mp = mouse.position.ReadValue();
                 if (mouse.rightButton.wasPressedThisFrame) _rmbLast = mp;
-                _mouseTurn = (mp.x - _rmbLast.x) * 0.3f;
+                _mouseTurn = (mp.x - _rmbLast.x) * 0.3f; _mouseTilt = (_rmbLast.y - mp.y) * 0.25f;
                 _rmbLast = mp;
             }
             var kb = Keyboard.current;
@@ -152,6 +158,8 @@ namespace Looma
                 if (kb.eKey.isPressed || kb.rightArrowKey.isPressed) _keyTurn += 1f;
             }
             MoveAxis = kb == null ? 0f : (kb.wKey.isPressed || kb.upArrowKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed || kb.downArrowKey.isPressed ? 1f : 0f);
+            _sideAxis = kb == null ? 0f : (kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f);
+            _riseAxis = kb == null ? 0f : (kb.spaceKey.isPressed || kb.rKey.isPressed ? 1f : 0f) - (kb.fKey.isPressed || kb.leftShiftKey.isPressed ? 1f : 0f);
 #else
             for (int i = 0; i < Input.touchCount; i++)
             {
@@ -165,18 +173,20 @@ namespace Looma
                 float s = Input.mouseScrollDelta.y;
                 _scroll = Mathf.Abs(s) > 0.01f ? Mathf.Sign(s) : 0f;
             }
-            _mouseTurn = 0f;
+            _mouseTurn = _mouseTilt = 0f;
             if (Input.GetMouseButton(1))
             {
                 Vector2 mp = Input.mousePosition;
                 if (Input.GetMouseButtonDown(1)) _rmbLast = mp;
-                _mouseTurn = (mp.x - _rmbLast.x) * 0.3f;
+                _mouseTurn = (mp.x - _rmbLast.x) * 0.3f; _mouseTilt = (_rmbLast.y - mp.y) * 0.25f;
                 _rmbLast = mp;
             }
             _keyTurn = 0f;
             if (Input.GetKey(KeyCode.Q) || Input.GetKey(KeyCode.LeftArrow)) _keyTurn -= 1f;
             if (Input.GetKey(KeyCode.E) || Input.GetKey(KeyCode.RightArrow)) _keyTurn += 1f;
             MoveAxis = (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.Z) || Input.GetKey(KeyCode.UpArrow) ? 1f : 0f) - (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) ? 1f : 0f);
+            _sideAxis = (Input.GetKey(KeyCode.D) ? 1f : 0f) - (Input.GetKey(KeyCode.A) ? 1f : 0f);
+            _riseAxis = (Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.R) ? 1f : 0f) - (Input.GetKey(KeyCode.F) || Input.GetKey(KeyCode.LeftShift) ? 1f : 0f);
 #endif
             bool mouseHeld = _mouseTurn != 0f;
 #if ENABLE_INPUT_SYSTEM
@@ -189,7 +199,7 @@ namespace Looma
             if (_rig != null && !LoomaDive.Active)
             {
                 float dt = Mathf.Max(Time.unscaledDeltaTime, 1e-3f);
-                if (mouseHeld || _keyTurn != 0f) { _rig.RotateBy(TurnThisFrame, dt); _mouseTurning = mouseHeld; _keyTurning = _keyTurn != 0f; UsedCamera = true; }
+                if (mouseHeld || _keyTurn != 0f) { if (_rig.Immersed) _rig.Look(TurnThisFrame, _mouseTilt, dt); else _rig.RotateBy(TurnThisFrame, dt); _mouseTurning = mouseHeld; _keyTurning = _keyTurn != 0f; UsedCamera = true; }
                 else if (_mouseTurning || _keyTurning) { _mouseTurning = _keyTurning = false; _rig.EndRotate(); }
             }
         }
@@ -198,6 +208,7 @@ namespace Looma
         {
             if (_cam == null) return;
             GatherPointers();
+            ReadMove();
             if (LoomaSplash.Active) { _pointers.Clear(); _state = State.None; _scroll = 0f; }
 
             // Plongée : sous l'eau, les gestes servent à regarder, nager et découvrir (voir LoomaDive)
@@ -224,7 +235,7 @@ namespace Looma
             }
             else if (_state == State.Multi || _state == State.Blocked)
             {
-                if (count == 0) { if (_state == State.Multi) { _rig?.EndGrab(); if (_twisting) _rig?.EndRotate(); _twisting = false; } _state = State.None; }
+                if (count == 0) { if (_state == State.Multi) { _rig?.EndGrab(); if (_twisting || (_rig != null && _rig.Immersed)) _rig?.EndRotate(); _twisting = false; } _state = State.None; }
             }
             else if (count == 1)
             {
@@ -265,6 +276,24 @@ namespace Looma
             UpdateRing();
         }
 
+        // ------------------------------------------------------------------ Déplacement libre
+
+        /// <summary>Un doigt tient le joystick, un autre un bouton monter ou descendre, un autre encore tourne la vue : chacun est suivi à part.</summary>
+        void ReadMove()
+        {
+            bool free = _rig != null && _rig.FreeRoam && !LoomaSplash.Active && !LoomaHud.Paused && !LoomaHud.ModalOpen;
+            _touches.Clear();
+            foreach (var p in _pointers) _touches.Add(new KeyValuePair<int, Vector2>(p.id, p.pos));
+            LoomaMoveControls.Read(_touches, free, ref _quickTap);
+            for (int i = _pointers.Count - 1; i >= 0; i--) if (LoomaMoveControls.Owns(_pointers[i].id)) _pointers.RemoveAt(i);
+            if (!free) { FreeStick = Vector2.zero; FreeRise = 0f; return; }
+            FreeStick = Vector2.ClampMagnitude(LoomaMoveControls.Stick + new Vector2(_sideAxis, MoveAxis), 1f);
+            FreeRise = Mathf.Clamp(LoomaMoveControls.Rise + _riseAxis, -1f, 1f);
+            if (FreeStick != Vector2.zero || FreeRise != 0f) UsedWalk = true;
+        }
+
+        readonly List<KeyValuePair<int, Vector2>> _touches = new List<KeyValuePair<int, Vector2>>(5);
+
         // ------------------------------------------------------------------ Un doigt
 
         void UpdateSingle(Vector2 p)
@@ -275,7 +304,7 @@ namespace Looma
             if (_state == State.Pending)
             {
                 if ((p - _start).magnitude > DragThreshold) BeginDrag();
-                else if (held > longPressDelay) _state = State.Long;
+                else if (held > longPressDelay && !LoomaDive.CameraUnderwater) _state = State.Long;
             }
 
             if (_state == State.Drag)
@@ -309,14 +338,17 @@ namespace Looma
                 // double-toucher : recentrer la vue (le toucher garde aussi son effet sur l'eau)
                 if (Time.unscaledTime - _lastTapTime < 0.32f && (_last - _lastTapPos).magnitude < DragThreshold * 3f)
                 {
-                    _rig?.Recenter();
+                    // vue immersive : on s'avance vers l'endroit touché (la boussole ramène au départ)
+                    if (LoomaDive.CameraUnderwater) { LoomaDive.Instance.TouchUnderwater(_last, true); UsedWalk = true; }
+                    else if (_rig != null && _rig.Immersed) { if (WorldPoint(_last, out Vector3 to, out _)) { _rig.WalkTo(to); UsedWalk = true; } }
+                    else _rig?.Recenter();
                     _lastTapTime = -1f;
                 }
                 else { _lastTapTime = Time.unscaledTime; _lastTapPos = _last; }
                 DoTap(_last);
             }
             else if (state == State.Long) DoWave();
-            else if (state == State.Drag) _rig?.EndGrab();
+            else if (state == State.Drag) { _rig?.EndGrab(); _rig?.EndRotate(); }
         }
 
         // ------------------------------------------------------------------ Glisser : la carte suit le doigt
@@ -334,7 +366,16 @@ namespace Looma
 
         void UpdateDrag(Vector2 p)
         {
-            if (_rig == null || !_grabValid) return;
+            if (_rig == null) return;
+            if (_rig.Immersed)
+            {
+                // vue immersive : le doigt tourne la tête ; vers le haut on regarde en haut, vers le bas en bas (demande d'Elie, 25/12/2026), à la même vitesse sur tous les écrans
+                float perPixel = 165f / Mathf.Max(Screen.height, 1);
+                Vector2 dp = p - _last;
+                _rig.Look(-dp.x * perPixel, -dp.y * perPixel, Mathf.Max(Time.unscaledDeltaTime, 1e-3f));
+                return;
+            }
+            if (!_grabValid) return;
             float dt = Mathf.Max(Time.unscaledDeltaTime, 1e-3f);
             // le point saisi doit revenir sous le doigt : on déplace la carte de l'écart, sans lissage
             if (_rig.GroundPoint(p, _grab.y, out Vector3 under)) _rig.GrabMove(_grab - under, dt);
@@ -372,6 +413,7 @@ namespace Looma
         void DoTap(Vector2 screen)
         {
             UsedTap = true;
+            if (LoomaDive.CameraUnderwater) { LoomaDive.Instance.TouchUnderwater(screen, false); return; }
             // 1) Un animal sous le doigt ?
             Ray ray = _cam.ScreenPointToRay(screen);
             // On regarde tout ce qui est sous le doigt (un papillon ou un nénuphar devant ne doit pas cacher l'animal),
@@ -498,7 +540,13 @@ namespace Looma
                 float dtm = Mathf.Max(Time.unscaledDeltaTime, 1e-3f);
                 if (!_twisting) { _twistAccum += da; if (Mathf.Abs(_twistAccum) > 5f) { _twisting = true; _rig.RotateBy(_twistAccum, dtm); } }
                 else _rig.RotateBy(da, dtm);
-                if (_grabValid && _rig.GroundPoint(mid, _grab.y, out Vector3 under)) _rig.GrabMove(_grab - under, Mathf.Max(Time.unscaledDeltaTime, 1e-3f));
+                if (_rig.Immersed)
+                {
+                    // les deux doigts qui glissent ensemble tournent aussi la tête
+                    Vector2 dm = mid - _pinchMid; float per = 120f / Mathf.Max(Screen.height, 1);
+                    _rig.Look(-dm.x * per, -dm.y * per, dtm);
+                }
+                else if (_grabValid && _rig.GroundPoint(mid, _grab.y, out Vector3 under)) _rig.GrabMove(_grab - under, Mathf.Max(Time.unscaledDeltaTime, 1e-3f));
             }
             _pinchDist = d;
             _pinchMid = mid;

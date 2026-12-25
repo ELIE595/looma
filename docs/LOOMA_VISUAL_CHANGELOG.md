@@ -1,5 +1,90 @@
 # LOOMA — journal des changements visuels
 
+## v1.4.1 — 25/12/2026 — Sens du regard
+
+- Elie : « quand je glisse vers le bas il va au-dessus ». Glisser vers le haut fait maintenant regarder en haut, vers le bas en bas (un ou deux doigts,
+  souris, sur terre et sous l'eau). Le sens gauche et droite ne change pas.
+
+## v1.4.0 — 24/12/2026 — Aller partout, tout regarder, et des fonds de l'eau recréés (concept_review, à valider)
+
+Elie : « je veux aller où je veux, que les mouvements soient fluides en fonction des dispositions, avoir toutes les vues, voir du dessus,
+du dessous et au plus profond de l'eau car tu dois recréer le fond de l'eau et le diversifier, faire des rotations avec mes doigts ».
+- **Déplacement libre** en vue immersive : joystick en bas à gauche, monter et descendre à droite, pincer pour avancer, double-toucher pour
+  aller à un endroit. On suit le relief, on contourne arbres, maisons et rochers, on monte jusqu'à 26 m, on va jusque dans la vallée (60 m).
+- **Tous les angles** : un doigt tourne la vue à 360° et de la verticale vers le ciel à la verticale vers le sol, avec élan.
+- **L'eau sans coupure** : on y entre en marchant, en descendant ou avec « Plonger » ; on nage là où l'on regarde. La lumière baisse avec la
+  profondeur. Vue d'en dessous, la surface a une fenêtre claire où entre le ciel (`LoomaWater.shader`).
+  Une bulle libre entoure l'œil : on longe les parois au lieu de les traverser, et le regard tourne doucement vers l'eau libre.
+  Vu de près, le sol du fond a du grain et des galets semés, et roches et bois ont leur matière (`LoomaStylizedLit.shader`, `_Detail`, `_Pebbles`).
+  Sous l'eau, les plantes s'écartent au passage et les gros rochers se contournent de plus loin. Le retour de loin passe par un voile clair.
+- **Bassins plus profonds** : une fosse de 1,5 à 2,7 m s'ajoute au milieu ; rives et eau peu profonde inchangées.
+- **Un fond par univers** : Stony, arche et rochers moussus, troncs ; Dimerss, torii et lanternes engloutis, pétales ; Wild Jungle, tête de
+  pierre et racines géantes ; Coral Kingdom, jardins de corail, aussi dans le lagon ; Frozen Highlands, cristaux de glace ; Mangrove World,
+  racines et bancs d'huîtres ; Amberfen, souches noires, ambre et feuilles d'or ; Moonlit Lake, barque et plantes lumineuses ; Deep Blue,
+  épave, cheminées et varech ; Forgotten Waters, portique, colonnes et glyphes ; Skyfall Springs, arches, cristaux et sources à bulles.
+- La vue de jeu (d'en haut) garde ses commandes. Seule différence : le centre des bassins y paraît plus profond.
+- **Fichiers :** `Camera/LoomaFreeMove.cs`, `Camera/LoomaCameraRig.cs`, `UI/LoomaMoveControls.cs`, `UI/LoomaCameraControls.cs`,
+  `Input/LoomaGestures.cs`, `Underwater/LoomaDive.cs`, `Underwater/LoomaWaterBed.cs`, `Core/LoomaTerrainShape.cs`, `World/LoomaImmersion.cs`,
+  `Shaders/LoomaWater.shader`.
+
+## v1.3.8 — 24/12/2026 — Paysages et vue immersive sur la page principale (concept_review, à valider)
+
+Elie : « les maisons, les montagnes, l'immersion, je voulais que ça commence à partir du premier niveau… republie ça ».
+- La page principale passe de 1.3.4 à 1.3.8 : aucun nouveau décor, ceux des versions 1.3.5 à 1.3.7 y arrivent, dès Stony 01.
+- Pendant une plongée, le tutoriel et les conseils de surface s'effacent (ils couvraient l'aide de plongée).
+- L'écran de chargement affiche l'étape, la durée et la version, avec un lien vers la 1.3.4 si le démarrage dure ou échoue.
+- **Fichiers :** `UI/LoomaHudUI.cs`, `UI/LoomaTestScreen.cs`, `WebGLTemplates/LOOMA/index.html`, `Editor/LoomaBuild.cs`.
+
+## v1.3.7 — 24/12/2026 — Textes et villages entiers à l'écran (concept_review, à valider)
+
+Elie : « règle tout puis poste ».
+- Les conseils et le tutoriel s'arrêtent avant les portraits des personnages et passent sur deux lignes si besoin ; le tutoriel est au-dessus du bouton « Plonger ».
+- En portrait, la vue immersive s'ouvre tournée de quelques degrés (12 au plus) quand une maison du village serait coupée par le bord.
+- Si un feuillage gêne partout devant la caméra, elle peut aussi reculer un peu.
+- **Fichiers :** `UI/LoomaHudUI.cs`, `Camera/LoomaCameraRig.cs`, `World/LoomaImmersion.cs`, `World/LoomaEnvironmentBuilder.Landscape.cs`, `Core/LoomaLevel.cs`.
+
+## v1.3.6 — 24/12/2026 — Montagnes et vue immersive dans tous les niveaux, paysages variés (concept_review, à valider)
+
+Elie : « ce que je t'ai demandé d'ajouter comme montagnes et les autres, ça doit être dans tous les niveaux, mais juste diversifié ».
+- **Quoi :** la vue immersive de Dimerss 01 (inchangé) s'ouvre maintenant dans les 11 univers, zones cachées et grottes comprises.
+  - Par univers : Stony, grandes montagnes boisées ; Dimerss, pics et cerisiers du rose vif au blanc ; Wild Jungle, pitons calcaires
+    et forêt dense ; Coral Kingdom, lagon, cocotiers et îles volcaniques ; Frozen Highlands, pics enneigés, sapins, flocons, aurore ;
+    Mangrove World, palétuviers dans l'eau ; Amberfen, collines d'automne et arbres d'or ; Moonlit Lake, nuit étoilée et lucioles ;
+    Deep Blue, îlots au large ; Forgotten Waters, plateaux de grès et colonnes perdues ; Skyfall Springs, mer de nuages et îles flottantes.
+  - Par niveau : ligne des sommets, hauteur, heure du jour, ciel, brume et lumière différents (matin doré, plein jour, brume,
+    après-midi, coucher de soleil, aube, crépuscule, nuit). Les niveaux sombres de l'Art Bible restent sombres.
+  - Dimerss 02 à 06 et zone cachée : vrais cerisiers à la place des boules roses, comme dans Dimerss 01.
+  - En vue immersive, dans tous les niveaux (Dimerss 01 compris) : les animaux, agrandis pour être vus de loin, reprennent presque
+    leur vraie taille ; la caméra évite aussi les sapins, palétuviers et bambous.
+  - Formes refaites, aussi en vue de jeu : sapins aux branches retombantes, cocotiers à vraies palmes, bambous à feuilles fines (au lieu de
+    boules à facettes), îles flottantes à roche ravinée.
+  - Village cherché plus loin dans le champ de la caméra quand la rive n'a pas de place (il finissait hors de l'écran).
+  - Montagnes et village aussi dans les 11 niveaux à cristaux, grottes et grands fonds qui n'en avaient pas (Stony 06, Deep Blue 04 et 05…).
+- **Pourquoi :** les niveaux autres que Dimerss 01 n'avaient que les montagnes miniatures du diorama.
+- **Cohérence :** couleurs et reliefs repris de `LoomaLandscapeKit` (montagnes et villages validés le 24/12) et des palettes de niveau. La vue de jeu ne change que pour les arbres, bambous et villages cités ci-dessus.
+- **Statut :** à valider par Elie.
+- **Fichiers :** `World/LoomaImmersiveStyle.cs` (nouveau), `World/LoomaImmersion.cs`, `World/LoomaEnvironmentBuilder.cs`, `Core/LoomaLevel.cs`,
+  `Resources/Shaders/LoomaSky.shader`, `Resources/Shaders/LoomaVista.shader`, `Editor/LoomaImmersionCapture.cs` (`BatchAll`).
+
+## v1.3.5 — 24/12/2026 — Couleurs des animaux et netteté dans tous les univers (concept_review, à valider)
+
+Elie, capture de Wild Jungle 01 sur iPhone (site 1.3.4) : animaux beiges ou blancs, taches blanches sur l'eau, feuilles pixelisées ; « occupe-toi de ça ».
+- **Quoi :**
+  - Animaux déclinés d'un autre par une teinte (coati, capybara, tatou, tortues, grenouilles, écureuils…) : la teinte prévue est
+    enfin respectée, dans tous les univers. Les pelages clairs (hermine) restent clairs, les ventres, taches et yeux restent visibles.
+  - Navigateur : si réduire la résolution ne rend pas le jeu plus fluide (iPhone en économie d'énergie, bloqué à 30 i/s),
+    l'image reprend sa netteté au lieu de rester à 60 %. Cela doit réduire l'effet pixelisé des feuilles.
+  - Vue immersive dans le navigateur : le reflet du paysage n'est plus recopié d'une image à l'autre (il n'apparaissait pas).
+  - Taches blanches sur l'eau : l'étape A les avait réduites, il restait des traînées floues dans tous les niveaux. Le reflet
+    large du soleil est presque éteint, seules les petites étincelles restent.
+  - Dos des grenouilles, des poissons et du martin-pêcheur : le dos prend enfin sa couleur (vert, bleu…). Le dégradé entre ventre
+    et dos était mal calculé et restait presque partout à la couleur du ventre, d'où la grenouille crème de Stony 01.
+  - Teintes : coati plus roux (il se confondait avec le capybara), tortue de rivière éclaircie, grenouilles d'un vert moins vif.
+- **Pourquoi :** teinte et couleurs du maillage étaient mélangées dans deux espaces de couleur différents, ce qui délavait les animaux.
+- **Statut :** à valider par Elie. Les formes des animaux restent provisoires.
+- **Fichiers :** `Creatures/AmbientMeshes.cs` (Recolor), `Core/LoomaWebProfile.cs`, `World/LoomaImmersion.cs`, `Shaders/LoomaWater.shader`,
+  `Creatures/LoomaAmbientFauna.cs`. Captures de contrôle : `docs/captures/v135/` (avant ce dernier réglage de l'eau et des teintes).
+
 ## v1.4 — 21/12/2026 — Vue diorama et couronne d'arbres, univers Stony (concept_review, à valider)
 
 Elie : « commence par le visuel » (améliorations n° 11 et 21 de l'analyse du 21/12).
@@ -833,6 +918,46 @@ Les fichiers en ligne étaient intacts ; la cause était le poids : 36,9 Mo à t
   qui scintillent, et ni l'eau ni le fond éclairé ne dépassent le seuil de lueur.
 - **Ligne d'eau fondue** : l'eau devient transparente juste contre la rive. **Sentier** en gravier clair et terre battue,
   plus lisible. **Rive** : deux fois plus de galets et d'herbes.
+
+## 2026-12-23 — Vue immersive, essai sur Dimerss 01 (demande d'Elie : « une vraie immersion »)
+
+- **Quoi :** un nouveau bouton (soleil et montagnes, sous les boutons de rotation) fait descendre la caméra vers l'horizon.
+  Le diorama s'ouvre alors sur un monde : vallée qui prolonge le sol, bois de cerisiers, quatre couches de montagnes dans
+  la brume, ciel avec nuages, soleil bas, hautes herbes et plumeaux où l'on voit passer les rafales, pétales portés par le
+  vent. Un doigt qui glisse tourne la tête ; toucher l'eau et les animaux marche comme avant. Textes en FR / EN / ES.
+- **Pourquoi :** Elie veut se rapprocher de l'immersion de Where Winds Meet (paysage, lumière, fluidité). On s'inspire de
+  l'ambiance (horizon, brume, vent, lumière basse), sans reprendre ses contenus.
+- **Cohérence :** la vue de jeu et la vue diorama de l'Art Bible ne changent pas ; ce décor n'est affiché que pendant la vue
+  immersive. Palette de Dimerss (rose, vert, lumière chaude). La plongée revient d'abord à la vue de jeu.
+- **Fichiers :** `World/LoomaImmersion.cs`, `Resources/Shaders/LoomaSky|LoomaVista|LoomaWindGrass.shader`,
+  `Editor/LoomaImmersionCapture.cs` (nouveaux) ; `Camera/LoomaCameraRig.cs`, `Input/LoomaGestures.cs`,
+  `UI/LoomaCameraControls.cs`, `UI/Theme/LoomaUITextures.cs`, `Core/LoomaLevel.cs`, `Underwater/LoomaDive.cs`.
+- **Statut :** concept_review, un seul niveau, à valider par Elie avant les autres univers.
+- **Passe 2 (après les premières captures) :** sur Dimerss 01, les boules roses posées sur les arbres sont remplacées par de
+  vrais cerisiers (mêmes modèles réalistes, feuillage rose, `Resources/Shaders/LoomaBlossom.shader`), aussi en vue de jeu ;
+  les mêmes arbres forment les bosquets de la vallée. Montagnes plus basses, avec contreforts, qui bleuissent au loin.
+  Herbes plus fines et plus denses. L'eau reflète le ciel en caméra basse (`Shaders/LoomaWater.shader`, réglage `_Mirror`,
+  nul ailleurs). La caméra s'avance quand un arbre boucherait la vue.
+- **Passe 3 (24/12/2026, choix d'Elie : « B et C », immersive dès l'ouverture et peaufiner Dimerss 01 d'abord) :**
+  Dimerss 01 s'ouvre en vue immersive ; le bouton mène à la « Vue d'en haut » et le dernier choix est retenu. Un double-toucher
+  fait avancer vers l'endroit touché. La plongée part de la vue immersive sans coupure, et la remontée y ramène. Astuces de
+  gestes adaptées (FR / EN / ES). Le repère d'aide préfère un animal devant soi. Cascade en filets d'eau clairs et bancs de
+  poissons plus bas sous la surface, seulement en vue immersive. Art Bible complétée (section caméra).
+  Fichiers en plus : `Shaders/LoomaWaterfall.shader`, `Creatures/LoomaAmbientFauna.cs`, `Gameplay/LoomaFindHelper.cs`,
+  `Gameplay/LoomaLoc.cs`, `UI/LoomaHudUI.cs`, `Editor/LoomaImmersionPlayTest.cs` (nouveau, vérification en mode Play).
+- **Passe 4 (24/12/2026, après les captures de la passe 3) :** montagnes avec arêtes et ravines (relief de roche calculé au
+  chargement) et moins de brume ; l'eau reflète les montagnes, les cerisiers et la berge ; ciel plus bleu ; moucherons plus petits de près. Couleurs des animaux recolorés corrigées
+  (`AmbientMeshes.Recolor` mélangeait deux espaces de couleur et les délavait), sur Dimerss 01 seulement : à étendre aux autres
+  univers après l'accord d'Elie. L'élan de rotation ne s'emballe plus après une image lente.
+- **Passe 5 (24/12/2026) :** le reflet vient d'une photo du paysage prise une seule fois du milieu du bassin
+  (`PhotographSurroundings`), au lieu d'une silhouette approchée qui donnait des taches mauves. Halo du soleil sans disque
+  blanc, relief des montagnes lisible à contre-jour.
+- **Préparation de la version téléphone (24/12/2026) :** dans une version compilée, Unity retirait la brume (aucune scène ne l'active :
+  elle l'est par le code) et la découpe des feuilles de cerisier. `ProjectSettings/GraphicsSettings.asset` garde maintenant la
+  brume linéaire (vaut pour tous les niveaux : le rendu compilé rejoint celui de l'éditeur) et `LoomaBlossom.shader` découpe toujours.
+- **Avec les villages (24/12/2026) :** en vue immersive seulement, les montagnes miniatures du diorama (faites pour la vue d'en
+  haut) laissent la place aux grandes montagnes de l'horizon et à des cerisiers derrière le village. Les animaux à moins de
+  3,6 m de la caméra ne sont pas dessinés. La bande claire dans les reflets (plans de brume) est supprimée.
 
 ## 2026-12-21 — Paysages : montagnes et villages dans les 11 univers (demande d'Elie)
 

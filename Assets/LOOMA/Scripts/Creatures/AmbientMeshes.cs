@@ -253,15 +253,32 @@ namespace Looma
             return mb.ToMesh("AMB_BirdWing");
         }
 
-        /// <summary>Copie d'un maillage avec une teinte (ex. grenouille rousse à partir de la grenouille verte).</summary>
+        /// <summary>
+        /// Copie d'un maillage avec une teinte (ex. grenouille rousse à partir de la grenouille verte). La teinte donne la couleur
+        /// moyenne de l'animal, le maillage d'origine n'apporte que ses parties claires et sombres (ventre, taches, yeux).
+        /// </summary>
         public static Mesh Recolor(Mesh src, Color tint)
         {
             var m = Object.Instantiate(src);
             var cols = m.colors;
+            if (cols.Length == 0) return m;
+            // Les couleurs des maillages sont en linéaire, la teinte non : les mélanger telles quelles délavait les animaux
+            // (coatis et tatous presque blancs). Le mélange se fait donc dans l'espace de la teinte.
+            bool linear = QualitySettings.activeColorSpace == ColorSpace.Linear;
+            float mean = 0f;
             for (int i = 0; i < cols.Length; i++)
             {
-                float l = cols[i].grayscale;
-                var c = Color.Lerp(cols[i], tint * (0.6f + l), 0.7f);
+                if (linear) { float al = cols[i].a; cols[i] = cols[i].gamma; cols[i].a = al; }
+                mean += cols[i].grayscale;
+            }
+            mean = Mathf.Max(mean / cols.Length, 0.05f);
+            // teintes sombres ou vives un peu retenues (la lumière du jeu les éclaircit), pelages clairs gardés clairs (hermine)
+            float level = Mathf.Lerp(0.72f, 1f, Mathf.Min(tint.r, Mathf.Min(tint.g, tint.b)));
+            for (int i = 0; i < cols.Length; i++)
+            {
+                float shade = Mathf.Min(1.15f, Mathf.Pow(cols[i].grayscale / mean, 0.6f));
+                var c = Color.Lerp(cols[i], tint * (level * shade), 0.85f);
+                if (linear) c = c.linear;
                 c.a = cols[i].a;
                 cols[i] = c;
             }

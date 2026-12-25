@@ -110,6 +110,7 @@ namespace Looma
         public bool HintPosition(SpeciesId id, out Vector3 pos)
         {
             pos = default;
+            var low = LoomaImmersion.Instance != null && LoomaImmersion.Instance.On ? Camera.main : null; // vue immersive : plutôt un animal devant soi
             foreach (var g in _groups)
             {
                 if (g == null || !g.discoverable || g.Hidden || g.species != id || g.a.Length == 0) continue;
@@ -118,6 +119,7 @@ namespace Looma
                 for (int i = 0; i < g.a.Length; i++)
                 {
                     float sc = g.a[i].hide + (InPan(g.a[i].pos, 1f) ? 0f : 1f) + (g.kind == Kind.Bird && g.a[i].state >= 2 ? 2f : 0f);
+                    if (low != null && low.transform.InverseTransformPoint(g.a[i].pos).z < 1f) sc += 1.5f;
                     if (sc < bestS) { bestS = sc; best = i; }
                 }
                 pos = g.kind == Kind.Bird && g.a[best].state >= 2 ? g.a[best].home : g.a[best].pos;
@@ -203,7 +205,7 @@ namespace Looma
             {
                 // --- eau
                 // --- Dimerss (formes provisoires)
-                case "tree_frog": g.kind = Kind.Hopper; g.size = 0.12f; g.shadows = true; g.body = AmbientMeshes.Recolor(LoomaCreatureMeshes.BuildFrog(0.12f), new Color(0.45f, 0.85f, 0.3f)); break;
+                case "tree_frog": g.kind = Kind.Hopper; g.size = 0.12f; g.shadows = true; g.body = AmbientMeshes.Recolor(LoomaCreatureMeshes.BuildFrog(0.12f), new Color(0.42f, 0.66f, 0.26f)); break;
                 case "red_dragonfly": g.kind = Kind.Hover; g.size = 0.06f; g.body = AmbientMeshes.Stick(0.06f, new Color(0.9f, 0.2f, 0.12f)); g.wing = LoomaCreatureMeshes.BuildWing(0.045f, 0.01f, new Color(1f, 0.92f, 0.85f, 0f), false); g.wingFlapHz = 20f; g.wingAmp = 30f; break;
                 case "bush_warbler": g.kind = Kind.Bird; g.size = 0.14f; g.shadows = true; BirdMeshes(g, 0.14f, new Color(0.55f, 0.58f, 0.32f), new Color(0.82f, 0.8f, 0.65f), new Color(0.55f, 0.58f, 0.32f), new Color(0.3f, 0.25f, 0.2f), 0.6f); break;
                 case "varied_tit": g.kind = Kind.Bird; g.size = 0.13f; g.shadows = true; BirdMeshes(g, 0.13f, new Color(0.45f, 0.48f, 0.55f), new Color(0.85f, 0.45f, 0.2f), new Color(0.08f, 0.08f, 0.09f), new Color(0.15f, 0.15f, 0.15f), 0.5f, new Color(0.95f, 0.88f, 0.7f)); break;
@@ -228,14 +230,14 @@ namespace Looma
                 case "green_pheasant": g.kind = Kind.Walker; g.size = 0.4f; g.shadows = true; g.body = AmbientMeshes.Bird(0.4f, new Color(0.2f, 0.42f, 0.32f), new Color(0.15f, 0.35f, 0.3f), new Color(0.15f, 0.25f, 0.55f), new Color(0.85f, 0.75f, 0.45f), 1.4f, new Color(0.85f, 0.1f, 0.1f)); g.speed = 0.6f; break;
                 // --- Wild Jungle (formes provisoires)
                 case "toucan": g.kind = Kind.Bird; g.size = 0.34f; g.shadows = true; BirdMeshes(g, 0.34f, new Color(0.06f, 0.06f, 0.07f), new Color(0.98f, 0.85f, 0.2f), new Color(0.06f, 0.06f, 0.07f), new Color(0.55f, 0.85f, 0.25f), 0.6f, new Color(0.95f, 0.35f, 0.1f)); g.wingFlapHz = 6f; break;
-                case "coati": g.kind = Kind.Walker; g.size = 0.4f; g.shadows = true; g.body = AmbientMeshes.Recolor(AmbientMeshes.Mouse(0.4f), new Color(0.6f, 0.42f, 0.28f)); g.speed = 0.8f; break;
+                case "coati": g.kind = Kind.Walker; g.size = 0.4f; g.shadows = true; g.body = AmbientMeshes.Recolor(AmbientMeshes.Mouse(0.4f), new Color(0.7f, 0.38f, 0.18f)); g.speed = 0.8f; break;
                 case "heliconius": ButterflyLook(g, new Color(0.85f, 0.15f, 0.1f)); break;
-                case "red_eyed_frog": g.kind = Kind.Hopper; g.size = 0.11f; g.shadows = true; g.body = AmbientMeshes.Recolor(LoomaCreatureMeshes.BuildFrog(0.11f), new Color(0.35f, 0.85f, 0.25f)); break;
+                case "red_eyed_frog": g.kind = Kind.Hopper; g.size = 0.11f; g.shadows = true; g.body = AmbientMeshes.Recolor(LoomaCreatureMeshes.BuildFrog(0.11f), new Color(0.36f, 0.68f, 0.24f)); break;
                 case "armadillo": g.kind = Kind.Walker; g.size = 0.32f; g.shadows = true; g.body = AmbientMeshes.Recolor(AmbientMeshes.Hedgehog(0.32f), new Color(0.62f, 0.56f, 0.48f)); g.speed = 0.5f; break;
                 case "sloth": g.kind = Kind.Trunk; g.size = 0.45f; g.shadows = true; g.body = AmbientMeshes.Recolor(LoomaCreatureMeshes.BuildOtter(0.45f), new Color(0.55f, 0.5f, 0.4f)); break;
                 case "capybara": g.kind = Kind.Walker; g.size = 0.6f; g.shadows = true; g.body = AmbientMeshes.Recolor(AmbientMeshes.Mouse(0.6f), new Color(0.55f, 0.4f, 0.28f)); g.speed = 0.35f; break;
                 case "dart_frog": g.kind = Kind.Hopper; g.size = 0.07f; g.shadows = true; g.body = AmbientMeshes.Recolor(LoomaCreatureMeshes.BuildFrog(0.07f), new Color(0.15f, 0.35f, 0.9f)); break;
-                case "river_turtle": g.kind = Kind.Swimmer; g.size = 0.32f; g.shadows = true; g.body = AmbientMeshes.Recolor(LoomaCreatureMeshes.BuildTurtle(0.32f), new Color(0.35f, 0.38f, 0.3f)); g.speed = 0.22f; break;
+                case "river_turtle": g.kind = Kind.Swimmer; g.size = 0.32f; g.shadows = true; g.body = AmbientMeshes.Recolor(LoomaCreatureMeshes.BuildTurtle(0.32f), new Color(0.5f, 0.54f, 0.32f)); g.speed = 0.22f; break;
                 case "hummingbird": g.kind = Kind.Hover; g.size = 0.08f; g.body = AmbientMeshes.Bird(0.08f, new Color(0.3f, 0.6f, 0.4f), new Color(0.75f, 0.65f, 0.5f), new Color(0.3f, 0.6f, 0.4f), new Color(0.15f, 0.12f, 0.1f), 0.6f, null); g.wing = LoomaCreatureMeshes.BuildWing(0.05f, 0.015f, new Color(0.3f, 0.55f, 0.4f, 0f), false); g.wingFlapHz = 40f; g.wingAmp = 40f; break;
                 case "neon_tetra": g.kind = Kind.School; g.size = 0.12f; LoomaCreatureMeshes.BuildFish(0.12f, new Color(0.2f, 0.75f, 0.95f), new Color(0.95f, 0.3f, 0.25f), new Color(0.2f, 0.85f, 1.0f), false, 41, out g.body, out _, out _); g.speed = 1.1f; break;
                 case "pink_dolphin": g.kind = Kind.Swimmer; g.size = 1.1f; g.shadows = true; g.body = AmbientMeshes.Recolor(LoomaCreatureMeshes.BuildOtter(1.1f), new Color(0.95f, 0.62f, 0.66f)); g.speed = 0.45f; break;
@@ -888,6 +890,12 @@ namespace Looma
         }
 
         /// <summary>Pour les captures hors Play : avance la simulation puis dessine pour la caméra donnée.</summary>
+        /// <summary>
+        /// 1 en vue immersive : la caméra est à quelques mètres, les animaux reprennent presque leur vraie taille
+        /// (l'agrandissement sert à les voir de loin, en vue de jeu).
+        /// </summary>
+        public static float Closeness;
+
         public void EditorFrame(Camera cam, float seconds)
         {
             for (float t = 0f; t < seconds; t += 1f / 30f) Step(1f / 30f, true);
@@ -961,6 +969,8 @@ namespace Looma
                     Vector3 np = ag.pos + ag.vel * dt;
                     if (Depth(np.x, np.z) < 0.12f || LoomaFlow.IsBlocked(np.x, np.z)) { ag.vel = (g.centers[ag.group] - ag.pos).Flat().normalized * 0.6f; np = ag.pos + ag.vel * dt; }
                     np.y = wl - 0.035f - 0.015f * Mathf.Sin(ag.phase + i); // juste sous la surface : on les voit
+                    // caméra basse : à cette hauteur ils semblent posés sur l'eau, on les fait nager plus bas
+                    if (LoomaImmersion.Instance != null && LoomaImmersion.Instance.On) np.y -= Mathf.Min(0.24f, Depth(np.x, np.z) * 0.5f);
                     ag.pos = np;
                     break;
                 }
@@ -1203,6 +1213,8 @@ namespace Looma
         void Emit(Group g, ref Agent ag, float dt)
         {
             if (ag.hide >= 0.99f && g.extra == null) return;
+            // caméra basse : un animal collé à l'objectif remplirait l'écran sans qu'on le reconnaisse
+            if (_cam != null && LoomaImmersion.Instance != null && LoomaImmersion.Instance.On && (ag.pos - _cam.transform.position).sqrMagnitude < 3.6f * 3.6f) return;
             float s = 1f;
             Quaternion rot = Quaternion.Euler(0f, ag.yaw, 0f);
             Vector3 pos = ag.pos;
@@ -1210,6 +1222,9 @@ namespace Looma
             bool airborne = false;
             switch (g.kind)
             {
+                case Kind.Cloud: // caméra basse : vus de près, les moucherons agrandis devenaient de gros points noirs
+                    if (LoomaImmersion.Instance != null && LoomaImmersion.Instance.On) s = 0.3f;
+                    break;
                 case Kind.School:
                     rot *= Quaternion.Euler(0f, Mathf.Sin(ag.phase * 12f) * 9f, 0f);
                     break;
@@ -1257,12 +1272,22 @@ namespace Looma
                 }
             }
             if (s <= 0.02f) return;
-            s *= g.vis;
+            float zoom = 1f;
+            if (Closeness > 0f && _cam != null)
+            {
+                float real = g.size / g.vis; // les tout petits (papillons, grenouilles) restent un peu agrandis, les grands non
+                zoom = 1f / Mathf.Max(1f, g.vis * Mathf.Lerp(0.5f, 0.9f, Mathf.InverseLerp(0.08f, 0.35f, real)));
+                // un animal au premier plan ne prend jamais plus d'une petite part de l'écran
+                float dist = Vector3.Distance(ag.pos, _cam.transform.position);
+                zoom *= Mathf.Clamp(0.08f * dist / Mathf.Max(0.01f, g.size * zoom), 0.45f, 1f);
+                zoom = Mathf.Lerp(1f, zoom, Closeness);
+            }
+            s *= g.vis * zoom;
             g.mBody[g.nBody++] = Matrix4x4.TRS(pos, rot, Vector3.one * s);
             if (g.wing == null) return;
             // ailes : battement en vol, repliées au repos
-            float flap, wy = g.size * (g.kind == Kind.Bird || g.kind == Kind.Trunk || g.kind == Kind.Swimmer ? 0.45f : 0.12f);
-            Vector3 wpos = pos + rot * new Vector3(0f, wy, g.size * 0.05f);
+            float size = g.size * zoom, flap, wy = size * (g.kind == Kind.Bird || g.kind == Kind.Trunk || g.kind == Kind.Swimmer ? 0.45f : 0.12f);
+            Vector3 wpos = pos + rot * new Vector3(0f, wy, size * 0.05f);
             if (airborne || g.kind == Kind.Hover || g.kind == Kind.Flutter)
             {
                 flap = Mathf.Sin(ag.phase * g.wingFlapHz * Mathf.PI * 2f) * g.wingAmp;

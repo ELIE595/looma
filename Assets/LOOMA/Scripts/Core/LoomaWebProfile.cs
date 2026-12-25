@@ -14,6 +14,8 @@ namespace Looma
     /// <summary>
     /// Navigateur : garde le jeu fluide. Si la moyenne passe sous 50 i/s pendant 2 s, la 3D est rendue un cran plus petite
     /// (85 % → 70 % → 60 % de l'écran) ; si elle reste au-dessus de 58 i/s pendant 5 s, elle remonte d'un cran.
+    /// Si la cadence ne remonte pas au cran le plus bas, la résolution n'y est pour rien (iPhone en mode économie d'énergie : le
+    /// navigateur est bloqué à 30 i/s) : l'image reprend toute sa netteté et y reste, sauf si la cadence baisse encore nettement.
     /// L'interface (textes, boutons) reste toujours nette : seul le rendu 3D change de résolution.
     /// </summary>
     public class LoomaAdaptiveQuality : MonoBehaviour
@@ -22,6 +24,8 @@ namespace Looma
         public static int Step { get; private set; }
         public static float AverageFps { get; private set; } = 60f;
         float _acc; int _frames; float _low, _high, _cool;
+        float _before;   // cadence au cran le plus net, avant de réduire l'image
+        float _ceiling;  // cadence plafonnée par autre chose que la résolution (0 = pas de plafond connu)
 
         void Update()
         {
@@ -32,9 +36,16 @@ namespace Looma
             AverageFps = _frames / _acc;
             float window = _acc; _acc = 0f; _frames = 0;
             _cool -= window;
-            if (AverageFps < 50f) { _low += window; _high = 0f; } else if (AverageFps > 58f) { _high += window; _low = 0f; } else { _low = _high = 0f; }
+            if (AverageFps > 55f) _ceiling = 0f;
+            float floor = _ceiling > 0f ? Mathf.Min(50f, _ceiling * 0.8f) : 50f;
+            if (AverageFps < floor) { _low += window; _high = 0f; } else if (AverageFps > 58f) { _high += window; _low = 0f; } else { _low = _high = 0f; }
             if (_cool > 0f) return;
-            if (_low >= 2f && Step < Steps.Length - 1) Set(Step + 1);
+            if (_low >= 2f && Step < Steps.Length - 1)
+            {
+                if (Step == 0) _before = AverageFps;
+                Set(Step + 1);
+            }
+            else if (_low >= 2f && _before > 0f && AverageFps < _before * 1.1f) { _ceiling = _before; _before = 0f; Set(0); }
             else if (_high >= 5f && Step > 0) Set(Step - 1);
         }
 

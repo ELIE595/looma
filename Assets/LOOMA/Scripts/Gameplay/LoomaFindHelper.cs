@@ -123,6 +123,7 @@ namespace Looma
                 if (c.species != id) continue;
                 // le plus proche du centre de l'écran (moins de défilement pour le joueur)
                 float d = cam != null ? ((Vector2)cam.WorldToViewportPoint(c.transform.position) - new Vector2(0.5f, 0.5f)).sqrMagnitude : 0f;
+                if (cam != null && cam.transform.InverseTransformPoint(c.transform.position).z < 0f) d += 100f; // derrière soi (caméra basse)
                 if (d < best) { best = d; pos = c.transform.position; }
             }
             if (best < float.MaxValue) return true;

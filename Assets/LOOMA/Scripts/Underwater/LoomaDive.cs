@@ -17,7 +17,11 @@ namespace Looma
     ///
     /// Sous l'eau : glisser = regarder autour ; toucher le fond = nager jusque-là ; toucher un animal = le découvrir ;
     /// pincer / molette = s'approcher ou reculer ; écarter encore ou « Remonter » = retour à la surface.
+    ///
+    /// En vue immersive (24/12/2026), il n'y a plus de mode à part : on entre dans l'eau en marchant, en descendant ou avec le
+    /// bouton, et on nage avec les mêmes commandes qu'à l'air libre. Cette classe n'apporte alors que l'ambiance, l'aide et les animaux.
     /// </summary>
+    [DefaultExecutionOrder(50)] // après la caméra : on compare sa position du moment à la surface de l'eau
     public class LoomaDive : MonoBehaviour
     {
         public static LoomaDive Instance { get; private set; }
@@ -55,7 +59,7 @@ namespace Looma
         int _dives;
 
         // ambiance
-        Color _uwColor, _savedFog, _savedBg; float _savedStart, _savedEnd, _savedNear; FogMode _savedMode; bool _savedFogOn;
+        Color _uwColor, _savedFog, _savedBg; float _savedStart, _savedEnd, _savedNear; FogMode _savedMode; bool _savedFogOn; CameraClearFlags _savedFlags; float _savedFar;
         Volume _volume; float _look;
         GameObject _motes, _shafts; Mesh _shaftMesh; Material _shaftMat; float _shaftHeight = 1f;
         Texture2D _grad;
@@ -102,12 +106,14 @@ namespace Looma
             _bubbleMat.SetColor("_BaseColor", new Color(0.92f, 1f, 1f, 0.55f));
 
             _oxygen = LoomaUnderwaterFlora.Build(_lifeRoot, mats.Foliage, mats.Props, theme, seed, lilyAnchors, light);
+            LoomaWaterBed.Build(_lifeRoot, mats, universe, seed, light, _oxygen); // sol et paysage englouti propres à l'univers
             _species.AddRange(LoomaUnderwaterLife.Spawn(_lifeRoot, universe, mats.Creatures, mats.Unlit, seed));
 
             // couleur de l'eau vue de l'intérieur : d'après la palette du niveau (grotte et lac de nuit plus sombres)
             var pal = LoomaLayout.Current.palette;
             _uwColor = Color.Lerp(pal.waterDeep, pal.waterShallow, 0.28f);
             if (theme == AquaTheme.Cave) _uwColor = Color.Lerp(_uwColor, new Color(0.02f, 0.10f, 0.14f), 0.45f);
+            if (universe == "amberfen") _uwColor = Color.Lerp(_uwColor * 1.4f, new Color(0.72f, 0.42f, 0.14f), 0.4f); // eau de tourbe dorée, pas boueuse
             _uwColor.a = 1f;
 
             // particules en suspension (seulement sous l'eau)
@@ -134,9 +140,10 @@ namespace Looma
             _volume.weight = 0f;
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             var ca = profile.Add<ColorAdjustments>(true);
-            ca.colorFilter.Override(Color.Lerp(Color.white, new Color(_uwColor.r * 1.6f, _uwColor.g * 1.35f, _uwColor.b * 1.35f), 0.45f));
-            ca.saturation.Override(10f);
-            ca.contrast.Override(6f);
+            ca.colorFilter.Override(Color.Lerp(Color.white, new Color(_uwColor.r * 1.6f, _uwColor.g * 1.35f, _uwColor.b * 1.35f), 0.25f));
+            ca.postExposure.Override(0.25f);
+            ca.saturation.Override(18f);
+            ca.contrast.Override(20f);
             if (!light)
             {
                 var vg = profile.Add<Vignette>(true);
@@ -150,8 +157,8 @@ namespace Looma
             for (int y = 0; y < 64; y++)
             {
                 float v = y / 63f; // 0 = bas, 1 = haut
-                var top = new Color(0.85f, 1f, 0.97f, 0.20f * Mathf.SmoothStep(0.55f, 1f, v));
-                var bottom = new Color(0.0f, 0.10f, 0.14f, 0.30f * Mathf.SmoothStep(0.45f, 0f, v));
+                var top = new Color(0.85f, 1f, 0.97f, 0.16f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.6f, 1f, v)));
+                var bottom = new Color(0.0f, 0.10f, 0.14f, 0.26f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.4f, 0f, v)));
                 _grad.SetPixel(0, y, top.a > bottom.a ? top : bottom);
             }
             _grad.Apply();
@@ -165,6 +172,7 @@ namespace Looma
             LoomaCameraRig.ZoomPushedIn += OnZoomPushed;
             // boutons de rotation à 360° et boussole (surface et sous l'eau)
             gameObject.AddComponent<LoomaCameraControls>().Init(rig);
+            gameObject.AddComponent<LoomaMoveControls>().Init(rig); // joystick, monter et descendre
         }
 
         void OnDestroy()
@@ -247,12 +255,128 @@ namespace Looma
         }
 
         /// <summary>Point d'eau profonde sous le centre de l'écran (ou le plus proche dans un rayon de 3 m).</summary>
+        bool FreeRoam => _phase == Phase.Surface && _rig != null && _rig.FreeRoam;
+
+        /// <summary>Déplacement libre : l'eau la plus profonde à portée (8 m autour de l'endroit regardé).</summary>
+        bool FindFreeDive(out Vector3 point)
+        {
+            point = default;
+            float best = 0f;
+            Vector3 from = _rig.target;
+            for (int i = 0; i < 64; i++)
+            {
+                float r = 8f * Mathf.Sqrt(i / 64f), a = i * 2.39996f, x = from.x + Mathf.Cos(a) * r, z = from.z + Mathf.Sin(a) * r;
+                float depth = LoomaImmersion.WaterDepthAt(x, z), score = depth - r * 0.12f;
+                if (depth < 0.8f || score <= best) continue;
+                best = score; point = new Vector3(x, 0f, z);
+            }
+            return best > 0f;
+        }
+
+        /// <summary>Arrivée de la plongée : place de l'œil et direction du regard, face au grand élément.</summary>
+        public bool DiveView(out Vector3 eye, out float yaw, out float pitch)
+        {
+            yaw = pitch = 0f;
+            if (!FacingHeart(out eye)) return false;
+            Vector3 to = LoomaWaterBed.Heart + Vector3.up * (LoomaWaterBed.HeartHeight * 0.55f) - eye;
+            yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+            pitch = -Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg;
+            return true;
+        }
+
+        /// <summary>Endroit dégagé d'où l'on voit le grand élément du fond en entier, du côté où se trouve le joueur.</summary>
+        bool FacingHeart(out Vector3 eye)
+        {
+            eye = default;
+            Vector3 heart = LoomaWaterBed.Heart, from = _rig.Free.Position;
+            if (LoomaWaterBed.HeartHeight <= 0f || new Vector2(heart.x - from.x, heart.z - from.z).magnitude > 16f) return false;
+            float best = float.PositiveInfinity;
+            for (int i = 0; i < 72; i++)
+            {
+                float a = i % 24 / 24f * Mathf.PI * 2f, r = 3.4f - i / 24 * 0.55f, x = heart.x + Mathf.Cos(a) * r, z = heart.z + Mathf.Sin(a) * r;
+                float depth = LoomaImmersion.WaterDepthAt(x, z);
+                if (depth < 1.1f) continue;
+                var p = new Vector3(x, -depth + Mathf.Max(0.5f, depth * 0.5f), z);
+                if (p.y < LoomaFreeMove.Low(x, z)) continue; // trop près d'une paroi
+                float room = _rig.Free.Room(p);
+                if (room < 0.55f) continue;
+                float score = new Vector2(x - from.x, z - from.z).magnitude * 0.35f - r * 0.8f - Mathf.Min(depth, 2.2f) - Mathf.Min(room, 1.2f);
+                if (score < best) { best = score; eye = p; }
+            }
+            return best < float.PositiveInfinity;
+        }
+
+        /// <summary>Bouton « Plonger » en déplacement libre : on descend tout seul vers le fond, sans quitter les commandes.</summary>
+        public bool DiveFree()
+        {
+            if (!FreeRoam || !FindFreeDive(out var p)) return false;
+            if (DiveView(out Vector3 eye, out float lookYaw, out float lookPitch)) { _rig.Free.Glide(eye); _rig.LookAt(lookYaw, lookPitch); }
+            else
+            {
+                float bed = LoomaImmersion.VistaHeight(p.x, p.z);
+                _rig.Free.Glide(new Vector3(p.x, Mathf.Lerp(bed, LoomaTerrainShape.WaterLevel, 0.55f), p.z));
+                Vector3 d = p - _cam.transform.position; d.y = 0f;
+                _rig.LookAt(d.magnitude > 1f ? Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg : _cam.transform.eulerAngles.y, 12f);
+            }
+            _dives++;
+            _hintTimer = _dives <= 2 ? 9f : 0f;
+            LoomaAudio.Play("ui_click", 0.6f, 0.03f);
+            return true;
+        }
+
+        /// <summary>Bouton « Remonter » en déplacement libre.</summary>
+        public void SurfaceFree()
+        {
+            Vector3 p = _rig.Free.Position;
+            _rig.Free.Glide(new Vector3(p.x, LoomaTerrainShape.WaterLevel + 1.3f, p.z));
+            _rig.LookAt(_cam.transform.eulerAngles.y, 6f);
+        }
+
+        static readonly int SwimId = Shader.PropertyToID("_LoomaSwim");
+
+        /// <summary>Déplacement libre : traversée de la surface, couleur selon la profondeur, rayons et flèche d'aide.</summary>
+        void FreeFrame()
+        {
+            Vector3 c = _cam.transform.position;
+            float depth = LoomaImmersion.WaterDepthAt(c.x, c.z), below = SurfaceY(c) - c.y;
+            if (!_under && depth > 0.1f && below > 0.02f)
+            {
+                EnterLook(c);
+                _focus = c; PlaceShafts(c); _shaftsAt = c;
+            }
+            else if (_under && (below < -0.02f || depth <= 0f)) ExitLook(c);
+            Shader.SetGlobalVector(SwimId, new Vector4(c.x, c.y, c.z, _under ? 1f : 0f));
+            if (!_under) { _chase = null; return; }
+            Chase(Time.deltaTime);
+            _t = 1f;
+            _focus = c + _cam.transform.forward * 1.5f;
+            if ((_focus - _shaftsAt).sqrMagnitude > 9f) { PlaceShafts(_focus); _shaftsAt = _focus; }
+            // plus on descend, plus la lumière baisse et bleuit
+            Color deep = Color.Lerp(_uwColor * 1.08f, new Color(_uwColor.r * 0.35f, _uwColor.g * 0.5f, _uwColor.b * 0.62f), Mathf.Clamp01(below / 4.5f));
+            deep.a = 1f;
+            RenderSettings.fogColor = deep; _cam.backgroundColor = deep;
+            Steer(Time.unscaledDeltaTime);
+        }
+
+        /// <summary>Capture hors du mode Play : ambiance qui correspond à la place de la caméra.</summary>
+        public void EditorFrame()
+        {
+            FreeFrame();
+            _look = _under ? 1f : 0f;
+            if (_volume != null) _volume.weight = _look;
+        }
+
+        /// <summary>Toucher sous l'eau en déplacement libre : un animal se découvre ; double-toucher = y nager.</summary>
+        public void TouchUnderwater(Vector2 screen, bool swim) => Tap(screen, swim);
+
         bool FindDivePoint(out Vector3 point)
         {
             point = default;
             if (_cam == null) return false;
             Ray ray = _cam.ScreenPointToRay(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
-            if (!LoomaTerrainShape.Raycast(ray, out var hit, out _)) { if (!_rig.GroundPoint(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f), 0f, out hit)) return false; }
+            Vector3 hit;
+            if (_rig.Immersed) hit = _rig.target; // caméra basse : le centre de l'écran vise l'horizon, pas l'eau
+            else if (!LoomaTerrainShape.Raycast(ray, out hit, out _)) { if (!_rig.GroundPoint(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f), 0f, out hit)) return false; }
             float best = -1f;
             for (int i = 0; i < 48; i++)
             {
@@ -341,10 +465,10 @@ namespace Looma
                 if (_offerTimer <= 0f)
                 {
                     _offerTimer = 0.25f;
-                    _offer = _rig != null && _rig.Zoom01 < 0.55f && FindDivePoint(out _offerPoint);
+                    _offer = _rig != null && (FreeRoam ? !_under && FindFreeDive(out _offerPoint) : _rig.Zoom01 < 0.55f && FindDivePoint(out _offerPoint));
                 }
             }
-            else if (_phase == Phase.Underwater)
+            if (_phase == Phase.Underwater || (_phase == Phase.Surface && _under))
             {
                 // bulles d'oxygène des herbiers proches (photosynthèse)
                 _oxyTimer -= Time.deltaTime;
@@ -361,7 +485,13 @@ namespace Looma
 
         void LateUpdate()
         {
-            if (_cam == null || _phase == Phase.Surface) return;
+            if (_cam == null) return;
+            if (_phase == Phase.Surface)
+            {
+                if (FreeRoam) FreeFrame();
+                else if (_under) ExitLook(_cam.transform.position); // la vue immersive a été quittée depuis l'eau
+                return;
+            }
             float dt = Time.unscaledDeltaTime;
             if (_phase == Phase.Diving || _phase == Phase.Surfacing)
             {
@@ -427,7 +557,17 @@ namespace Looma
         void CheckSurfaceCrossing(Vector3 camPos)
         {
             float surf = SurfaceY(camPos);
-            if (!_under && camPos.y < surf - 0.02f) EnterLook(camPos);
+            if (!_under && camPos.y < surf - 0.02f)
+            {
+                if (LoomaImmersion.Instance != null)
+                {
+                    // la vue immersive s'efface au moment où l'on passe sous l'eau : la descente reste d'un seul tenant
+                    Transform c = _cam.transform; Vector3 pos = c.position; Quaternion rot = c.rotation; float fov = _cam.fieldOfView;
+                    LoomaImmersion.Instance.LeaveNow();
+                    c.SetPositionAndRotation(pos, rot); _cam.fieldOfView = fov;
+                }
+                EnterLook(camPos);
+            }
             else if (_under && camPos.y > surf + 0.02f) ExitLook(camPos);
         }
 
@@ -442,10 +582,15 @@ namespace Looma
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = _uwColor;
-            RenderSettings.fogStartDistance = 0.1f;
-            RenderSettings.fogEndDistance = LoomaWebProfile.Light ? 5f : 6.5f;
+            // en déplacement libre, on voit plus loin : le fond doit se découvrir, pas sortir de la brume au dernier moment
+            bool free = FreeRoam;
+            RenderSettings.fogStartDistance = free ? 1.4f : 0.1f; // l'eau est claire de près : relief et couleurs du fond restent nets
+            RenderSettings.fogEndDistance = free ? LoomaWebProfile.Light ? 13f : 15f : LoomaWebProfile.Light ? 5f : 6.5f;
+            _savedFlags = _cam.clearFlags; _savedFar = _cam.farClipPlane;
+            _cam.clearFlags = CameraClearFlags.SolidColor;
+            _cam.farClipPlane = RenderSettings.fogEndDistance + 4f; // au-delà, tout est noyé : inutile de dessiner la vallée
             _cam.backgroundColor = _uwColor;
-            _cam.nearClipPlane = 0.25f; // une tige ou une feuille collée à l'objectif masquerait la moitié de l'écran (MinDist = 0,45 m reste visible)
+            _cam.nearClipPlane = free ? 0.3f : 0.25f; // une tige ou une feuille collée à l'objectif masquerait la moitié de l'écran (MinDist = 0,45 m reste visible)
             if (_motes != null) _motes.SetActive(true);
             if (_shafts != null) _shafts.SetActive(true);
 #if !UNITY_WEBGL
@@ -466,13 +611,14 @@ namespace Looma
 
         void RestoreLook()
         {
+            Shader.SetGlobalVector(SwimId, Vector4.zero);
             _under = false;
             RenderSettings.fog = _savedFogOn;
             RenderSettings.fogMode = _savedMode;
             RenderSettings.fogColor = _savedFog;
             RenderSettings.fogStartDistance = _savedStart;
             RenderSettings.fogEndDistance = _savedEnd;
-            if (_cam != null) { _cam.backgroundColor = _savedBg; _cam.nearClipPlane = _savedNear > 0f ? _savedNear : 0.1f; }
+            if (_cam != null) { _cam.clearFlags = _savedFlags; _cam.farClipPlane = _savedFar; _cam.backgroundColor = _savedBg; _cam.nearClipPlane = _savedNear > 0f ? _savedNear : 0.1f; }
             if (_motes != null) _motes.SetActive(false);
             if (_shafts != null) _shafts.SetActive(false);
 #if !UNITY_WEBGL
@@ -702,30 +848,52 @@ namespace Looma
 
         static bool IsKnown(SpeciesId id) => LoomaDiscovery.IsFound(id) || LoomaDiscovery.IsRareFound(id) || LoomaDiscovery.IsBonusFound(id);
 
+        LoomaAquaticCritter _chase; // animal montré par la flèche : la vue l'accompagne pour laisser le temps de le toucher
+        float _chaseT;
+
+        void Chase(float dt)
+        {
+            if (_chase == null) return;
+            _chaseT -= dt;
+            if (_chaseT <= 0f || !_chase.isActiveAndEnabled || IsKnown(_chase.species) || _rig.Rotating
+                || LoomaGestures.FreeStick.sqrMagnitude > 0.01f || Mathf.Abs(LoomaGestures.FreeRise) > 0.01f) { _chase = null; return; }
+            Vector3 g = _chase.transform.position, from = _rig.Free.Position, to = g - from;
+            _rig.Free.Glide(to.magnitude > 1.1f ? g - to.normalized * 0.9f + Vector3.up * 0.2f : from);
+            if (to.sqrMagnitude > 0.04f) _rig.LookAt(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, -Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg);
+        }
+
         /// <summary>Toucher la flèche : on se tourne vers l'animal caché et on nage vers lui.</summary>
         void GoToGuide()
         {
             if (_guide == null) return;
+            if (FreeRoam)
+            {
+                _chase = _guide; _chaseT = 12f;
+                Chase(0f);
+                LoomaAudio.Play("ui_click", 0.6f, 0.03f);
+                return;
+            }
             Vector3 d = _guide.transform.position - _focus; d.y = 0f;
             if (d.sqrMagnitude > 1e-4f) _yawGoal = _yaw + Mathf.DeltaAngle(_yaw, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg);
             _follow = _guide.transform; _followT = 3.5f;
             LoomaAudio.Play("ui_click", 0.6f, 0.03f);
         }
 
-        void Tap(Vector2 screen)
+        void Tap(Vector2 screen, bool swim = true)
         {
             Ray ray = _cam.ScreenPointToRay(screen);
             // 1) un animal près du rayon (toucher généreux : les animaux bougent et sont petits)
             LoomaCreature best = null; float bestScore = float.MaxValue;
             foreach (var c in FindObjectsByType<LoomaCreature>(FindObjectsSortMode.None))
             {
+                if (FreeRoam && _under && c.transform.position.y > SurfaceY(c.transform.position) + 0.05f) continue; // hors de l'eau : libellule, oiseau
                 Vector3 v = c.transform.position - ray.origin;
                 float along = Vector3.Dot(v, ray.direction);
                 if (along < 0.05f || along > 7f) continue;
                 float perp = (v - ray.direction * along).magnitude;
-                float tol = 0.16f + 0.03f * along;
+                float tol = FreeRoam ? 0.2f + 0.06f * along : 0.16f + 0.03f * along; // en nage libre on touche de plus loin
                 if (perp > tol) continue;
-                float score = perp / tol + along * 0.05f;
+                float score = perp / tol + along * 0.05f - (FreeRoam && c is LoomaAquaticCritter ? 0.4f : 0f);
                 if (score < bestScore) { bestScore = score; best = c; }
             }
             if (best != null)
@@ -736,15 +904,16 @@ namespace Looma
                 return;
             }
             // 2) le fond : on nage jusque-là
-            for (float d = 0.05f; d < 8f; d += 0.05f)
+            for (float d = 0.05f; d < 9f; d += 0.05f)
             {
                 Vector3 q = ray.origin + ray.direction * d;
-                float bed = LoomaTerrainShape.Height(q.x, q.z), surf = SurfaceY(q);
+                float bed = FreeRoam ? LoomaImmersion.VistaHeight(q.x, q.z) : LoomaTerrainShape.Height(q.x, q.z), surf = SurfaceY(q);
                 if (q.y > surf) break; // le rayon sort par la surface
                 if (q.y <= bed)
                 {
                     Bubbles(q + Vector3.up * 0.03f, 3);
                     LoomaEvents.RaiseTap(q, true); // les poissons curieux viennent voir
+                    if (FreeRoam) { if (swim) _rig.Free.Glide(q - ray.direction * Mathf.Min(1f, d * 0.4f) + Vector3.up * 0.25f); return; }
                     _follow = null;
                     if (LoomaTerrainShape.WaterDepth(q.x, q.z) > 0.22f)
                     {
@@ -785,15 +954,17 @@ namespace Looma
 
             float bw = T.U(168f), bh = T.U(52f);
             var br = new Rect(safe.x + T.U(14f), safe.yMax - T.U(168f), bw, bh);
-            if (_phase == Phase.Surface && _offer)
+            bool freeUnder = _phase == Phase.Surface && _under && FreeRoam;
+            if (_phase == Phase.Surface && _rig.FreeRoam) br = new Rect(safe.x + T.U(158f), safe.yMax - T.U(76f), T.U(136f), T.U(46f)); // à droite du joystick
+            if (_phase == Phase.Surface && _offer && !freeUnder && !(FreeRoam && _rig.Free.Gliding))
             {
                 UiRects.Add(K.Grow(br, T.U(6f)));
-                if (K.GlassButton(br, Txt("dive"), Icon.Drop, true, _dives == 0, "dive_btn")) BeginDive(_offerPoint);
+                if (K.GlassButton(br, Txt("dive"), Icon.Drop, true, _dives == 0, "dive_btn")) { if (FreeRoam) DiveFree(); else BeginDive(_offerPoint); }
             }
-            else if (_phase == Phase.Underwater)
+            else if (_phase == Phase.Underwater || freeUnder)
             {
                 UiRects.Add(K.Grow(br, T.U(6f)));
-                if (K.GlassButton(br, Txt("surface"), Icon.Back, true, false, "surface_btn")) Surface();
+                if (K.GlassButton(br, Txt("surface"), Icon.Back, true, false, "surface_btn")) { if (freeUnder) SurfaceFree(); else Surface(); }
 
                 if (_species.Count > 0)
                 {
@@ -810,13 +981,14 @@ namespace Looma
                     K.Pill(pr, Icon.Drop, T.Secondary, label);
                 }
                 DrawGuide(safe);
-                string msg = _allFoundTimer > 0f ? Txt("all_found") : _hintTimer > 0f ? Txt("hint") : null;
+                string msg = _allFoundTimer > 0f ? Txt("all_found") : _hintTimer > 0f ? Txt(freeUnder ? "hint_free" : "hint") : null;
                 if (msg != null)
                 {
                     float a = Mathf.Clamp01(Mathf.Max(_allFoundTimer, _hintTimer));
-                    float w = Mathf.Min(safe.width - T.U(28f), T.U(360f));
+                    float w = Mathf.Min(safe.width - T.U(28f), T.U(360f)), mid = safe.center.x;
+                    if (freeUnder) { w = Mathf.Min(w, safe.width - T.U(108f)); mid = safe.x + T.U(14f) + w * 0.5f; } // à gauche des portraits
                     float h = K.TextHeight(msg, T.SizeBody, K.Weight.SemiBold, w - T.U(28f)) + T.U(20f);
-                    var mr = new Rect(safe.center.x - w * 0.5f, br.y - h - T.U(14f), w, h);
+                    var mr = new Rect(mid - w * 0.5f, br.y - h - T.U(freeUnder ? 100f : 14f), w, h);
                     var c = GUI.color; GUI.color = new Color(c.r, c.g, c.b, a);
                     K.Panel(mr, K.Surface.Glass, T.Radius, true);
                     K.Text(K.Inset(mr, 10f), msg, T.SizeBody, K.Weight.SemiBold, T.Text, TextAnchor.MiddleCenter, false, true);
@@ -842,6 +1014,7 @@ namespace Looma
             dir.Normalize();
             // position sur un ovale à l'intérieur de la zone sûre, loin des boutons du haut et du bas
             float rx = safe.width * 0.5f - T.U(44f), ry = safe.height * 0.5f - T.U(150f);
+            if (FreeRoam) { rx -= T.U(84f); ry = Mathf.Min(ry, safe.height * 0.5f - T.U(256f)); } // entre le compteur, les flèches et l'aide
             Vector2 c = safe.center;
             float tt = 1f / Mathf.Sqrt(dir.x * dir.x / Mathf.Max(rx * rx, 1f) + dir.y * dir.y / Mathf.Max(ry * ry, 1f));
             Vector2 at = c + dir * tt;
@@ -869,11 +1042,15 @@ namespace Looma
         {
             { "dive", new[] { "Plonger", "Dive", "Bucear" } },
             { "surface", new[] { "Remonter", "Surface", "Subir" } },
-            { "count", new[] { "Sous l'eau {0}/{1}", "Underwater {0}/{1}", "Bajo el agua {0}/{1}" } },
+            { "count", new[] { "Animaux cachés {0}/{1}", "Hidden animals {0}/{1}", "Animales ocultos {0}/{1}" } },
             { "hint", new[] {
                 "Glisse pour regarder autour, garde le doigt posé pour nager, tourne deux doigts pour pivoter. Touche les animaux pour les découvrir.",
                 "Slide to look around, hold your finger down to swim, twist two fingers to turn. Tap animals to discover them.",
                 "Desliza para mirar, mantén el dedo para nadar, gira dos dedos para rotar. Toca los animales para descubrirlos." } },
+            { "hint_free", new[] {
+                "Le rond te fait nager là où tu regardes. Glisse un doigt pour regarder, même vers la surface. Touche les animaux pour les découvrir.",
+                "The circle makes you swim where you look. Slide a finger to look around, even up at the surface. Tap animals to discover them.",
+                "El círculo te hace nadar hacia donde miras. Desliza un dedo para mirar, incluso hacia la superficie. Toca los animales para descubrirlos." } },
             { "all_found", new[] {
                 "Bravo ! Tu as trouvé toute la vie cachée sous l'eau. +20 Éclats",
                 "Well done! You found all the life hidden underwater. +20 Shards",

@@ -100,7 +100,7 @@ namespace Looma
             var cam = CreateCamera(out var rig);
             if (postProcessing) CreatePostProcessing();
 
-            var builder = new LoomaEnvironmentBuilder(_mats, seed, _world, nature);
+            var builder = new LoomaEnvironmentBuilder(_mats, seed, _world, LoomaImmersion.Foliage(nature));
             var env = builder.Build();
             if (builder.NatureInstances > 0)
                 Debug.Log($"[LOOMA] Niveau {levelNumber} — assets nature réalistes : {builder.NatureInstances} objets, {builder.NatureTriangles} triangles ; perchoirs martin-pêcheur : {env.KingfisherPerches.Count}.");
@@ -141,6 +141,7 @@ namespace Looma
             if (LoomaPowers.HasPowers(layout.universe)) systems.AddComponent<LoomaPowers>(); // pouvoirs des personnages (provisoire)
             systems.AddComponent<LoomaWind>();
             systems.AddComponent<LoomaSplash>();
+            if (LoomaImmersion.Available(layout)) systems.AddComponent<LoomaImmersion>().Init(cam, rig, _mats, particleShader, seed, nature, builder.CameraObstacles(), builder.Solids(), builder.ReliefAt, builder.MiniatureRange, builder.Village); // vue immersive
 
             // Petite cascade à la source du ruisseau (après LoomaAudio pour sa boucle sonore)
             if (waterfallShader != null)

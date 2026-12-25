@@ -143,7 +143,6 @@ namespace Looma
             if (!crown) BuildEdgeTrees(ocean ? 2 : reef || frozen ? 6 : glade ? 16 : 10);
             if (frozen) BuildSpruceAndIce();
             if (mangrove) BuildMangroves(22);
-            if (LoomaLayout.Current.universe == "dimerss") BuildBlossoms();
             if (LoomaLayout.Current.universe == "wild_jungle") BuildJungle();
             if (reef || ocean) BuildCoralAndPalms(); // coraux sous l'eau, cocotiers // lianes, grandes feuilles, héliconias // Dimerss : houppiers de cerisiers en fleurs
             FinishLandscape(); // village dans les places laissées libres par les arbres
@@ -648,6 +647,7 @@ namespace Looma
 
         void AddRock(Vector3 p, float size, float flatten, int seed)
         {
+            if (size > 0.45f) _bigRocks.Add(new Vector4(p.x, p.z, size * 0.9f, p.y + size * flatten + 0.35f));
             var real = _nat.Pick(LoomaNatureRole.Rock, _rng);
             if (real != null)
             {
@@ -813,8 +813,7 @@ namespace Looma
                 float ang = (i + R(-0.3f, 0.3f)) / count * Mathf.PI * 2f, dist = H * R(1.05f, 1.35f);
                 var c = new Vector3(Mathf.Cos(ang) * dist, R(1.5f, 4.5f), Mathf.Sin(ang) * dist);
                 float r = R(0.7f, 1.6f);
-                _props.AddTube(c - Vector3.up * r * R(1.3f, 1.9f), c, r * 0.12f, r, 9, rockD, rock, false); // roche
-                _props.AddTube(c, c + Vector3.up * 0.12f, r * 1.02f, r * 0.95f, 9, grass, grass, true); // herbe
+                LoomaLandscapeKit.FloatingIsland(_props, c, r, r * R(1.3f, 1.9f), grass, rock, rockD, _rng);
                 if (R() < 0.6f) // petit arbre ou rocher dessus
                 {
                     Vector3 t = c + new Vector3(R(-0.3f, 0.3f) * r, 0.1f, R(-0.3f, 0.3f) * r);
@@ -909,6 +908,7 @@ namespace Looma
                     _foliage.AddBlob(Matrix4x4.TRS(c, Quaternion.Euler(0f, R() * 360f, 0f), new Vector3(1f, 0.55f, 1f) * R(0.32f, 0.5f)), 1, 0.45f, 4f, (int)(R() * 1000f), false, (dd, nn) => dd.y > 0.2f ? leafL : leaf);
                 }
                 _treeSpots.Add(new Vector4(x, z, 1.2f, 0f));
+                _lowCrowns.Add(new Vector3(x, 1.2f, z));
                 Occupy(hub); i++;
             }
         }
@@ -917,25 +917,15 @@ namespace Looma
 
         void BuildSpruceAndIce()
         {
-            Color needle = new Color(0.12f, 0.26f, 0.2f, 0.1f), needleL = new Color(0.2f, 0.36f, 0.28f, 0.2f), snow = new Color(0.95f, 0.97f, 1f, 0.05f);
-            Color bark = new Color(0.32f, 0.24f, 0.18f, 0f);
             for (int i = 0, tries = 0; i < 26 && tries < 600; tries++)
             {
                 float x = R(-LoomaTerrainShape.HalfSize, LoomaTerrainShape.HalfSize), z = R(-LoomaTerrainShape.HalfSize, LoomaTerrainShape.HalfSize);
                 if (!LoomaTerrainShape.InsideIsland(x, z, 0.8f) || LoomaTerrainShape.IsWater(x, z, -0.3f) || HidesPool(x, z) || !Free(x, z, 1.8f)) continue;
                 var p = new Vector3(x, LoomaTerrainShape.Height(x, z), z);
                 float h = R(2.4f, 4.4f), w = h * 0.3f;
-                _props.AddTube(p - Vector3.up * 0.1f, p + Vector3.up * h * 0.25f, w * 0.12f, w * 0.1f, 6, bark, bark);
-                int tiers = 5;
-                for (int k = 0; k < tiers; k++)
-                {
-                    float f = k / (float)tiers;
-                    Vector3 b0 = p + Vector3.up * (h * (0.18f + f * 0.72f)), b1 = b0 + Vector3.up * h * 0.26f;
-                    float rr = w * (1f - f * 0.8f);
-                    _foliage.AddTube(b0, b1, rr, 0.02f, 8, needle, needleL, true);
-                    _foliage.AddTube(b0 + Vector3.up * h * 0.12f, b1 + Vector3.up * 0.015f, rr * 0.6f, 0.02f, 8, snow, snow, true); // neige posée
-                }
+                LoomaLandscapeKit.Spruce(_props, _foliage, p, h, w, true, _rng);
                 _treeSpots.Add(new Vector4(p.x, p.z, w, 0f));
+                _lowCrowns.Add(new Vector3(p.x, w, p.z));
                 Occupy(p); i++;
             }
             // plaques de glace qui flottent au bord de l'eau
@@ -991,8 +981,6 @@ namespace Looma
                 Occupy(b); placed++;
             }
             // cocotiers penchés vers l'eau
-            Color trunk = new Color(0.55f, 0.45f, 0.32f, 0f), trunkL = new Color(0.68f, 0.58f, 0.42f, 0f);
-            Color frondB = new Color(0.2f, 0.42f, 0.15f, 0.2f), frondT = new Color(0.45f, 0.7f, 0.25f, 0.8f);
             for (int i = 0, tries = 0; i < 9 && tries < 400; tries++)
             {
                 float t = R(0.1f, 1f), side = R() < 0.5f ? -1f : 1f;
@@ -1003,21 +991,7 @@ namespace Looma
                 var p = new Vector3(q.x, LoomaTerrainShape.Height(q.x, q.y), q.y);
                 Vector2 toW = (LoomaTerrainShape.PoolCenter - q).normalized;
                 float h = R(3.2f, 4.6f);
-                Vector3 prev = p, lean = new Vector3(toW.x, 0f, toW.y) * R(0.6f, 1.2f);
-                for (int k = 1; k <= 6; k++)
-                {
-                    float f = k / 6f;
-                    Vector3 nxt = p + Vector3.up * h * f + lean * f * f;
-                    _props.AddTube(prev, nxt, Mathf.Lerp(0.13f, 0.08f, f - 1f / 6f), Mathf.Lerp(0.13f, 0.08f, f), 7, k % 2 == 0 ? trunk : trunkL, k % 2 == 0 ? trunkL : trunk);
-                    prev = nxt;
-                }
-                for (int k = 0; k < 9; k++)
-                {
-                    float ang = k / 9f * Mathf.PI * 2f + R(-0.2f, 0.2f);
-                    Vector3 o = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang));
-                    _foliage.AddBlade(prev, (o + Vector3.up * 0.35f).normalized, Vector3.down * 0.6f, R(1.4f, 1.9f), 0.32f, 6, frondB, frondT, 0.7f, MeshBuilder.LeafProfile);
-                }
-                for (int k = 0; k < 3; k++) _props.AddBlob(Matrix4x4.TRS(prev + new Vector3(R(-0.12f, 0.12f), -0.12f, R(-0.12f, 0.12f)), Quaternion.identity, Vector3.one * 0.1f), 0, 0f, 1f, k, false, (d, n) => new Color(0.4f, 0.3f, 0.15f, 0f));
+                LoomaLandscapeKit.Palm(_props, _foliage, p, h, new Vector3(toW.x, 0f, toW.y) * R(0.6f, 1.2f), _rng);
                 _treeSpots.Add(new Vector4(p.x, p.z, 1.6f, 0f));
                 Occupy(p); i++;
             }
@@ -1221,28 +1195,6 @@ namespace Looma
                     _props.AddTube(fp, fp + Vector3.up * 0.03f, 0.025f, 0.02f, 6, heart, heart, true);
                 }
                 Occupy(b); i++;
-            }
-        }
-
-        /// <summary>Dimerss : nuages de fleurs roses posés sur les houppiers (forme provisoire, style diorama).</summary>
-        void BuildBlossoms()
-        {
-            foreach (var t in _treeSpots)
-            {
-                float h = t.z * 2f, crown = t.z;
-                if (h < 2.2f) continue;
-                int n = 9 + (int)(R() * 5f);
-                for (int i = 0; i < n; i++)
-                {
-                    float a = R() * Mathf.PI * 2f, rr = R(0.1f, 0.75f) * crown;
-                    Vector3 c = new Vector3(t.x + Mathf.Cos(a) * rr, 0f, t.y + Mathf.Sin(a) * rr);
-                    c.y = LoomaTerrainShape.Height(t.x, t.y) + h * R(0.62f, 0.9f);
-                    float sz = crown * R(0.16f, 0.27f);
-                    Color pink = Color.Lerp(new Color(1f, 0.78f, 0.86f), new Color(0.98f, 0.62f, 0.76f), R()); pink.a = 0.35f;
-                    Color white = new Color(1f, 0.94f, 0.96f, 0.35f);
-                    var m = Matrix4x4.TRS(c, Quaternion.Euler(0f, R() * 360f, 0f), new Vector3(sz, sz * 0.7f, sz));
-                    _foliage.AddBlob(m, 1, 0.4f, 3.5f, (int)(R() * 1000f), false, (d, nrm) => d.y > 0.4f ? white : pink);
-                }
             }
         }
 
