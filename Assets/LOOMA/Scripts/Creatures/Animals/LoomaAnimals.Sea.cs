@@ -200,8 +200,8 @@ namespace Looma
                 var k = new LoomaSculptor.Knot[13];
                 for (int i = 0; i < 13; i++)
                 {
-                    float a = Mathf.Lerp(0.05f, 0.95f, i / 12f) * Mathf.PI, w = 0.5f + 0.5f * Mathf.Cos(a * 10f); Color c = i % 2 == 0 ? mantle : Color.Lerp(mantle, White, 0.25f); c.a = 0.7f;
-                    k[i] = K(Mathf.Cos(a) * 0.46f, 0.02f + Mathf.Sin(a) * (0.31f + 0.03f * w), sd * (0.050f + 0.030f * w), 0.050f, 0.046f, c);
+                    float a = Mathf.Lerp(0.13f, 0.87f, i / 12f) * Mathf.PI, w = 0.5f + 0.5f * Mathf.Cos(a * 10f); Color c = i % 2 == 0 ? mantle : Color.Lerp(mantle, White, 0.25f); c.a = 0.7f;
+                    k[i] = K(Mathf.Cos(a) * 0.46f, 0.02f + Mathf.Sin(a) * (0.31f + 0.03f * w), sd * (0.062f + 0.016f * w), 0.080f + 0.010f * w, 0.046f, c);
                 }
                 s.Loft(k, 8, 2, Vector3.forward);
             }
@@ -221,8 +221,8 @@ namespace Looma
             s.Loft(k, 14, 1);
             // ouverture : lèvre ourlée et intérieur sombre, tournés vers le bas
             Vector3 at = V(0.140f, 0.124f, 0.16f); var down = Quaternion.LookRotation(V(-0.56f, -0.83f, 0f), Vector3.forward);
-            s.skin = Skin.Chitin; s.Blob(at, flare ? V(0.135f, 0.215f, 0.030f) : V(0.116f, 0.122f, 0.040f), lip, down);
-            s.Blob(at + V(-0.56f, -0.83f, 0f) * (flare ? 0.022f : 0.034f), flare ? V(0.072f, 0.145f, 0.018f) : V(0.076f, 0.082f, 0.014f), Color.Lerp(lip, Black, 0.45f), down);
+            s.skin = Skin.Chitin; s.Blob(at, flare ? V(0.112f, 0.190f, 0.042f) : V(0.116f, 0.122f, 0.040f), lip, down);
+            s.Blob(at + V(-0.56f, -0.83f, 0f) * 0.034f, flare ? V(0.070f, 0.135f, 0.018f) : V(0.076f, 0.082f, 0.014f), Color.Lerp(lip, Black, 0.45f), down);
         }
 
         static void Star(LoomaSculptor s, Color c) // étoile de mer
