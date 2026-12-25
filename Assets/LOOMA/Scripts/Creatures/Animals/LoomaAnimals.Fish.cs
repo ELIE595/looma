@@ -146,7 +146,7 @@ namespace Looma
             f.extra = (s, q) =>
             {
                 s.skin = Skin.Smooth; // fentes des branchies
-                for (int sd = -1; sd <= 1; sd += 2) for (int i = 0; i < 5; i++) s.Blob(V(sd * q.wide * 0.965f, 0.002f, 0.235f - i * 0.013f), V(0.004f, 0.024f, 0.0025f), H(0x2A2E30), null, 0);
+                for (int sd = -1; sd <= 1; sd += 2) for (int i = 0; i < 5; i++) s.Blob(V(sd * q.wide * 0.97f, 0.002f, 0.245f - i * 0.017f), V(0.0035f, 0.026f - 0.002f * i, 0.0018f), Color.Lerp(H(back), Black, 0.55f), Quaternion.Euler(12f, 0f, 0f), 1);
             };
             return f;
         }

@@ -166,7 +166,7 @@ namespace Looma
                 // --- mer
                 case "stingray": Ray(s, H(0x8A7C5C), H(0xF2F0E6), 0.46f, 0.72f, 0f, false, Marks.Spots, 0.5f, 0.62f); break;
                 case "eagle_ray": Ray(s, H(0x2A3244), H(0xF4F4F2), 0.66f, 0.62f, 0.10f, false, Marks.Spots | Marks.Light, 0.95f, 0.85f); s.skin = Skin.Wet; s.Blob(V(0f, 0.015f, 0.32f), V(0.075f, 0.045f, 0.095f), H(0x2A3244), null, 2); break;
-                case "manta_ray": Ray(s, H(0x22242C), H(0xF2F2F0), 0.74f, 0.58f, 0.14f, true, Marks.None, 0f, 0.45f); break;
+                case "manta_ray": Ray(s, H(0x343B4C), H(0xF2F2F0), 0.74f, 0.58f, 0.14f, true, Marks.None, 0f, 0.45f); break;
                 case "upside_down_jelly": Jelly(s, H(0xA8BCC0), H(0xE4F0EA), H(0x8ACBB0), 0.12f, 16, 0.24f, true, false, true); off = V(0f, 0.13f, 0f); break;
                 case "lantern_jelly": Jelly(s, H(0x8AD8FF), H(0xE0F8FF), H(0xB8ECFF), 0.34f, 14, 0.75f, true, true); break;
                 case "golden_jelly": Jelly(s, H(0xE8B03A), H(0xF8DE8A), H(0xF4C86A), 0.30f, 14, 0.55f, true, false); break;

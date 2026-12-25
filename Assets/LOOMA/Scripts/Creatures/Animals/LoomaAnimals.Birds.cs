@@ -118,11 +118,28 @@ namespace Looma
                 return b.paint != null ? b.paint(p, n, k) : k;
             }
             s.skin = Skin.Feather; s.marks = b.marks; s.paint = Coat;
+            Func<Vector3, float> bend = null;
             if (b.neck > 0.14f) // le cou se penche pour pêcher ou picorer (voir CreatureMove)
             {
-                float lo = n0.y + th * 0.10f, hi = Mathf.Max(lo + 0.05f, h.y - b.head * 0.9f), zb = n0.z - b.neck * 0.25f;
+                // poids = avancée le long du cou : la courbure se répartit de la base à la tête, sans pli
                 s.neckAt = n0;
-                s.neck = p => Mathf.InverseLerp(lo, hi, p.y) * Step(zb - 0.06f, zb + 0.02f, p.z);
+                var bone = new[] { n0 - ax * R * 0.10f, neckLine[1].p, neckLine[2].p, neckLine[3].p };
+                float total = 0f;
+                for (int i = 1; i < bone.Length; i++) total += (bone[i] - bone[i - 1]).magnitude;
+                float zb = n0.z - b.neck * 0.25f;
+                bend = p =>
+                {
+                    float best = 9f, at = 0f, run = 0f;
+                    for (int i = 1; i < bone.Length; i++)
+                    {
+                        Vector3 d = bone[i] - bone[i - 1]; float l = d.magnitude, k = Mathf.Clamp01(Vector3.Dot(p - bone[i - 1], d) / (l * l)), far = (p - bone[i - 1] - d * k).sqrMagnitude;
+                        if (far < best) { best = far; at = run + l * k; }
+                        run += l;
+                    }
+                    at /= total;
+                    return at * at * (1.6f - 0.6f * at) * Step(zb - 0.08f, zb + 0.02f, p.z);
+                };
+                s.neck = bend;
                 b.bends = true;
             }
             s.Flesh(b.cell);
@@ -160,7 +177,9 @@ namespace Looma
                 s.skin = Skin.Horn; // bout de branche sous les serres
                 s.Loft(new[] { LoomaSculptor.K(0f, -0.045f, -0.9f, 0.05f, H(0x5B4632)), LoomaSculptor.K(0.01f, -0.04f, -0.3f, 0.045f, H(0x634D38)), LoomaSculptor.K(0f, -0.035f, 0.2f, 0.036f, H(0x6B553F)), LoomaSculptor.K(0.02f, -0.02f, 0.33f, 0.018f, H(0x7A644C)) }, 7, 2);
             }
+            s.neck = bend; // collerette, sourcils : suivent le cou eux aussi
             b.extra?.Invoke(s, b);
+            s.neck = null;
         }
 
         static Color Region(Color c, float id) { c.a = id; return c; }

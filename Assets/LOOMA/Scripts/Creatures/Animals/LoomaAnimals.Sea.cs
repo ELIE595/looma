@@ -29,7 +29,12 @@ namespace Looma
                     }
                     rows.Add(row);
                 }
-                s.paint = (p, nn, c) => { c.a = top ? mark : 0f; return c; };
+                s.paint = (p, nn, c) =>
+                {
+                    // manta : épaules claires en chevron et bout des ailes éclairci
+                    if (horns && top) c = Mix(c, H(0xD8DCE0), 0.8f * Step(0.055f, 0.015f, Mathf.Abs(p.z - len * 0.30f + Mathf.Abs(p.x) * 0.55f)) * Step(0.09f, 0.15f, Mathf.Abs(p.x)) * Step(0.42f, 0.28f, Mathf.Abs(p.x)));
+                    c.a = top ? mark : 0f; return c;
+                };
                 s.Grid(rows, top ? back : belly, !top);
             }
             s.paint = null; s.marks = Marks.None; s.flap = null;
@@ -169,7 +174,7 @@ namespace Looma
         /// <summary>Bénitier entrouvert : deux valves à grosses côtes, manteau charnu ondulé.</summary>
         static void Clam(LoomaSculptor s, Color shell, Color mantle)
         {
-            const int n = 24, m = 6; Color groove = Color.Lerp(shell, Black, 0.45f);
+            const int n = 60, m = 10; Color groove = Color.Lerp(shell, Black, 0.45f);
             for (int v = 0; v < 2; v++)
                 for (int face = 0; face < 2; face++)
                 {
@@ -179,8 +184,8 @@ namespace Looma
                         var row = new Vector3[n + 1]; float q = j / (float)m;
                         for (int i = 0; i <= n; i++)
                         {
-                            float a = i / (float)n * Mathf.PI, rib = 0.5f + 0.5f * Mathf.Cos(a * 10f), r = q * (1f + 0.10f * rib * q);
-                            row[i] = V(Mathf.Cos(a) * 0.50f * r, 0.02f + Mathf.Sin(a) * 0.36f * r, sd * ((0.12f + 0.030f * rib) * Mathf.Sin(Mathf.PI * (0.10f + 0.62f * q)) * (face == 0 ? 1f : 0.82f) + 0.04f * q));
+                            float a = Mathf.Lerp(-0.12f, 1.12f, i / (float)n) * Mathf.PI, rib = Mathf.Abs(Mathf.Cos(a * 5f - Mathf.PI * 0.5f)), r = q * (0.92f + 0.13f * rib * q), side = Mathf.Pow(Mathf.Clamp01(Mathf.Sin(Mathf.Clamp(a, 0f, Mathf.PI)) + 0.12f), 0.4f);
+                            row[i] = V(Mathf.Cos(a) * 0.50f * r, 0.07f + Mathf.Sin(a) * 0.36f * r, sd * side * ((0.17f + 0.045f * rib * q) * Mathf.Sin(Mathf.PI * (0.06f + 0.60f * Mathf.Pow(q, 0.8f))) * (face == 0 ? 1f : 0.86f) + 0.02f * q));
                         }
                         rows.Add(row);
                     }
@@ -210,13 +215,14 @@ namespace Looma
             s.skin = Skin.Horn;
             for (int i = 0; i < turns; i++)
             {
-                float u = i / (turns - 1f), a = -0.6f + u * Mathf.PI * 2f * 4.6f, r = 0.17f * Mathf.Pow(1f - u, 1.25f), t = 0.145f * Mathf.Pow(1f - u, 1.15f) + 0.005f, knob = 1f + 0.10f * Mathf.Max(0f, Mathf.Sin(a * 4f)) * (1f - u);
+                float u = i / (turns - 1f), mouth = Mathf.Lerp(0.72f, 1f, Mathf.SmoothStep(0f, 1f, u * 16f)), a = -0.6f + u * Mathf.PI * 2f * 4.6f, r = 0.17f * Mathf.Pow(1f - u, 1.25f), t = 0.145f * Mathf.Pow(1f - u, 1.15f) + 0.005f, knob = mouth + 0.10f * Mathf.Max(0f, Mathf.Sin(a * 4f)) * (1f - u);
                 k[i] = new LoomaSculptor.Knot(V(Mathf.Cos(a) * r, 0.22f + Mathf.Sin(a) * r, 0.16f - 0.62f * Mathf.Pow(u, 0.9f)), t * knob, t * knob, i % 5 < 2 ? l : i % 5 == 3 ? d : shell);
             }
-            s.Loft(k, 10, 1);
-            if (!flare) return;
-            s.skin = Skin.Chitin;
-            s.Loft(new[] { K(0.10f, 0.10f, 0.40f, 0.030f, 0.020f, lip), K(0.22f, 0.10f, 0.24f, 0.13f, 0.030f, lip), K(0.26f, 0.12f, 0.06f, 0.15f, 0.030f, lip), K(0.18f, 0.14f, -0.08f, 0.05f, 0.02f, shell) }, 10, 3, V(0.7f, 0.7f, 0f));
+            s.Loft(k, 14, 1);
+            // ouverture : lèvre ourlée et intérieur sombre, tournés vers le bas
+            Vector3 at = V(0.140f, 0.124f, 0.16f); var down = Quaternion.LookRotation(V(-0.56f, -0.83f, 0f), Vector3.forward);
+            s.skin = Skin.Chitin; s.Blob(at, flare ? V(0.135f, 0.215f, 0.030f) : V(0.116f, 0.122f, 0.040f), lip, down);
+            s.Blob(at + V(-0.56f, -0.83f, 0f) * (flare ? 0.022f : 0.034f), flare ? V(0.072f, 0.145f, 0.018f) : V(0.076f, 0.082f, 0.014f), Color.Lerp(lip, Black, 0.45f), down);
         }
 
         static void Star(LoomaSculptor s, Color c) // étoile de mer

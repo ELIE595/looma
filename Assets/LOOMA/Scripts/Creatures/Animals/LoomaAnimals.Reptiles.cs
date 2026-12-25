@@ -129,9 +129,9 @@ namespace Looma
                 var root = new Vector3[n]; var edge = new Vector3[n]; var r2 = new Vector3[n]; var e2 = new Vector3[n];
                 for (int i = 0; i < n; i++)
                 {
-                    float z = Mathf.Lerp(zn - 0.01f, zb - b.tail * 0.97f, i / (n - 1f)), u = Mathf.Clamp01((zb - z) / b.tail), th = b.tall * Mathf.Lerp(1f, 0.30f, Mathf.Clamp01(u * 1.4f)), f = b.tailFin * Mathf.Sin(Mathf.PI * Mathf.Pow(u, 0.8f));
+                    float z = Mathf.Lerp(zn - 0.01f, zb - b.tail * 0.97f, i / (n - 1f)), u = Mathf.Clamp01((zb - z) / b.tail), lift = Mathf.Lerp(0f, -0.012f, u), th = b.tall * (u <= 0f ? Mathf.Lerp(1f, 0.80f, Mathf.InverseLerp(zc, zb, z)) : u < 0.3f ? Mathf.Lerp(0.80f, 0.58f, u / 0.3f) : u < 0.68f ? Mathf.Lerp(0.58f, 0.34f, (u - 0.3f) / 0.38f) : Mathf.Lerp(0.34f, 0.04f, (u - 0.68f) / 0.32f)), f = b.tailFin * Mathf.Sin(Mathf.PI * Mathf.Pow(u, 0.8f));
                     float h = z > zb ? b.crest * Mathf.Sin(Mathf.PI * Mathf.Clamp01((zn - z) / b.body * 0.96f + 0.04f)) * (0.72f + 0.28f * (i % 2)) : f;
-                    root[i] = V(b.X(z), y + th * 0.85f, z); edge[i] = root[i] + V(0f, h, -0.012f); r2[i] = V(b.X(z), y - th * 0.8f, z); e2[i] = r2[i] - V(0f, f * 0.7f, 0f);
+                    root[i] = V(b.X(z), y + lift + th * 0.7f, z); edge[i] = root[i] + V(0f, h, -0.012f); r2[i] = V(b.X(z), y + lift - th * 0.7f, z); e2[i] = r2[i] - V(0f, f * 0.7f, 0f);
                 }
                 s.skin = Skin.Fin; s.Sheet(root, edge, cc, ce, 14f, 1);
                 if (b.tailFin > 0f) s.Sheet(r2, e2, cc, ce, 14f, 1);
