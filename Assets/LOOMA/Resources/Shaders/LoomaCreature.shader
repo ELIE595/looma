@@ -102,7 +102,7 @@ Shader "LOOMA/Creature"
             half4 frag(Varyings i) : SV_Target
             {
                 float3 n = normalize(i.normalWS);
-                CLook k = CreatureLook(i.shapeP, normalize(i.shapeN), length(fwidth(i.shapeP)) * 0.7, i.color, i.uv0, i.uv1, float3(0.0, 1.0, 0.0));
+                CLook k = CreatureLook(i.shapeP, normalize(i.shapeN), length(fwidth(i.shapeP)) * 0.7, i.color, i.uv0, i.uv1);
                 float3 albedo = k.albedo * _BaseColor.rgb;
 
                 Light light = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
