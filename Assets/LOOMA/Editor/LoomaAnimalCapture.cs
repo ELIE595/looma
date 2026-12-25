@@ -38,6 +38,9 @@ namespace Looma.EditorTools
                     Debug.Log($"[LOOMA] Portraits {id} : niveau construit en {watch.ElapsedMilliseconds} ms.");
                     var cam = Camera.main;
                     var fauna = LoomaAmbientFauna.Instance;
+                    var rig = Object.FindAnyObjectByType<LoomaCameraRig>();
+                    if (rig != null) rig.SnapImmersion(true); // hors Play, le niveau ne s'ouvre pas tout seul en vue immersive
+                    LoomaImmersion.Instance.EditorFrame(cam, 12f);
                     if (fauna != null) { fauna.EditorFrame(cam, 0.001f); Debug.Log($"[LOOMA] Portraits {id} : {fauna.Triangles} triangles d'animaux en vue immersive."); }
                     LoomaImmersion.Instance.LeaveNow();
                     if (fauna != null) { fauna.EditorFrame(cam, 0.001f); Debug.Log($"[LOOMA] Portraits {id} : {fauna.Triangles} triangles d'animaux en vue de jeu."); }
