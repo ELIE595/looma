@@ -37,9 +37,11 @@ namespace Looma.EditorTools
                     if (path == null || !LoomaImmersionCapture.Open(path)) { Debug.LogError("[LOOMA] Portraits : niveau introuvable " + id); continue; }
                     Debug.Log($"[LOOMA] Portraits {id} : niveau construit en {watch.ElapsedMilliseconds} ms.");
                     var cam = Camera.main;
-                    LoomaImmersion.Instance.LeaveNow();
-                    LoomaAmbientFauna.Closeness = 1f;
                     var fauna = LoomaAmbientFauna.Instance;
+                    if (fauna != null) { fauna.EditorFrame(cam, 0.001f); Debug.Log($"[LOOMA] Portraits {id} : {fauna.Triangles} triangles d'animaux en vue immersive."); }
+                    LoomaImmersion.Instance.LeaveNow();
+                    if (fauna != null) { fauna.EditorFrame(cam, 0.001f); Debug.Log($"[LOOMA] Portraits {id} : {fauna.Triangles} triangles d'animaux en vue de jeu."); }
+                    LoomaAmbientFauna.Closeness = 1f;
                     for (int k = 0; fauna != null && fauna.Portrait(k, out string look, out Vector3 pos, out float yaw, out float size); k++)
                         Close(cam, Path.Combine(dir, $"{id}_{look}.png"), pos, yaw, size);
                     foreach (var c in Object.FindObjectsByType<LoomaCreature>(FindObjectsSortMode.InstanceID))
