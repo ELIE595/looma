@@ -10,7 +10,27 @@ namespace Looma
         public float hip;                  // hauteur de hanche (unités de taille) : règle la longueur des pas
         public float wingY = 0.45f, wingZ; // attache de l'aile
         public bool foldedInBody;          // ailes repliées déjà sculptées : l'aile ouverte ne sert qu'en vol
+        public bool bends;                 // cou long qui peut plonger vers le sol (vol = -1 - inclinaison)
+        public bool flaps;                 // nage en battant (raies, méduses, tortues de mer)
+        public bool glass;                 // ailes d'insecte translucides
+        public bool jelly;                 // corps translucide
+        public Mesh wingL => _wingL != null ? _wingL : _wingL = Mirror(wing);
+        Mesh _wingL;
         public bool upright;               // sur un tronc : se tient droit face au joueur au lieu de grimper
+
+        /// <summary>Aile gauche : la droite en miroir, triangles retournés (pas d'échelle négative à l'affichage).</summary>
+        static Mesh Mirror(Mesh m)
+        {
+            if (m == null) return null;
+            var o = Object.Instantiate(m);
+            o.name = m.name + "_L";
+            var p = o.vertices; var n = o.normals; var t = o.triangles;
+            for (int i = 0; i < p.Length; i++) { p[i].x = -p[i].x; n[i].x = -n[i].x; }
+            for (int i = 0; i < t.Length; i += 3) (t[i], t[i + 1]) = (t[i + 1], t[i]);
+            o.vertices = p; o.normals = n; o.triangles = t;
+            o.RecalculateBounds();
+            return o;
+        }
     }
 
     /// <summary>Catalogue des animaux sculptés : chaque nom de la faune (« look ») a sa propre forme.</summary>
@@ -53,13 +73,20 @@ namespace Looma
                 float dy = fowl.swim ? -fowl.body * fowl.plump * 0.22f : 0f;
                 var a = new LoomaAnimal
                 {
-                    body = s.ToMesh("AN_" + look, size * fowl.scale, V(0f, dy, 0f)), hip = fowl.leg * fowl.scale, foldedInBody = true, upright = fowl.perch,
+                    body = s.ToMesh("AN_" + look, size * fowl.scale, V(0f, dy, 0f)), hip = fowl.leg * fowl.scale, foldedInBody = true, upright = fowl.perch, bends = fowl.bends,
                     wingY = (fowl.shoulderY + dy) * fowl.scale, wingZ = fowl.shoulderZ * fowl.scale,
                 };
                 if (fowl.span > 0f) { var w = new LoomaSculptor(); WingOf(w, fowl); a.wing = w.ToMesh("AN_" + look + "_wing", size * fowl.scale); }
                 return a;
             }
-            return CreateOther(s, look, size);
+            var other = CreateOther(s, look, size);
+            if (other != null)
+            {
+                other.flaps = s.Flaps;
+                other.jelly = look.EndsWith("_jelly");
+                other.glass = other.wing != null && other.wing.name == "AN_Veil";
+            }
+            return other;
         }
     }
 }

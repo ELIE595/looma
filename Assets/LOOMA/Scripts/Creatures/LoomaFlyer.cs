@@ -13,8 +13,7 @@ namespace Looma
         public enum Kind { Dragonfly, Butterfly }
 
         public Kind kind;
-        readonly List<Transform> _wingsL = new List<Transform>();
-        readonly List<Transform> _wingsR = new List<Transform>();
+        Transform _wingL, _wingR;
         List<Vector3> _flowers;
 
         Vector3 _target, _vel;
@@ -22,38 +21,32 @@ namespace Looma
         LoomaReed _reed;
         bool _isLanded;
 
-        public void Setup(Kind k, Mesh body, Mesh wing, Material bodyMat, Material wingMat, List<Vector3> flowers, float wingSpread)
+        public void Setup(Kind k, LoomaAnimal form, float size, List<Vector3> flowers)
         {
             kind = k;
             species = k == Kind.Dragonfly ? SpeciesId.Dragonfly : SpeciesId.Butterfly;
             _flowers = flowers;
-            gameObject.AddComponent<MeshFilter>().sharedMesh = body;
+            gameObject.AddComponent<MeshFilter>().sharedMesh = form.body;
             var mr = gameObject.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = bodyMat;
+            mr.sharedMaterial = LoomaAnimalSkin.Body(form);
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-            int pairs = k == Kind.Dragonfly ? 2 : 1;
-            for (int i = 0; i < pairs; i++)
-            {
-                float z = k == Kind.Dragonfly ? (i == 0 ? 0.06f : 0.01f) : 0f;
-                _wingsL.Add(MakeWing("WingL" + i, wing, wingMat, new Vector3(-0.01f, 0.02f, z), true));
-                _wingsR.Add(MakeWing("WingR" + i, wing, wingMat, new Vector3(0.01f, 0.02f, z), false));
-            }
+            var root = new Vector3(0f, form.wingY, form.wingZ) * size;
+            var mat = LoomaAnimalSkin.Wing(form);
+            _wingL = MakeWing("WingL", form.wingL, mat, root);
+            _wingR = MakeWing("WingR", form.wing, mat, root);
             AddTouchCollider(k == Kind.Dragonfly ? 0.45f : 0.4f);
             _phase = Random.Range(0f, 10f);
             PickTarget();
         }
 
-        Transform MakeWing(string name, Mesh mesh, Material mat, Vector3 pos, bool left)
+        Transform MakeWing(string name, Mesh mesh, Material mat, Vector3 pos)
         {
             var go = new GameObject(name);
             go.transform.SetParent(transform, false);
             go.transform.localPosition = pos;
-            go.transform.localRotation = left ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity;
-            var holder = new GameObject("Mesh");
-            holder.transform.SetParent(go.transform, false);
-            holder.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var mr = holder.AddComponent<MeshRenderer>();
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mr.receiveShadows = false;
@@ -206,12 +199,8 @@ namespace Looma
             float a;
             if (kind == Kind.Dragonfly) a = Mathf.Sin(_flap) * 25f * amplitude;
             else a = amplitude >= 1f ? (Mathf.Sin(_flap) * 0.5f + 0.5f) * 75f - 10f : (Mathf.Sin(_flap) * 0.5f + 0.5f) * 60f * amplitude + 20f;
-            for (int i = 0; i < _wingsL.Count; i++)
-            {
-                float off = i == 0 ? 0f : 12f;
-                _wingsL[i].localRotation = Quaternion.Euler(0f, 180f, -(a + off));
-                _wingsR[i].localRotation = Quaternion.Euler(0f, 0f, a + off);
-            }
+            _wingL.localRotation = Quaternion.Euler(0f, 0f, -a);
+            _wingR.localRotation = Quaternion.Euler(0f, 0f, a);
         }
     }
 }

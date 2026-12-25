@@ -39,6 +39,11 @@ namespace Looma
         public Func<Vector3, float> wave;
         /// <summary>Battement (ailes de raie, ombrelle de méduse, bout d'aile).</summary>
         public Func<Vector3, float> flap;
+        /// <summary>Cou long qui peut se pencher : poids de 0 (base) à 1 (tête), autour du point neckAt.</summary>
+        public Func<Vector3, float> neck;
+        public Vector3 neckAt;
+        /// <summary>Une pièce au moins bat (ailes de raie, ombrelle).</summary>
+        public bool Flaps { get; private set; }
         float _hip, _legPhase;
         public int Vertices => _v.Count;
         public int Triangles => _t.Count / 3;
@@ -51,6 +56,13 @@ namespace Looma
         {
             if (paint != null) c = paint(p, n, c);
             float leg = _hip > 0f ? Mathf.Clamp01((_hip - p.y) / _hip) : 0f;
+            if (flap != null) Flaps = true;
+            float bend = neck != null && leg <= 0f ? Mathf.Clamp01(neck(p)) : 0f;
+            if (bend > 0f)
+            {
+                _v.Add(new Vert { p = p, n = n, c = c, u0 = new Vector4((float)skin, 1f, (float)marks, neckAt.y), u1 = new Vector4(0f, neckAt.z, 0f, -bend) });
+                return _v.Count - 1;
+            }
             _v.Add(new Vert
             {
                 p = p, n = n, c = c,
@@ -341,11 +353,12 @@ namespace Looma
         /// <summary>Œil vivant : iris, pupille et reflet dessinés par le shader. gaze = direction du regard, slit = pupille fendue (0 à 1).</summary>
         public void Eye(Vector3 o, float r, Vector3 gaze, Color iris, float slit = 0f)
         {
+            float bend = neck != null ? Mathf.Clamp01(neck(o)) : 0f;
             var (iv, it) = MeshBuilder.GetIco(1);
             gaze = gaze.normalized;
             int start = _v.Count;
             foreach (var d in iv)
-                _v.Add(new Vert { p = o + d * r, n = d, c = new Color(iris.r, iris.g, iris.b, slit), u0 = new Vector4((float)Skin.Eye, 1f, 0f, 0f), u1 = new Vector4(gaze.x, gaze.y, gaze.z, 0f) });
+                _v.Add(new Vert { p = o + d * r, n = d, c = new Color(iris.r, iris.g, iris.b, slit), u0 = new Vector4((float)Skin.Eye, 1f, bend > 0f ? neckAt.z : 0f, bend > 0f ? neckAt.y : 0f), u1 = new Vector4(gaze.x, gaze.y, gaze.z, -bend) });
             for (int i = 0; i < it.Count; i += 3) Tri(start + it[i], start + it[i + 1], start + it[i + 2]);
         }
 
@@ -441,7 +454,7 @@ namespace Looma
                 Color k = linear ? v.c.linear : v.c;
                 k.a = v.c.a;
                 c.Add(k);
-                var a = v.u0; a.y = 1f / size; // le shader retrouve l'échelle 1 : même finesse de poil pour une souris et un ours
+                var a = v.u0; a.y = 1f / size; if (v.u1.w < 0f) a.w += offset.y; // le shader retrouve l'échelle 1 : même finesse de poil pour une souris et un ours
                 u0.Add(a); u1.Add(v.u1);
             }
             var m = new Mesh { name = name, indexFormat = n > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };

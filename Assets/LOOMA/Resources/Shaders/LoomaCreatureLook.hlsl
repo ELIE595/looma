@@ -157,22 +157,33 @@ CLook CreatureLook(float3 p, float3 n, float px, float4 color, float4 u0, float4
     return o;
 }
 
-// Mouvement. a = (phase de la foulée, ampleur, phase de nage ou de souffle, vol ou battement). Rend la position dans l'espace de l'animal.
-float3 CreatureMove(float3 p, float4 u0, float4 u1, float4 a)
+// Mouvement. a = (phase de la foulée, ampleur, phase de nage ou de souffle, vol ou battement ; sous -1 : cou qui se penche).
+// Rend la position dans l'espace de l'animal et tourne la normale avec le cou.
+float3 CreatureMove(float3 p, float4 u0, float4 u1, float4 a, inout float3 n)
 {
-    if (u0.x > 6.5 && u0.x < 7.5) return p;
-    float size = 1.0 / max(u0.y, 1e-4), hip = u0.w;
+    bool eye = u0.x > 6.5 && u0.x < 7.5;
+    float size = 1.0 / max(u0.y, 1e-4), beat = a.w < -1.0 ? 0.0 : a.w;
+    if (u1.w < 0.0) // cou long : s'enroule vers le sol autour de sa base
+    {
+        float t = saturate(-a.w - 1.0) * -u1.w * 2.5, co = cos(t), si = sin(t);
+        float2 o = float2(u0.w, eye ? u0.z : u1.y) * size, q = p.yz - o;
+        p.yz = o + float2(q.x * co - q.y * si, q.x * si + q.y * co);
+        n.yz = float2(n.y * co - n.z * si, n.y * si + n.z * co);
+        return p;
+    }
+    if (eye) return p;
+    float hip = u0.w;
     if (u1.x > 0.0)
     {
         float ph = a.x + u1.y * 6.2832;
         p.z += sin(ph) * u1.x * a.y * hip * size * 0.42;
         p.y += max(0.0, cos(ph)) * u1.x * u1.x * a.y * hip * size * 0.24;
-        float fold = saturate(a.w) * u1.x * hip * size;   // en vol : pattes allongées vers l'arrière
+        float fold = saturate(beat) * u1.x * hip * size;   // en vol : pattes allongées vers l'arrière
         p.y += fold * 0.92; p.z -= fold * 0.75;
     }
     float w = sin(a.z - p.z * u0.y * 5.0) * abs(u1.z) * size;
     if (u1.z > 0.0) p.x += w; else p.y += w;
-    p.y += u1.w * a.w * size;
+    p.y += u1.w * beat * size;
     return p;
 }
 #endif

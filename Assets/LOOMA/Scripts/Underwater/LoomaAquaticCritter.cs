@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Looma
 {
     /// <summary>
-    /// Petit animal de l'écosystème sous l'eau (provisoire). Visible de la surface à travers l'eau, et de près en plongée.
+    /// Petit animal de l'écosystème sous l'eau. Visible de la surface à travers l'eau, et de près en plongée.
     /// Chaque comportement montre un trait réel de l'espèce :
     ///   Swimmer  : nage en pleine eau, vient voir quand on touche doucement, file quand on touche trop près ;
     ///   Bottom   : marche ou se pose sur le fond, recule vite quand on s'approche (écrevisse, chabot, crabe) ;
@@ -27,26 +27,24 @@ namespace Looma
         float _retarget, _pause, _flee, _curious, _phase, _breathTimer, _closed;
         Vector3 _fleeFrom, _curiousPoint;
         bool _breathing;
-        Transform _tail, _shellTop;
         Vector3 _baseScale;
 
         LoomaWater Water => LoomaWater.Instance;
         float Surface(Vector3 p) => Water != null ? Water.SurfaceY(p.x, p.z) : LoomaTerrainShape.WaterLevel;
         static float Bed(Vector3 p) => LoomaTerrainShape.Height(p.x, p.z);
 
-        public void Setup(SpeciesId id, Kind k, Mesh body, Material mat, float len, Vector3 home, Mesh tail = null, float tailPivotZ = 0f, Mesh shellTop = null)
+        public void Setup(SpeciesId id, Kind k, LoomaAnimal form, float len, Vector3 home)
         {
             species = id;
             kind = k;
             size = len;
             _home = home;
             transform.position = home;
-            gameObject.AddComponent<MeshFilter>().sharedMesh = body;
+            gameObject.AddComponent<MeshFilter>().sharedMesh = form.body;
             var mr = gameObject.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = mat;
+            mr.sharedMaterial = LoomaAnimalSkin.Body(form);
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            if (tail != null) _tail = Child("Tail", tail, mat, new Vector3(0f, 0f, tailPivotZ));
-            if (shellTop != null) _shellTop = Child("Shell", shellTop, mat, new Vector3(0f, 0.02f * len, -0.3f * len));
+            LoomaAnimalMotion.Add(gameObject, form, len);
             _baseScale = transform.localScale;
             // zone de toucher généreuse : les enfants touchent large sur téléphone
             AddTouchCollider(Mathf.Max(len * 1.4f, 0.28f) / Mathf.Max(transform.localScale.x, 0.01f));
@@ -54,18 +52,6 @@ namespace Looma
             _breathTimer = Random.Range(8f, 18f);
             speed = k == Kind.Swimmer ? Random.Range(0.3f, 0.5f) : k == Kind.Bottom ? Random.Range(0.08f, 0.16f) : Random.Range(0.12f, 0.22f);
             PickTarget();
-        }
-
-        Transform Child(string name, Mesh mesh, Material mat, Vector3 local)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(transform, false);
-            go.transform.localPosition = local;
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var mr = go.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = mat;
-            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            return go.transform;
         }
 
         void OnEnable() { All.Add(this); LoomaEvents.Tapped += OnTap; LoomaEvents.WaveReleased += OnWave; }
@@ -203,7 +189,7 @@ namespace Looma
             {
                 // hippocampe : reste dressé, pivote lentement vers sa cible
                 Vector3 f = new Vector3(v.x, 0f, v.z);
-                if (f.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(f) * Quaternion.Euler(-75f, 0f, 0f), dt * 2f);
+                if (f.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(f), dt * 2f);
                 transform.position += Vector3.up * Mathf.Sin(_phase * 1.3f) * 0.02f * dt;
                 return;
             }
@@ -219,11 +205,6 @@ namespace Looma
                     rot = Quaternion.FromToRotation(Vector3.up, n) * rot;
                 }
                 transform.rotation = Quaternion.Slerp(transform.rotation, rot, dt * 5f);
-            }
-            if (_tail != null)
-            {
-                float k = Mathf.Clamp01(_vel.magnitude / Mathf.Max(speed, 0.01f));
-                _tail.localRotation = Quaternion.Euler(0f, Mathf.Sin(_phase * (6f + 10f * k)) * (12f + 18f * k), 0f);
             }
         }
 
@@ -261,16 +242,8 @@ namespace Looma
         void UpdateSessile(float dt)
         {
             _closed = Mathf.MoveTowards(_closed, _flee > 0f ? 1f : 0f, dt * (_flee > 0f ? 6f : 0.6f));
-            if (_shellTop != null)
-            {
-                float open = Mathf.Lerp(28f, 2f, _closed) + Mathf.Sin(_phase * 0.8f) * 4f * (1f - _closed);
-                _shellTop.localRotation = Quaternion.Euler(-open, 0f, 0f);
-            }
-            else
-            {
                 float squash = 1f - 0.3f * _closed + 0.03f * Mathf.Sin(_phase * 1.1f);
                 transform.localScale = new Vector3(_baseScale.x * (1f + 0.1f * _closed), _baseScale.y * squash, _baseScale.z * (1f + 0.1f * _closed));
-            }
         }
     }
 }

@@ -20,7 +20,7 @@ namespace Looma
         Transform _visual, _leaves;
         Collider _col;
 
-        public void Setup(Mesh mesh, Material mat, Mesh leaf, Vector3 home)
+        public void Setup(Mesh mesh, Material skin, Material mat, Mesh leaf, Vector3 home)
         {
             species = SpeciesId.Salamander;
             _home = home;
@@ -28,7 +28,7 @@ namespace Looma
             var v = new GameObject("Visual");
             v.transform.SetParent(transform, false);
             v.AddComponent<MeshFilter>().sharedMesh = mesh;
-            v.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            v.AddComponent<MeshRenderer>().sharedMaterial = skin;
             _visual = v.transform;
             AddTouchCollider(size * 1.8f);
             _col = GetComponent<Collider>();
@@ -118,7 +118,7 @@ namespace Looma
                     p.y = Mathf.Max(p.y, LoomaTerrainShape.Height(p.x, p.z) - (back ? 0.12f * _t : 0.06f * (1f - _t)));
                     transform.position = p;
                     float yaw = back ? _yaw + 180f : _yaw;
-                    transform.rotation = Quaternion.Euler(0f, yaw + Mathf.Sin(Time.time * 12f) * 14f, 0f); // ondule en marchant
+                    transform.rotation = Quaternion.Euler(0f, yaw + Mathf.Sin(Time.time * 12f) * 5f, 0f); // ondule en marchant
                     if (_t >= 1f)
                     {
                         if (back)

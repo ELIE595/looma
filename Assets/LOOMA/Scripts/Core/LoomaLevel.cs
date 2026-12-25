@@ -450,8 +450,7 @@ namespace Looma
             fauna.AddComponent<LoomaAmbientFauna>().Setup(LoomaLayout.Current.ambient, _mats.Creatures, env);
 
             // Vairons (petit banc)
-            LoomaCreatureMeshes.BuildFish(0.28f, new Color(0.36f, 0.42f, 0.32f), new Color(0.93f, 0.90f, 0.82f), new Color(0.80f, 0.42f, 0.30f), false, 1,
-                out var minnowBody, out var minnowTail, out float minnowPivot);
+            var minnowForm = LoomaAnimals.Get("minnow", 0.28f);
             Vector3 school = RandomWaterPoint(0.5f, true);
             for (int i = 0; i < minnows; i++)
             {
@@ -461,12 +460,12 @@ namespace Looma
                 var f = go.AddComponent<LoomaFish>();
                 f.cruiseSpeed = Random.Range(0.5f, 0.8f);
                 f.minDepth = 0.22f;
-                f.Setup(SpeciesId.Minnow, minnowBody, minnowTail, minnowPivot, _mats.Creatures, 0.28f);
+                f.Setup(SpeciesId.Minnow, minnowForm.body, LoomaAnimalSkin.Solid, 0.28f);
+                LoomaAnimalMotion.Add(go, minnowForm, 0.28f);
             }
 
             // Truites (bassin)
-            LoomaCreatureMeshes.BuildFish(0.62f, new Color(0.46f, 0.42f, 0.28f), new Color(0.96f, 0.88f, 0.64f), new Color(0.78f, 0.62f, 0.36f), true, 2,
-                out var troutBody, out var troutTail, out float troutPivot);
+            var troutForm = LoomaAnimals.Get("trout", 0.62f);
             for (int i = 0; i < trout; i++)
             {
                 var go = new GameObject("Trout");
@@ -478,7 +477,8 @@ namespace Looma
                 f.maxSpeed = 2.6f;
                 f.minDepth = LoomaLayout.Current.DecorNumber >= 2 ? 0.35f : 0.5f;
                 f.canRise = true;
-                f.Setup(SpeciesId.Trout, troutBody, troutTail, troutPivot, _mats.Creatures, 0.62f);
+                f.Setup(SpeciesId.Trout, troutForm.body, LoomaAnimalSkin.Solid, 0.62f);
+                LoomaAnimalMotion.Add(go, troutForm, 0.62f);
             }
 
             // Grenouille (niveaux avec nénuphars)
@@ -486,7 +486,9 @@ namespace Looma
             {
             var frogGo = new GameObject("Frog");
             frogGo.transform.SetParent(root, false);
-            frogGo.AddComponent<LoomaFrog>().Setup(LoomaCreatureMeshes.BuildFrog(0.42f), _mats.Creatures, pads, env.BankPerches);
+            var frogForm = LoomaAnimals.Get("frog", 0.42f);
+            frogGo.AddComponent<LoomaFrog>().Setup(frogForm.body, LoomaAnimalSkin.Solid, pads, env.BankPerches);
+            LoomaAnimalMotion.Add(frogGo, frogForm, 0.42f, true);
             }
 
             // Martin-pêcheur : perché au-dessus de l'eau, plonge quand on touche l'eau près de lui
@@ -494,7 +496,9 @@ namespace Looma
             {
                 var kf = new GameObject("Kingfisher");
                 kf.transform.SetParent(root, false);
-                kf.AddComponent<LoomaKingfisher>().Setup(LoomaCreatureMeshes.BuildKingfisher(0.22f), _mats.Creatures, env.KingfisherPerches, i);
+                var kfForm = LoomaAnimals.Get("kingfisher", 0.3f);
+                kf.AddComponent<LoomaKingfisher>().Setup(kfForm.body, LoomaAnimalSkin.Solid, env.KingfisherPerches, i);
+                LoomaAnimalMotion.Add(kf, kfForm, 0.3f);
             }
 
             // Tortue (Hidden Pond) : se dore sur un rocher de l'étang
@@ -502,60 +506,63 @@ namespace Looma
             {
                 var rocks = new List<Vector3>(env.BaskRocks);
                 if (rocks.Count == 0) foreach (var bp in env.BankPerches) if (LoomaTerrainShape.PoolDistance01(bp.x, bp.z) < 1.4f) rocks.Add(bp);
-                var turtleMesh = LoomaCreatureMeshes.BuildTurtle(0.36f);
+                var turtleForm = LoomaAnimals.Get("turtle", 0.36f);
                 for (int i = 0; i < LoomaLayout.Current.turtles; i++)
                 {
                     var go = new GameObject("Turtle");
                     go.transform.SetParent(root, false);
-                    go.AddComponent<LoomaTurtle>().Setup(turtleMesh, _mats.Creatures, rocks);
+                    go.AddComponent<LoomaTurtle>().Setup(turtleForm.body, LoomaAnimalSkin.Solid, rocks);
+                    LoomaAnimalMotion.Add(go, turtleForm, 0.36f);
                 }
             }
 
             // Héron cendré : marche dans l'eau peu profonde du bord et pêche
             if (LoomaLayout.Current.herons > 0)
             {
-                var hb = LoomaCreatureMeshes.BuildHeronBody(0.9f);
-                var hn = LoomaCreatureMeshes.BuildHeronNeck(0.9f);
+                var heronForm = LoomaAnimals.Get("heron", 1.25f);
                 for (int i = 0; i < LoomaLayout.Current.herons; i++)
                 {
                     var go = new GameObject("Heron");
                     go.transform.SetParent(root, false);
-                    go.AddComponent<LoomaHeron>().Setup(hb, hn, _mats.Creatures);
+                    go.AddComponent<LoomaHeron>().Setup(heronForm, 1.25f);
                 }
             }
 
             // Salamandre : cachée sous un tas de feuilles au bord de l'eau
             if (env.SalamanderHomes.Count > 0)
             {
-                var sm = LoomaCreatureMeshes.BuildSalamander(0.28f);
+                var sm = LoomaAnimals.Get("salamander", 0.28f);
                 var leaf = LoomaCreatureMeshes.BuildLeaf(seed * 5 + 1);
                 foreach (var home in env.SalamanderHomes)
                 {
                     var go = new GameObject("Salamander");
                     go.transform.SetParent(root, false);
-                    go.AddComponent<LoomaSalamander>().Setup(sm, _mats.Creatures, leaf, home);
+                    go.AddComponent<LoomaSalamander>().Setup(sm.body, LoomaAnimalSkin.Solid, _mats.Creatures, leaf, home);
+                    LoomaAnimalMotion.Add(go, sm, 0.28f);
                 }
             }
 
             // Living Roots : loutre dans les chenaux, écureuil sur la rive, gammares cachés dans les racines
             if (LoomaLayout.Current.otters > 0)
             {
-                var om = LoomaCreatureMeshes.BuildOtter(0.62f);
+                var om = LoomaAnimals.Get("otter", 0.62f);
                 for (int i = 0; i < LoomaLayout.Current.otters; i++)
                 {
                     var go = new GameObject("Otter");
                     go.transform.SetParent(root, false);
-                    go.AddComponent<LoomaOtter>().Setup(om, _mats.Creatures);
+                    go.AddComponent<LoomaOtter>().Setup(om.body, LoomaAnimalSkin.Solid);
+                    LoomaAnimalMotion.Add(go, om, 0.62f);
                 }
             }
             if (LoomaLayout.Current.squirrels > 0)
             {
-                var sq = LoomaCreatureMeshes.BuildSquirrel(0.42f);
+                var sq = LoomaAnimals.Get("squirrel", 0.42f);
                 for (int i = 0; i < LoomaLayout.Current.squirrels; i++)
                 {
                     var go = new GameObject("Squirrel");
                     go.transform.SetParent(root, false);
-                    go.AddComponent<LoomaSquirrel>().Setup(sq, _mats.Creatures, env.TreeBases);
+                    go.AddComponent<LoomaSquirrel>().Setup(sq.body, LoomaAnimalSkin.Solid, env.TreeBases);
+                    LoomaAnimalMotion.Add(go, sq, 0.42f);
                 }
             }
             // v1.0 : niveau sans mur de racines (grotte…) mais crevette obligatoire → un creux au bord de l'étang, côté joueur
@@ -584,46 +591,43 @@ namespace Looma
             }
             if (env.ShrimpPockets.Count > 0)
             {
-                var sh = LoomaCreatureMeshes.BuildShrimp(0.12f);
+                var sh = LoomaAnimals.Get("shrimp", 0.12f);
                 foreach (var pocket in env.ShrimpPockets)
                     for (int k = 0; k < 2; k++)
                     {
                         var go = new GameObject("Shrimp");
                         go.transform.SetParent(root, false);
-                        go.AddComponent<LoomaShrimp>().Setup(sh, _mats.Creatures, pocket + new Vector3(k * 0.15f, 0f, k * 0.1f));
+                        go.AddComponent<LoomaShrimp>().Setup(sh.body, LoomaAnimalSkin.Solid, pocket + new Vector3(k * 0.15f, 0f, k * 0.1f));
+                        LoomaAnimalMotion.Add(go, sh, 0.12f);
                     }
             }
 
             // Libellules
-            var dfBody = LoomaCreatureMeshes.BuildDragonflyBody(0.34f);
-            var dfWing = LoomaCreatureMeshes.BuildWing(0.26f, 0.05f, new Color(0.85f, 0.97f, 1f, 1f), false);
-            var wingMat = new Material(_mats.Unlit) { name = "LOOMA_Wings" };
-            wingMat.SetColor("_BaseColor", new Color(1f, 1f, 1f, 0.45f));
+            var dragonflyForm = LoomaAnimals.Get("dragonfly", 0.32f);
             for (int i = 0; i < dragonflies; i++)
             {
                 var go = new GameObject("Dragonfly");
                 go.transform.SetParent(root, false);
                 go.transform.position = RandomWaterPoint(0.1f, false) + Vector3.up * 1.2f;
-                go.AddComponent<LoomaFlyer>().Setup(LoomaFlyer.Kind.Dragonfly, dfBody, dfWing, _mats.Creatures, wingMat, env.FlowerPoints, 0.05f);
+                go.AddComponent<LoomaFlyer>().Setup(LoomaFlyer.Kind.Dragonfly, dragonflyForm, 0.32f, env.FlowerPoints);
             }
 
             // Papillons (citron)
-            var bfBody = LoomaCreatureMeshes.BuildButterflyBody(0.3f);
-            var bfWing = LoomaCreatureMeshes.BuildWing(0.17f, 0.15f, new Color(1f, 0.88f, 0.35f, 0f), true);
+            var butterflyForm = LoomaAnimals.Get("butterfly", 0.24f);
             for (int i = 0; i < butterflies; i++)
             {
                 var go = new GameObject("Butterfly");
                 go.transform.SetParent(root, false);
                 Vector3 start = env.FlowerPoints.Count > 0 ? env.FlowerPoints[Random.Range(0, env.FlowerPoints.Count)] : new Vector3(3f, 1f, 3f);
                 go.transform.position = start + Vector3.up * 0.8f;
-                go.AddComponent<LoomaFlyer>().Setup(LoomaFlyer.Kind.Butterfly, bfBody, bfWing, _mats.Creatures, _mats.Creatures, env.FlowerPoints, 0f);
+                go.AddComponent<LoomaFlyer>().Setup(LoomaFlyer.Kind.Butterfly, butterflyForm, 0.24f, env.FlowerPoints);
             }
 
             // Escargot sur le tronc mort
-            LoomaCreatureMeshes.BuildSnail(0.6f, out var snailBody, out var snailShell);
+            Mesh snailBody = LoomaAnimals.Get("snail", 0.6f).body, snailShell = LoomaAnimals.Get("snail_shell", 0.6f).body;
             var snailGo = new GameObject("Snail");
             snailGo.transform.SetParent(root, false);
-            snailGo.AddComponent<LoomaSnail>().Setup(snailBody, snailShell, _mats.Creatures, env.LogStart, env.LogEnd, env.LogRadius, 0.6f);
+            snailGo.AddComponent<LoomaSnail>().Setup(snailBody, snailShell, LoomaAnimalSkin.Solid, env.LogStart, env.LogEnd, env.LogRadius, 0.6f);
         }
     }
 }

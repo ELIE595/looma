@@ -27,7 +27,7 @@ namespace Looma
             public Func<Vector3, Vector3, Color, Color> paint;
             public Action<LoomaSculptor, Fowl> extra;
             public float cell = 0.031f, scale = 1f;
-            public bool swim, perch, trousers; public float crestUp = 0.5f;                                               // flotte ; posé droit sur un bout de branche
+            public bool swim, perch, trousers, bends; public float crestUp = 0.5f;                                               // flotte ; posé droit sur un bout de branche
             public Vector3 headAt, chestAt, tailAt, eyePos; public float shoulderY, shoulderZ;
         }
 
@@ -118,11 +118,19 @@ namespace Looma
                 return b.paint != null ? b.paint(p, n, k) : k;
             }
             s.skin = Skin.Feather; s.marks = b.marks; s.paint = Coat;
+            if (b.neck > 0.14f) // le cou se penche pour pêcher ou picorer (voir CreatureMove)
+            {
+                float lo = n0.y + th * 0.10f, hi = Mathf.Max(lo + 0.05f, h.y - b.head * 0.9f), zb = n0.z - b.neck * 0.25f;
+                s.neckAt = n0;
+                s.neck = p => Mathf.InverseLerp(lo, hi, p.y) * Step(zb - 0.06f, zb + 0.02f, p.z);
+                b.bends = true;
+            }
             s.Flesh(b.cell);
             if (neckLine != null) s.Loft(neckLine, 9, 4);
-            s.paint = null; s.marks = Marks.None;
+            s.paint = null; s.marks = Marks.None; s.neck = null;
 
             TailPiece(s, b, ax, nrm, th);
+            if (b.bends) s.neck = p => 1f; // bec, yeux et huppe suivent la tête
             BillPiece(s, b, billAt, hr);
             s.EyesAt(eyeAt - b.eyeDir.normalized * (b.eye * (b.owl ? 0.55f : 0.35f)), b.eye, b.eyeDir + new Vector3(0f, 0f, 0.15f), b.iris);
             if (b.crest > 0f)
@@ -145,6 +153,7 @@ namespace Looma
                     s.Loft(new[] { new LoomaSculptor.Knot(r0 - d * 0.03f, 0.030f, 0.022f, b.headC), new LoomaSculptor.Knot(r0 + d * b.tufts * 0.5f, 0.022f, 0.015f, b.headC), new LoomaSculptor.Knot(r0 + d * b.tufts, 0.002f, 0.002f, Color.Lerp(b.headC, Color.black, 0.6f)) }, 6, 2);
                 }
             }
+            s.neck = null;
             if (!b.noLegs && !b.swim) LegPieces(s, b, c, th);
             if (b.perch)
             {

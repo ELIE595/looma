@@ -15,21 +15,17 @@ namespace Looma
         State _state;
         Vector3 _target, _from;
         float _t, _timer, _yaw;
-        Transform _neck;
+        LoomaAnimalMotion _motion;
+        float Neck { get => _motion.Bend; set => _motion.Bend = value; } // 0 : cou droit, 1 : bec au sol
 
-        public void Setup(Mesh body, Mesh neck, Material mat)
+        public void Setup(LoomaAnimal form, float bodySize)
         {
             species = SpeciesId.Heron;
             var b = new GameObject("Body");
             b.transform.SetParent(transform, false);
-            b.AddComponent<MeshFilter>().sharedMesh = body;
-            b.AddComponent<MeshRenderer>().sharedMaterial = mat;
-            var n = new GameObject("Neck");
-            n.transform.SetParent(transform, false);
-            n.transform.localPosition = new Vector3(0f, 1.28f, 0.28f) * size;
-            n.AddComponent<MeshFilter>().sharedMesh = neck;
-            n.AddComponent<MeshRenderer>().sharedMaterial = mat;
-            _neck = n.transform;
+            b.AddComponent<MeshFilter>().sharedMesh = form.body;
+            b.AddComponent<MeshRenderer>().sharedMaterial = LoomaAnimalSkin.Solid;
+            _motion = LoomaAnimalMotion.Add(gameObject, form, bodySize);
             var col = gameObject.AddComponent<CapsuleCollider>();
             col.isTrigger = true;
             col.center = new Vector3(0f, 1.1f, 0f) * size;
@@ -104,14 +100,14 @@ namespace Looma
                     p += Vector3.ClampMagnitude(new Vector3(d.x, 0f, d.z), step);
                     p.y = Mathf.Max(LoomaTerrainShape.Height(p.x, p.z), -0.3f);
                     transform.position = p;
-                    _neck.localRotation = Quaternion.Euler(Mathf.Sin(Time.time * 3f) * 6f, 0f, 0f);
+                    Neck = 0.05f + 0.05f * Mathf.Sin(Time.time * 3f);
                     if (step > 0f && Random.value < dt * 2f) LoomaWater.Instance?.Disturb(new Vector3(p.x, 0f, p.z), 0.15f, -0.03f);
                     if (new Vector2(d.x, d.z).magnitude < 0.15f) { _state = State.Waiting; _timer = Random.Range(2.5f, 5f); }
                     break;
                 }
                 case State.Waiting:
                     _timer -= dt;
-                    _neck.localRotation = Quaternion.Slerp(_neck.localRotation, Quaternion.Euler(18f, 0f, 0f), dt * 2f); // guette l'eau
+                    Neck = Mathf.Lerp(Neck, 0.28f, dt * 2f); // guette l'eau
                     if (_timer <= 0f)
                     {
                         if (Random.value < 0.6f) { _state = State.Striking; _t = 0f; }
@@ -122,7 +118,7 @@ namespace Looma
                 {
                     _t += dt / 0.6f;
                     float k = _t < 0.3f ? _t / 0.3f : 1f - (_t - 0.3f) / 0.7f; // vite en bas, remonte plus lentement
-                    _neck.localRotation = Quaternion.Euler(Mathf.Lerp(18f, 95f, Mathf.Clamp01(k)), 0f, 0f);
+                    Neck = Mathf.Lerp(0.28f, 0.9f, Mathf.Clamp01(k));
                     if (_t >= 0.3f && _t - dt / 0.6f < 0.3f)
                     {
                         Vector3 tip = transform.position + transform.forward * 0.5f * size;
@@ -139,9 +135,9 @@ namespace Looma
                     float k = Mathf.SmoothStep(0f, 1f, _t);
                     transform.position = Vector3.Lerp(_from, _target, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * (1.2f + dist * 0.15f);
                     Face(_target - _from, dt, 240f);
-                    // cou replié en vol, battements suggérés par un roulis
-                    _neck.localRotation = Quaternion.Euler(-30f, 0f, 0f);
-                    transform.rotation = Quaternion.Euler(0f, _yaw, Mathf.Sin(Time.time * 9f) * 10f * Mathf.Sin(k * Mathf.PI));
+                    // les ailes s'ouvrent et battent seules (LoomaAnimalMotion)
+                    Neck = 0f;
+                    transform.rotation = Quaternion.Euler(0f, _yaw, Mathf.Sin(Time.time * 1.7f) * 5f * Mathf.Sin(k * Mathf.PI));
                     if (_t >= 1f)
                     {
                         transform.position = _target;
