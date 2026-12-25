@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LOOMA — test de vitesse</title>
+<style>body{background:#0b2b26;color:#d8fff0;font:600 18px system-ui;padding:24px;line-height:1.5}b{color:#3fd6b0}</style></head>
+<body><div>Test de vitesse du téléchargement de LOOMA</div><div id="o">Démarrage…</div>
+<script>
+// Télécharge le fichier de données du jeu (sans cache) et affiche la vitesse réelle, pour séparer réseau et iPhone.
+(async function(){
+  var o=document.getElementById("o"), t0=performance.now(), got=0;
+  try{
+    var html=await (await fetch("index.html",{cache:"no-store"})).text();
+    var url=/dataUrl:\s*"([^"]+)"/.exec(html)[1];
+    var r=await fetch(url+"?v="+Date.now(),{cache:"no-store"}), rd=r.body.getReader(), tf=performance.now();
+    o.innerHTML="Premier octet après <b>"+((tf-t0)/1000).toFixed(1)+" s</b>…";
+    for(;;){var x=await rd.read(); if(x.done)break; got+=x.value.length;
+      var s=(performance.now()-tf)/1000; o.innerHTML="Premier octet après <b>"+((tf-t0)/1000).toFixed(1)+" s</b><br>Reçu <b>"+(got/1048576).toFixed(1)+" Mo</b> en "+s.toFixed(0)+" s · <b>"+(got/1048576/Math.max(s,0.1)).toFixed(2)+" Mo/s</b>";}
+    o.innerHTML+="<br><b>Terminé</b> en "+((performance.now()-t0)/1000).toFixed(0)+" s. Fais une capture de cet écran.";
+  }catch(e){o.textContent="Erreur : "+e;}
+})();
+</script></body></html>
