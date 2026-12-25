@@ -369,10 +369,11 @@ namespace Looma
             if (_rig == null) return;
             if (_rig.Immersed)
             {
-                // vue immersive : le doigt tourne la tête ; vers le haut on regarde en haut, vers le bas en bas (demande d'Elie, 25/12/2026), à la même vitesse sur tous les écrans
-                float perPixel = 165f / Mathf.Max(Screen.height, 1);
+                // vue immersive : le doigt tourne la tête ; le regard va dans le sens du geste, en haut, en bas, à gauche, à droite
+                // (demandes d'Elie, 25/12/2026), à la même vitesse sur tous les écrans ; un balayage de la largeur d'un téléphone tourne d'environ 110°
+                float perPixel = 1f / Mathf.Max(Screen.height, 1);
                 Vector2 dp = p - _last;
-                _rig.Look(-dp.x * perPixel, -dp.y * perPixel, Mathf.Max(Time.unscaledDeltaTime, 1e-3f));
+                _rig.Look(dp.x * perPixel * 240f, -dp.y * perPixel * 190f, Mathf.Max(Time.unscaledDeltaTime, 1e-3f));
                 return;
             }
             if (!_grabValid) return;
@@ -536,6 +537,7 @@ namespace Looma
                 // Tourner les deux doigts = tourner la plateforme à 360° autour du point pincé.
                 // Petite zone morte (5°) pour qu'un simple pincement ne fasse pas tourner la vue.
                 float ang = TwistAngle(), da = Mathf.DeltaAngle(_twistAngle, ang);
+                if (_rig.Immersed) da = -da; // à hauteur d'homme, on tourne la tête comme un volant : dans le sens des doigts
                 _twistAngle = ang;
                 float dtm = Mathf.Max(Time.unscaledDeltaTime, 1e-3f);
                 if (!_twisting) { _twistAccum += da; if (Mathf.Abs(_twistAccum) > 5f) { _twisting = true; _rig.RotateBy(_twistAccum, dtm); } }
@@ -543,8 +545,8 @@ namespace Looma
                 if (_rig.Immersed)
                 {
                     // les deux doigts qui glissent ensemble tournent aussi la tête
-                    Vector2 dm = mid - _pinchMid; float per = 120f / Mathf.Max(Screen.height, 1);
-                    _rig.Look(-dm.x * per, -dm.y * per, dtm);
+                    Vector2 dm = mid - _pinchMid; float per = 1f / Mathf.Max(Screen.height, 1);
+                    _rig.Look(dm.x * per * 180f, -dm.y * per * 140f, dtm);
                 }
                 else if (_grabValid && _rig.GroundPoint(mid, _grab.y, out Vector3 under)) _rig.GrabMove(_grab - under, Mathf.Max(Time.unscaledDeltaTime, 1e-3f));
             }

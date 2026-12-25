@@ -1,5 +1,11 @@
 # LOOMA — journal des changements visuels
 
+## v1.4.2 — 25/12/2026 — Le regard suit tous les gestes
+
+- Elie : « quand je scroll vers la gauche il me ramène à droite […] je veux que tout soit bien exploitable en fonction de mes gestes ».
+  Glisser à gauche regarde à gauche, à droite regarde à droite (un ou deux doigts, souris, sur terre et sous l'eau). Tourner deux doigts
+  tourne la vue dans le même sens. La vue tourne plus vite sous le doigt, et l'aide à la nage attend 2 s après un geste.
+
 ## v1.4.1 — 25/12/2026 — Sens du regard
 
 - Elie : « quand je glisse vers le bas il va au-dessus ». Glisser vers le haut fait maintenant regarder en haut, vers le bas en bas (un ou deux doigts,
