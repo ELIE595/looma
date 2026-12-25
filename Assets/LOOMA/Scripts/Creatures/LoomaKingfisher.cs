@@ -142,8 +142,7 @@ namespace Looma
                     Vector3 p = Vector3.Lerp(_from, _to, k) + Vector3.up * Mathf.Sin(_t * Mathf.PI) * 0.6f;
                     transform.position = p;
                     transform.rotation = Quaternion.Euler(0f, _yaw, 0f);
-                    // battements d'ailes suggérés par un roulis rapide
-                    _visual.localRotation = Quaternion.Euler(-10f, 0f, Mathf.Sin(Time.time * 40f) * 12f);
+                    _visual.localRotation = Quaternion.Euler(-10f, 0f, 0f);
                     if (_t >= 1f)
                     {
                         transform.position = _to;

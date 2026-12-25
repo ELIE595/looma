@@ -17,9 +17,8 @@ namespace Looma
         public float length = 0.25f;
         public bool canRise;               // monte gober en surface (truite)
 
-        Transform _tail;
         Vector3 _vel, _target;
-        float _retarget, _wiggle;
+        float _retarget;
         float _flee; Vector3 _fleeFrom;
         float _curious; Vector3 _curiousPoint;
         float _riseTimer; bool _rising;
@@ -28,7 +27,7 @@ namespace Looma
         bool _leaping; float _leapT, _hidden; Vector3 _leapFrom, _leapTo;
         static bool LeapLevel => LoomaLayout.Current != null && LoomaLayout.Current.troutLeap;
 
-        public void Setup(SpeciesId id, Mesh body, Mesh tail, float tailPivotZ, Material mat, float len)
+        public void Setup(SpeciesId id, Mesh body, Material mat, float len)
         {
             species = id;
             length = len;
@@ -36,15 +35,6 @@ namespace Looma
             var mr = gameObject.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-
-            var t = new GameObject("Tail");
-            t.transform.SetParent(transform, false);
-            t.transform.localPosition = new Vector3(0f, 0f, tailPivotZ);
-            t.AddComponent<MeshFilter>().sharedMesh = tail;
-            var tr = t.AddComponent<MeshRenderer>();
-            tr.sharedMaterial = mat;
-            tr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            _tail = t.transform;
 
             AddTouchCollider(Mathf.Max(len * 1.6f, 0.35f) / Mathf.Max(transform.localScale.x, 0.01f));
             _riseTimer = Random.Range(6f, 16f);
@@ -127,8 +117,6 @@ namespace Looma
             Vector3 dir = pos - transform.position;
             transform.position = pos;
             if (dir.sqrMagnitude > 1e-6f) transform.rotation = Quaternion.LookRotation(dir);
-            _wiggle += dt * 30f;
-            if (_tail != null) _tail.localRotation = Quaternion.Euler(0f, Mathf.Sin(_wiggle) * 35f, 0f);
             if (t < 1f) return;
             _leaping = false;
             LoomaAudio.Play("splash", 0.4f, 0.1f);
@@ -246,9 +234,6 @@ namespace Looma
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(look), dt * 6f);
             }
 
-            float spd = _vel.magnitude;
-            _wiggle += dt * (5f + spd * 12f);
-            if (_tail != null) _tail.localRotation = Quaternion.Euler(0f, Mathf.Sin(_wiggle) * (14f + spd * 18f), 0f);
         }
 
         void UpdateRise(float dt, ref float targetY, Vector3 pos)

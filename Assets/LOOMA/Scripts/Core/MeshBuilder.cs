@@ -57,7 +57,7 @@ namespace Looma
 
         static readonly Dictionary<int, (List<Vector3> v, List<int> t)> IcoCache = new Dictionary<int, (List<Vector3>, List<int>)>();
 
-        static (List<Vector3> v, List<int> t) GetIco(int subdiv)
+        internal static (List<Vector3> v, List<int> t) GetIco(int subdiv)
         {
             if (IcoCache.TryGetValue(subdiv, out var cached)) return cached;
             float p = (1f + Mathf.Sqrt(5f)) * 0.5f;

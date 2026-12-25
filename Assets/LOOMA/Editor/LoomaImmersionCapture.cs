@@ -65,7 +65,7 @@ namespace Looma.EditorTools
         }
 
         /// <summary>Construit un niveau hors du mode Play, comme au lancement du jeu.</summary>
-        static bool Open(string scene)
+        internal static bool Open(string scene)
         {
             EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
             var src = Object.FindFirstObjectByType<LoomaLevel>();
@@ -221,7 +221,7 @@ namespace Looma.EditorTools
             Render(cam, path, w, h);
         }
 
-        static void Render(Camera cam, string path, int w, int h)
+        internal static void Render(Camera cam, string path, int w, int h)
         {
             var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
             cam.targetTexture = rt;

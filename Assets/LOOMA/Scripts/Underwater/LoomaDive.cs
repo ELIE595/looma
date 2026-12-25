@@ -107,7 +107,7 @@ namespace Looma
 
             _oxygen = LoomaUnderwaterFlora.Build(_lifeRoot, mats.Foliage, mats.Props, theme, seed, lilyAnchors, light);
             LoomaWaterBed.Build(_lifeRoot, mats, universe, seed, light, _oxygen); // sol et paysage englouti propres à l'univers
-            _species.AddRange(LoomaUnderwaterLife.Spawn(_lifeRoot, universe, mats.Creatures, mats.Unlit, seed));
+            _species.AddRange(LoomaUnderwaterLife.Spawn(_lifeRoot, universe, seed));
 
             // couleur de l'eau vue de l'intérieur : d'après la palette du niveau (grotte et lac de nuit plus sombres)
             var pal = LoomaLayout.Current.palette;

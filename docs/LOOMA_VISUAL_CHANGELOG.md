@@ -1,5 +1,24 @@
 # LOOMA — journal des changements visuels
 
+## 25/12/2026 — Des animaux sculptés, beaux de près (concept_review, à valider)
+
+- **Quoi :** chaque animal a sa propre forme. 281 espèces sont sculptées à l'ouverture du niveau (corps d'un seul tenant, pattes, plumes, nageoires,
+  yeux avec iris, pupille et reflet). Poil, plumes, écailles, peau humide, rosettes et rayures sont dessinés par le shader, nets de tout près.
+  Les pattes avancent au rythme du sol, les queues et nageoires ondulent, les ailes s'ouvrent en vol et battent selon la taille de l'oiseau,
+  les longs cous descendent pêcher ou picorer. Ailes d'insectes et méduses sont translucides.
+  En vue immersive, un animal ne disparaît plus à moins de 3,6 m et n'est presque plus rapetissé au premier plan.
+- **Pourquoi :** Elie veut des animaux plus beaux depuis qu'on peut s'en approcher. Environ 230 apparences partageaient une douzaine de formes
+  recolorées (le jaguar était une loutre peinte). Aucun fichier à télécharger en plus : le jeu doit rester rapide à charger sur téléphone.
+- **Statut :** à valider par Elie. Les anciennes formes, provisoires, sont retirées du code ; aucun asset approuvé n'est touché.
+- **Inchangé :** comportements, découvertes, nombre d'animaux, points lumineux (lucioles, pollen, krill).
+- **Allègement :** vu de loin, un animal d'ambiance utilise une version légère (environ 2,6 fois moins de triangles) ; la version détaillée
+  est sculptée une par une, seulement quand un animal s'approche. Les moucherons ont enfin un corps et des ailes.
+- **Ouverture du niveau :** les formes des animaux d'ambiance arrivent juste après l'ouverture, quelques millisecondes par image ; calcul des formes
+  deux fois plus rapide et shader raccourci.
+- **Fichiers :** `Scripts/Creatures/Animals/` (sculpteur, catalogue, matières, mouvement), `Resources/Shaders/LoomaCreature.shader`,
+  `Resources/Shaders/LoomaCreatureLook.hlsl`, `Resources/Shaders/LoomaAnimals.mat`, `Creatures/LoomaAmbientFauna.cs`, `Core/LoomaLevel.cs`,
+  `Underwater/LoomaUnderwaterLife.cs`, `Underwater/LoomaAquaticCritter.cs`, `Editor/LoomaAnimalCapture.cs`.
+
 ## v1.4.1 — 25/12/2026 — Sens du regard
 
 - Elie : « quand je glisse vers le bas il va au-dessus ». Glisser vers le haut fait maintenant regarder en haut, vers le bas en bas (un ou deux doigts,

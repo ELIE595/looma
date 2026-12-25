@@ -21,7 +21,7 @@ Il est mis à jour dans chaque archive `LOOMA_vX.Y.Z_code.zip` (une archive par 
 | `Assets/LOOMA/Scripts/Input` | Gestes à un doigt (`LoomaGestures`) : glisser = carte, toucher = ondes / animal, appui long = vague |
 | `Assets/LOOMA/Scripts/Camera` | Caméra des niveaux (`LoomaCameraRig`) |
 | `Assets/LOOMA/Scripts/Water` | Eau interactive (`LoomaWater`, `LoomaFlow`), cascades |
-| `Assets/LOOMA/Scripts/Creatures` | Animaux (un script par espèce) et faune d'ambiance (`LoomaAmbientFauna`) |
+| `Assets/LOOMA/Scripts/Creatures` | Animaux (un script par espèce) et faune d'ambiance (`LoomaAmbientFauna`). Formes, matières et mouvements : `Creatures/Animals` (`LoomaAnimals`), portraits de contrôle avec `LoomaAnimalCapture` |
 | `Assets/LOOMA/Scripts/Gameplay` | Découvertes (`LoomaDiscovery`), progression et sauvegarde (`LoomaProgress`), pouvoirs, missions, traductions (`LoomaLoc`) |
 | `Assets/LOOMA/Scripts/UI` | Menus et carte du monde (`LoomaApp`, `LoomaAppUI`), écran de jeu (`LoomaHud`, `LoomaHudUI`), design system (`UI/Theme`) |
 | `Assets/LOOMA/Resources/LoomaLevels` | Les 66 niveaux en JSON (11 univers × 6 niveaux) ; format décrit dans `docs/LOOMA_LEVEL_DATA.md` |
